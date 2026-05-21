@@ -129,6 +129,16 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8711184755032419617, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
         type: 3}
+      propertyPath: width
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8711184755032419617, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: length
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8711184755032419617, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
       propertyPath: cropData
       value: 
       objectReference: {fileID: 11400000, guid: 27b589b35aea9ad43b41d4398d6cae22,
@@ -16436,7 +16446,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!64 &1930350959
 MeshCollider:
   m_ObjectHideFlags: 0
