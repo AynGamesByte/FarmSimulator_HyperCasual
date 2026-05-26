@@ -107,6 +107,7 @@ namespace CryingSnow.FarmingIsland
                 // Increase the player's coin count and update the inventory.
                 IslandManager.Instance.Coin += actualDeduction * item.Data.Price;
                 inventory.SubtractItem(item.ItemId, actualDeduction);
+                QuestEvents.Report(QuestType.SellItem, actualDeduction);
 
                 // Refresh the list of valid items after each sale.
                 validItems = inventory.Items.Where(i => acceptedItems.Contains(i.Data)).ToList();

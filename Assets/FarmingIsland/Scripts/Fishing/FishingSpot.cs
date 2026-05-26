@@ -265,6 +265,7 @@ namespace CryingSnow.FarmingIsland
                 yield return new WaitForSeconds(3f);
 
                 player.Inventory.AddItem(hookedFish.FishItem.ItemId);
+                QuestEvents.Report(QuestType.CatchFish);
 
                 // Spawn a new fish after a random delay and remove the caught fish from the list
                 float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime);

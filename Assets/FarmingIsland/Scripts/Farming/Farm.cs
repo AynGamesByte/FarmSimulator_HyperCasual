@@ -116,6 +116,8 @@ namespace CryingSnow.FarmingIsland
 
         private List<Soil> soils = new List<Soil>();  // List of soil tiles in the farm
 
+        private Collider[] nearbySoilBuffer;
+
         private PlayerController player;  // Reference to the player or farmer interacting with the farm
 
         void Awake()
@@ -152,6 +154,8 @@ namespace CryingSnow.FarmingIsland
                     soil.gameObject.SetActive(false);
                 }
             }
+
+            nearbySoilBuffer = new Collider[soils.Count];
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)
@@ -309,17 +313,18 @@ namespace CryingSnow.FarmingIsland
             // Work on nearby soil tiles based on their state and update their state
             Vector3 workPosition = farmer.TransformPoint(Vector3.forward * workDistance);
 
-            var nearbySoils = Physics.OverlapSphere(
+            int nearbySoilCount = Physics.OverlapSphereNonAlloc(
                 workPosition,
                 workRadius,
+                nearbySoilBuffer,
                 soilLayer,
                 QueryTriggerInteraction.Collide
             );
 
             int validSoils = 0;
-            foreach (var nearbySoil in nearbySoils)
+            for (int i = 0; i < nearbySoilCount; i++)
             {
-                var soil = nearbySoil.GetComponent<Soil>();
+                var soil = nearbySoilBuffer[i].GetComponent<Soil>();
                 if (soil.GetSoilState() == currentState)
                 {
                     soil.SetSoilState(newState, farmer);
@@ -353,11 +358,26 @@ namespace CryingSnow.FarmingIsland
                     break;
             }
 
-            targetSoil = soils.Where(s => s.GetSoilState() == targetSoilState)
-                .OrderBy(s => Random.value)
-                .FirstOrDefault();
+            targetSoil = GetRandomSoilWithState(targetSoilState);
 
             return targetSoil != null ? targetSoil.transform.position : defaultPos;
+        }
+
+        private Soil GetRandomSoilWithState(Soil.State targetSoilState)
+        {
+            Soil selectedSoil = null;
+            int matchingSoils = 0;
+
+            foreach (var soil in soils)
+            {
+                if (soil.GetSoilState() != targetSoilState) continue;
+
+                matchingSoils++;
+                if (Random.Range(0, matchingSoils) == 0)
+                    selectedSoil = soil;
+            }
+
+            return selectedSoil;
         }
 
         void OnDestroy()

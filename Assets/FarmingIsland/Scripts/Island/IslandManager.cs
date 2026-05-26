@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Unity.AI.Navigation;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
@@ -53,14 +52,10 @@ namespace CryingSnow.FarmingIsland
         private string saveFileName;
         private GameData data;
 
-        private NavMeshSurface navMeshSurface;
-
         private List<Island> islands = new List<Island>();
 
         private Dictionary<Vector3Int, Island> islandGrid = new Dictionary<Vector3Int, Island>();
         private Dictionary<Vector3Int, Purchaser> activePurchasers = new Dictionary<Vector3Int, Purchaser>();
-
-        private Coroutine navMeshUpdateCoroutine;
 
         private readonly Dictionary<int, int> tileIndexMap = new Dictionary<int, int>
         {
@@ -84,8 +79,6 @@ namespace CryingSnow.FarmingIsland
         public List<PurchaserData> Purchasers { get; private set; } = new List<PurchaserData>();
         public List<(Vector3Int, Location)> PropLocations { get; private set; } = new List<(Vector3Int, Location)>();
 
-        public bool HasNavMesh { get; private set; } = false;
-
         public int[] AnimalLevels => data.AnimalLevels;
 
         public int Coin
@@ -103,7 +96,6 @@ namespace CryingSnow.FarmingIsland
         private void Awake()
         {
             Instance = this;
-            navMeshSurface = GetComponent<NavMeshSurface>();
             islands = GetComponentsInChildren<Island>().ToList();
 
             foreach (var island in islands)
@@ -126,12 +118,10 @@ namespace CryingSnow.FarmingIsland
             islands.ForEach(island =>
             {
                 island.OnActivated += () => OnIslandUnlocked(island);
-                island.OnPropsInitialized += RequestNavMeshUpdate;
             });
 
             // Islands Initialization
             islands.ForEach(island => RefreshIsland(island));
-            RequestNavMeshUpdate();
 
             AudioManager.Instance.PlayBGM(themeSong);
         }
@@ -188,7 +178,6 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
-            RequestNavMeshUpdate();
         }
 
         private void RefreshIsland(Island island)
@@ -354,38 +343,16 @@ namespace CryingSnow.FarmingIsland
         }
         #endregion
 
-        #region NavMesh Management
-        private void RequestNavMeshUpdate()
-        {
-            if (!HasNavMesh)
-            {
-                // Immediate build for first run
-                navMeshSurface.BuildNavMesh();
-                HasNavMesh = true;
-                return;
-            }
-
-            // If an update is already pending, don't start another one
-            if (navMeshUpdateCoroutine != null) return;
-
-            navMeshUpdateCoroutine = StartCoroutine(UpdateNavMeshDelayed());
-        }
-
-        private IEnumerator UpdateNavMeshDelayed()
-        {
-            // Wait for end of frame to allow all batch updates (like loading 20 props) to finish
-            yield return new WaitForEndOfFrame();
-
-            var op = navMeshSurface.UpdateNavMesh(navMeshSurface.navMeshData);
-            yield return op;
-
-            navMeshUpdateCoroutine = null;
-        }
-        #endregion
-
         #region Data Handling
         public InventoryData LoadInventoryData(string inventoryId) => data.InventoryDatabase.FirstOrDefault(data => data.InventoryId == inventoryId);
         public SiloData LoadSiloData(string siloId) => data.SiloDatabase.FirstOrDefault(data => data.SiloId == siloId);
+        public QuestProgressData LoadQuestProgressData()
+        {
+            if (data.QuestProgress == null)
+                data.QuestProgress = new QuestProgressData();
+
+            return data.QuestProgress;
+        }
 
         private void LoadGameData()
         {
@@ -399,6 +366,9 @@ namespace CryingSnow.FarmingIsland
             else
             {
                 // Apply unlocked states
+                if (data.QuestProgress == null)
+                    data.QuestProgress = new QuestProgressData();
+
                 if (data.UnlockedIslands.Count == islands.Count)
                 {
                     for (int i = 0; i < islands.Count; i++)

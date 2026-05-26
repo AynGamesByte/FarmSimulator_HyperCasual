@@ -142,6 +142,7 @@ namespace CryingSnow.FarmingIsland
                 .OnComplete(() =>
                 {
                     IsUnlocked = true;
+                    QuestEvents.Report(QuestType.UnlockIsland);
                     OnActivated?.Invoke();
                     StartCoroutine(InitializeProps(false));
                 });

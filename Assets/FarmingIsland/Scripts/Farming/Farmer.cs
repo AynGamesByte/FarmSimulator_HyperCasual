@@ -1,15 +1,17 @@
 ﻿using System.Collections;
 using UnityEngine;
-using UnityEngine.AI;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
 {
-    [RequireComponent(typeof(NavMeshAgent), typeof(Animator), typeof(AudioSource))]
+    [RequireComponent(typeof(Animator), typeof(AudioSource))]
     public class Farmer : MonoBehaviour
     {
         [Tooltip("Farmer's movement speed in units per second.")]
         [SerializeField] private float moveSpeed = 3f;
+
+        [Tooltip("Farmer's rotation speed in degrees per second.")]
+        [SerializeField] private float turnSpeed = 360f;
 
         [Tooltip("References to the tools used by the farmer when working (e.g., seed bag, watering can, scythe).")]
         [SerializeField] private GameObject[] farmTools;
@@ -22,7 +24,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private AudioClip waterSound;
         [SerializeField] private AudioClip scytheSound;
 
-        private NavMeshAgent agent;
         private Animator animator;
         private AudioSource audioSource;
 
@@ -40,7 +41,6 @@ namespace CryingSnow.FarmingIsland
         {
             animator = GetComponent<Animator>();
             audioSource = GetComponent<AudioSource>();
-            agent = GetComponent<NavMeshAgent>();
             inventory = GetComponent<Inventory>();
         }
 
@@ -53,14 +53,11 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator UpdateState()
         {
-            var siloPos = data.SiloIslandPosition;
-            var farmPos = data.FarmIslandPosition;
-
             // State machine to handle the farmer's behavior
             switch (currentState)
             {
                 case State.Idle:
-                    yield return Travel(farmPos);
+                    yield return TravelToFarm();
                     currentState = State.AtFarm;
                     break;
 
@@ -70,7 +67,7 @@ namespace CryingSnow.FarmingIsland
                     break;
 
                 case State.FullBag:
-                    yield return Travel(siloPos);
+                    yield return TravelToSilo();
                     currentState = State.AtSilo;
                     break;
 
@@ -87,38 +84,78 @@ namespace CryingSnow.FarmingIsland
             StartCoroutine(UpdateState());
         }
 
-        // Handle movement between islands
-        IEnumerator Travel(Vector3 destination)
+        IEnumerator TravelToFarm()
         {
-            agent.SetDestination(destination);
-            yield return new WaitUntil(() => HasArrived());
+            if (data.Route != null && data.Route.IsValid)
+            {
+                yield return MoveAlongRoute(0, data.Route.Count - 1, 1);
+                yield break;
+            }
+
+            yield return MoveTo(data.FarmIslandPosition);
+        }
+
+        IEnumerator TravelToSilo()
+        {
+            if (data.Route != null && data.Route.IsValid)
+            {
+                yield return MoveAlongRoute(data.Route.Count - 1, 0, -1);
+                yield break;
+            }
+
+            yield return MoveTo(data.SiloIslandPosition);
+        }
+
+        IEnumerator MoveAlongRoute(int startIndex, int endIndex, int step)
+        {
+            if (step == 0) yield break;
+
+            for (int i = startIndex; ; i += step)
+            {
+                yield return MoveTo(data.Route.GetPoint(i), useHeight: true);
+
+                if (i == endIndex) break;
+            }
         }
 
         // Handle movement within the farm area
         IEnumerator Move(Vector3 destination)
         {
             isMoving = true;
-            agent.SetDestination(destination);
-            yield return new WaitUntil(() => HasArrived() || currentState == State.FullBag);
+            yield return MoveTo(destination, () => currentState == State.FullBag);
             isMoving = false;
         }
 
-        private bool HasArrived()
+        private IEnumerator MoveTo(Vector3 destination, System.Func<bool> stopCondition = null, bool useHeight = false)
         {
-            if (!agent.pathPending)
+            animator.SetBool("IsMoving", true);
+
+            if (!useHeight)
+                destination.y = transform.position.y;
+
+            while (GetMoveDelta(destination, useHeight).sqrMagnitude > 0.01f)
             {
-                if (agent.remainingDistance <= agent.stoppingDistance)
+                if (stopCondition != null && stopCondition()) break;
+
+                Vector3 direction = GetMoveDelta(destination, false);
+
+                if (direction.sqrMagnitude > 0.001f)
                 {
-                    if (!agent.hasPath || agent.velocity.sqrMagnitude == 0f)
-                    {
-                        animator.SetBool("IsMoving", false);
-                        return true;
-                    }
+                    Quaternion targetRotation = Quaternion.LookRotation(direction);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
+                    transform.position = Vector3.MoveTowards(transform.position, destination, CurrentMoveSpeed * Time.deltaTime);
                 }
+
+                yield return null;
             }
 
-            animator.SetBool("IsMoving", true);
-            return false;
+            animator.SetBool("IsMoving", false);
+        }
+
+        private Vector3 GetMoveDelta(Vector3 destination, bool useHeight)
+        {
+            Vector3 delta = destination - transform.position;
+            return useHeight ? delta : delta.Flatten();
         }
 
         IEnumerator Work()
@@ -168,8 +205,6 @@ namespace CryingSnow.FarmingIsland
         {
             isWorking = working;
 
-            // Reduce movement speed when working
-            agent.speed = isWorking ? moveSpeed / 2f : moveSpeed;
             animator.SetFloat("Speed", isWorking ? 0f : 1f);
 
             // Smooth transition for layer weights in animation
@@ -293,5 +328,7 @@ namespace CryingSnow.FarmingIsland
             FullBag,
             AtSilo
         }
+
+        private float CurrentMoveSpeed => isWorking ? moveSpeed / 2f : moveSpeed;
     }
 }

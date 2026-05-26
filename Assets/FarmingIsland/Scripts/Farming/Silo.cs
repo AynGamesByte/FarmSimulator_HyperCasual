@@ -46,8 +46,10 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The factor by which the price increases for each farmer upgrade.")]
         [SerializeField] private float farmerPriceFactor = 1.2f;
 
-        [Tooltip("List of farms assigned to the farmers.")]
-        [SerializeField] private List<Farm> farms = new List<Farm>();
+        [SerializeField, HideInInspector] private List<Farm> farms = new List<Farm>();
+
+        [Tooltip("Pairs of farm and route from this silo to that farm.")]
+        [SerializeField] private List<FarmerRoute> farmerRoutes = new List<FarmerRoute>();
 
         private PlayerController player;
         private Inventory inventory;
@@ -72,6 +74,11 @@ namespace CryingSnow.FarmingIsland
             inventory = GetComponent<Inventory>();
         }
 
+        private void OnValidate()
+        {
+            PopulateRoutesFromLegacyFarms();
+        }
+
         void Start()
         {
             // Generate a unique identifier for the silo
@@ -83,17 +90,19 @@ namespace CryingSnow.FarmingIsland
             // If no data is found for this siloId, create new silo data with default values
             if (data == null)
             {
-                // Initialize farmer levels to 0 (not hired) for each farm in the list
-                var farmerLevels = Enumerable.Repeat(0, farms.Count).ToList();
+                // Initialize farmer levels to 0 (not hired) for each configured route.
+                var farmerLevels = Enumerable.Repeat(0, FarmerCount).ToList();
 
                 // Create new SiloData with an initial level of 1 and the initialized farmer levels
                 data = new SiloData(siloId, 1, farmerLevels);
             }
 
-            // Iterate through each farm to set up the corresponding farmer
-            for (int index = 0; index < farms.Count; index++)
+            // Iterate through each configured farm to set up the corresponding farmer.
+            for (int index = 0; index < FarmerCount; index++)
             {
-                var farm = farms[index]; // Get the current farm
+                var farm = GetFarmerFarm(index);
+                if (farm == null) continue;
+
                 int level = 0; // Default level for a new farmer
 
                 // Check if the current index has a level assigned in the loaded data
@@ -114,7 +123,8 @@ namespace CryingSnow.FarmingIsland
                     farmerBasePrice,            // Base price for upgrading the farmer
                     farmerPriceFactor,          // Price increase factor for upgrades
                     farm,                       // The farm assigned to the farmer
-                    this                        // Reference to the current silo
+                    this,                       // Reference to the current silo
+                    GetFarmerPath(index)        // Optional path from silo to farm
                 );
 
                 // Add the created FarmerData to the farmer database
@@ -234,6 +244,7 @@ namespace CryingSnow.FarmingIsland
 
                 // Increment the silo level in the data.
                 data.SiloLevel++;
+                QuestEvents.Report(QuestType.UpgradeSilo);
 
                 // Refresh the upgrade UI to reflect the new silo level and upgrade price.
                 ShowUpgrade();
@@ -258,6 +269,9 @@ namespace CryingSnow.FarmingIsland
                 // Increment the farmer's level and the corresponding entry in the silo data.
                 farmer.Level++;
                 data.FarmerLevels[index]++;
+
+                if (farmer.Level == 1)
+                    QuestEvents.Report(QuestType.HireFarmer);
 
                 // Refresh the upgrade UI to reflect the new farmer level and upgrade price.
                 ShowUpgrade();
@@ -299,9 +313,6 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator SpawnFarmer(int index)
         {
-            // Wait until the NavMesh is available for the island to ensure proper farmer spawning.
-            yield return new WaitUntil(() => IslandManager.Instance.HasNavMesh);
-
             // Get the position of the island to determine where to spawn the farmer.
             var islandPos = GetComponentInParent<Island>().GetPosition();
 
@@ -313,6 +324,49 @@ namespace CryingSnow.FarmingIsland
 
             // Initialize the newly instantiated farmer with the data from the farmer database.
             farmer.Initialize(farmerDatabase[index]);
+
+            yield break;
+        }
+
+        private int FarmerCount => farmerRoutes.Count > 0 ? farmerRoutes.Count : farms.Count;
+
+        private Farm GetFarmerFarm(int index)
+        {
+            if (farmerRoutes.Count > 0)
+            {
+                if (index < 0 || index >= farmerRoutes.Count) return null;
+                return farmerRoutes[index].Farm;
+            }
+
+            if (index < 0 || index >= farms.Count) return null;
+            return farms[index];
+        }
+
+        private WaypointPath GetFarmerPath(int index)
+        {
+            if (index < 0 || index >= farmerRoutes.Count) return null;
+            return farmerRoutes[index].Route;
+        }
+
+        private void PopulateRoutesFromLegacyFarms()
+        {
+            if (farms == null || farms.Count == 0) return;
+
+            if (farmerRoutes == null)
+                farmerRoutes = new List<FarmerRoute>();
+
+            for (int i = 0; i < farms.Count; i++)
+            {
+                Farm legacyFarm = farms[i];
+
+                if (i >= farmerRoutes.Count)
+                {
+                    farmerRoutes.Add(new FarmerRoute(legacyFarm, null));
+                    continue;
+                }
+
+                farmerRoutes[i].SetFarmIfEmpty(legacyFarm);
+            }
         }
 
         public bool DepositCrop(string itemId)
@@ -406,6 +460,28 @@ namespace CryingSnow.FarmingIsland
         }
     }
 
+    [System.Serializable]
+    public class FarmerRoute
+    {
+        [SerializeField] private Farm farm;
+        [SerializeField] private WaypointPath route;
+
+        public Farm Farm => farm;
+        public WaypointPath Route => route;
+
+        public FarmerRoute(Farm farm, WaypointPath route)
+        {
+            this.farm = farm;
+            this.route = route;
+        }
+
+        public void SetFarmIfEmpty(Farm fallbackFarm)
+        {
+            if (farm == null)
+                farm = fallbackFarm;
+        }
+    }
+
     public class FarmerData
     {
         public int Level { get; set; }
@@ -419,10 +495,11 @@ namespace CryingSnow.FarmingIsland
         public int UpgradePrice => CalculateUpgradePrice();
         public Farm Farm { get; private set; }
         public Silo Silo { get; private set; }
+        public WaypointPath Route { get; private set; }
         public Vector3Int FarmIslandPosition { get; private set; }
         public Vector3Int SiloIslandPosition { get; private set; }
 
-        public FarmerData(int level, int maxLevel, int baseCapacity, int basePrice, float priceFactor, Farm farm, Silo silo)
+        public FarmerData(int level, int maxLevel, int baseCapacity, int basePrice, float priceFactor, Farm farm, Silo silo, WaypointPath route)
         {
             Level = level;
             this.maxLevel = maxLevel;
@@ -431,6 +508,7 @@ namespace CryingSnow.FarmingIsland
             this.priceFactor = priceFactor;
             Farm = farm;
             Silo = silo;
+            Route = route;
 
             FarmIslandPosition = IslandManager.Instance.GetCurrentIsland(farm.transform.position).GetPosition();
             SiloIslandPosition = IslandManager.Instance.GetCurrentIsland(silo.transform.position).GetPosition();

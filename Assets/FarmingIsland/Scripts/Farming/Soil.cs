@@ -13,9 +13,11 @@ namespace CryingSnow.FarmingIsland
         private State state;
 
         private MeshRenderer soilRenderer;
+        private MaterialPropertyBlock propertyBlock;
         private Farm farm;
         private Color dryColor;
         private Color wetColor;
+        private Color currentSoilColor;
 
         private Quaternion originalPlantRotation;
 
@@ -24,6 +26,7 @@ namespace CryingSnow.FarmingIsland
         private void Awake()
         {
             soilRenderer = GetComponent<MeshRenderer>();
+            propertyBlock = new MaterialPropertyBlock();
             gameObject.layer = LayerMask.NameToLayer("Soil");
         }
 
@@ -46,8 +49,7 @@ namespace CryingSnow.FarmingIsland
             dryColor = farm.SoilDryColor(gridIndex);
             wetColor = farm.SoilWetColor(gridIndex);
 
-            // Initially set the color of the soil renderer's material to the dry color.
-            soilRenderer.material.color = dryColor;
+            ApplySoilColor(dryColor);
         }
 
         public void DisableShadowCasting()
@@ -106,14 +108,17 @@ namespace CryingSnow.FarmingIsland
 
             if (state == State.Seed)
             {
+                ReportPlayerQuestProgress(QuestType.PlantCrop);
                 StartCoroutine(GrowSprout());
             }
             else if (state == State.Ripe)
             {
+                ReportPlayerQuestProgress(QuestType.WaterCrop);
                 StartCoroutine(GrowPlant());
             }
             else if (state == State.Dead)
             {
+                ReportPlayerQuestProgress(QuestType.HarvestCrop);
                 StartCoroutine(HarvestPlant());
             }
         }
@@ -144,9 +149,8 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator GrowPlant()
         {
-            // Animate the soil renderer's color to the wet color over the specified wet time.
             float soilWetTime = farm.SoilWetTime;
-            yield return soilRenderer.material.DOColor(wetColor, soilWetTime).WaitForCompletion();
+            yield return AnimateSoilColor(wetColor, soilWetTime).WaitForCompletion();
 
             // Destroy the existing sprout (assumed to be the first child of this transform).
             Destroy(transform.GetChild(0).gameObject);
@@ -191,8 +195,7 @@ namespace CryingSnow.FarmingIsland
             DOTween.Kill(plant);
             Destroy(plant.gameObject);
 
-            // Change the soil color to indicate it's dry, over the specified dry time.
-            soilRenderer.material.DOColor(dryColor, farm.SoilDryTime);
+            AnimateSoilColor(dryColor, farm.SoilDryTime);
 
             // Determine the number of crops to yield randomly between 2 and 4.
             int yield = Random.Range(2, 5);
@@ -261,6 +264,26 @@ namespace CryingSnow.FarmingIsland
             // Return the crop to the object pool and add it to the target's inventory (farmer NPC or player).
             PoolManager.Instance.ReturnObject(crop.gameObject);
             target.GetComponent<Inventory>().AddItem(farm.CropData.ItemId);
+        }
+
+        private Tween AnimateSoilColor(Color targetColor, float duration)
+        {
+            return DOVirtual.Color(currentSoilColor, targetColor, duration, ApplySoilColor);
+        }
+
+        private void ApplySoilColor(Color color)
+        {
+            currentSoilColor = color;
+            soilRenderer.GetPropertyBlock(propertyBlock);
+            propertyBlock.SetColor("_Color", color);
+            propertyBlock.SetColor("_BaseColor", color);
+            soilRenderer.SetPropertyBlock(propertyBlock);
+        }
+
+        private void ReportPlayerQuestProgress(QuestType questType)
+        {
+            if (farmer != null && farmer.CompareTag("Player"))
+                QuestEvents.Report(questType);
         }
     }
 }

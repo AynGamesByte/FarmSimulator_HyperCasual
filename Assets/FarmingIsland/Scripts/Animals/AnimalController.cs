@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using UnityEngine;
-using UnityEngine.AI;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
@@ -14,74 +13,61 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The rotation speed of the animal in degrees per second.")]
         [SerializeField] private float turningSpeed = 360f;
 
-        [Tooltip("The base offset of the animal's NavMeshAgent from the ground.")]
+        [Tooltip("Vertical offset applied while the animal moves.")]
         [SerializeField] private float baseOffset = 0f;
 
         [Tooltip("The radius within which the animal will wander.")]
         [SerializeField] private float wanderRadius = 4f;
+
+        [Tooltip("Local route used by this animal. Keep it near the animal's spawn island.")]
+        [SerializeField] private WaypointPath waypointPath;
 
         [Tooltip("Possible animation triggers that the animal may randomly perform.")]
         [SerializeField] private string[] actionTriggers;
 
         public Location Location => Location.None; // Represents the location type; not used here.
 
-        private NavMeshAgent agent; // The NavMeshAgent that controls the animal's movement.
         private Animator animator; // Animator component controlling the animal's animations.
+        private Vector3 spawnPosition;
+        private int waypointIndex;
+        private int waypointDirection = 1;
 
         void Awake()
         {
             animator = GetComponent<Animator>();
+            spawnPosition = transform.position;
             gameObject.SetActive(false);
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)
         {
             gameObject.SetActive(true);
-            StartCoroutine(Initialize(instant));
+            StartCoroutine(Initialize(instant, onFinished));
         }
 
-        IEnumerator Initialize(bool instant)
+        IEnumerator Initialize(bool instant, System.Action onFinished)
         {
-            if (instant)
-            {
-                // Wait until the NavMesh is ready before creating the agent.
-                yield return new WaitUntil(() => IslandManager.Instance.HasNavMesh);
-                CreateAgent();
-            }
-            else
+            if (!instant)
             {
                 // Scale in the animal smoothly using a bounce effect.
                 transform.localScale = Vector3.zero;
                 yield return transform.DOScale(Vector3.one, 1f)
                     .SetEase(Ease.OutBounce)
                     .WaitForCompletion();
-
-                CreateAgent();
             }
+
+            onFinished?.Invoke();
 
             // Start the wandering behavior after initialization.
             StartCoroutine(Wander());
         }
 
-        private void CreateAgent()
-        {
-            agent = gameObject.AddComponent<NavMeshAgent>();
-            agent.baseOffset = baseOffset;
-            agent.speed = movingSpeed;
-            agent.angularSpeed = turningSpeed;
-            agent.stoppingDistance = 0.1f;
-            agent.autoBraking = false;
-            agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
-        }
-
         IEnumerator Wander()
         {
-            Vector3 destination = Vector3.zero;
-            yield return new WaitUntil(() => GetRandomPoint(out destination)); // Find a random destination within range.
-            agent.SetDestination(destination);
+            Vector3 destination = GetNextDestination();
             animator.SetBool("IsMoving", true);
 
-            yield return new WaitUntil(() => HasArrived());
+            yield return MoveTo(destination);
             animator.SetBool("IsMoving", false);
 
             // Wait for a random amount of time before deciding the next action.
@@ -89,44 +75,43 @@ namespace CryingSnow.FarmingIsland
             DecideNextAction();
         }
 
-        // Attempts to find a valid random point within the wander radius for the animal to move to.
-        private bool GetRandomPoint(out Vector3 result)
+        private Vector3 GetNextDestination()
         {
-            var center = transform.position;
-            // 50% chance to wander between islands.
-            if (Random.value < 0.5f) center = IslandManager.Instance.GetRandomIsland().GetPosition();
-
-            // Try to find a valid point within the NavMesh.
-            for (int i = 0; i < 30; i++)
+            if (waypointPath == null || !waypointPath.IsValid)
             {
-                Vector3 randomPoint = center + Random.insideUnitSphere * wanderRadius;
-
-                NavMeshHit hit;
-                if (NavMesh.SamplePosition(randomPoint, out hit, 1.0f, NavMesh.AllAreas))
-                {
-                    result = hit.position;
-                    return true;
-                }
+                return spawnPosition + Random.insideUnitSphere.Flatten() * wanderRadius;
             }
-            result = Vector3.zero;
-            return false;
+
+            Vector3 destination = waypointPath.GetPoint(waypointIndex);
+
+            if (waypointPath.Count > 1)
+            {
+                if (waypointIndex >= waypointPath.Count - 1) waypointDirection = -1;
+                else if (waypointIndex <= 0) waypointDirection = 1;
+
+                waypointIndex += waypointDirection;
+            }
+
+            return destination;
         }
 
-        // Checks if the NavMeshAgent has arrived at its destination.
-        private bool HasArrived()
+        private IEnumerator MoveTo(Vector3 destination)
         {
-            if (!agent.pathPending)
-            {
-                if (agent.remainingDistance <= agent.stoppingDistance)
-                {
-                    if (!agent.hasPath || agent.velocity.sqrMagnitude == 0f)
-                    {
-                        return true;
-                    }
-                }
-            }
+            destination.y = transform.position.y + baseOffset;
 
-            return false;
+            while ((destination - transform.position).Flatten().sqrMagnitude > 0.01f)
+            {
+                Vector3 direction = (destination - transform.position).Flatten();
+
+                if (direction.sqrMagnitude > 0.001f)
+                {
+                    Quaternion targetRotation = Quaternion.LookRotation(direction);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turningSpeed * Time.deltaTime);
+                    transform.position = Vector3.MoveTowards(transform.position, destination, movingSpeed * Time.deltaTime);
+                }
+
+                yield return null;
+            }
         }
 
         IEnumerator DoRandomAction()
@@ -143,7 +128,7 @@ namespace CryingSnow.FarmingIsland
 
         public void DecideNextAction()
         {
-            int nextAction = Random.Range(0, 2);
+            int nextAction = actionTriggers != null && actionTriggers.Length > 0 ? Random.Range(0, 2) : 0;
 
             if (nextAction == 0) StartCoroutine(Wander()); // 50% chance to wander again.
             else StartCoroutine(DoRandomAction()); // 50% chance to perform a random action.
@@ -153,7 +138,6 @@ namespace CryingSnow.FarmingIsland
         {
             StopAllCoroutines(); // Stop any current wandering or actions.
             animator.SetBool("IsMoving", false);
-            agent.SetDestination(transform.position); // Halt the NavMeshAgent's movement.
         }
 
         public void SetAnimatorBool(string parameter, bool value)

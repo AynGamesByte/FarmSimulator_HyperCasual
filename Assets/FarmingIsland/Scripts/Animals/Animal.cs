@@ -99,6 +99,7 @@ namespace CryingSnow.FarmingIsland
 
             // Play the collection sound (this animal sound).
             audioSource.Play();
+            QuestEvents.Report(QuestType.CollectAnimalProduct);
 
             // Drop the specified amount of product items.
             for (int i = 0; i < amount; i++)

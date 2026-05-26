@@ -24,6 +24,9 @@ namespace CryingSnow.FarmingIsland
         // Levels of animals indexed by animal type
         public int[] AnimalLevels { get; set; }
 
+        // Current tutorial quest progress
+        public QuestProgressData QuestProgress { get; set; }
+
         /// <summary>
         /// Initializes a new instance of the GameData class with specified values.
         /// </summary>
@@ -37,7 +40,15 @@ namespace CryingSnow.FarmingIsland
             InventoryDatabase = new List<InventoryData>();
             SiloDatabase = new List<SiloData>();
             AnimalLevels = new int[System.Enum.GetValues(typeof(AnimalType)).Length];
+            QuestProgress = new QuestProgressData();
         }
+    }
+
+    [System.Serializable]
+    public class QuestProgressData
+    {
+        public int CurrentQuestIndex { get; set; }
+        public int CurrentProgress { get; set; }
     }
 
     [System.Serializable]
