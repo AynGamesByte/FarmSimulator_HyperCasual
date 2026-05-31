@@ -9,6 +9,9 @@ namespace CryingSnow.FarmingIsland
         // The amount of in-game currency (coins)
         public int Coin { get; set; }
 
+        // Rare currency used for meta rewards and future shop systems.
+        public int Diamonds { get; set; }
+
         // List of islands that have been unlocked (true = unlocked, false = locked)
         public List<bool> UnlockedIslands { get; set; }
 
@@ -27,6 +30,12 @@ namespace CryingSnow.FarmingIsland
         // Current tutorial quest progress
         public QuestProgressData QuestProgress { get; set; }
 
+        // Current daily login reward progress
+        public DailyLoginProgressData DailyLoginProgress { get; set; }
+
+        // Current daily playtime reward progress
+        public PlaytimeRewardProgressData PlaytimeRewardProgress { get; set; }
+
         /// <summary>
         /// Initializes a new instance of the GameData class with specified values.
         /// </summary>
@@ -41,6 +50,8 @@ namespace CryingSnow.FarmingIsland
             SiloDatabase = new List<SiloData>();
             AnimalLevels = new int[System.Enum.GetValues(typeof(AnimalType)).Length];
             QuestProgress = new QuestProgressData();
+            DailyLoginProgress = new DailyLoginProgressData();
+            PlaytimeRewardProgress = new PlaytimeRewardProgressData();
         }
     }
 
@@ -58,6 +69,34 @@ namespace CryingSnow.FarmingIsland
         {
             NextUnlockQuestTarget = 1;
             CompletedQuestIds = new List<string>();
+        }
+    }
+
+    [System.Serializable]
+    public class DailyLoginProgressData
+    {
+        public int CurrentDayIndex { get; set; }
+        public string LastClaimDate { get; set; }
+
+        public DailyLoginProgressData()
+        {
+            CurrentDayIndex = 0;
+            LastClaimDate = string.Empty;
+        }
+    }
+
+    [System.Serializable]
+    public class PlaytimeRewardProgressData
+    {
+        public string CurrentDate { get; set; }
+        public float ActiveSeconds { get; set; }
+        public List<int> ClaimedMilestoneIndexes { get; set; }
+
+        public PlaytimeRewardProgressData()
+        {
+            CurrentDate = string.Empty;
+            ActiveSeconds = 0f;
+            ClaimedMilestoneIndexes = new List<int>();
         }
     }
 

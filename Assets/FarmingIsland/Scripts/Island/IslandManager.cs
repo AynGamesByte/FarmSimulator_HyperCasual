@@ -12,6 +12,7 @@ namespace CryingSnow.FarmingIsland
         public static IslandManager Instance { get; private set; }
 
         public event System.Action<int> OnCoinChanged;
+        public event System.Action<int> OnDiamondsChanged;
         public event System.Action<GameData> OnSaveGame;
 
         #region Serialized Fields
@@ -88,6 +89,16 @@ namespace CryingSnow.FarmingIsland
             {
                 data.Coin = value;
                 OnCoinChanged?.Invoke(value);
+            }
+        }
+
+        public int Diamonds
+        {
+            get => data.Diamonds;
+            set
+            {
+                data.Diamonds = Mathf.Max(0, value);
+                OnDiamondsChanged?.Invoke(data.Diamonds);
             }
         }
         #endregion
@@ -346,12 +357,48 @@ namespace CryingSnow.FarmingIsland
         #region Data Handling
         public InventoryData LoadInventoryData(string inventoryId) => data.InventoryDatabase.FirstOrDefault(data => data.InventoryId == inventoryId);
         public SiloData LoadSiloData(string siloId) => data.SiloDatabase.FirstOrDefault(data => data.SiloId == siloId);
+
         public QuestProgressData LoadQuestProgressData()
         {
             if (data.QuestProgress == null)
                 data.QuestProgress = new QuestProgressData();
 
             return data.QuestProgress;
+        }
+
+        public DailyLoginProgressData LoadDailyLoginProgressData()
+        {
+            if (data.DailyLoginProgress == null)
+                data.DailyLoginProgress = new DailyLoginProgressData();
+
+            return data.DailyLoginProgress;
+        }
+
+        public PlaytimeRewardProgressData LoadPlaytimeRewardProgressData()
+        {
+            if (data.PlaytimeRewardProgress == null)
+                data.PlaytimeRewardProgress = new PlaytimeRewardProgressData();
+
+            return data.PlaytimeRewardProgress;
+        }
+
+        public void AddDiamonds(int amount)
+        {
+            if (amount <= 0) return;
+            Diamonds += amount;
+        }
+
+        public bool CanSpendDiamonds(int amount)
+        {
+            return amount > 0 && Diamonds >= amount;
+        }
+
+        public bool SpendDiamonds(int amount)
+        {
+            if (!CanSpendDiamonds(amount)) return false;
+
+            Diamonds -= amount;
+            return true;
         }
 
         private void LoadGameData()
@@ -368,6 +415,12 @@ namespace CryingSnow.FarmingIsland
                 // Apply unlocked states
                 if (data.QuestProgress == null)
                     data.QuestProgress = new QuestProgressData();
+
+                if (data.DailyLoginProgress == null)
+                    data.DailyLoginProgress = new DailyLoginProgressData();
+
+                if (data.PlaytimeRewardProgress == null)
+                    data.PlaytimeRewardProgress = new PlaytimeRewardProgressData();
 
                 if (data.UnlockedIslands.Count == islands.Count)
                 {
