@@ -9,7 +9,7 @@ namespace CryingSnow.FarmingIsland
     /// <summary>
     /// Manages a farm, including soil tiles, planting, watering, and harvesting.
     /// </summary>
-    public class Farm : MonoBehaviour, IProp
+    public class Farm : MonoBehaviour, IProp, IQuestContentSource
     {
         [SerializeField, Range(2, 6)]
         [Tooltip("Length of the farm grid (number of tiles in the X direction)")]
@@ -384,6 +384,12 @@ namespace CryingSnow.FarmingIsland
         {
             // Unsubscribe from soil state change events
             soils.ForEach(soil => soil.OnStateChanged -= UpdateFarmState);
+        }
+
+        public bool TryCreateQuestStep(out QuestStep questStep)
+        {
+            questStep = QuestStep.CreateCollectItem(cropData, Mathf.Max(5, length), 150);
+            return questStep != null;
         }
 
 #if UNITY_EDITOR

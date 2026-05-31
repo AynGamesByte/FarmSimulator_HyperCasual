@@ -7,7 +7,7 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(SphereCollider))]
     [RequireComponent(typeof(AudioSource))]
     [RequireComponent(typeof(AnimalController))]
-    public class Animal : MonoBehaviour
+    public class Animal : MonoBehaviour, IQuestContentSource
     {
         [Tooltip("The product that this animal produces (e.g., egg, milk, wool).")]
         [SerializeField] private ItemData product;
@@ -145,6 +145,12 @@ namespace CryingSnow.FarmingIsland
         protected virtual IEnumerator MiniGame()
         {
             yield return null;
+        }
+
+        public bool TryCreateQuestStep(out QuestStep questStep)
+        {
+            questStep = QuestStep.CreateCollectItem(product, Mathf.Max(1, amount), 175);
+            return questStep != null;
         }
     }
 }

@@ -7,7 +7,7 @@ using DG.Tweening;
 namespace CryingSnow.FarmingIsland
 {
     [RequireComponent(typeof(SphereCollider), typeof(CapsuleCollider))]
-    public class FruitTree : MonoBehaviour, IProp
+    public class FruitTree : MonoBehaviour, IProp, IQuestContentSource
     {
         [Tooltip("The type of fruit item this tree produces.")]
         [SerializeField] private ItemData fruitItem;
@@ -300,6 +300,13 @@ namespace CryingSnow.FarmingIsland
                 var fruitMeshFilter = fruit.GetComponent<MeshFilter>();
                 fruitMeshFilter.mesh = fruitItem.Drop.GetComponent<MeshFilter>().sharedMesh;
             }
+        }
+
+        public bool TryCreateQuestStep(out QuestStep questStep)
+        {
+            int targetAmount = fruits != null && fruits.Length > 0 ? fruits.Length : 3;
+            questStep = QuestStep.CreateCollectItem(fruitItem, targetAmount, 150);
+            return questStep != null;
         }
     }
 }

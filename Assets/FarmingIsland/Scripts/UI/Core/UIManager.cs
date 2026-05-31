@@ -67,6 +67,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Prefab for displaying merchant information.")]
         private MerchantInfo merchantInfoPrefab;
 
+        [SerializeField, Tooltip("Existing order board window in the UI hierarchy.")]
+        private OrderBoardWindow orderBoardWindow;
+
         // Public Getters
         public SiloInfo SiloInfo => siloInfo;
         public SiloUpgrade SiloUpgrade => siloUpgrade;
@@ -350,6 +353,25 @@ namespace CryingSnow.FarmingIsland
             merchantInfo.Initialize(merchant);
 
             return merchantInfo;
+        }
+
+        public OrderBoardWindow DisplayOrderBoard(OrderBoard orderBoard, List<OrderBoardOrder> orders)
+        {
+            if (orderBoardWindow == null)
+            {
+                orderBoardWindow = GetComponentInChildren<OrderBoardWindow>(true);
+            }
+
+            if (orderBoardWindow == null)
+            {
+                Debug.LogWarning("Order board window is not assigned in UIManager and was not found in children.");
+                return null;
+            }
+
+            orderBoardWindow.transform.SetAsLastSibling();
+            orderBoardWindow.Show(orderBoard, orders);
+
+            return orderBoardWindow;
         }
     }
 }

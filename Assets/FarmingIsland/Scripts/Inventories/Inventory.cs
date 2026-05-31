@@ -69,7 +69,10 @@ namespace CryingSnow.FarmingIsland
 
             // Update UI if this inventory belongs to a player
             if (gameObject.CompareTag("Player"))
+            {
                 UIManager.Instance.UpdateItemInfos(Items);
+                QuestEvents.ReportItemCollected(itemId, amount);
+            }
         }
 
         /// <summary>
@@ -90,7 +93,8 @@ namespace CryingSnow.FarmingIsland
                     targetItem.Amount -= amount;
                     targetItem.Amount = Mathf.Clamp(targetItem.Amount, 0, int.MaxValue);
                 }
-                else if (removeEmpty)
+
+                if (removeEmpty && targetItem.Amount <= 0)
                 {
                     Items.Remove(targetItem);
                 }

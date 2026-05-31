@@ -51,7 +51,10 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
-            if (IsUnlocked) StartCoroutine(InitializeProps(true));
+            if (!IsUnlocked) return;
+
+            ReportQuestContent();
+            StartCoroutine(InitializeProps(true));
         }
 
         private IEnumerator InitializeProps(bool instant)
@@ -143,9 +146,21 @@ namespace CryingSnow.FarmingIsland
                 {
                     IsUnlocked = true;
                     QuestEvents.Report(QuestType.UnlockIsland);
+                    ReportQuestContent();
                     OnActivated?.Invoke();
                     StartCoroutine(InitializeProps(false));
                 });
+        }
+
+        private void ReportQuestContent()
+        {
+            var questSources = GetComponentsInChildren<IQuestContentSource>(true);
+
+            foreach (var questSource in questSources)
+            {
+                if (questSource.TryCreateQuestStep(out QuestStep questStep))
+                    QuestEvents.ReportContentUnlocked(questStep);
+            }
         }
     }
 }

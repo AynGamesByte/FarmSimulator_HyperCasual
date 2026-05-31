@@ -49,6 +49,16 @@ namespace CryingSnow.FarmingIsland
     {
         public int CurrentQuestIndex { get; set; }
         public int CurrentProgress { get; set; }
+        public int NextUnlockQuestTarget { get; set; }
+        public int CompletedQuestCount { get; set; }
+        public QuestStep ActiveQuest { get; set; }
+        public List<string> CompletedQuestIds { get; set; }
+
+        public QuestProgressData()
+        {
+            NextUnlockQuestTarget = 1;
+            CompletedQuestIds = new List<string>();
+        }
     }
 
     [System.Serializable]

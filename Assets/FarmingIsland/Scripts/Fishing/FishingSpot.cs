@@ -7,7 +7,7 @@ using DG.Tweening;
 namespace CryingSnow.FarmingIsland
 {
     [RequireComponent(typeof(AudioSource))]
-    public class FishingSpot : MonoBehaviour, IProp
+    public class FishingSpot : MonoBehaviour, IProp, IQuestContentSource
     {
         [Tooltip("Icon representing the fishing rod in the user interface.")]
         [SerializeField] private Sprite fishingRodIcon;
@@ -324,5 +324,16 @@ namespace CryingSnow.FarmingIsland
             Gizmos.DrawWireSphere(transform.position, swimRadius);
         }
 #endif
+
+        public bool TryCreateQuestStep(out QuestStep questStep)
+        {
+            questStep = null;
+
+            if (fishPrefabs == null || fishPrefabs.Length == 0 || fishPrefabs[0] == null)
+                return false;
+
+            questStep = QuestStep.CreateCollectItem(fishPrefabs[0].FishItem, 1, 175);
+            return questStep != null;
+        }
     }
 }

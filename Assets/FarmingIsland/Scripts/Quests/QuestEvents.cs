@@ -3,11 +3,30 @@ namespace CryingSnow.FarmingIsland
     public static class QuestEvents
     {
         public static event System.Action<QuestType, int> OnProgress;
+        public static event System.Action<string, int> OnItemCollected;
+        public static event System.Action<QuestStep> OnContentUnlocked;
 
         public static void Report(QuestType type, int amount = 1)
         {
             if (amount <= 0) return;
             OnProgress?.Invoke(type, amount);
         }
+
+        public static void ReportItemCollected(string itemId, int amount = 1)
+        {
+            if (string.IsNullOrEmpty(itemId) || amount <= 0) return;
+            OnItemCollected?.Invoke(itemId, amount);
+        }
+
+        public static void ReportContentUnlocked(QuestStep questStep)
+        {
+            if (questStep == null) return;
+            OnContentUnlocked?.Invoke(questStep);
+        }
+    }
+
+    public interface IQuestContentSource
+    {
+        bool TryCreateQuestStep(out QuestStep questStep);
     }
 }

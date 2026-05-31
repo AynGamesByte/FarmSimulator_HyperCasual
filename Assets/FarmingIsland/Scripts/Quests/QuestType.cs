@@ -10,6 +10,7 @@ namespace CryingSnow.FarmingIsland
         UpgradeSilo,
         HireFarmer,
         CollectAnimalProduct,
-        CatchFish
+        CatchFish,
+        CollectItem
     }
 }
