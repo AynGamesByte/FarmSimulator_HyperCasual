@@ -36,6 +36,15 @@ namespace CryingSnow.FarmingIsland
         // Current daily playtime reward progress
         public PlaytimeRewardProgressData PlaytimeRewardProgress { get; set; }
 
+        // Current daily quest progress
+        public DailyQuestProgressData DailyQuestProgress { get; set; }
+
+        // Active timed boosters
+        public List<ActiveBoosterData> ActiveBoosters { get; set; }
+
+        // Player customization ownership and equipped item ids
+        public CustomizationProgressData CustomizationProgress { get; set; }
+
         /// <summary>
         /// Initializes a new instance of the GameData class with specified values.
         /// </summary>
@@ -52,6 +61,9 @@ namespace CryingSnow.FarmingIsland
             QuestProgress = new QuestProgressData();
             DailyLoginProgress = new DailyLoginProgressData();
             PlaytimeRewardProgress = new PlaytimeRewardProgressData();
+            DailyQuestProgress = new DailyQuestProgressData();
+            ActiveBoosters = new List<ActiveBoosterData>();
+            CustomizationProgress = new CustomizationProgressData();
         }
     }
 
@@ -97,6 +109,96 @@ namespace CryingSnow.FarmingIsland
             CurrentDate = string.Empty;
             ActiveSeconds = 0f;
             ClaimedMilestoneIndexes = new List<int>();
+        }
+    }
+
+    [System.Serializable]
+    public class DailyQuestProgressData
+    {
+        public string CurrentDate { get; set; }
+        public bool CompletionRewardClaimed { get; set; }
+        public List<DailyQuestSaveData> ActiveQuests { get; set; }
+
+        public DailyQuestProgressData()
+        {
+            CurrentDate = string.Empty;
+            CompletionRewardClaimed = false;
+            ActiveQuests = new List<DailyQuestSaveData>();
+        }
+    }
+
+    [System.Serializable]
+    public class DailyQuestSaveData
+    {
+        public string DefinitionId { get; set; }
+        public int CurrentProgress { get; set; }
+        public bool RewardClaimed { get; set; }
+
+        public DailyQuestSaveData()
+        {
+            DefinitionId = string.Empty;
+            CurrentProgress = 0;
+            RewardClaimed = false;
+        }
+
+        public DailyQuestSaveData(string definitionId)
+        {
+            DefinitionId = definitionId;
+            CurrentProgress = 0;
+            RewardClaimed = false;
+        }
+    }
+
+    [System.Serializable]
+    public class ActiveBoosterData
+    {
+        public BoosterType Type { get; set; }
+        public float RemainingSeconds { get; set; }
+        public float Multiplier { get; set; }
+
+        public ActiveBoosterData()
+        {
+            RemainingSeconds = 0f;
+            Multiplier = 1f;
+        }
+
+        public ActiveBoosterData(BoosterType type, float remainingSeconds, float multiplier)
+        {
+            Type = type;
+            RemainingSeconds = remainingSeconds;
+            Multiplier = multiplier;
+        }
+    }
+
+    [System.Serializable]
+    public class CustomizationProgressData
+    {
+        public List<string> OwnedItemIds { get; set; }
+        public List<CustomizationEquippedItemData> EquippedItems { get; set; }
+
+        public CustomizationProgressData()
+        {
+            OwnedItemIds = new List<string>();
+            EquippedItems = new List<CustomizationEquippedItemData>();
+        }
+    }
+
+    [System.Serializable]
+    public class CustomizationEquippedItemData
+    {
+        public string GroupId { get; set; }
+        public string ItemId { get; set; }
+
+        public CustomizationEquippedItemData()
+        {
+            GroupId = string.Empty;
+            ItemId = string.Empty;
+        }
+
+        public CustomizationEquippedItemData(string groupId, string itemId)
+        {
+            GroupId = groupId;
+            ItemId = itemId;
         }
     }
 

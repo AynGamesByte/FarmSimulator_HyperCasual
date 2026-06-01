@@ -100,7 +100,7 @@ namespace CryingSnow.FarmingIsland
             if (iconImage != null) iconImage.sprite = order.Item.Icon;
             if (nameText != null) nameText.text = order.DisplayName;
             if (amountText != null) amountText.text = order.Amount.ToAbbreviatedString();
-            if (rewardText != null) rewardText.text = order.Reward.ToAbbreviatedString();
+            RefreshReward();
 
             RefreshState();
         }
@@ -123,8 +123,21 @@ namespace CryingSnow.FarmingIsland
             if (deleteButton != null)
                 deleteButton.interactable = true;
 
+            RefreshReward();
+
             if (statusText != null)
                 statusText.text = $"{currentAmount.ToAbbreviatedString()}/{order.Amount.ToAbbreviatedString()}";
+        }
+
+        private void RefreshReward()
+        {
+            if (rewardText == null || order == null) return;
+
+            int reward = BoosterManager.Instance != null
+                ? BoosterManager.Instance.ApplyOrderRewardMultiplier(order.Reward)
+                : order.Reward;
+
+            rewardText.text = reward.ToAbbreviatedString();
         }
     }
 }

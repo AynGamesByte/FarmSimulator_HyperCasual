@@ -17,22 +17,46 @@ namespace CryingSnow.FarmingIsland
 
         private CustomizationManager manager;
         private string currentCategory;
+        private bool initialized;
 
         public void Initialize(CustomizationManager manager)
         {
+            if (initialized && this.manager == manager) return;
+
             this.manager = manager;
-            closeButton.onClick.AddListener(manager.CloseWindow);
-            
+
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveListener(manager.CloseWindow);
+                closeButton.onClick.AddListener(manager.CloseWindow);
+            }
+
             PopulateCategories();
             UpdateCoinText(IslandManager.Instance.Coin);
-            
+
             IslandManager.Instance.OnCoinChanged += UpdateCoinText;
+            manager.OnChanged += RefreshItems;
+            initialized = true;
+        }
+
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            RefreshItems();
+        }
+
+        public void Hide()
+        {
+            gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnCoinChanged -= UpdateCoinText;
+
+            if (manager != null)
+                manager.OnChanged -= RefreshItems;
         }
 
         private void UpdateCoinText(int amount)
@@ -68,8 +92,16 @@ namespace CryingSnow.FarmingIsland
             foreach (var item in items)
             {
                 var slot = Instantiate(itemSlotPrefab, itemContainer);
-                slot.Setup(item, manager);
+                slot.Setup(item, manager, this);
             }
+        }
+
+        public void RefreshItems()
+        {
+            if (manager == null || string.IsNullOrEmpty(currentCategory)) return;
+
+            UpdateCoinText(IslandManager.Instance.Coin);
+            PopulateItems();
         }
     }
 }

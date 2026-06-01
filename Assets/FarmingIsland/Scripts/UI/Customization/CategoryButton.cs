@@ -14,6 +14,9 @@ namespace CryingSnow.FarmingIsland
         public void Setup(string name, Action onClick)
         {
             if (categoryNameText != null) categoryNameText.text = name;
+            if (button == null) return;
+
+            button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() => onClick?.Invoke());
         }
     }

@@ -123,31 +123,16 @@ namespace CryingSnow.FarmingIsland
                 RewardData reward = rewardDay.Rewards[i];
                 if (reward == null || !reward.IsValid) continue;
 
+                string rewardText = RewardText.Format(reward);
+                if (string.IsNullOrEmpty(rewardText)) continue;
+
                 if (rewardsBuilder.Length > 0)
                     rewardsBuilder.AppendLine();
 
-                rewardsBuilder.Append("+");
-                rewardsBuilder.Append(reward.Amount.ToAbbreviatedString());
-                rewardsBuilder.Append(" ");
-                rewardsBuilder.Append(GetRewardName(reward.Type));
+                rewardsBuilder.Append(rewardText);
             }
 
             return rewardsBuilder.Length > 0 ? rewardsBuilder.ToString() : "Нет награды";
-        }
-
-        private string GetRewardName(RewardType rewardType)
-        {
-            switch (rewardType)
-            {
-                case RewardType.Coins:
-                    return "монет";
-
-                case RewardType.Diamonds:
-                    return "алмазов";
-
-                default:
-                    return "";
-            }
         }
 
         private void SetClaimButton(bool interactable)

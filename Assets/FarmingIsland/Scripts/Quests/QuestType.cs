@@ -11,6 +11,8 @@ namespace CryingSnow.FarmingIsland
         HireFarmer,
         CollectAnimalProduct,
         CatchFish,
-        CollectItem
+        CollectItem,
+        CompleteOrder,
+        EarnCoins
     }
 }

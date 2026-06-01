@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d5ce0f9f8fc67c4dbc59a184ee17b41, type: 3}
+  m_Name: DailyQuestConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.DailyQuestConfig
+  activeQuestCount: 4
+  definitions:
+  - id: harvest_tomato_10
+    title: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C 10 \u043F\u043E\u043C\u0438\u0434\u043E\u0440\u043E\u0432"
+    progressType: 2
+    itemId: Tomato
+    targetAmount: 10
+    rewards:
+    - type: 0
+      amount: 500
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  - id: sell_items_20
+    title: "\u041F\u0440\u043E\u0434\u0430\u0442\u044C 20 \u043B\u044E\u0431\u044B\u0445
+      \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u043E\u0432"
+    progressType: 3
+    itemId: 
+    targetAmount: 20
+    rewards:
+    - type: 0
+      amount: 800
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  - id: complete_orders_3
+    title: "\u0412\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u044C 3 \u0437\u0430\u043A\u0430\u0437\u0430"
+    progressType: 10
+    itemId: 
+    targetAmount: 3
+    rewards:
+    - type: 1
+      amount: 5
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  - id: catch_fish_5
+    title: "\u041F\u043E\u0439\u043C\u0430\u0442\u044C 5 \u0440\u044B\u0431"
+    progressType: 8
+    itemId: 
+    targetAmount: 5
+    rewards:
+    - type: 0
+      amount: 400
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  - id: collect_milk_5
+    title: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C 5 \u0432\u0435\u0434\u0435\u0440
+      \u043C\u043E\u043B\u043E\u043A\u0430"
+    progressType: 7
+    itemId: Milk_Cow
+    targetAmount: 5
+    rewards:
+    - type: 0
+      amount: 600
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  - id: earn_coins_2000
+    title: "\u0417\u0430\u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C 2000 \u043C\u043E\u043D\u0435\u0442"
+    progressType: 11
+    itemId: 
+    targetAmount: 2000
+    rewards:
+    - type: 1
+      amount: 3
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+  completionRewards:
+  - type: 3
+    amount: 0
+    boosterType: 0
+    boosterDurationSeconds: 0
+    boosterMultiplier: 0
+    chest: {fileID: 11400000, guid: c140bae3bd0fd6a4eac6b1bc4903c0da, type: 2}

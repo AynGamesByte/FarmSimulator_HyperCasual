@@ -1,5 +1,5 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -7,11 +7,21 @@ namespace CryingSnow.FarmingIsland
     {
         public static CustomizationManager Instance { get; private set; }
 
+        public event System.Action OnChanged;
+
         [SerializeField] private CustomizationDatabase database;
         [SerializeField] private CustomizationWindow windowPrefab;
+        [SerializeField] private CustomizationWindow existingWindow;
+        [SerializeField] private PlayerCustomizationView playerView;
+
+        private readonly HashSet<string> ownedItems = new HashSet<string>();
+        private readonly Dictionary<string, string> equippedItemsByGroup = new Dictionary<string, string>();
+        private readonly List<CustomizationItem> equippedItemsBuffer = new List<CustomizationItem>();
 
         private CustomizationWindow activeWindow;
-        private List<string> ownedItems = new List<string>();
+        private CustomizationProgressData progressData;
+        private PlayerController currentPlayer;
+        private bool progressLoaded;
 
         public CustomizationDatabase Database => database;
 
@@ -28,50 +38,278 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void Start()
+        {
+            LoadProgress();
+            ApplyEquippedItems();
+        }
+
         public void OpenWindow()
         {
-            if (activeWindow == null)
+            OpenWindow(null);
+        }
+
+        public void OpenWindow(PlayerController player)
+        {
+            currentPlayer = player;
+            if (currentPlayer != null)
+                currentPlayer.IsControllable = false;
+
+            if (UIManager.Instance != null)
             {
-                activeWindow = Instantiate(windowPrefab, UIManager.Instance.transform);
-                activeWindow.Initialize(this);
+                UIManager.Instance.ReleaseJoystick();
+                UIManager.Instance.ToggleHUD(false);
+                UIManager.Instance.SetActiveJoystick(false);
             }
-            activeWindow.gameObject.SetActive(true);
-            UIManager.Instance.ToggleHUD(false);
+
+            LoadProgress();
+            ApplyEquippedItems();
+
+            activeWindow = GetWindow();
+            if (activeWindow == null) return;
+
+            activeWindow.Initialize(this);
+            activeWindow.Show();
         }
 
         public void CloseWindow()
         {
+            ApplyEquippedItems();
+
             if (activeWindow != null)
+                activeWindow.Hide();
+
+            if (currentPlayer != null)
             {
-                activeWindow.gameObject.SetActive(false);
+                currentPlayer.IsControllable = true;
+                currentPlayer = null;
+            }
+
+            if (UIManager.Instance != null)
+            {
                 UIManager.Instance.ToggleHUD(true);
+                UIManager.Instance.SetActiveJoystick(true);
             }
         }
 
         public bool IsOwned(string id)
         {
-            return ownedItems.Contains(id);
+            LoadProgress();
+            return !string.IsNullOrEmpty(id) && ownedItems.Contains(id);
         }
 
-        public bool TryPurchase(CustomizationItem item)
+        public bool IsOwned(CustomizationItem item)
         {
-            if (IsOwned(item.id)) return true;
+            return item != null && (item.unlockedByDefault || IsOwned(item.id));
+        }
 
-            if (IslandManager.Instance.Coin >= item.price)
+        public bool IsEquipped(CustomizationItem item)
+        {
+            if (item == null) return false;
+
+            string groupId = CustomizationDatabase.GetEquipGroup(item);
+            return equippedItemsByGroup.TryGetValue(groupId, out string equippedItemId)
+                && equippedItemId == item.id;
+        }
+
+        public bool CanAfford(CustomizationItem item)
+        {
+            if (item == null) return false;
+            return IslandManager.Instance != null && IslandManager.Instance.Coin >= item.price;
+        }
+
+        public CustomizationItem GetItem(string itemId)
+        {
+            return database != null ? database.GetItemById(itemId) : null;
+        }
+
+        public bool GrantItem(string itemId)
+        {
+            LoadProgress();
+
+            CustomizationItem item = GetItem(itemId);
+            if (item == null || IsOwned(item))
+                return false;
+
+            ownedItems.Add(item.id);
+            SyncOwnedItemsToProgress();
+
+            OnChanged?.Invoke();
+            return true;
+        }
+
+        public void Preview(CustomizationItem item)
+        {
+            FindPlayerView();
+
+            if (playerView == null)
             {
-                IslandManager.Instance.Coin -= item.price;
-                ownedItems.Add(item.id);
-                // In a real game, we would save this to GameData
-                return true;
+                Debug.LogWarning("PlayerCustomizationView is not assigned. Preview is skipped.");
+                return;
             }
 
-            return false;
+            playerView.PreviewItem(item);
         }
 
-        public void Equip(CustomizationItem item)
+        public bool TryPurchaseAndEquip(CustomizationItem item)
         {
-            Debug.Log($"Equipping {item.name} from category {item.category}");
-            // Here you would find the character and swap the prefab part
+            if (item == null) return false;
+
+            if (!TryPurchase(item))
+                return false;
+
+            return Equip(item);
+        }
+
+        public bool Equip(CustomizationItem item)
+        {
+            if (item == null || !IsOwned(item)) return false;
+
+            string groupId = CustomizationDatabase.GetEquipGroup(item);
+            equippedItemsByGroup[groupId] = item.id;
+            SyncEquippedItemsToProgress();
+            ApplyEquippedItems();
+
+            AudioManager.Instance.PlaySFX(AudioID.UI_Accept);
+            OnChanged?.Invoke();
+            return true;
+        }
+
+        private bool TryPurchase(CustomizationItem item)
+        {
+            if (item == null) return false;
+            LoadProgress();
+
+            if (IsOwned(item))
+                return true;
+
+            if (!CanAfford(item))
+            {
+                AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
+                return false;
+            }
+
+            IslandManager.Instance.Coin -= item.price;
+            ownedItems.Add(item.id);
+            SyncOwnedItemsToProgress();
+
+            AudioManager.Instance.PlaySFX(AudioID.Cash);
+            OnChanged?.Invoke();
+            return true;
+        }
+
+        private CustomizationWindow GetWindow()
+        {
+            if (existingWindow != null)
+                return existingWindow;
+
+            if (activeWindow != null)
+                return activeWindow;
+
+            if (UIManager.Instance != null)
+            {
+                existingWindow = UIManager.Instance.GetComponentInChildren<CustomizationWindow>(true);
+                if (existingWindow != null)
+                    return existingWindow;
+            }
+
+            existingWindow = FindObjectOfType<CustomizationWindow>(true);
+            if (existingWindow != null)
+                return existingWindow;
+
+            if (windowPrefab == null)
+            {
+                Debug.LogWarning("Customization window is not assigned.");
+                return null;
+            }
+
+            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
+            activeWindow = Instantiate(windowPrefab, parent);
+            return activeWindow;
+        }
+
+        private void LoadProgress()
+        {
+            if (progressLoaded) return;
+            if (IslandManager.Instance == null || database == null) return;
+
+            progressData = IslandManager.Instance.LoadCustomizationProgressData();
+            ownedItems.Clear();
+            equippedItemsByGroup.Clear();
+
+            for (int i = 0; i < progressData.OwnedItemIds.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(progressData.OwnedItemIds[i]))
+                    ownedItems.Add(progressData.OwnedItemIds[i]);
+            }
+
+            for (int i = 0; i < database.items.Count; i++)
+            {
+                CustomizationItem item = database.items[i];
+                if (item != null && item.unlockedByDefault)
+                    ownedItems.Add(item.id);
+            }
+
+            for (int i = 0; i < progressData.EquippedItems.Count; i++)
+            {
+                CustomizationEquippedItemData equippedItem = progressData.EquippedItems[i];
+                if (equippedItem == null || string.IsNullOrEmpty(equippedItem.ItemId))
+                    continue;
+
+                CustomizationItem item = database.GetItemById(equippedItem.ItemId);
+                string groupId = item != null
+                    ? CustomizationDatabase.GetEquipGroup(item)
+                    : equippedItem.GroupId;
+
+                if (!string.IsNullOrEmpty(groupId))
+                    equippedItemsByGroup[groupId] = equippedItem.ItemId;
+            }
+
+            SyncOwnedItemsToProgress();
+            SyncEquippedItemsToProgress();
+            progressLoaded = true;
+        }
+
+        private void ApplyEquippedItems()
+        {
+            FindPlayerView();
+            if (playerView == null) return;
+
+            equippedItemsBuffer.Clear();
+
+            foreach (var pair in equippedItemsByGroup)
+            {
+                CustomizationItem item = database != null ? database.GetItemById(pair.Value) : null;
+                if (item != null)
+                    equippedItemsBuffer.Add(item);
+            }
+
+            playerView.ApplyItems(equippedItemsBuffer);
+        }
+
+        private void FindPlayerView()
+        {
+            if (playerView != null) return;
+
+            playerView = FindObjectOfType<PlayerCustomizationView>(true);
+        }
+
+        private void SyncOwnedItemsToProgress()
+        {
+            if (progressData == null) return;
+
+            progressData.OwnedItemIds.Clear();
+            foreach (string itemId in ownedItems)
+                progressData.OwnedItemIds.Add(itemId);
+        }
+
+        private void SyncEquippedItemsToProgress()
+        {
+            if (progressData == null) return;
+
+            progressData.EquippedItems.Clear();
+            foreach (var pair in equippedItemsByGroup)
+                progressData.EquippedItems.Add(new CustomizationEquippedItemData(pair.Key, pair.Value));
         }
     }
 }

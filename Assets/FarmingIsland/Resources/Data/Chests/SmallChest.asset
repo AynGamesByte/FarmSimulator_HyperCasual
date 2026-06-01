@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bc9f50fe3aaf14438a52bf8101f5167, type: 3}
+  m_Name: SmallChest
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ChestData
+  displayName: "\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439 \u0441\u0443\u043D\u0434\u0443\u043A"
+  rollCount: 1
+  rewardOptions:
+  - weight: 60
+    reward:
+      type: 0
+      amount: 500
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 0}
+  - weight: 25
+    reward:
+      type: 1
+      amount: 3
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 0}
+  - weight: 15
+    reward:
+      type: 2
+      amount: 3
+      boosterType: 0
+      boosterDurationSeconds: 300
+      boosterMultiplier: 2
+      chest: {fileID: 0}

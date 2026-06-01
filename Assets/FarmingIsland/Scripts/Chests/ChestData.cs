@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CryingSnow.FarmingIsland
+{
+    [CreateAssetMenu(menuName = "Farming Island/Chest Data")]
+    public class ChestData : ScriptableObject
+    {
+        private const string PlayerDisplayName = "\u0421\u0443\u043D\u0434\u0443\u043A";
+
+        [SerializeField] private string displayName = PlayerDisplayName;
+        [SerializeField, Min(1)] private int rollCount = 1;
+        [SerializeField] private List<ChestRewardOption> rewardOptions = new List<ChestRewardOption>();
+
+        public string DisplayName => PlayerDisplayName;
+        public string InternalDisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+        public int RollCount => rollCount;
+        public bool HasRewards => rewardOptions != null && rewardOptions.Count > 0;
+
+        public void RollRewards(List<RewardData> results)
+        {
+            if (results == null) return;
+
+            results.Clear();
+
+            for (int i = 0; i < rollCount; i++)
+            {
+                if (TryRollReward(out RewardData reward))
+                    results.Add(reward);
+            }
+        }
+
+        private bool TryRollReward(out RewardData reward)
+        {
+            reward = null;
+
+            int totalWeight = GetTotalWeight();
+            if (totalWeight <= 0) return false;
+
+            int roll = Random.Range(0, totalWeight);
+            int currentWeight = 0;
+
+            for (int i = 0; i < rewardOptions.Count; i++)
+            {
+                ChestRewardOption option = rewardOptions[i];
+                if (option == null || !option.IsValid) continue;
+
+                currentWeight += option.Weight;
+                if (roll < currentWeight)
+                {
+                    reward = option.Reward;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int GetTotalWeight()
+        {
+            if (rewardOptions == null) return 0;
+
+            int totalWeight = 0;
+            for (int i = 0; i < rewardOptions.Count; i++)
+            {
+                ChestRewardOption option = rewardOptions[i];
+                if (option != null && option.IsValid)
+                    totalWeight += option.Weight;
+            }
+
+            return totalWeight;
+        }
+    }
+}

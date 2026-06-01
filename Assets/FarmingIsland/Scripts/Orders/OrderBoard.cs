@@ -37,9 +37,15 @@ namespace CryingSnow.FarmingIsland
             if (inventory.CountItem(itemId) < order.Amount)
                 return false;
 
+            int reward = BoosterManager.Instance != null
+                ? BoosterManager.Instance.ApplyOrderRewardMultiplier(order.Reward)
+                : order.Reward;
+
             inventory.SubtractItem(itemId, order.Amount);
-            IslandManager.Instance.Coin += order.Reward;
+            IslandManager.Instance.Coin += reward;
             QuestEvents.Report(QuestType.SellItem, order.Amount);
+            QuestEvents.Report(QuestType.CompleteOrder);
+            QuestEvents.Report(QuestType.EarnCoins, reward);
 
             replacementOrder = GetNextValidOrder();
             activeOrders[orderIndex] = replacementOrder;

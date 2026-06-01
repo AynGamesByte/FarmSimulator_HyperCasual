@@ -17,27 +17,55 @@ MonoBehaviour:
     rewards:
     - type: 1
       amount: 5
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
   - title: "\u0414\u0435\u043D\u044C 2"
     rewards:
     - type: 0
       amount: 500
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
   - title: "\u0414\u0435\u043D\u044C 3"
     rewards:
     - type: 1
       amount: 10
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
   - title: "\u0414\u0435\u043D\u044C 4"
     rewards:
-    - type: 0
-      amount: 1000
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: 9dc907bb44e6ccf4e9bf1d5ca58a00af, type: 2}
   - title: "\u0414\u0435\u043D\u044C 5"
     rewards:
-    - type: 1
-      amount: 15
+    - type: 2
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
   - title: "\u0414\u0435\u043D\u044C 6"
     rewards:
     - type: 0
       amount: 2000
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
   - title: "\u0414\u0435\u043D\u044C 7"
     rewards:
-    - type: 1
-      amount: 25
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: c140bae3bd0fd6a4eac6b1bc4903c0da, type: 2}

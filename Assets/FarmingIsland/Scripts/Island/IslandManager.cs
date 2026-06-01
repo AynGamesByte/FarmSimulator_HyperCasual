@@ -382,6 +382,36 @@ namespace CryingSnow.FarmingIsland
             return data.PlaytimeRewardProgress;
         }
 
+        public DailyQuestProgressData LoadDailyQuestProgressData()
+        {
+            if (data.DailyQuestProgress == null)
+                data.DailyQuestProgress = new DailyQuestProgressData();
+
+            return data.DailyQuestProgress;
+        }
+
+        public List<ActiveBoosterData> LoadActiveBoosters()
+        {
+            if (data.ActiveBoosters == null)
+                data.ActiveBoosters = new List<ActiveBoosterData>();
+
+            return data.ActiveBoosters;
+        }
+
+        public CustomizationProgressData LoadCustomizationProgressData()
+        {
+            if (data.CustomizationProgress == null)
+                data.CustomizationProgress = new CustomizationProgressData();
+
+            if (data.CustomizationProgress.OwnedItemIds == null)
+                data.CustomizationProgress.OwnedItemIds = new List<string>();
+
+            if (data.CustomizationProgress.EquippedItems == null)
+                data.CustomizationProgress.EquippedItems = new List<CustomizationEquippedItemData>();
+
+            return data.CustomizationProgress;
+        }
+
         public void AddDiamonds(int amount)
         {
             if (amount <= 0) return;
@@ -421,6 +451,15 @@ namespace CryingSnow.FarmingIsland
 
                 if (data.PlaytimeRewardProgress == null)
                     data.PlaytimeRewardProgress = new PlaytimeRewardProgressData();
+
+                if (data.DailyQuestProgress == null)
+                    data.DailyQuestProgress = new DailyQuestProgressData();
+
+                if (data.ActiveBoosters == null)
+                    data.ActiveBoosters = new List<ActiveBoosterData>();
+
+                if (data.CustomizationProgress == null)
+                    data.CustomizationProgress = new CustomizationProgressData();
 
                 if (data.UnlockedIslands.Count == islands.Count)
                 {
