@@ -22,6 +22,8 @@ MonoBehaviour:
       boosterDurationSeconds: 600
       boosterMultiplier: 2
       chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
   - title: "10 \u043C\u0438\u043D\u0443\u0442"
     requiredSeconds: 600
     rewards:
@@ -31,6 +33,19 @@ MonoBehaviour:
       boosterDurationSeconds: 600
       boosterMultiplier: 2
       chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "15 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 900
+    rewards:
+    - type: 0
+      amount: 800
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
   - title: "20 \u043C\u0438\u043D\u0443\u0442"
     requiredSeconds: 1200
     rewards:
@@ -40,6 +55,8 @@ MonoBehaviour:
       boosterDurationSeconds: 600
       boosterMultiplier: 2
       chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
   - title: "30 \u043C\u0438\u043D\u0443\u0442"
     requiredSeconds: 1800
     rewards:
@@ -49,17 +66,76 @@ MonoBehaviour:
       boosterDurationSeconds: 0
       boosterMultiplier: 0
       chest: {fileID: 11400000, guid: 9dc907bb44e6ccf4e9bf1d5ca58a00af, type: 2}
-  - title: "45 \u043C\u0438\u043D\u0443\u0442"
-    requiredSeconds: 2700
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "40 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 2400
     rewards:
-    - type: 0
-      amount: 2500
+    - type: 1
+      amount: 10
       boosterType: 0
       boosterDurationSeconds: 600
       boosterMultiplier: 2
       chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "50 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 3000
+    rewards:
+    - type: 2
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 900
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
   - title: "60 \u043C\u0438\u043D\u0443\u0442"
     requiredSeconds: 3600
+    rewards:
+    - type: 0
+      amount: 3000
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "75 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 4500
+    rewards:
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: c140bae3bd0fd6a4eac6b1bc4903c0da, type: 2}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "90 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 5400
+    rewards:
+    - type: 1
+      amount: 20
+      boosterType: 0
+      boosterDurationSeconds: 600
+      boosterMultiplier: 2
+      chest: {fileID: 0}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "105 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 6300
+    rewards:
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: cd4bb9e31a943b54f8eb4a84eb27cafe, type: 2}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10
+  - title: "120 \u043C\u0438\u043D\u0443\u0442"
+    requiredSeconds: 7200
     rewards:
     - type: 3
       amount: 0
@@ -67,3 +143,5 @@ MonoBehaviour:
       boosterDurationSeconds: 0
       boosterMultiplier: 0
       chest: {fileID: 11400000, guid: 4dd07d5b20aa4b6b9aab4be1b4b423e4, type: 2}
+      cosmeticItemId: 
+      duplicateCompensationDiamonds: 10

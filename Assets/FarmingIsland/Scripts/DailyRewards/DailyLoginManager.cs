@@ -17,6 +17,8 @@ namespace CryingSnow.FarmingIsland
         public event Action<DailyLoginRewardDay> OnRewardClaimed;
 
         public bool IsInitialized => initialized;
+        public int DayCount => rewardConfig != null ? rewardConfig.DayCount : 0;
+        public bool HasClaimedToday => IsClaimedToday();
         public bool CanClaimToday
         {
             get
@@ -43,6 +45,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             progress = IslandManager.Instance.LoadDailyLoginProgressData();
+            EnsureProgressData();
             ClampDayIndex();
 
             IslandManager.Instance.OnSaveGame += SaveProgress;
@@ -79,6 +82,54 @@ namespace CryingSnow.FarmingIsland
             return true;
         }
 
+        public DailyLoginRewardDay GetDay(int dayIndex)
+        {
+            return rewardConfig != null ? rewardConfig.GetDay(dayIndex) : null;
+        }
+
+        public bool IsDayClaimed(int dayIndex)
+        {
+            return initialized &&
+                   rewardConfig != null &&
+                   dayIndex >= 0 &&
+                   dayIndex < CurrentDayIndex;
+        }
+
+        public bool IsTimerDay(int dayIndex)
+        {
+            return initialized &&
+                   rewardConfig != null &&
+                   IsClaimedToday() &&
+                   dayIndex == CurrentDayIndex;
+        }
+
+        public bool CanClaimDay(int dayIndex)
+        {
+            DailyLoginRewardDay rewardDay = GetDay(dayIndex);
+            return initialized &&
+                   rewardConfig != null &&
+                   rewardDay != null &&
+                   rewardDay.HasRewards &&
+                   dayIndex == CurrentDayIndex &&
+                   !IsClaimedToday();
+        }
+
+        public bool TryClaimDay(int dayIndex, out DailyLoginRewardDay claimedDay)
+        {
+            claimedDay = null;
+
+            if (!CanClaimDay(dayIndex)) return false;
+
+            return TryClaimToday(out claimedDay);
+        }
+
+        public float GetSecondsUntilDailyReset()
+        {
+            DateTime now = DateTime.Now;
+            TimeSpan remaining = now.Date.AddDays(1d) - now;
+            return Mathf.Max(0f, (float)remaining.TotalSeconds);
+        }
+
         private bool IsClaimedToday()
         {
             return progress != null && progress.LastClaimDate == GetTodayKey();
@@ -88,6 +139,15 @@ namespace CryingSnow.FarmingIsland
         {
             if (rewardConfig == null || rewardConfig.DayCount <= 0) return 0;
             return (progress.CurrentDayIndex + 1) % rewardConfig.DayCount;
+        }
+
+        private void EnsureProgressData()
+        {
+            if (progress == null)
+                progress = new DailyLoginProgressData();
+
+            if (string.IsNullOrEmpty(progress.LastClaimDate))
+                progress.LastClaimDate = string.Empty;
         }
 
         private void ClampDayIndex()
@@ -112,9 +172,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (gameData == null) return;
 
-            if (progress == null)
-                progress = new DailyLoginProgressData();
-
+            EnsureProgressData();
             gameData.DailyLoginProgress = progress;
         }
     }

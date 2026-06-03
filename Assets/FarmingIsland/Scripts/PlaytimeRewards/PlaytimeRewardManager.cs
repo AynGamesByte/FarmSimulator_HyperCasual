@@ -11,6 +11,7 @@ namespace CryingSnow.FarmingIsland
         private const string DateFormat = "yyyy-MM-dd";
 
         private PlaytimeRewardProgressData progress;
+        private float activeSeconds;
         private int lastReportedSecond = -1;
         private bool initialized;
 
@@ -18,20 +19,19 @@ namespace CryingSnow.FarmingIsland
         public event Action<PlaytimeRewardMilestone> OnRewardClaimed;
 
         public bool IsInitialized => initialized;
-        public float ActiveSeconds => progress != null ? progress.ActiveSeconds : 0f;
+        public float ActiveSeconds => activeSeconds;
+        public int MilestoneCount => rewardConfig != null ? rewardConfig.MilestoneCount : 0;
         public int NextMilestoneIndex => GetNextUnclaimedMilestoneIndex();
+        public int NextTimedMilestoneIndex => GetNextTimedMilestoneIndex();
         public PlaytimeRewardMilestone CurrentMilestone => rewardConfig != null ? rewardConfig.GetMilestone(NextMilestoneIndex) : null;
+        public PlaytimeRewardMilestone CurrentTimedMilestone => rewardConfig != null ? rewardConfig.GetMilestone(NextTimedMilestoneIndex) : null;
         public bool AllRewardsClaimed => initialized && rewardConfig != null && rewardConfig.MilestoneCount > 0 && NextMilestoneIndex < 0;
 
         public bool CanClaimNext
         {
             get
             {
-                PlaytimeRewardMilestone milestone = CurrentMilestone;
-                return initialized &&
-                       milestone != null &&
-                       milestone.HasRewards &&
-                       ActiveSeconds >= milestone.RequiredSeconds;
+                return GetFirstClaimableMilestoneIndex() >= 0;
             }
         }
 
@@ -45,11 +45,11 @@ namespace CryingSnow.FarmingIsland
 
             progress = IslandManager.Instance.LoadPlaytimeRewardProgressData();
             EnsureProgressData();
-            ResetIfNewDay();
+            ResetSessionProgress();
 
             IslandManager.Instance.OnSaveGame += SaveProgress;
             initialized = true;
-            lastReportedSecond = Mathf.FloorToInt(progress.ActiveSeconds);
+            lastReportedSecond = 0;
             OnStateChanged?.Invoke();
         }
 
@@ -57,9 +57,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (!initialized || rewardConfig == null || rewardConfig.MilestoneCount == 0) return;
 
-            progress.ActiveSeconds += Time.unscaledDeltaTime;
+            activeSeconds += Time.unscaledDeltaTime;
 
-            int currentSecond = Mathf.FloorToInt(progress.ActiveSeconds);
+            int currentSecond = Mathf.FloorToInt(activeSeconds);
             if (currentSecond == lastReportedSecond) return;
 
             lastReportedSecond = currentSecond;
@@ -79,21 +79,8 @@ namespace CryingSnow.FarmingIsland
 
             if (!CanClaimNext) return false;
 
-            int milestoneIndex = NextMilestoneIndex;
-            PlaytimeRewardMilestone milestone = rewardConfig.GetMilestone(milestoneIndex);
-            if (milestone == null) return false;
-
-            RewardService.Grant(milestone.Rewards);
-            progress.ClaimedMilestoneIndexes.Add(milestoneIndex);
-
-            claimedMilestone = milestone;
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
-            OnRewardClaimed?.Invoke(claimedMilestone);
-            OnStateChanged?.Invoke();
-            return true;
+            int milestoneIndex = GetFirstClaimableMilestoneIndex();
+            return TryClaimMilestone(milestoneIndex, out claimedMilestone);
         }
 
         public float GetProgress01()
@@ -107,6 +94,14 @@ namespace CryingSnow.FarmingIsland
         public float GetSecondsUntilCurrentMilestone()
         {
             PlaytimeRewardMilestone milestone = CurrentMilestone;
+            if (milestone == null) return 0f;
+
+            return Mathf.Max(0f, milestone.RequiredSeconds - ActiveSeconds);
+        }
+
+        public float GetSecondsUntilMilestone(int index)
+        {
+            PlaytimeRewardMilestone milestone = GetMilestone(index);
             if (milestone == null) return 0f;
 
             return Mathf.Max(0f, milestone.RequiredSeconds - ActiveSeconds);
@@ -126,12 +121,45 @@ namespace CryingSnow.FarmingIsland
             return -1;
         }
 
+        private int GetNextTimedMilestoneIndex()
+        {
+            if (rewardConfig == null || progress == null || progress.ClaimedMilestoneIndexes == null)
+                return -1;
+
+            for (int i = 0; i < rewardConfig.MilestoneCount; i++)
+            {
+                if (progress.ClaimedMilestoneIndexes.Contains(i))
+                    continue;
+
+                PlaytimeRewardMilestone milestone = rewardConfig.GetMilestone(i);
+                if (milestone != null && ActiveSeconds < milestone.RequiredSeconds)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private int GetFirstClaimableMilestoneIndex()
+        {
+            if (rewardConfig == null || progress == null || progress.ClaimedMilestoneIndexes == null)
+                return -1;
+
+            for (int i = 0; i < rewardConfig.MilestoneCount; i++)
+            {
+                if (CanClaimMilestone(i))
+                    return i;
+            }
+
+            return -1;
+        }
+
         private void ResetIfNewDay()
         {
             string today = GetTodayKey();
             if (progress.CurrentDate == today) return;
 
             progress.CurrentDate = today;
+            activeSeconds = 0f;
             progress.ActiveSeconds = 0f;
             progress.ClaimedMilestoneIndexes.Clear();
             lastReportedSecond = 0;
@@ -145,8 +173,19 @@ namespace CryingSnow.FarmingIsland
             if (progress.ClaimedMilestoneIndexes == null)
                 progress.ClaimedMilestoneIndexes = new System.Collections.Generic.List<int>();
 
+            progress.ActiveSeconds = 0f;
+
             if (string.IsNullOrEmpty(progress.CurrentDate))
                 progress.CurrentDate = GetTodayKey();
+        }
+
+        private void ResetSessionProgress()
+        {
+            progress.CurrentDate = GetTodayKey();
+            progress.ActiveSeconds = 0f;
+            progress.ClaimedMilestoneIndexes.Clear();
+            activeSeconds = 0f;
+            lastReportedSecond = 0;
         }
 
         private string GetTodayKey()
@@ -158,8 +197,57 @@ namespace CryingSnow.FarmingIsland
         {
             if (gameData == null) return;
 
-            EnsureProgressData();
-            gameData.PlaytimeRewardProgress = progress;
+            gameData.PlaytimeRewardProgress = new PlaytimeRewardProgressData();
+        }
+
+        public PlaytimeRewardMilestone GetMilestone(int index)
+        {
+            return rewardConfig != null ? rewardConfig.GetMilestone(index) : null;
+        }
+
+        public bool IsMilestoneClaimed(int index)
+        {
+            return progress != null &&
+                   progress.ClaimedMilestoneIndexes != null &&
+                   progress.ClaimedMilestoneIndexes.Contains(index);
+        }
+
+        public bool IsMilestoneUnlocked(int index)
+        {
+            PlaytimeRewardMilestone milestone = GetMilestone(index);
+            return initialized && milestone != null && ActiveSeconds >= milestone.RequiredSeconds;
+        }
+
+        public bool CanClaimMilestone(int index)
+        {
+            PlaytimeRewardMilestone milestone = GetMilestone(index);
+            return initialized &&
+                   milestone != null &&
+                   milestone.HasRewards &&
+                   !IsMilestoneClaimed(index) &&
+                   ActiveSeconds >= milestone.RequiredSeconds;
+        }
+
+        public bool TryClaimMilestone(int index, out PlaytimeRewardMilestone claimedMilestone)
+        {
+            claimedMilestone = null;
+
+            if (!CanClaimMilestone(index)) return false;
+
+            PlaytimeRewardMilestone milestone = rewardConfig.GetMilestone(index);
+            if (milestone == null) return false;
+
+            RewardService.Grant(milestone.Rewards);
+            progress.ClaimedMilestoneIndexes.Add(index);
+
+            claimedMilestone = milestone;
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(AudioID.Cash);
+
+            OnRewardClaimed?.Invoke(claimedMilestone);
+            OnStateChanged?.Invoke();
+            return true;
         }
     }
 }

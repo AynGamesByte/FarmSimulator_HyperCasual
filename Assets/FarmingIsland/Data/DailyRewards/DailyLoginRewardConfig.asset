@@ -69,3 +69,19 @@ MonoBehaviour:
       boosterDurationSeconds: 0
       boosterMultiplier: 0
       chest: {fileID: 11400000, guid: c140bae3bd0fd6a4eac6b1bc4903c0da, type: 2}
+  - title: "\u0414\u0435\u043D\u044C 8"
+    rewards:
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: cd4bb9e31a943b54f8eb4a84eb27cafe, type: 2}
+  - title: "\u0414\u0435\u043D\u044C 9"
+    rewards:
+    - type: 3
+      amount: 0
+      boosterType: 0
+      boosterDurationSeconds: 0
+      boosterMultiplier: 0
+      chest: {fileID: 11400000, guid: 4dd07d5b20aa4b6b9aab4be1b4b423e4, type: 2}
