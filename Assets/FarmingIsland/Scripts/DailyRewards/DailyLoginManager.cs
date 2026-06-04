@@ -68,7 +68,7 @@ namespace CryingSnow.FarmingIsland
             DailyLoginRewardDay rewardDay = CurrentRewardDay;
             if (rewardDay == null || !rewardDay.HasRewards) return false;
 
-            RewardService.Grant(rewardDay.Rewards);
+            RewardPresentationManager.GrantAndPresent(rewardDay.Rewards);
 
             claimedDay = rewardDay;
             progress.LastClaimDate = GetTodayKey();

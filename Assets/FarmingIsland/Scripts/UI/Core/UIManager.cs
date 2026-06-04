@@ -42,6 +42,21 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Container for holding item information UI elements.")]
         private Transform itemInfoContainer;
 
+        [SerializeField, Tooltip("Keep the old HUD item list visible.")]
+        private bool showHudItemInfos;
+
+        [SerializeField, Tooltip("Button used to open the player inventory window.")]
+        private Button inventoryButton;
+
+        [SerializeField, Tooltip("Window used to display player inventory items.")]
+        private InventoryWindow inventoryWindow;
+
+        [SerializeField, Tooltip("Short message shown when the player inventory has no free slots.")]
+        private InventoryFullMessageUI inventoryFullMessageUI;
+
+        [SerializeField, Tooltip("Text shown when the player inventory has no free slots.")]
+        private string inventoryFullMessage = "\u0418\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u044c \u043f\u043e\u043b\u043e\u043d";
+
         [Header("Farming")]
         [SerializeField, Tooltip("Button for triggering farming-related actions.")]
         private Button farmingButton;
@@ -80,6 +95,9 @@ namespace CryingSnow.FarmingIsland
 
         // List of item info UI elements currently being used. This list is dynamically updated based on the number of items.
         private List<ItemInfo> itemInfos = new List<ItemInfo>();
+        private readonly List<Item> emptyPlayerItems = new List<Item>(0);
+        private List<Item> currentPlayerItems;
+        private int currentPlayerSlotCount;
 
         // Stores the last recorded position of the joystick to calculate shake intensity in tree mini game.
         private Vector2 lastJoystickPosition;
@@ -98,6 +116,15 @@ namespace CryingSnow.FarmingIsland
         void Awake()
         {
             Instance = this;
+            currentPlayerItems = emptyPlayerItems;
+            currentPlayerSlotCount = 18;
+            SetHudItemInfosVisible(showHudItemInfos);
+
+            if (inventoryWindow != null)
+                inventoryWindow.Hide();
+
+            if (inventoryFullMessageUI != null)
+                inventoryFullMessageUI.HideImmediate();
 
             // Fade out the screen with a 1-second delay to ensure the scene has fully loaded.
             screenFader.gameObject.SetActive(true);
@@ -111,12 +138,20 @@ namespace CryingSnow.FarmingIsland
 
         void OnEnable()
         {
-            minimapButton.onClick.AddListener(() => minimap.Show());
+            if (minimapButton != null)
+                minimapButton.onClick.AddListener(OpenMinimap);
+
+            if (inventoryButton != null)
+                inventoryButton.onClick.AddListener(OpenInventory);
         }
 
         void OnDisable()
         {
-            minimapButton.onClick.RemoveAllListeners();
+            if (minimapButton != null)
+                minimapButton.onClick.RemoveListener(OpenMinimap);
+
+            if (inventoryButton != null)
+                inventoryButton.onClick.RemoveListener(OpenInventory);
         }
 
         public IEnumerator FadeInScreen()
@@ -173,6 +208,68 @@ namespace CryingSnow.FarmingIsland
         /// <param name="items">The list of items whose information should be updated.</param>
         public void UpdateItemInfos(List<Item> items)
         {
+            UpdatePlayerItemDisplay(items, currentPlayerSlotCount);
+        }
+
+        public void UpdateInventory(Inventory inventory)
+        {
+            if (inventory == null)
+            {
+                UpdatePlayerItemDisplay(emptyPlayerItems, currentPlayerSlotCount);
+                return;
+            }
+
+            UpdatePlayerItemDisplay(inventory.Items, inventory.MaxSlots);
+        }
+
+        private void UpdatePlayerItemDisplay(List<Item> items, int slotCount)
+        {
+            currentPlayerItems = items ?? emptyPlayerItems;
+            currentPlayerSlotCount = Mathf.Max(0, slotCount);
+
+            if (showHudItemInfos) RefreshHudItemInfos(currentPlayerItems);
+            else ClearHudItemInfos();
+
+            if (inventoryWindow != null)
+                inventoryWindow.Refresh(currentPlayerItems, currentPlayerSlotCount);
+        }
+
+        public void OpenInventory()
+        {
+            if (inventoryWindow == null)
+            {
+                Debug.LogWarning("Inventory window is not assigned in UIManager.");
+                return;
+            }
+
+            inventoryWindow.transform.SetAsLastSibling();
+            inventoryWindow.Show(currentPlayerItems, currentPlayerSlotCount);
+        }
+
+        public void CloseInventory()
+        {
+            if (inventoryWindow != null)
+                inventoryWindow.Hide();
+        }
+
+        public void ShowInventoryFullMessage()
+        {
+            if (inventoryFullMessageUI != null)
+            {
+                inventoryFullMessageUI.Show(inventoryFullMessage);
+                return;
+            }
+
+            Debug.Log(inventoryFullMessage);
+        }
+
+        private void RefreshHudItemInfos(List<Item> items)
+        {
+            SetHudItemInfosVisible(true);
+
+            if (itemInfoPrefab == null || itemInfoContainer == null)
+                return;
+
             // Remove excess item infos if there are too many
             while (itemInfos.Count > items.Count)
             {
@@ -196,6 +293,31 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void ClearHudItemInfos()
+        {
+            SetHudItemInfosVisible(false);
+
+            for (int i = itemInfos.Count - 1; i >= 0; i--)
+            {
+                if (itemInfos[i] != null)
+                    Destroy(itemInfos[i].gameObject);
+            }
+
+            itemInfos.Clear();
+        }
+
+        private void SetHudItemInfosVisible(bool visible)
+        {
+            if (itemInfoContainer != null)
+                itemInfoContainer.gameObject.SetActive(visible);
+        }
+
+        private void OpenMinimap()
+        {
+            if (minimap != null)
+                minimap.Show();
+        }
+
         /// <summary>
         /// Toggles the visibility of all HUD (Heads-Up Display) elements.
         /// This method iterates through the list of HUD elements and sets their active state based on the
@@ -207,6 +329,9 @@ namespace CryingSnow.FarmingIsland
         {
             // Iterate through each HUD element and set its active state based on the 'active' parameter.
             huds.ForEach(hud => hud.SetActive(active));
+
+            if (!showHudItemInfos)
+                SetHudItemInfosVisible(false);
         }
 
         /// <summary>

@@ -36,16 +36,27 @@ namespace CryingSnow.FarmingIsland
         {
             if (chest == null || !chest.HasRewards) return false;
 
+            if (RewardPresentationManager.PresentChestAndGrant(chest, resolvedRewardBuffer))
+            {
+                List<RewardData> presentedRewards = new List<RewardData>(resolvedRewardBuffer);
+                OnChestOpened?.Invoke(chest, presentedRewards);
+
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(AudioID.Cash);
+
+                return true;
+            }
+
             chest.RollRewards(rollBuffer);
             if (rollBuffer.Count == 0) return false;
 
             RewardService.GrantAndResolve(rollBuffer, resolvedRewardBuffer);
             if (resolvedRewardBuffer.Count == 0) return false;
 
-            List<RewardData> rewards = new List<RewardData>(resolvedRewardBuffer);
+            List<RewardData> fallbackRewards = new List<RewardData>(resolvedRewardBuffer);
 
-            chestOpenWindow?.Show(chest, rewards);
-            OnChestOpened?.Invoke(chest, rewards);
+            chestOpenWindow?.Show(chest, fallbackRewards);
+            OnChestOpened?.Invoke(chest, fallbackRewards);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);

@@ -6,7 +6,17 @@ namespace CryingSnow.FarmingIsland
 {
     public class Inventory : MonoBehaviour
     {
+        private const int DefaultPlayerMaxSlots = 18;
+
+        [SerializeField, Tooltip("Maximum number of item slots/stacks. 0 uses the player default for Player objects and unlimited for others.")]
+        private int maxUniqueItems;
+
         public List<Item> Items { get; private set; } = new List<Item>();
+        public int MaxSlots => maxUniqueItems > 0 ? maxUniqueItems : GetDefaultMaxSlots();
+        public int MaxUniqueItems => MaxSlots;
+        public bool HasSlotLimit => MaxSlots > 0;
+        public bool HasUniqueItemLimit => HasSlotLimit;
+        public bool IsFull => HasSlotLimit && Items.Count >= MaxSlots;
 
         // Calculate the total amount of all items in the inventory
         public int SumItems() => Items.Sum(i => i.Amount);
@@ -14,8 +24,57 @@ namespace CryingSnow.FarmingIsland
         // Retrieve the amount of a specific item by its ID
         public int CountItem(string itemId)
         {
-            var item = Items.FirstOrDefault(i => i.ItemId == itemId);
-            return item?.Amount ?? 0;
+            int amount = 0;
+
+            for (int i = 0; i < Items.Count; i++)
+            {
+                if (Items[i].ItemId == itemId)
+                    amount += Items[i].Amount;
+            }
+
+            return amount;
+        }
+
+        public bool CanAddItem(string itemId, int amount = 1)
+        {
+            if (string.IsNullOrEmpty(itemId)) return false;
+            if (amount <= 0) return FindItem(itemId) != null || !IsFull;
+
+            return GetAddableAmount(itemId, amount) >= amount;
+        }
+
+        public int GetAddableAmount(string itemId, int maxAmount = int.MaxValue)
+        {
+            if (string.IsNullOrEmpty(itemId) || maxAmount <= 0) return 0;
+
+            int maxStackSize = GetMaxStackSize(itemId);
+            int addableAmount = 0;
+
+            for (int i = 0; i < Items.Count; i++)
+            {
+                if (Items[i].ItemId != itemId) continue;
+
+                int freeAmount = maxStackSize == int.MaxValue
+                    ? int.MaxValue
+                    : Mathf.Max(0, maxStackSize - Items[i].Amount);
+
+                addableAmount = AddClamped(addableAmount, freeAmount, maxAmount);
+                if (addableAmount >= maxAmount) return maxAmount;
+            }
+
+            int freeSlots = HasSlotLimit ? Mathf.Max(0, MaxSlots - Items.Count) : int.MaxValue;
+            if (freeSlots <= 0) return addableAmount;
+            if (!HasSlotLimit) return maxAmount;
+
+            if (maxStackSize == int.MaxValue)
+                return maxAmount;
+
+            for (int i = 0; i < freeSlots && addableAmount < maxAmount; i++)
+            {
+                addableAmount = AddClamped(addableAmount, maxStackSize, maxAmount);
+            }
+
+            return addableAmount;
         }
 
         private string inventoryId;
@@ -29,11 +88,12 @@ namespace CryingSnow.FarmingIsland
             var loadedInventoryData = IslandManager.Instance.LoadInventoryData(inventoryId);
             if (loadedInventoryData != null)
             {
-                Items = loadedInventoryData.Items;
+                Items = loadedInventoryData.Items ?? new List<Item>();
+                NormalizeStacks();
 
                 // Update UI if this inventory belongs to a player
-                if (gameObject.CompareTag("Player"))
-                    UIManager.Instance.UpdateItemInfos(Items);
+                if (gameObject.CompareTag("Player") && UIManager.Instance != null)
+                    UIManager.Instance.UpdateInventory(this);
             }
 
             // Save inventory data when the game is saved
@@ -55,24 +115,42 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Adds a specified amount of an item to the inventory. If the item already exists in the inventory, 
-        /// its amount is increased by the specified amount. If the item does not exist, it is added to the inventory.
+        /// Adds items to existing stacks first, then creates new stacks when stack limits require it.
         /// </summary>
         /// <param name="itemId">The unique identifier of the item to be added.</param>
         /// <param name="amount">The amount of the item to be added. Default is 1.</param>
-        public void AddItem(string itemId, int amount = 1)
+        public bool AddItem(string itemId, int amount = 1)
         {
-            var existingItem = Items.FirstOrDefault(x => x.ItemId == itemId);
+            return TryAddItem(itemId, amount);
+        }
 
-            if (existingItem != null) existingItem.Amount += amount;
-            else Items.Add(new Item(itemId, amount));
+        public bool TryAddItem(string itemId, int amount = 1)
+        {
+            if (string.IsNullOrEmpty(itemId)) return false;
 
-            // Update UI if this inventory belongs to a player
-            if (gameObject.CompareTag("Player"))
+            if (!CanAddItem(itemId, amount))
             {
-                UIManager.Instance.UpdateItemInfos(Items);
-                QuestEvents.ReportItemCollected(itemId, amount);
+                ShowPlayerInventoryFullMessage();
+                return false;
             }
+
+            if (amount <= 0)
+            {
+                if (FindItem(itemId) == null)
+                    Items.Add(new Item(itemId, 0));
+
+                NotifyPlayerInventoryChanged(itemId, amount);
+                return true;
+            }
+
+            int remainingAmount = amount;
+            int maxStackSize = GetMaxStackSize(itemId);
+
+            FillExistingStacks(itemId, maxStackSize, ref remainingAmount);
+            CreateNewStacks(itemId, maxStackSize, ref remainingAmount);
+
+            NotifyPlayerInventoryChanged(itemId, amount);
+            return true;
         }
 
         /// <summary>
@@ -84,29 +162,162 @@ namespace CryingSnow.FarmingIsland
         /// <param name="removeEmpty">Specifies whether to remove the item from the inventory if its amount reaches zero. Default is true.</param>
         public void SubtractItem(string itemId, int amount = 1, bool removeEmpty = true)
         {
-            var targetItem = Items.FirstOrDefault(x => x.ItemId == itemId);
+            if (amount <= 0) return;
 
-            if (targetItem != null)
+            int remainingAmount = amount;
+
+            for (int i = 0; i < Items.Count && remainingAmount > 0; i++)
             {
-                if (targetItem.Amount > 0)
-                {
-                    targetItem.Amount -= amount;
-                    targetItem.Amount = Mathf.Clamp(targetItem.Amount, 0, int.MaxValue);
-                }
+                var targetItem = Items[i];
+                if (targetItem.ItemId != itemId) continue;
+
+                int deductedAmount = Mathf.Min(targetItem.Amount, remainingAmount);
+                targetItem.Amount -= deductedAmount;
+                remainingAmount -= deductedAmount;
 
                 if (removeEmpty && targetItem.Amount <= 0)
                 {
                     Items.Remove(targetItem);
+                    i--;
                 }
-
-                // Update UI if this inventory belongs to a player
-                if (gameObject.CompareTag("Player"))
-                    UIManager.Instance.UpdateItemInfos(Items);
             }
-            else
+
+            if (remainingAmount == amount)
             {
                 Debug.LogWarning($"Item with ID: {itemId} not found in inventory.");
             }
+
+            // Update UI if this inventory belongs to a player
+            if (gameObject.CompareTag("Player") && UIManager.Instance != null)
+                UIManager.Instance.UpdateInventory(this);
+        }
+
+        public void SetMaxSlots(int maxSlots)
+        {
+            maxUniqueItems = Mathf.Max(0, maxSlots);
+
+            if (gameObject.CompareTag("Player") && UIManager.Instance != null)
+                UIManager.Instance.UpdateInventory(this);
+        }
+
+        private Item FindItem(string itemId)
+        {
+            for (int i = 0; i < Items.Count; i++)
+            {
+                if (Items[i].ItemId == itemId)
+                    return Items[i];
+            }
+
+            return null;
+        }
+
+        private int GetDefaultMaxSlots()
+        {
+            return gameObject.CompareTag("Player") ? DefaultPlayerMaxSlots : 0;
+        }
+
+        private int GetMaxStackSize(string itemId)
+        {
+            if (!UsesItemStackLimits()) return int.MaxValue;
+
+            var itemData = ItemDatabase.GetItemDataById(itemId);
+            return itemData != null ? itemData.MaxStackSize : int.MaxValue;
+        }
+
+        private bool UsesItemStackLimits()
+        {
+            return gameObject.CompareTag("Player");
+        }
+
+        private void FillExistingStacks(string itemId, int maxStackSize, ref int remainingAmount)
+        {
+            for (int i = 0; i < Items.Count && remainingAmount > 0; i++)
+            {
+                if (Items[i].ItemId != itemId) continue;
+
+                int freeAmount = maxStackSize == int.MaxValue
+                    ? remainingAmount
+                    : Mathf.Max(0, maxStackSize - Items[i].Amount);
+
+                int addedAmount = Mathf.Min(freeAmount, remainingAmount);
+                Items[i].Amount += addedAmount;
+                remainingAmount -= addedAmount;
+            }
+        }
+
+        private void CreateNewStacks(string itemId, int maxStackSize, ref int remainingAmount)
+        {
+            while (remainingAmount > 0)
+            {
+                int stackAmount = maxStackSize == int.MaxValue
+                    ? remainingAmount
+                    : Mathf.Min(maxStackSize, remainingAmount);
+
+                Items.Add(new Item(itemId, stackAmount));
+                remainingAmount -= stackAmount;
+            }
+        }
+
+        private void NormalizeStacks()
+        {
+            if (!UsesItemStackLimits()) return;
+
+            var sourceItems = Items;
+            var itemIds = new List<string>();
+            var itemAmounts = new Dictionary<string, int>();
+
+            for (int i = 0; i < sourceItems.Count; i++)
+            {
+                string itemId = sourceItems[i].ItemId;
+                if (string.IsNullOrEmpty(itemId)) continue;
+
+                if (!itemAmounts.ContainsKey(itemId))
+                {
+                    itemIds.Add(itemId);
+                    itemAmounts[itemId] = 0;
+                }
+
+                itemAmounts[itemId] += sourceItems[i].Amount;
+            }
+
+            Items = new List<Item>(sourceItems.Count);
+
+            for (int i = 0; i < itemIds.Count; i++)
+            {
+                string itemId = itemIds[i];
+                int remainingAmount = itemAmounts[itemId];
+                if (remainingAmount <= 0) continue;
+
+                int maxStackSize = GetMaxStackSize(itemId);
+                CreateNewStacks(itemId, maxStackSize, ref remainingAmount);
+            }
+        }
+
+        private int AddClamped(int current, int amount, int maxAmount)
+        {
+            if (current >= maxAmount) return maxAmount;
+            if (amount >= maxAmount - current) return maxAmount;
+
+            return current + amount;
+        }
+
+        private void NotifyPlayerInventoryChanged(string itemId, int amountAdded)
+        {
+            if (!gameObject.CompareTag("Player")) return;
+
+            if (UIManager.Instance != null)
+                UIManager.Instance.UpdateInventory(this);
+
+            if (amountAdded > 0)
+                QuestEvents.ReportItemCollected(itemId, amountAdded);
+        }
+
+        private void ShowPlayerInventoryFullMessage()
+        {
+            if (!gameObject.CompareTag("Player")) return;
+
+            if (UIManager.Instance != null)
+                UIManager.Instance.ShowInventoryFullMessage();
         }
     }
 }

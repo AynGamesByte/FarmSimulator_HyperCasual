@@ -30,6 +30,21 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        public void GetVisualRewardPool(List<RewardData> results)
+        {
+            if (results == null) return;
+
+            results.Clear();
+            if (rewardOptions == null) return;
+
+            for (int i = 0; i < rewardOptions.Count; i++)
+            {
+                ChestRewardOption option = rewardOptions[i];
+                if (option != null && option.IsValid)
+                    results.Add(option.Reward);
+            }
+        }
+
         private bool TryRollReward(out RewardData reward)
         {
             reward = null;

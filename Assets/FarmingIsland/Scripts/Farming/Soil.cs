@@ -190,6 +190,26 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator HarvestPlant()
         {
+            int yield = Random.Range(2, 5);
+            var targetInventory = farmer != null ? farmer.GetComponent<Inventory>() : null;
+
+            if (targetInventory != null && farmer.CompareTag("Player"))
+            {
+                int addableYield = targetInventory.GetAddableAmount(farm.CropData.ItemId, yield);
+                if (addableYield <= 0)
+                {
+                    UIManager.Instance.ShowInventoryFullMessage();
+                    SetSoilState(State.Harvest, farmer);
+                    yield break;
+                }
+
+                if (addableYield < yield)
+                {
+                    UIManager.Instance.ShowInventoryFullMessage();
+                    yield = addableYield;
+                }
+            }
+
             // Get the plant (assumed to be the first child of this object) and stop any existing animations on it.
             Transform plant = transform.GetChild(0);
             DOTween.Kill(plant);
@@ -198,7 +218,6 @@ namespace CryingSnow.FarmingIsland
             AnimateSoilColor(dryColor, farm.SoilDryTime);
 
             // Determine the number of crops to yield randomly between 2 and 4.
-            int yield = Random.Range(2, 5);
             List<GameObject> crops = new List<GameObject>();
 
             while (yield > 0)

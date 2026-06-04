@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
@@ -6,12 +7,17 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(CanvasGroup))]
     public class ProductInfo : MonoBehaviour
     {
+        [SerializeField] private GameObject readyRoot;
+        [SerializeField] private Image productIconImage;
         [SerializeField] private Image iconImage;
+        [SerializeField] private TextMeshProUGUI timerText;
+        [SerializeField] private string readyText = "Ready";
 
         private CanvasGroup canvasGroup;
         private Camera mainCamera;
         private Transform animal;
         private Vector3 offset;
+        private Sprite productIcon;
 
         private void Awake()
         {
@@ -27,11 +33,42 @@ namespace CryingSnow.FarmingIsland
         {
             this.animal = animal;
             this.offset = offset;
-            iconImage.sprite = icon;
+            productIcon = icon;
+
+            SetReady();
+        }
+
+        public void SetCountdown(float seconds)
+        {
+            gameObject.SetActive(true);
+
+            SetReadyRootActive(false);
+
+            if (timerText != null)
+                timerText.text = FormatTime(seconds);
+        }
+
+        public void SetReady()
+        {
+            gameObject.SetActive(true);
+            SetReadyRootActive(true);
+
+            Image targetIconImage = productIconImage != null ? productIconImage : iconImage;
+            if (targetIconImage != null)
+            {
+                targetIconImage.sprite = productIcon;
+                targetIconImage.enabled = productIcon != null;
+            }
+
+            if (timerText != null)
+                timerText.text = readyText;
         }
 
         private void LateUpdate()
         {
+            if (mainCamera == null)
+                mainCamera = Camera.main;
+
             if (animal == null || mainCamera == null)
             {
                 SetVisible(false);
@@ -41,14 +78,12 @@ namespace CryingSnow.FarmingIsland
             Vector3 worldPos = animal.TransformPoint(offset);
             Vector3 screenPos = mainCamera.WorldToScreenPoint(worldPos);
 
-            // Behind camera
             if (screenPos.z <= 0f)
             {
                 SetVisible(false);
                 return;
             }
 
-            // Outside screen bounds
             bool offScreen =
                 screenPos.x < 0f || screenPos.x > Screen.width ||
                 screenPos.y < 0f || screenPos.y > Screen.height;
@@ -59,7 +94,33 @@ namespace CryingSnow.FarmingIsland
 
         private void SetVisible(bool visible)
         {
-            canvasGroup.alpha = visible ? 1f : 0f;
+            if (canvasGroup != null)
+                canvasGroup.alpha = visible ? 1f : 0f;
+        }
+
+        private void SetReadyRootActive(bool active)
+        {
+            if (readyRoot != null)
+            {
+                readyRoot.SetActive(active);
+                return;
+            }
+
+            if (iconImage != null)
+                iconImage.enabled = active && productIcon != null;
+        }
+
+        private string FormatTime(float seconds)
+        {
+            int totalSeconds = Mathf.Max(0, Mathf.CeilToInt(seconds));
+            int hours = totalSeconds / 3600;
+            int minutes = totalSeconds / 60 % 60;
+            int remainingSeconds = totalSeconds % 60;
+
+            if (hours > 0)
+                return $"{hours}:{minutes:00}:{remainingSeconds:00}";
+
+            return $"{minutes}:{remainingSeconds:00}";
         }
     }
 }

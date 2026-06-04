@@ -310,6 +310,9 @@ namespace CryingSnow.FarmingIsland
 
         private int WorkOnNearbySoils(Transform farmer, Soil.State currentState, Soil.State newState, float workDistance, float workRadius)
         {
+            if (currentState == Soil.State.Harvest && !CanReceiveHarvestedCrop(farmer))
+                return 0;
+
             // Work on nearby soil tiles based on their state and update their state
             Vector3 workPosition = farmer.TransformPoint(Vector3.forward * workDistance);
 
@@ -333,6 +336,18 @@ namespace CryingSnow.FarmingIsland
             }
 
             return validSoils;
+        }
+
+        private bool CanReceiveHarvestedCrop(Transform farmer)
+        {
+            var inventory = farmer.GetComponent<Inventory>();
+            if (inventory == null) return true;
+            if (inventory.CanAddItem(cropData.ItemId)) return true;
+
+            if (farmer.CompareTag("Player") && UIManager.Instance != null)
+                UIManager.Instance.ShowInventoryFullMessage();
+
+            return false;
         }
 
         public Vector3 GetTargetSoilPosition()

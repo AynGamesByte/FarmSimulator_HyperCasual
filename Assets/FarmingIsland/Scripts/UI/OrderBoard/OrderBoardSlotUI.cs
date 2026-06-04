@@ -64,15 +64,12 @@ namespace CryingSnow.FarmingIsland
 
         private void ReplaceOrder()
         {
-            Debug.Log($"[OrderBoard] ReplaceOrder requested for slot {orderIndex}. Current order: {order?.DisplayName}");
             if (orderBoard.TryReplaceOrder(orderIndex, out OrderBoardOrder replacementOrder))
             {
-                Debug.Log($"[OrderBoard] Successfully replaced with: {replacementOrder?.DisplayName}");
                 SetOrder(replacementOrder);
                 return;
             }
 
-            Debug.LogWarning("[OrderBoard] ReplaceOrder failed in OrderBoard logic.");
             AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
         }
 
@@ -95,7 +92,13 @@ namespace CryingSnow.FarmingIsland
         private void SetOrder(OrderBoardOrder order)
         {
             this.order = order;
-            if (order == null) return;
+            if (order == null)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+
+            gameObject.SetActive(true);
 
             if (iconImage != null) iconImage.sprite = order.Item.Icon;
             if (nameText != null) nameText.text = order.DisplayName;

@@ -21,6 +21,8 @@ namespace CryingSnow.FarmingIsland
         private List<Teat> teats = new List<Teat>(); // List of teats involved in the minigame.
         private float minTeatSwipeDistance; // Minimum swipe distance required to increase milking progress.
 
+        protected override AnimalType DefaultAnimalType => AnimalType.Dairy;
+
         protected override void Awake()
         {
             base.Awake();

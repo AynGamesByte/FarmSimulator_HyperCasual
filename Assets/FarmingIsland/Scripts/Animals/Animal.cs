@@ -9,6 +9,9 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(AnimalController))]
     public class Animal : MonoBehaviour, IQuestContentSource
     {
+        private const float ProductionTimerRefreshSeconds = 0.25f;
+        private static readonly WaitForSeconds ProductionTimerRefreshWait = new WaitForSeconds(ProductionTimerRefreshSeconds);
+
         [Tooltip("The product that this animal produces (e.g., egg, milk, wool).")]
         [SerializeField] private ItemData product;
 
@@ -26,6 +29,16 @@ namespace CryingSnow.FarmingIsland
         protected AnimalController controller;  // Controller managing the animal's behavior.
         private ProductInfo productInfo;        // Displays product type and indicates when it's ready for collection.
         private bool hasProduct;                // Flag indicating whether the animal has a product ready for collection.
+        private float productionDuration;
+        private float productionRemainingSeconds;
+
+        public ItemData Product => product;
+        public bool HasProduct => hasProduct;
+        public float ProductionDuration => productionDuration;
+        public float ProductionRemainingSeconds => hasProduct ? 0f : productionRemainingSeconds;
+        protected virtual AnimalType DefaultAnimalType => AnimalType.Poultry;
+
+        private AnimalType ProductionType => IsKnownAnimalType(type) ? type : DefaultAnimalType;
 
         protected virtual void Awake()
         {
@@ -60,6 +73,12 @@ namespace CryingSnow.FarmingIsland
                 // Exit if the player is busy or cannot be controlled (doing other activities).
                 if (player.IsWorking || !player.IsControllable) return;
 
+                if (!player.Inventory.CanAddItem(product.ItemId, amount))
+                {
+                    UIManager.Instance.ShowInventoryFullMessage();
+                    return;
+                }
+
                 // Disable farming and activity buttons during the collection process.
                 UIManager.Instance.DisableFarmingButton();
                 UIManager.Instance.ToggleActivityButton(null, null);
@@ -71,17 +90,42 @@ namespace CryingSnow.FarmingIsland
 
         protected virtual IEnumerator Produce()
         {
-            float interval = Barn.Instance.CalculateProductionTime(type);
-            yield return new WaitForSeconds(interval);
+            productionDuration = Barn.Instance.CalculateProductionTime(ProductionType);
+            float readyTime = Time.time + productionDuration;
+
+            EnsureProductInfo();
+
+            while (Time.time < readyTime)
+            {
+                productionRemainingSeconds = Mathf.Max(0f, readyTime - Time.time);
+                productInfo?.SetCountdown(productionRemainingSeconds);
+
+                yield return ProductionTimerRefreshWait;
+            }
+
+            productionRemainingSeconds = 0f;
 
             // Mark the product as ready for collection.
             hasProduct = true;
 
             // Display the product info UI or reactivate it if already present.
-            if (productInfo == null)
+            EnsureProductInfo();
+            productInfo?.SetReady();
+        }
+
+        private void EnsureProductInfo()
+        {
+            if (productInfo == null && UIManager.Instance != null && product != null)
                 productInfo = UIManager.Instance.DisplayProductInfo(transform, infoOffset, product.Icon);
-            else
+            else if (productInfo != null)
                 productInfo.gameObject.SetActive(true);
+        }
+
+        private static bool IsKnownAnimalType(AnimalType animalType)
+        {
+            return animalType == AnimalType.Poultry ||
+                   animalType == AnimalType.Dairy ||
+                   animalType == AnimalType.Fiber;
         }
 
         private IEnumerator Collect()

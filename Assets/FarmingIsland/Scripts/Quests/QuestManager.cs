@@ -151,7 +151,7 @@ namespace CryingSnow.FarmingIsland
             int rewardCoins = GetCurrentReward(quest);
             if (rewardCoins > 0)
             {
-                IslandManager.Instance.Coin += rewardCoins;
+                RewardPresentationManager.GrantAndPresent(new RewardData(RewardType.Coins, rewardCoins));
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
             }
 

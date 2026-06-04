@@ -11,6 +11,8 @@ namespace CryingSnow.FarmingIsland
 
         private Wool wool; // Reference to the Wool component responsible for growing and shearing wool.
 
+        protected override AnimalType DefaultAnimalType => AnimalType.Fiber;
+
         protected override void Awake()
         {
             base.Awake();

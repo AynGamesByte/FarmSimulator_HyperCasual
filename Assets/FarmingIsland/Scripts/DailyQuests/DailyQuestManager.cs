@@ -102,7 +102,7 @@ namespace CryingSnow.FarmingIsland
             DailyQuestDefinition definition = GetDefinition(index);
             DailyQuestSaveData questData = GetQuestData(index);
 
-            RewardService.Grant(definition.Rewards);
+            RewardPresentationManager.GrantAndPresent(definition.Rewards);
             questData.RewardClaimed = true;
 
             if (AudioManager.Instance != null)
@@ -117,7 +117,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (!CanClaimCompletionReward) return false;
 
-            RewardService.Grant(questConfig.CompletionRewards);
+            RewardPresentationManager.GrantAndPresent(questConfig.CompletionRewards);
             progress.CompletionRewardClaimed = true;
 
             if (AudioManager.Instance != null)

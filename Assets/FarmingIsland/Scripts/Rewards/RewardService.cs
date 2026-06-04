@@ -44,12 +44,34 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        public static RewardData GrantNonChestAndResolve(RewardData reward)
+        {
+            if (reward == null || reward.Type == RewardType.Chest) return null;
+
+            return GrantAndResolve(reward);
+        }
+
         public static void Grant(IReadOnlyList<RewardData> rewards)
         {
             if (rewards == null) return;
 
             for (int i = 0; i < rewards.Count; i++)
                 Grant(rewards[i]);
+        }
+
+        public static void GrantNonChestAndResolve(IReadOnlyList<RewardData> rewards, List<RewardData> resolvedRewards)
+        {
+            if (resolvedRewards == null) return;
+
+            resolvedRewards.Clear();
+            if (rewards == null) return;
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardData resolvedReward = GrantNonChestAndResolve(rewards[i]);
+                if (resolvedReward != null)
+                    resolvedRewards.Add(resolvedReward);
+            }
         }
 
         public static void GrantAndResolve(IReadOnlyList<RewardData> rewards, List<RewardData> resolvedRewards)

@@ -252,6 +252,15 @@ namespace CryingSnow.FarmingIsland
 
             if (isCaught)
             {
+                if (!player.Inventory.CanAddItem(hookedFish.FishItem.ItemId))
+                {
+                    UIManager.Instance.ShowInventoryFullMessage();
+                    isCaught = false;
+                }
+            }
+
+            if (isCaught)
+            {
                 // Catch the fish and play the corresponding sound effect
                 hookedFish.Catch();
                 AudioManager.Instance.PlaySFX(fishCaughtSound);
@@ -264,8 +273,8 @@ namespace CryingSnow.FarmingIsland
 
                 yield return new WaitForSeconds(3f);
 
-                player.Inventory.AddItem(hookedFish.FishItem.ItemId);
-                QuestEvents.Report(QuestType.CatchFish);
+                if (player.Inventory.AddItem(hookedFish.FishItem.ItemId))
+                    QuestEvents.Report(QuestType.CatchFish);
 
                 // Spawn a new fish after a random delay and remove the caught fish from the list
                 float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime);

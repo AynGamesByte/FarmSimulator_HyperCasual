@@ -400,6 +400,7 @@ namespace CryingSnow.FarmingIsland
             {
                 // Get the first crop item in the inventory with a non-zero amount.
                 var cropItem = inventory.Items.FirstOrDefault(i => i.Amount > 0);
+                if (cropItem == null) break;
 
                 // Calculate the ratio of elapsed time to the maximum withdraw time.
                 float timeRatio = Mathf.Clamp01(elapsedTime / maxWithdrawTime);
@@ -410,7 +411,8 @@ namespace CryingSnow.FarmingIsland
                 int actualDeduction = Mathf.Min(deductionAmount, cropItem.Amount);
 
                 // Add the deducted amount to the player's inventory.
-                player.Inventory.AddItem(cropItem.ItemId, actualDeduction);
+                if (!player.Inventory.AddItem(cropItem.ItemId, actualDeduction))
+                    break;
 
                 // Subtract the deducted amount from the silo inventory.
                 inventory.SubtractItem(cropItem.ItemId, actualDeduction, false);

@@ -96,6 +96,12 @@ namespace CryingSnow.FarmingIsland
                 // Show an action button to start shaking the tree.
                 UIManager.Instance.ToggleActivityButton(fruitItem.Icon, () =>
                 {
+                    if (!player.Inventory.CanAddItem(fruitItem.ItemId, fruits.Length))
+                    {
+                        UIManager.Instance.ShowInventoryFullMessage();
+                        return;
+                    }
+
                     virtualCamera.gameObject.SetActive(true);
                     StartCoroutine(ShakeTree(player));
                 });

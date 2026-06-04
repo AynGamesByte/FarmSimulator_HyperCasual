@@ -237,7 +237,7 @@ namespace CryingSnow.FarmingIsland
             PlaytimeRewardMilestone milestone = rewardConfig.GetMilestone(index);
             if (milestone == null) return false;
 
-            RewardService.Grant(milestone.Rewards);
+            RewardPresentationManager.GrantAndPresent(milestone.Rewards);
             progress.ClaimedMilestoneIndexes.Add(index);
 
             claimedMilestone = milestone;

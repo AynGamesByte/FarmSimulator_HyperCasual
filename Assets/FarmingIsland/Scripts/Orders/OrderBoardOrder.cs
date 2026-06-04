@@ -13,6 +13,7 @@ namespace CryingSnow.FarmingIsland
         public ItemData Item => item;
         public int Amount => amount;
         public int Reward => reward;
+        public string Key => item != null ? $"{item.ItemId}:{amount}:{reward}" : string.Empty;
 
         public string DisplayName
         {
