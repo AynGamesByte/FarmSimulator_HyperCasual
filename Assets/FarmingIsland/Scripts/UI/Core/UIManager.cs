@@ -57,6 +57,16 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Text shown when the player inventory has no free slots.")]
         private string inventoryFullMessage = "\u0418\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u044c \u043f\u043e\u043b\u043e\u043d";
 
+        [Header("Harvest Feedback")]
+        [SerializeField, Tooltip("Prefab for small harvest popups with item icon and amount.")]
+        private HarvestPopupUI harvestPopupPrefab;
+
+        [SerializeField, Tooltip("Optional container for harvest popups. Uses the main canvas if empty.")]
+        private Transform harvestPopupContainer;
+
+        [SerializeField, Min(1), Tooltip("Maximum harvest popups alive at once.")]
+        private int maxHarvestPopups = 8;
+
         [Header("Farming")]
         [SerializeField, Tooltip("Button for triggering farming-related actions.")]
         private Button farmingButton;
@@ -98,6 +108,7 @@ namespace CryingSnow.FarmingIsland
         private readonly List<Item> emptyPlayerItems = new List<Item>(0);
         private List<Item> currentPlayerItems;
         private int currentPlayerSlotCount;
+        private readonly List<HarvestPopupUI> harvestPopups = new List<HarvestPopupUI>();
 
         // Stores the last recorded position of the joystick to calculate shake intensity in tree mini game.
         private Vector2 lastJoystickPosition;
@@ -261,6 +272,52 @@ namespace CryingSnow.FarmingIsland
             }
 
             Debug.Log(inventoryFullMessage);
+        }
+
+        public void ShowHarvestPopup(ItemData itemData, int amount, Vector3 worldPosition)
+        {
+            if (itemData == null || amount <= 0) return;
+
+            var popup = GetHarvestPopup();
+            if (popup == null)
+            {
+                Debug.Log($"+{amount} {itemData.ItemId}");
+                return;
+            }
+
+            popup.transform.SetAsLastSibling();
+            popup.Show(itemData.Icon, amount, worldPosition, Camera.main);
+        }
+
+        private HarvestPopupUI GetHarvestPopup()
+        {
+            if (harvestPopupPrefab == null) return null;
+
+            for (int i = harvestPopups.Count - 1; i >= 0; i--)
+            {
+                if (harvestPopups[i] == null)
+                    harvestPopups.RemoveAt(i);
+            }
+
+            for (int i = 0; i < harvestPopups.Count; i++)
+            {
+                if (harvestPopups[i] != null && !harvestPopups[i].IsPlaying)
+                    return harvestPopups[i];
+            }
+
+            if (harvestPopups.Count < Mathf.Max(1, maxHarvestPopups))
+            {
+                Transform parent = harvestPopupContainer != null ? harvestPopupContainer : canvas.transform;
+                var popup = Instantiate(harvestPopupPrefab, parent);
+                harvestPopups.Add(popup);
+                return popup;
+            }
+
+            var reusedPopup = harvestPopups[0];
+            harvestPopups.RemoveAt(0);
+            harvestPopups.Add(reusedPopup);
+            reusedPopup.HideImmediate();
+            return reusedPopup;
         }
 
         private void RefreshHudItemInfos(List<Item> items)

@@ -15766,7 +15766,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.OrderBoard
   visibleOrderCount: 3
-  randomizeOrdersOnOpen: 0
+  boardRefreshSeconds: 600
+  orderCooldownSeconds: 600
   orders:
   - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
     amount: 20
@@ -52089,6 +52090,12 @@ PrefabInstance:
       propertyPath: inventoryWindow
       value: 
       objectReference: {fileID: 1650789016}
+    - target: {fileID: 5189283810426745389, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: harvestPopupPrefab
+      value: 
+      objectReference: {fileID: 566053169858284279, guid: 9abd053624db0354cbff9dcd111abed4,
+        type: 3}
     - target: {fileID: 5189283810426745389, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: 'huds.Array.data[6]'

@@ -238,7 +238,7 @@ namespace CryingSnow.FarmingIsland
                 if (player != null)
                     UIManager.Instance.DisableFarmingButton();
 
-                player?.SetWorking(null);
+                player?.StopFarmAction();
             }
 
             if (transitionCondition())
@@ -246,7 +246,7 @@ namespace CryingSnow.FarmingIsland
                 state = nextFarmState;
 
                 if (player != null && player.IsControllable)
-                    UIManager.Instance.ToggleFarmingButton(state, () => player?.SetWorking(this));
+                    player.SetFarmContext(this);
             }
         }
 
@@ -257,7 +257,8 @@ namespace CryingSnow.FarmingIsland
             {
                 player = other.GetComponent<PlayerController>();
 
-                UIManager.Instance.ToggleFarmingButton(state, () => player?.SetWorking(this));
+                UIManager.Instance.DisableFarmingButton();
+                player.SetFarmContext(this);
 
                 // Ensure the Farming Button is up-to-date with the farm state upon player entry
                 UpdateFarmState();
@@ -270,7 +271,7 @@ namespace CryingSnow.FarmingIsland
             if (other.CompareTag("Player"))
             {
                 UIManager.Instance.DisableFarmingButton();
-                player.SetWorking(null);
+                player.ClearFarmContext(this);
                 player = null;
             }
         }

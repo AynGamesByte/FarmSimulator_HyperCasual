@@ -190,12 +190,13 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator HarvestPlant()
         {
-            int yield = Random.Range(2, 5);
+            int harvestAmount = Random.Range(2, 5);
             var targetInventory = farmer != null ? farmer.GetComponent<Inventory>() : null;
+            bool isPlayerHarvester = targetInventory != null && farmer.CompareTag("Player");
 
-            if (targetInventory != null && farmer.CompareTag("Player"))
+            if (isPlayerHarvester)
             {
-                int addableYield = targetInventory.GetAddableAmount(farm.CropData.ItemId, yield);
+                int addableYield = targetInventory.GetAddableAmount(farm.CropData.ItemId, harvestAmount);
                 if (addableYield <= 0)
                 {
                     UIManager.Instance.ShowInventoryFullMessage();
@@ -203,10 +204,16 @@ namespace CryingSnow.FarmingIsland
                     yield break;
                 }
 
-                if (addableYield < yield)
+                if (addableYield < harvestAmount)
                 {
                     UIManager.Instance.ShowInventoryFullMessage();
-                    yield = addableYield;
+                    harvestAmount = addableYield;
+                }
+
+                if (!targetInventory.AddItem(farm.CropData.ItemId, harvestAmount))
+                {
+                    SetSoilState(State.Harvest, farmer);
+                    yield break;
                 }
             }
 
@@ -217,10 +224,21 @@ namespace CryingSnow.FarmingIsland
 
             AnimateSoilColor(dryColor, farm.SoilDryTime);
 
+            if (isPlayerHarvester)
+            {
+                UIManager.Instance.ShowHarvestPopup(farm.CropData, harvestAmount, transform.position + Vector3.up * 1.5f);
+
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(AudioID.Pop);
+
+                SetSoilState(State.None, farmer);
+                yield break;
+            }
+
             // Determine the number of crops to yield randomly between 2 and 4.
             List<GameObject> crops = new List<GameObject>();
 
-            while (yield > 0)
+            while (harvestAmount > 0)
             {
                 // Spawn a crop object from the pool.
                 var crop = PoolManager.Instance.SpawnObject(farm.CropData.Drop.name);
@@ -245,7 +263,7 @@ namespace CryingSnow.FarmingIsland
                     AudioManager.Instance.PlaySFX(AudioID.Pop);
 
                 crops.Add(crop);
-                yield--;
+                harvestAmount--;
 
                 // Wait for a short random duration before spawning the next crop.
                 yield return new WaitForSeconds(Random.Range(0.1f, 0.25f));

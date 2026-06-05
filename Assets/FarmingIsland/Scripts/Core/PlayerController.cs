@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
@@ -24,6 +25,12 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField, Tooltip("Array of farm tool GameObjects used when working")]
         private GameObject[] farmTools;
+
+        [SerializeField, Tooltip("How long one click keeps the farming action active so animation events can fire once.")]
+        private float minimumFarmActionSeconds = 0.45f;
+
+        [SerializeField, Tooltip("Delay between watering ticks while the mouse button is held.")]
+        private float wateringTickSeconds = 0.5f;
 
         [SerializeField, Tooltip("Fishing rod GameObject for fishing mini game")]
         private GameObject fishingRod;
@@ -54,7 +61,7 @@ namespace CryingSnow.FarmingIsland
         private AudioClip scytheSound;
 
         // Public Getters
-        public bool IsWorking => farm != null;
+        public bool IsWorking => isFarmActionActive;
         public bool IsControllable { get; set; } = true;
         public Inventory Inventory { get; private set; }
         public GameObject FishingRod => fishingRod;
@@ -79,8 +86,13 @@ namespace CryingSnow.FarmingIsland
         private bool isGrounded;
         private bool hasDestination;
 
-        // The current farm instance that the player is interacting with
+        // The current farm instance that the player is standing near.
         private Farm farm;
+        private bool isFarmActionActive;
+        private bool isFarmActionHeld;
+        private float farmActionCanStopTime;
+        private Coroutine wateringRoutine;
+        private Tween farmLayerTween;
 
         const float gravityValue = -9.81f;
 
@@ -123,6 +135,8 @@ namespace CryingSnow.FarmingIsland
                 movement = Vector3.zero; // Disable movement if not controllable
             }
 
+            HandleFarmActionInput();
+
             // Adjust movement speed factor based on working status
             speedFactor = Mathf.Lerp(speedFactor, IsWorking ? 0.5f : 1f, 0.1f);
             float boostedMoveSpeed = BoosterManager.Instance != null
@@ -147,19 +161,18 @@ namespace CryingSnow.FarmingIsland
             animator.SetFloat("Speed", IsWorking ? 0f : 1f); // Adjust "Speed" parameter based on working status
         }
 
-        /// <summary>
-        /// Sets the player's working state and updates related visuals and sounds based on the provided farm.
-        /// </summary>
-        /// <param name="farm">The Farm instance that the player is working on, or null if not working.</param>
         public void SetWorking(Farm farm)
+        {
+            if (farm == null)
+                ClearFarmContext(null);
+            else
+                SetFarmContext(farm);
+        }
+
+        public void SetFarmContext(Farm farm)
         {
             // Assign the provided farm to the class variable
             this.farm = farm;
-
-            // Smoothly transition the weight of the working animation layer
-            float startValue = animator.GetLayerWeight(1); // Get the current weight of the working layer
-            float endValue = IsWorking ? 1f : 0f; // Determine the target weight based on whether the player is working
-            DOVirtual.Float(startValue, endValue, 0.5f, value => animator.SetLayerWeight(1, value)); // Transition to target weight
 
             // If there is a valid farm instance, configure the farm tools and animator
             if (farm != null)
@@ -167,29 +180,138 @@ namespace CryingSnow.FarmingIsland
                 // Get the current state of the farm
                 var farmState = farm.GetState();
 
-                // Start watering plants if the farm state is "Planted"
-                if (farmState == Farm.State.Planted)
-                {
-                    StartCoroutine(WaterPlants());
-                }
-
-                // Activate the appropriate farm tool based on the farm state
-                for (int i = 0; i < farmTools.Length; i++)
-                {
-                    farmTools[i].SetActive(i == (int)farmState); // Only activate the tool that matches the current farm state
-                }
-
+                SetFarmTool(farmState);
                 // Update the animator with the current farm state
                 animator.SetInteger("FarmState", (int)farmState);
+
+                if (isFarmActionActive && farmState == Farm.State.Planted)
+                    StartWateringRoutine();
+                else if (isFarmActionActive)
+                    StopWateringRoutine();
             }
             else
             {
-                // Deactivate all farm tools if there is no farm instance
-                foreach (var tool in farmTools) tool.SetActive(false);
-
-                // Reset the animator's farm state parameter
-                animator.SetInteger("FarmState", -1); // Set the "FarmState" parameter to -1 to indicate no farm
+                ClearFarmContext(null);
             }
+        }
+
+        public void ClearFarmContext(Farm farm)
+        {
+            if (farm != null && this.farm != farm) return;
+
+            isFarmActionHeld = false;
+            StopFarmAction();
+
+            this.farm = null;
+            ClearFarmTools();
+            animator.SetInteger("FarmState", -1);
+        }
+
+        public void StopFarmAction()
+        {
+            isFarmActionActive = false;
+            StopWateringRoutine();
+            SetFarmAnimationLayerWeight(0f);
+        }
+
+        private void HandleFarmActionInput()
+        {
+            if (farm == null)
+            {
+                if (isFarmActionActive)
+                    StopFarmAction();
+
+                return;
+            }
+
+            if (!IsControllable)
+            {
+                isFarmActionHeld = false;
+                StopFarmAction();
+                return;
+            }
+
+            if (IsPointerOverUI())
+            {
+                if (!Input.GetMouseButton(0))
+                    isFarmActionHeld = false;
+
+                if (!Input.GetMouseButton(0) && isFarmActionActive && Time.time >= farmActionCanStopTime)
+                    StopFarmAction();
+
+                return;
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                isFarmActionHeld = true;
+                farmActionCanStopTime = Time.time + Mathf.Max(0.05f, minimumFarmActionSeconds);
+                StartFarmAction();
+            }
+
+            if (Input.GetMouseButtonUp(0))
+                isFarmActionHeld = false;
+
+            if (isFarmActionActive && !isFarmActionHeld && Time.time >= farmActionCanStopTime)
+                StopFarmAction();
+        }
+
+        private void StartFarmAction()
+        {
+            if (farm == null) return;
+
+            var farmState = farm.GetState();
+            SetFarmTool(farmState);
+            animator.SetInteger("FarmState", (int)farmState);
+
+            if (isFarmActionActive) return;
+
+            isFarmActionActive = true;
+            SetFarmAnimationLayerWeight(1f);
+
+            if (farmState == Farm.State.Planted)
+                StartWateringRoutine();
+        }
+
+        private void SetFarmTool(Farm.State farmState)
+        {
+            for (int i = 0; i < farmTools.Length; i++)
+            {
+                if (farmTools[i] != null)
+                    farmTools[i].SetActive(i == (int)farmState);
+            }
+        }
+
+        private void ClearFarmTools()
+        {
+            foreach (var tool in farmTools)
+            {
+                if (tool != null)
+                    tool.SetActive(false);
+            }
+        }
+
+        private void SetFarmAnimationLayerWeight(float targetWeight)
+        {
+            if (animator.layerCount <= 1) return;
+
+            farmLayerTween?.Kill();
+            float startValue = animator.GetLayerWeight(1);
+            farmLayerTween = DOVirtual.Float(startValue, targetWeight, 0.2f, value => animator.SetLayerWeight(1, value));
+        }
+
+        private bool IsPointerOverUI()
+        {
+            if (EventSystem.current == null) return false;
+            if (EventSystem.current.IsPointerOverGameObject()) return true;
+
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                if (EventSystem.current.IsPointerOverGameObject(Input.GetTouch(i).fingerId))
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -317,8 +439,8 @@ namespace CryingSnow.FarmingIsland
             // Check if the animation clip weight is below 0.5; if so, exit early
             if (animationEvent.animatorClipInfo.weight < 0.5f) return;
 
-            // Proceed if the player is working on a farm
-            if (farm != null)
+            // Proceed only while the player is actively holding/clicking the farm action.
+            if (farm != null && isFarmActionActive)
             {
                 // Play particle effect and sound for planting
                 seedsParticle.Play();
@@ -341,21 +463,50 @@ namespace CryingSnow.FarmingIsland
             audioSource.clip = waterSound;
             audioSource.Play();
 
-            // Continue watering plants while the player is working
-            while (IsWorking)
+            // Continue watering plants while the player is actively holding/clicking.
+            WaitForSeconds wait = new WaitForSeconds(Mathf.Max(0.05f, wateringTickSeconds));
+            while (isFarmActionActive && farm != null && farm.GetState() == Farm.State.Planted)
             {
                 // Call the farm's method to water plants
                 farm.WaterPlants(transform);
 
                 // Wait for half a second before watering again
-                yield return new WaitForSeconds(0.5f);
+                yield return wait;
             }
 
+            wateringRoutine = null;
+
             // Stop the water particle effect and sound when done
+            StopWateringEffects();
+        }
+
+        private void StartWateringRoutine()
+        {
+            if (wateringRoutine != null) return;
+            wateringRoutine = StartCoroutine(WaterPlants());
+        }
+
+        private void StopWateringRoutine()
+        {
+            if (wateringRoutine != null)
+            {
+                StopCoroutine(wateringRoutine);
+                wateringRoutine = null;
+            }
+
+            StopWateringEffects();
+        }
+
+        private void StopWateringEffects()
+        {
             waterParticle.Stop();
-            audioSource.Stop();
-            audioSource.clip = null;
-            audioSource.loop = false;
+
+            if (audioSource.clip == waterSound)
+            {
+                audioSource.Stop();
+                audioSource.clip = null;
+                audioSource.loop = false;
+            }
         }
 
         /// <summary>
@@ -367,8 +518,8 @@ namespace CryingSnow.FarmingIsland
             // Check if the animation weight is sufficient to trigger harvesting
             if (animationEvent.animatorClipInfo.weight < 0.5f) return;
 
-            // Ensure there is a farm instance to work with
-            if (farm != null)
+            // Ensure there is a farm instance to work with and the action is currently pressed.
+            if (farm != null && isFarmActionActive)
             {
                 // Harvest plants and get the count of harvested items
                 int harvestCount = farm.HarvestPlants(transform);
