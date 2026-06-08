@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e2ff309b14047d6b0e64653952437a4, type: 3}
+  m_Name: BlueprintDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BlueprintDatabase
+  items:
+  - id: chicken_coop_blueprint
+    displayName: "\u0427\u0435\u0440\u0442\u0435\u0436 \u043A\u0443\u0440\u044F\u0442\u043D\u0438\u043A\u0430"
+    price: 50
+    icon: {fileID: 0}
+    unlockedByDefault: 0

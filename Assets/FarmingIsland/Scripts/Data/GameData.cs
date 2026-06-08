@@ -45,6 +45,12 @@ namespace CryingSnow.FarmingIsland
         // Player customization ownership and equipped item ids
         public CustomizationProgressData CustomizationProgress { get; set; }
 
+        // Bought gathering tools
+        public ToolProgressData ToolProgress { get; set; }
+
+        // Bought blueprints and build site progress
+        public BuildingProgressData BuildingProgress { get; set; }
+
         /// <summary>
         /// Initializes a new instance of the GameData class with specified values.
         /// </summary>
@@ -64,6 +70,8 @@ namespace CryingSnow.FarmingIsland
             DailyQuestProgress = new DailyQuestProgressData();
             ActiveBoosters = new List<ActiveBoosterData>();
             CustomizationProgress = new CustomizationProgressData();
+            ToolProgress = new ToolProgressData();
+            BuildingProgress = new BuildingProgressData();
         }
     }
 
@@ -199,6 +207,54 @@ namespace CryingSnow.FarmingIsland
         {
             GroupId = groupId;
             ItemId = itemId;
+        }
+    }
+
+    [System.Serializable]
+    public class ToolProgressData
+    {
+        public List<string> OwnedToolIds { get; set; }
+
+        public ToolProgressData()
+        {
+            OwnedToolIds = new List<string>();
+        }
+    }
+
+    [System.Serializable]
+    public class BuildingProgressData
+    {
+        public List<string> OwnedBlueprintIds { get; set; }
+        public List<string> BuiltSiteIds { get; set; }
+        public List<BuildingSiteProgressData> Sites { get; set; }
+
+        public BuildingProgressData()
+        {
+            OwnedBlueprintIds = new List<string>();
+            BuiltSiteIds = new List<string>();
+            Sites = new List<BuildingSiteProgressData>();
+        }
+    }
+
+    [System.Serializable]
+    public class BuildingSiteProgressData
+    {
+        public string SiteId;
+        public int RemainingWood;
+        public int RemainingStone;
+        public bool IsBuilt;
+
+        public BuildingSiteProgressData()
+        {
+            SiteId = string.Empty;
+        }
+
+        public BuildingSiteProgressData(string siteId, int remainingWood, int remainingStone, bool isBuilt)
+        {
+            SiteId = siteId;
+            RemainingWood = Mathf.Max(0, remainingWood);
+            RemainingStone = Mathf.Max(0, remainingStone);
+            IsBuilt = isBuilt;
         }
     }
 

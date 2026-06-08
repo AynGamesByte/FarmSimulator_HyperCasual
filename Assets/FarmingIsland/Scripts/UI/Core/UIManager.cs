@@ -57,6 +57,18 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Text shown when the player inventory has no free slots.")]
         private string inventoryFullMessage = "\u0418\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u044c \u043f\u043e\u043b\u043e\u043d";
 
+        [SerializeField, Tooltip("Text shown when the player does not have enough coins.")]
+        private string notEnoughCoinsMessage = "\u041c\u0430\u043b\u043e \u043c\u043e\u043d\u0435\u0442";
+
+        [SerializeField, Tooltip("Text shown when the player does not have enough resources.")]
+        private string notEnoughResourcesMessage = "\u041d\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u0440\u0435\u0441\u0443\u0440\u0441\u043e\u0432";
+
+        [SerializeField, Tooltip("Text shown when the player needs a blueprint.")]
+        private string missingBlueprintMessage = "\u041d\u0443\u0436\u0435\u043d \u0447\u0435\u0440\u0442\u0435\u0436";
+
+        [SerializeField, Tooltip("Text format shown when the player needs a tool. {0} is the tool name.")]
+        private string missingToolMessageFormat = "\u041d\u0443\u0436\u0435\u043d \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442: {0}";
+
         [Header("Harvest Feedback")]
         [SerializeField, Tooltip("Prefab for small harvest popups with item icon and amount.")]
         private HarvestPopupUI harvestPopupPrefab;
@@ -265,13 +277,40 @@ namespace CryingSnow.FarmingIsland
 
         public void ShowInventoryFullMessage()
         {
+            ShowMessage(inventoryFullMessage);
+        }
+
+        public void ShowNotEnoughCoinsMessage()
+        {
+            ShowMessage(notEnoughCoinsMessage);
+        }
+
+        public void ShowNotEnoughResourcesMessage()
+        {
+            ShowMessage(notEnoughResourcesMessage);
+        }
+
+        public void ShowMissingBlueprintMessage()
+        {
+            ShowMessage(missingBlueprintMessage);
+        }
+
+        public void ShowMissingToolMessage(GatherToolType toolType)
+        {
+            ShowMessage(string.Format(missingToolMessageFormat, GetToolDisplayName(toolType)));
+        }
+
+        public void ShowMessage(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+
             if (inventoryFullMessageUI != null)
             {
-                inventoryFullMessageUI.Show(inventoryFullMessage);
+                inventoryFullMessageUI.Show(message);
                 return;
             }
 
-            Debug.Log(inventoryFullMessage);
+            Debug.Log(message);
         }
 
         public void ShowHarvestPopup(ItemData itemData, int amount, Vector3 worldPosition)
@@ -318,6 +357,19 @@ namespace CryingSnow.FarmingIsland
             harvestPopups.Add(reusedPopup);
             reusedPopup.HideImmediate();
             return reusedPopup;
+        }
+
+        private string GetToolDisplayName(GatherToolType toolType)
+        {
+            switch (toolType)
+            {
+                case GatherToolType.Axe:
+                    return "\u0442\u043e\u043f\u043e\u0440";
+                case GatherToolType.Pickaxe:
+                    return "\u043a\u0438\u0440\u043a\u0430";
+                default:
+                    return toolType.ToString();
+            }
         }
 
         private void RefreshHudItemInfos(List<Item> items)

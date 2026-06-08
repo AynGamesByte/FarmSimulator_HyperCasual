@@ -412,6 +412,34 @@ namespace CryingSnow.FarmingIsland
             return data.CustomizationProgress;
         }
 
+        public ToolProgressData LoadToolProgressData()
+        {
+            if (data.ToolProgress == null)
+                data.ToolProgress = new ToolProgressData();
+
+            if (data.ToolProgress.OwnedToolIds == null)
+                data.ToolProgress.OwnedToolIds = new List<string>();
+
+            return data.ToolProgress;
+        }
+
+        public BuildingProgressData LoadBuildingProgressData()
+        {
+            if (data.BuildingProgress == null)
+                data.BuildingProgress = new BuildingProgressData();
+
+            if (data.BuildingProgress.OwnedBlueprintIds == null)
+                data.BuildingProgress.OwnedBlueprintIds = new List<string>();
+
+            if (data.BuildingProgress.BuiltSiteIds == null)
+                data.BuildingProgress.BuiltSiteIds = new List<string>();
+
+            if (data.BuildingProgress.Sites == null)
+                data.BuildingProgress.Sites = new List<BuildingSiteProgressData>();
+
+            return data.BuildingProgress;
+        }
+
         public void AddDiamonds(int amount)
         {
             if (amount <= 0) return;
@@ -460,6 +488,12 @@ namespace CryingSnow.FarmingIsland
 
                 if (data.CustomizationProgress == null)
                     data.CustomizationProgress = new CustomizationProgressData();
+
+                if (data.ToolProgress == null)
+                    data.ToolProgress = new ToolProgressData();
+
+                if (data.BuildingProgress == null)
+                    data.BuildingProgress = new BuildingProgressData();
 
                 if (data.UnlockedIslands.Count == islands.Count)
                 {

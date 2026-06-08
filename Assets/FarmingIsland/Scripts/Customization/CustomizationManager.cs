@@ -185,6 +185,9 @@ namespace CryingSnow.FarmingIsland
 
             if (!CanAfford(item))
             {
+                if (UIManager.Instance != null)
+                    UIManager.Instance.ShowNotEnoughCoinsMessage();
+
                 AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
                 return false;
             }

@@ -26,6 +26,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Array of farm tool GameObjects used when working")]
         private GameObject[] farmTools;
 
+        [SerializeField, Tooltip("Axe GameObject used when gathering wood.")]
+        private GameObject axeTool;
+
+        [SerializeField, Tooltip("Pickaxe GameObject used when gathering stone.")]
+        private GameObject pickaxeTool;
+
         [SerializeField, Tooltip("How long one click keeps the farming action active so animation events can fire once.")]
         private float minimumFarmActionSeconds = 0.45f;
 
@@ -61,7 +67,7 @@ namespace CryingSnow.FarmingIsland
         private AudioClip scytheSound;
 
         // Public Getters
-        public bool IsWorking => isFarmActionActive;
+        public bool IsWorking => isFarmActionActive || isResourceActionActive;
         public bool IsControllable { get; set; } = true;
         public Inventory Inventory { get; private set; }
         public GameObject FishingRod => fishingRod;
@@ -89,6 +95,9 @@ namespace CryingSnow.FarmingIsland
         // The current farm instance that the player is standing near.
         private Farm farm;
         private bool isFarmActionActive;
+        private bool isResourceActionActive;
+        private bool hasResourceToolContext;
+        private GatherToolType resourceToolContext;
         private bool isFarmActionHeld;
         private float farmActionCanStopTime;
         private Coroutine wateringRoutine;
@@ -105,6 +114,7 @@ namespace CryingSnow.FarmingIsland
             Inventory = GetComponent<Inventory>();
             movementProvider = GetComponent<IPlayerMovementProvider>();
             CacheVisualRenderers();
+            SetGatherToolActive(GatherToolType.Axe, false);
         }
 
         private void Update()
@@ -214,8 +224,63 @@ namespace CryingSnow.FarmingIsland
             SetFarmAnimationLayerWeight(0f);
         }
 
+        public void SetResourceToolContext(GatherToolType toolType)
+        {
+            hasResourceToolContext = true;
+            resourceToolContext = toolType;
+
+            ClearFarmTools();
+            SetGatherToolActive(toolType, true);
+            animator.SetInteger("FarmState", (int)Farm.State.Grown);
+        }
+
+        public void ClearResourceToolContext(GatherToolType toolType)
+        {
+            if (!hasResourceToolContext || resourceToolContext != toolType) return;
+
+            hasResourceToolContext = false;
+
+            if (!isResourceActionActive)
+            {
+                SetGatherToolActive(toolType, false);
+                RestoreFarmToolContext();
+            }
+        }
+
+        public IEnumerator PlayResourceGatherAction(GatherToolType toolType, float duration)
+        {
+            if (isResourceActionActive) yield break;
+
+            isResourceActionActive = true;
+            isFarmActionHeld = false;
+            StopFarmAction();
+            ClearFarmTools();
+
+            SetGatherToolActive(toolType, true);
+            animator.SetInteger("FarmState", (int)Farm.State.Grown);
+            SetFarmAnimationLayerWeight(1f);
+
+            yield return new WaitForSeconds(Mathf.Max(0.05f, duration));
+
+            SetFarmAnimationLayerWeight(0f);
+
+            if (hasResourceToolContext && resourceToolContext == toolType)
+            {
+                SetGatherToolActive(toolType, true);
+            }
+            else
+            {
+                SetGatherToolActive(toolType, false);
+                RestoreFarmToolContext();
+            }
+
+            isResourceActionActive = false;
+        }
+
         private void HandleFarmActionInput()
         {
+            if (isResourceActionActive) return;
+
             if (farm == null)
             {
                 if (isFarmActionActive)
@@ -289,6 +354,28 @@ namespace CryingSnow.FarmingIsland
                 if (tool != null)
                     tool.SetActive(false);
             }
+        }
+
+        private void SetGatherToolActive(GatherToolType toolType, bool active)
+        {
+            if (axeTool != null)
+                axeTool.SetActive(active && toolType == GatherToolType.Axe);
+
+            if (pickaxeTool != null)
+                pickaxeTool.SetActive(active && toolType == GatherToolType.Pickaxe);
+        }
+
+        private void RestoreFarmToolContext()
+        {
+            if (farm == null)
+            {
+                animator.SetInteger("FarmState", -1);
+                return;
+            }
+
+            var farmState = farm.GetState();
+            SetFarmTool(farmState);
+            animator.SetInteger("FarmState", (int)farmState);
         }
 
         private void SetFarmAnimationLayerWeight(float targetWeight)

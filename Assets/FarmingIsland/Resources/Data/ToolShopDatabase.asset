@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17ec85b491f342b99d7a4dc5db7efde9, type: 3}
+  m_Name: ToolShopDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ToolShopDatabase
+  items:
+  - id: axe
+    displayName: "\u0422\u043E\u043F\u043E\u0440"
+    toolType: 0
+    price: 0
+    icon: {fileID: 21300000, guid: 346b069487e69014fb7bf205c8fd778a, type: 3}
+    unlockedByDefault: 0
+  - id: pickaxe
+    displayName: "\u041A\u0438\u0440\u043A\u0430"
+    toolType: 1
+    price: 0
+    icon: {fileID: 21300000, guid: 439f622fb58c9f045baa7a55156b3fbd, type: 3}
+    unlockedByDefault: 0
