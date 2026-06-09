@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -7,8 +8,10 @@ namespace CryingSnow.FarmingIsland
     {
         [SerializeField] private Transform slotContainer;
         [SerializeField] private AnimalUpgradeSlot slotPrefab;
+        [SerializeField] private Button closeButton;
 
-        private List<AnimalUpgradeSlot> activeSlots = new List<AnimalUpgradeSlot>();
+        private readonly List<AnimalUpgradeSlot> activeSlots = new List<AnimalUpgradeSlot>();
+        private System.Action onClose;
 
         private void Awake()
         {
@@ -16,7 +19,16 @@ namespace CryingSnow.FarmingIsland
             var rect = GetComponent<RectTransform>();
             rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
 
+            if (closeButton != null)
+                closeButton.onClick.AddListener(Close);
+
             Hide();
+        }
+
+        private void OnDestroy()
+        {
+            if (closeButton != null)
+                closeButton.onClick.RemoveListener(Close);
         }
 
         public void RefreshUI()
@@ -41,13 +53,31 @@ namespace CryingSnow.FarmingIsland
 
         public void Show(Barn barn)
         {
+            Show(barn, null);
+        }
+
+        public void Show(Barn barn, System.Action onClose)
+        {
+            this.onClose = onClose;
             gameObject.SetActive(true);
             RefreshUI();
         }
 
         public void Hide()
         {
+            onClose = null;
             gameObject.SetActive(false);
+        }
+
+        private void Close()
+        {
+            if (onClose != null)
+            {
+                onClose.Invoke();
+                return;
+            }
+
+            Hide();
         }
     }
 }

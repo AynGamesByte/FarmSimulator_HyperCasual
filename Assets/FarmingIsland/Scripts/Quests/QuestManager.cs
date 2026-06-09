@@ -159,7 +159,14 @@ namespace CryingSnow.FarmingIsland
             int rewardCoins = GetCurrentReward(quest);
             if (rewardCoins > 0)
             {
-                RewardPresentationManager.GrantAndPresent(new RewardData(RewardType.Coins, rewardCoins));
+                RewardData reward = new RewardData(RewardType.Coins, rewardCoins);
+                RectTransform rewardSource = questHUD != null ? questHUD.RewardFlySource : null;
+
+                if (rewardSource != null)
+                    RewardPresentationManager.GrantAndPresentFrom(reward, rewardSource);
+                else
+                    RewardPresentationManager.GrantAndPresent(reward);
+
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
             }
 

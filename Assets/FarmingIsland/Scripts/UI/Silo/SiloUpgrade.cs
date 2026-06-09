@@ -16,6 +16,9 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Button to trigger the silo upgrade.")]
         [SerializeField] private Button upgradeButton;
 
+        [Tooltip("Button to close the silo upgrade window.")]
+        [SerializeField] private Button closeButton;
+
         [Tooltip("Displays the price of the next upgrade.")]
         [SerializeField] private TMP_Text priceText;
 
@@ -23,11 +26,21 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private FarmerUpgrade farmerUpgradePrefab;
 
         private List<FarmerUpgrade> farmerUpgrades = new List<FarmerUpgrade>(); // List to store instantiated FarmerUpgrade components.
+        private System.Action onClose;
 
         void Awake()
         {
+            if (closeButton != null)
+                closeButton.onClick.AddListener(Close);
+
             // Initially hide the UI until it is needed.
             gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (closeButton != null)
+                closeButton.onClick.RemoveListener(Close);
         }
 
         /// <summary>
@@ -42,6 +55,14 @@ namespace CryingSnow.FarmingIsland
         public void Show(int level, int capacity, int upgradePrice, System.Action onSiloUpgrade,
             List<FarmerData> farmers, System.Action<int> onFarmerUpgrade)
         {
+            Show(level, capacity, upgradePrice, onSiloUpgrade, farmers, onFarmerUpgrade, null);
+        }
+
+        public void Show(int level, int capacity, int upgradePrice, System.Action onSiloUpgrade,
+            List<FarmerData> farmers, System.Action<int> onFarmerUpgrade, System.Action onClose)
+        {
+            this.onClose = onClose;
+
             // Set the silo title with the current level.
             titleText.text = LocalizationManager.TrFormat("ui.silo.title_format", level);
 
@@ -89,12 +110,25 @@ namespace CryingSnow.FarmingIsland
         /// </summary>
         public void Hide()
         {
+            onClose = null;
+
             // Destroy all farmer upgrade UI elements and clear the list.
             farmerUpgrades.ForEach(f => Destroy(f.gameObject));
             farmerUpgrades.Clear();
 
             // Hide the main UI.
             gameObject.SetActive(false);
+        }
+
+        private void Close()
+        {
+            if (onClose != null)
+            {
+                onClose.Invoke();
+                return;
+            }
+
+            Hide();
         }
     }
 }

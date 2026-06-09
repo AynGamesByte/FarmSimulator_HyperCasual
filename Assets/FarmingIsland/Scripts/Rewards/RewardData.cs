@@ -6,6 +6,7 @@ namespace CryingSnow.FarmingIsland
     public class RewardData
     {
         [SerializeField] private RewardType type;
+        [SerializeField] private RewardRarity rarity;
         [SerializeField, Min(1)] private int amount = 1;
         [SerializeField] private BoosterType boosterType;
         [SerializeField, Min(1f)] private float boosterDurationSeconds = 600f;
@@ -15,6 +16,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0)] private int duplicateCompensationDiamonds = 10;
 
         public RewardType Type => type;
+        public RewardRarity Rarity => rarity;
         public int Amount => amount;
         public BoosterType BoosterType => boosterType;
         public float BoosterDurationSeconds => boosterDurationSeconds;

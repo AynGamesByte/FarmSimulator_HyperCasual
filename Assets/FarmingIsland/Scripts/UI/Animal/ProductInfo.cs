@@ -11,7 +11,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Image productIconImage;
         [SerializeField] private Image iconImage;
         [SerializeField] private TextMeshProUGUI timerText;
-        [SerializeField] private string readyText = "Ready";
 
         private CanvasGroup canvasGroup;
         private Camera mainCamera;
@@ -43,6 +42,7 @@ namespace CryingSnow.FarmingIsland
             gameObject.SetActive(true);
 
             SetReadyRootActive(false);
+            SetTimerTextVisible(true);
 
             if (timerText != null)
                 timerText.text = FormatTime(seconds);
@@ -61,7 +61,9 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (timerText != null)
-                timerText.text = LocalizationManager.Tr("ui.label.ready", readyText);
+                timerText.text = string.Empty;
+
+            SetTimerTextVisible(false);
         }
 
         private void LateUpdate()
@@ -108,6 +110,12 @@ namespace CryingSnow.FarmingIsland
 
             if (iconImage != null)
                 iconImage.enabled = active && productIcon != null;
+        }
+
+        private void SetTimerTextVisible(bool visible)
+        {
+            if (timerText != null && timerText.gameObject.activeSelf != visible)
+                timerText.gameObject.SetActive(visible);
         }
 
         private string FormatTime(float seconds)

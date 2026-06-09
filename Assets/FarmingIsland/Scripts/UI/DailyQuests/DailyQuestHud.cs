@@ -54,21 +54,31 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            SetRootVisible(true);
             SetText(titleText, LocalizationManager.Tr("ui.daily_quests.hud_title", "> DAILY QUESTS"));
-            SetText(questsText, GetQuestLines());
+            string questLines = GetQuestLines();
+
+            if (string.IsNullOrEmpty(questLines))
+            {
+                SetRootVisible(!hideWhenUnavailable);
+                SetText(questsText, "");
+                return;
+            }
+
+            SetRootVisible(true);
+            SetText(questsText, questLines);
         }
 
         private string GetQuestLines()
         {
             builder.Clear();
 
-            int count = Mathf.Min(maxVisibleQuests, dailyQuestManager.ActiveQuestCount);
-            for (int i = 0; i < count; i++)
+            int visibleCount = 0;
+            for (int i = 0; i < dailyQuestManager.ActiveQuestCount && visibleCount < maxVisibleQuests; i++)
             {
                 DailyQuestDefinition definition = dailyQuestManager.GetDefinition(i);
                 DailyQuestSaveData questData = dailyQuestManager.GetQuestData(i);
                 if (definition == null || questData == null) continue;
+                if (dailyQuestManager.IsQuestComplete(i)) continue;
 
                 if (builder.Length > 0)
                     builder.AppendLine();
@@ -81,6 +91,7 @@ namespace CryingSnow.FarmingIsland
                 builder.Append('/');
                 builder.Append(definition.TargetAmount);
                 builder.Append(')');
+                visibleCount++;
             }
 
             return builder.ToString();

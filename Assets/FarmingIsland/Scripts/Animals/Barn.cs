@@ -15,15 +15,22 @@ namespace CryingSnow.FarmingIsland
         private List<AnimalConfig> animalConfigs;
 
         [Header("Reference")]
-        [SerializeField, Tooltip("Virtual camera used to focus on the barn when the player is near.")]
+        [SerializeField, Tooltip("Legacy focus camera. It is kept disabled so the player keeps normal camera control while the upgrade UI is open.")]
         private CinemachineVirtualCamera virtualCamera;
 
         public Location Location => Location.Barn;
+
+        private bool isPlayerInside;
+        private bool isUpgradeOpen;
+        private bool isClosedManually;
 
         private void Awake()
         {
             Instance = this;
             transform.localScale = Vector3.zero;
+
+            if (virtualCamera != null)
+                virtualCamera.gameObject.SetActive(false);
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)
@@ -44,8 +51,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (other.CompareTag("Player"))
             {
-                UIManager.Instance.AnimalUpgrade.Show(this);
-                virtualCamera.gameObject.SetActive(true);
+                isPlayerInside = true;
+                isClosedManually = false;
+                ShowUpgrade();
             }
         }
 
@@ -53,9 +61,32 @@ namespace CryingSnow.FarmingIsland
         {
             if (other.CompareTag("Player"))
             {
-                UIManager.Instance.AnimalUpgrade.Hide();
-                virtualCamera.gameObject.SetActive(false);
+                isPlayerInside = false;
+                isClosedManually = false;
+                HideUpgrade();
             }
+        }
+
+        public void CloseUpgradeWindow()
+        {
+            isClosedManually = true;
+            HideUpgrade();
+        }
+
+        private void ShowUpgrade()
+        {
+            if (!isPlayerInside || isClosedManually || isUpgradeOpen) return;
+
+            UIManager.Instance.AnimalUpgrade.Show(this, CloseUpgradeWindow);
+            isUpgradeOpen = true;
+        }
+
+        private void HideUpgrade()
+        {
+            if (!isUpgradeOpen) return;
+
+            UIManager.Instance.AnimalUpgrade.Hide();
+            isUpgradeOpen = false;
         }
 
         public AnimalConfig GetConfig(AnimalType type)

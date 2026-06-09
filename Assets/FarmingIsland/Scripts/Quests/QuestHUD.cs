@@ -11,6 +11,17 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private Image progressFill;
 
+        public RectTransform RewardFlySource
+        {
+            get
+            {
+                if (rewardText != null && rewardText.transform is RectTransform rewardRect)
+                    return rewardRect;
+
+                return transform as RectTransform;
+            }
+        }
+
         public void Show(QuestStep quest, int progress)
         {
             gameObject.SetActive(quest != null);

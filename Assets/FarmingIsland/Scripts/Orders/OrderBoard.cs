@@ -21,6 +21,8 @@ namespace CryingSnow.FarmingIsland
         private OrderBoardWindow currentWindow;
         private float nextRefreshTime;
 
+        public float SecondsUntilNextOrders => Mathf.Max(0f, nextRefreshTime - Time.unscaledTime);
+
         private void Awake()
         {
             ScheduleNextRefresh();
@@ -31,8 +33,8 @@ namespace CryingSnow.FarmingIsland
             if (Time.unscaledTime < nextRefreshTime) return;
 
             RefreshActiveOrders(true);
+            ScheduleNextRefreshForCurrentState();
             RefreshWindow();
-            ScheduleNextRefresh();
         }
 
         public void FillVisibleOrders(List<OrderBoardOrder> results)
@@ -141,6 +143,9 @@ namespace CryingSnow.FarmingIsland
             UIManager.Instance.SetActiveJoystick(false);
 
             RefreshActiveOrders(false);
+            if (activeOrders.Count == 0)
+                ScheduleNextRefreshForCurrentState();
+
             currentWindow = UIManager.Instance.DisplayOrderBoard(this, activeOrders);
 
             if (currentWindow == null)
@@ -157,6 +162,9 @@ namespace CryingSnow.FarmingIsland
             replacementOrder = GetRandomAvailableOrder();
             if (replacementOrder != null)
                 activeOrders.Insert(Mathf.Min(orderIndex, activeOrders.Count), replacementOrder);
+
+            if (activeOrders.Count == 0)
+                ScheduleNextRefreshForCurrentState();
 
             RefreshWindow();
         }
@@ -295,6 +303,35 @@ namespace CryingSnow.FarmingIsland
         private void ScheduleNextRefresh()
         {
             nextRefreshTime = Time.unscaledTime + boardRefreshSeconds;
+        }
+
+        private void ScheduleNextRefreshForCurrentState()
+        {
+            if (activeOrders.Count == 0 && TryGetNextCooldownTime(out float nextCooldownTime))
+            {
+                nextRefreshTime = Mathf.Max(Time.unscaledTime + 0.1f, nextCooldownTime);
+                return;
+            }
+
+            ScheduleNextRefresh();
+        }
+
+        private bool TryGetNextCooldownTime(out float nextCooldownTime)
+        {
+            nextCooldownTime = float.PositiveInfinity;
+            bool found = false;
+
+            foreach (KeyValuePair<string, float> cooldown in orderCooldownUntil)
+            {
+                if (cooldown.Value <= Time.unscaledTime) continue;
+
+                if (cooldown.Value < nextCooldownTime)
+                    nextCooldownTime = cooldown.Value;
+
+                found = true;
+            }
+
+            return found;
         }
     }
 }

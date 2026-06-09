@@ -27,7 +27,7 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The maximum time required for the player to withdraw all crops from the silo.")]
         [SerializeField] private float maxWithdrawTime = 5f;
 
-        [Tooltip("The virtual camera that will be activated when the player is about to upgrade.")]
+        [Tooltip("Legacy focus camera. It is kept disabled so the player keeps normal camera control while the upgrade UI is open.")]
         [SerializeField] private CinemachineVirtualCamera virtualCamera;
 
         [Header("Farmer Settings")]
@@ -67,11 +67,15 @@ namespace CryingSnow.FarmingIsland
 
         private bool isWithdrawing;
         private bool isUpgrading;
+        private bool isUpgradeClosedManually;
 
         void Awake()
         {
             transform.localScale = Vector3.zero;
             inventory = GetComponent<Inventory>();
+
+            if (virtualCamera != null)
+                virtualCamera.gameObject.SetActive(false);
         }
 
         private void OnValidate()
@@ -164,6 +168,7 @@ namespace CryingSnow.FarmingIsland
             {
                 // Retrieve the PlayerController component
                 player = other.GetComponent<PlayerController>();
+                isUpgradeClosedManually = false;
 
                 // Display the silo information UI (SiloInfo) at the current position of the silo.
                 UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
@@ -174,6 +179,11 @@ namespace CryingSnow.FarmingIsland
         {
             if (other.CompareTag("Player"))
             {
+                isUpgradeClosedManually = false;
+
+                if (isUpgrading)
+                    HideUpgrade(false);
+
                 // Set the player reference to null, as the player is no longer within the trigger.
                 player = null;
 
@@ -201,11 +211,13 @@ namespace CryingSnow.FarmingIsland
                 {
                     // If the inventory is empty and the player is not upgrading,
                     // display the upgrade option.
-                    if (!isUpgrading) ShowUpgrade();
+                    if (!isUpgrading && !isUpgradeClosedManually) ShowUpgrade();
                 }
             }
             else
             {
+                isUpgradeClosedManually = false;
+
                 // If the player is not near and the upgrade option is currently shown,
                 // hide the upgrade option.
                 if (isUpgrading) HideUpgrade();
@@ -231,6 +243,14 @@ namespace CryingSnow.FarmingIsland
         {
             float distance = Vector3.Distance(player.transform.position, transform.position);
             return distance <= nearDistance;
+        }
+
+        public void CloseUpgradeWindow()
+        {
+            if (!isUpgrading) return;
+
+            isUpgradeClosedManually = true;
+            HideUpgrade();
         }
 
         void ShowUpgrade()
@@ -283,7 +303,7 @@ namespace CryingSnow.FarmingIsland
             // Show the silo upgrade UI with the current silo level, capacity, upgrade price,
             // and the actions defined for silo and farmer upgrades.
             UIManager.Instance.SiloUpgrade.Show(data.SiloLevel, capacity, upgradePrice, onSiloUpgrade,
-                farmerDatabase, onFarmerUpgrade
+                farmerDatabase, onFarmerUpgrade, CloseUpgradeWindow
             );
 
             // Set the upgrading flag to true to indicate that the upgrade UI is currently active.
@@ -291,12 +311,9 @@ namespace CryingSnow.FarmingIsland
 
             // Hide the silo information UI (SiloInfo) since the upgrade UI is now visible.
             UIManager.Instance.SiloInfo.Hide();
-
-            // Activate the virtual camera to focus on the silo.
-            virtualCamera.gameObject.SetActive(true);
         }
 
-        void HideUpgrade()
+        void HideUpgrade(bool showInfo = true)
         {
             UIManager.Instance.SiloUpgrade.Hide();
 
@@ -305,10 +322,8 @@ namespace CryingSnow.FarmingIsland
 
             // Show the silo information UI (SiloInfo) at the silo position,
             // This re-displays the silo information now that the upgrade UI is hidden.
-            UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
-
-            // Deactivate the virtual camera, which was focused on the silo.
-            virtualCamera.gameObject.SetActive(false);
+            if (showInfo && player != null)
+                UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
         }
 
         IEnumerator SpawnFarmer(int index)

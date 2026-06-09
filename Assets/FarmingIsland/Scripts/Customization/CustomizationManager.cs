@@ -13,6 +13,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private CustomizationWindow windowPrefab;
         [SerializeField] private CustomizationWindow existingWindow;
         [SerializeField] private PlayerCustomizationView playerView;
+        [SerializeField] private CustomizationPreviewController previewController;
 
         private readonly HashSet<string> ownedItems = new HashSet<string>();
         private readonly Dictionary<string, string> equippedItemsByGroup = new Dictionary<string, string>();
@@ -68,6 +69,9 @@ namespace CryingSnow.FarmingIsland
             activeWindow = GetWindow();
             if (activeWindow == null) return;
 
+            if (previewController != null)
+                previewController.Begin(currentPlayer);
+
             activeWindow.Initialize(this);
             activeWindow.Show();
         }
@@ -78,6 +82,9 @@ namespace CryingSnow.FarmingIsland
 
             if (activeWindow != null)
                 activeWindow.Hide();
+
+            if (previewController != null)
+                previewController.End();
 
             if (currentPlayer != null)
             {

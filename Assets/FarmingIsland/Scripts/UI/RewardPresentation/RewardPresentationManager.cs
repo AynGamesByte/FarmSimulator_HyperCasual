@@ -21,9 +21,7 @@ namespace CryingSnow.FarmingIsland
         private readonly Queue<RewardPresentationStep> steps = new Queue<RewardPresentationStep>();
         private readonly List<RewardData> chestRollBuffer = new List<RewardData>(8);
         private readonly List<RewardData> chestResolvedBuffer = new List<RewardData>(8);
-        private readonly List<RewardData> chestVisualPoolBuffer = new List<RewardData>(8);
         private readonly List<RewardPresentationViewData> viewDataBuffer = new List<RewardPresentationViewData>(8);
-        private readonly List<RewardPresentationViewData> visualPoolViewDataBuffer = new List<RewardPresentationViewData>(8);
         private readonly Dictionary<RewardFlyTargetType, RewardFlyTarget> targets = new Dictionary<RewardFlyTargetType, RewardFlyTarget>();
 
         private Coroutine playRoutine;
@@ -54,7 +52,18 @@ namespace CryingSnow.FarmingIsland
         {
             if (Instance != null && Instance.window != null)
             {
-                Instance.EnqueueGrant(reward);
+                Instance.EnqueueGrant(reward, null, true);
+                return;
+            }
+
+            RewardService.Grant(reward);
+        }
+
+        public static void GrantAndPresentFrom(RewardData reward, RectTransform source)
+        {
+            if (Instance != null && Instance.window != null)
+            {
+                Instance.EnqueueGrant(reward, source, false);
                 return;
             }
 
@@ -97,7 +106,7 @@ namespace CryingSnow.FarmingIsland
                 targets.Remove(target.TargetType);
         }
 
-        private void EnqueueGrant(RewardData reward)
+        private void EnqueueGrant(RewardData reward, RectTransform source, bool showOverlay)
         {
             if (reward == null || !reward.IsValid) return;
 
@@ -109,7 +118,7 @@ namespace CryingSnow.FarmingIsland
 
             RewardData resolvedReward = RewardService.GrantAndResolve(reward);
             if (resolvedReward != null)
-                steps.Enqueue(RewardPresentationStep.Basic(resolvedReward));
+                steps.Enqueue(RewardPresentationStep.Basic(resolvedReward, source, showOverlay));
 
             StartPlaying();
         }
@@ -119,7 +128,7 @@ namespace CryingSnow.FarmingIsland
             if (rewards == null) return;
 
             for (int i = 0; i < rewards.Count; i++)
-                EnqueueGrant(rewards[i]);
+                EnqueueGrant(rewards[i], null, true);
         }
 
         private bool EnqueueChest(ChestData chest, List<RewardData> resolvedRewardsOutput = null)
@@ -138,17 +147,7 @@ namespace CryingSnow.FarmingIsland
             if (resolvedRewardsOutput != null)
                 resolvedRewardsOutput.AddRange(resolvedRewards);
 
-            List<RewardData> visualPool = new List<RewardData>();
-            chest.GetVisualRewardPool(chestVisualPoolBuffer);
-
-            for (int i = 0; i < chestVisualPoolBuffer.Count; i++)
-            {
-                RewardData reward = chestVisualPoolBuffer[i];
-                if (reward != null && reward.Type != RewardType.Chest)
-                    visualPool.Add(reward);
-            }
-
-            steps.Enqueue(RewardPresentationStep.ForChest(chest, resolvedRewards, visualPool));
+            steps.Enqueue(RewardPresentationStep.ForChest(resolvedRewards));
             StartPlaying();
             return true;
         }
@@ -168,26 +167,25 @@ namespace CryingSnow.FarmingIsland
                 if (step.IsChest)
                     yield return PlayChest(step);
                 else
-                    yield return PlayBasic(step.Reward);
+                    yield return PlayBasic(step.Reward, step.Source, step.ShowOverlay);
             }
 
             playRoutine = null;
         }
 
-        private IEnumerator PlayBasic(RewardData reward)
+        private IEnumerator PlayBasic(RewardData reward, RectTransform source, bool showOverlay)
         {
             RewardPresentationViewData viewData = CreateViewData(reward);
             if (viewData == null) yield break;
 
             RectTransform target = GetTarget(viewData.TargetType);
 
-            yield return window.PlayBasicReward(viewData, target);
+            yield return window.PlayBasicReward(viewData, target, source, showOverlay);
         }
 
         private IEnumerator PlayChest(RewardPresentationStep step)
         {
             viewDataBuffer.Clear();
-            visualPoolViewDataBuffer.Clear();
 
             for (int i = 0; i < step.Rewards.Count; i++)
             {
@@ -196,16 +194,9 @@ namespace CryingSnow.FarmingIsland
                     viewDataBuffer.Add(viewData);
             }
 
-            for (int i = 0; i < step.VisualPool.Count; i++)
-            {
-                RewardPresentationViewData viewData = CreateViewData(step.VisualPool[i]);
-                if (viewData != null)
-                    visualPoolViewDataBuffer.Add(viewData);
-            }
-
             yield return window.PlayChestRewards(
                 chestIcon,
-                visualPoolViewDataBuffer,
+                null,
                 viewDataBuffer,
                 reward => GetTarget(reward.TargetType)
             );
@@ -218,9 +209,37 @@ namespace CryingSnow.FarmingIsland
             return new RewardPresentationViewData(
                 reward,
                 GetIcon(reward),
+                GetTitleText(reward),
                 GetAmountText(reward),
+                reward.Rarity,
                 GetTargetType(reward)
             );
+        }
+
+        private string GetTitleText(RewardData reward)
+        {
+            switch (reward.Type)
+            {
+                case RewardType.Coins:
+                    return LocalizationManager.Tr("reward.title.coins", "\u041c\u043e\u043d\u0435\u0442\u044b");
+
+                case RewardType.Diamonds:
+                    return LocalizationManager.Tr("reward.title.diamonds", "\u0410\u043b\u043c\u0430\u0437\u044b");
+
+                case RewardType.Booster:
+                    return BoosterText.GetName(reward.BoosterType);
+
+                case RewardType.Chest:
+                    return reward.Chest != null
+                        ? reward.Chest.DisplayName
+                        : LocalizationManager.Tr("reward.chest", "\u0421\u0443\u043d\u0434\u0443\u043a");
+
+                case RewardType.CosmeticItem:
+                    return GetCosmeticItemName(reward.CosmeticItemId);
+
+                default:
+                    return RewardText.Format(reward);
+            }
         }
 
         private Sprite GetIcon(RewardData reward)
@@ -254,6 +273,15 @@ namespace CryingSnow.FarmingIsland
 
             CustomizationItem item = manager.GetItem(reward.CosmeticItemId);
             return item != null ? item.icon : null;
+        }
+
+        private string GetCosmeticItemName(string itemId)
+        {
+            CustomizationManager manager = CustomizationManager.Instance;
+            if (manager == null) return itemId;
+
+            CustomizationItem item = manager.GetItem(itemId);
+            return item != null ? item.DisplayName : itemId;
         }
 
         private string GetAmountText(RewardData reward)
@@ -317,29 +345,28 @@ namespace CryingSnow.FarmingIsland
         private class RewardPresentationStep
         {
             public bool IsChest { get; private set; }
-            public ChestData Chest { get; private set; }
             public RewardData Reward { get; private set; }
+            public RectTransform Source { get; private set; }
+            public bool ShowOverlay { get; private set; } = true;
             public List<RewardData> Rewards { get; private set; }
-            public List<RewardData> VisualPool { get; private set; }
 
-            public static RewardPresentationStep Basic(RewardData reward)
+            public static RewardPresentationStep Basic(RewardData reward, RectTransform source, bool showOverlay)
             {
                 return new RewardPresentationStep
                 {
                     Reward = reward,
-                    Rewards = new List<RewardData>(0),
-                    VisualPool = new List<RewardData>(0)
+                    Source = source,
+                    ShowOverlay = showOverlay,
+                    Rewards = new List<RewardData>(0)
                 };
             }
 
-            public static RewardPresentationStep ForChest(ChestData chest, List<RewardData> rewards, List<RewardData> visualPool)
+            public static RewardPresentationStep ForChest(List<RewardData> rewards)
             {
                 return new RewardPresentationStep
                 {
                     IsChest = true,
-                    Chest = chest,
-                    Rewards = rewards ?? new List<RewardData>(0),
-                    VisualPool = visualPool ?? new List<RewardData>(0)
+                    Rewards = rewards ?? new List<RewardData>(0)
                 };
             }
         }
