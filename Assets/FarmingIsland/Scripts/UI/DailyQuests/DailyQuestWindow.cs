@@ -1,5 +1,5 @@
-using System.Text;
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +33,16 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
         private void OnDestroy()
         {
             if (completionRewardButton != null)
@@ -42,6 +52,11 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.RemoveListener(Hide);
 
             Unsubscribe();
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
         }
 
         public void Show()
@@ -97,11 +112,11 @@ namespace CryingSnow.FarmingIsland
 
         private void Refresh()
         {
-            SetText(titleText, "Ежедневные задания");
+            SetText(titleText, LocalizationManager.Tr("ui.daily_quests.title", "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f"));
 
             if (dailyQuestManager == null || !dailyQuestManager.IsInitialized)
             {
-                SetText(statusText, "Задания пока недоступны");
+                SetText(statusText, LocalizationManager.Tr("ui.daily_quests.unavailable", "\u0417\u0430\u0434\u0430\u043d\u0438\u044f \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b"));
                 RefreshSlots(0);
                 RefreshCompletionReward();
                 return;
@@ -145,26 +160,28 @@ namespace CryingSnow.FarmingIsland
         private string GetStatusText()
         {
             if (dailyQuestManager.ActiveQuestCount == 0)
-                return "Задания не настроены";
+                return LocalizationManager.Tr("ui.daily_quests.not_configured", "\u0417\u0430\u0434\u0430\u043d\u0438\u044f \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u044b");
 
             if (dailyQuestManager.CanClaimCompletionReward)
-                return "Все задания выполнены";
+                return LocalizationManager.Tr("ui.daily_quests.all_completed", "\u0412\u0441\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0432\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u044b");
 
             if (dailyQuestManager.IsCompletionRewardClaimed)
-                return "Все награды на сегодня получены";
+                return LocalizationManager.Tr("ui.daily_quests.all_rewards_claimed", "\u0412\u0441\u0435 \u043d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0430 \u0441\u0435\u0433\u043e\u0434\u043d\u044f \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u044b");
 
-            return "Выполни задания и забери награды";
+            return LocalizationManager.Tr("ui.daily_quests.hint", "\u0412\u044b\u043f\u043e\u043b\u043d\u0438 \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0438 \u0437\u0430\u0431\u0435\u0440\u0438 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
         }
 
         private string GetCompletionRewardText()
         {
             rewardsBuilder.Clear();
-            rewardsBuilder.Append("Бонус за все задания: ");
+            string prefix = LocalizationManager.Tr("ui.daily_quests.completion_reward_prefix", "\u0411\u043e\u043d\u0443\u0441 \u0437\u0430 \u0432\u0441\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f: ");
+            rewardsBuilder.Append(prefix);
 
             IReadOnlyList<RewardData> rewards = dailyQuestManager.CompletionRewards;
             if (rewards == null || rewards.Count == 0)
                 return "";
 
+            bool hasRewardText = false;
             for (int i = 0; i < rewards.Count; i++)
             {
                 RewardData reward = rewards[i];
@@ -173,13 +190,14 @@ namespace CryingSnow.FarmingIsland
                 string rewardText = RewardText.Format(reward);
                 if (string.IsNullOrEmpty(rewardText)) continue;
 
-                if (rewardsBuilder.Length > "Бонус за все задания: ".Length)
+                if (hasRewardText)
                     rewardsBuilder.Append(", ");
 
                 rewardsBuilder.Append(rewardText);
+                hasRewardText = true;
             }
 
-            return rewardsBuilder.ToString();
+            return hasRewardText ? rewardsBuilder.ToString() : "";
         }
 
         private void SetCompletionButton(bool interactable)

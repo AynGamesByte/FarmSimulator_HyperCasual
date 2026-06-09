@@ -30,6 +30,7 @@ namespace CryingSnow.FarmingIsland
                 IslandManager.Instance.OnCoinChanged += UpdateCoinText;
 
             manager.OnChanged += Refresh;
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
             initialized = true;
         }
 
@@ -51,6 +52,8 @@ namespace CryingSnow.FarmingIsland
 
             if (manager != null)
                 manager.OnChanged -= Refresh;
+
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         public void Refresh()
@@ -78,6 +81,11 @@ namespace CryingSnow.FarmingIsland
         {
             if (coinText != null)
                 coinText.text = amount.ToString();
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
         }
     }
 }

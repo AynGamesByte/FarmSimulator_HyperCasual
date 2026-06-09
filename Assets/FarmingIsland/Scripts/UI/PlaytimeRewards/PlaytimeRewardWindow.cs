@@ -39,6 +39,11 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.AddListener(Hide);
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
         private void Start()
         {
             EnsureManager();
@@ -50,6 +55,11 @@ namespace CryingSnow.FarmingIsland
             }
 
             Refresh();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         private void OnDestroy()
@@ -90,6 +100,11 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
+        }
+
         private void Refresh()
         {
             EnsureManager();
@@ -110,7 +125,7 @@ namespace CryingSnow.FarmingIsland
 
             if (playtimeRewardManager == null || !playtimeRewardManager.IsInitialized)
             {
-                SetText(emptyText, "Rewards are loading");
+                SetText(emptyText, LocalizationManager.Tr("ui.daily_rewards.loading", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u044e\u0442\u0441\u044f"));
                 SetSlotsVisible(0);
                 return;
             }
@@ -121,7 +136,7 @@ namespace CryingSnow.FarmingIsland
 
             if (milestoneCount <= 0)
             {
-                SetText(emptyText, "No rewards configured");
+                SetText(emptyText, LocalizationManager.Tr("ui.daily_rewards.no_config", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u044b"));
                 SetSlotsVisible(0);
                 return;
             }
@@ -149,10 +164,10 @@ namespace CryingSnow.FarmingIsland
         {
             if (playtimeRewardManager == null || !playtimeRewardManager.IsInitialized)
             {
-                SetText(titleText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u0437\u0430 \u0432\u0440\u0435\u043C\u044F");
+                SetText(titleText, LocalizationManager.Tr("ui.playtime_rewards.title", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430 \u0432\u0440\u0435\u043c\u044f"));
                 SetText(timerText, "");
                 SetText(rewardsText, "");
-                SetText(statusText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043F\u043E\u043A\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B");
+                SetText(statusText, LocalizationManager.Tr("ui.playtime_rewards.unavailable", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b"));
                 SetProgress(0f);
                 SetClaimButton(false);
                 return;
@@ -160,10 +175,10 @@ namespace CryingSnow.FarmingIsland
 
             if (playtimeRewardManager.AllRewardsClaimed)
             {
-                SetText(titleText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u0437\u0430 \u0432\u0440\u0435\u043C\u044F");
+                SetText(titleText, LocalizationManager.Tr("ui.playtime_rewards.title", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430 \u0432\u0440\u0435\u043c\u044f"));
                 SetText(timerText, FormatTime(playtimeRewardManager.ActiveSeconds));
-                SetText(rewardsText, "\u0412\u0441\u0435 \u043D\u0430\u0433\u0440\u0430\u0434\u044B \u043D\u0430 \u0441\u0435\u0433\u043E\u0434\u043D\u044F \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u044B");
-                SetText(statusText, "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044F \u0437\u0430\u0432\u0442\u0440\u0430");
+                SetText(rewardsText, LocalizationManager.Tr("ui.playtime_rewards.all_claimed", "\u0412\u0441\u0435 \u043d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0430 \u0441\u0435\u0433\u043e\u0434\u043d\u044f \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u044b"));
+                SetText(statusText, LocalizationManager.Tr("ui.playtime_rewards.come_back_tomorrow", "\u0412\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044f \u0437\u0430\u0432\u0442\u0440\u0430"));
                 SetProgress(1f);
                 SetClaimButton(false);
                 return;
@@ -172,10 +187,10 @@ namespace CryingSnow.FarmingIsland
             PlaytimeRewardMilestone milestone = playtimeRewardManager.CurrentMilestone;
             if (milestone == null)
             {
-                SetText(titleText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u0437\u0430 \u0432\u0440\u0435\u043C\u044F");
+                SetText(titleText, LocalizationManager.Tr("ui.playtime_rewards.title", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430 \u0432\u0440\u0435\u043c\u044f"));
                 SetText(timerText, "");
                 SetText(rewardsText, "");
-                SetText(statusText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u044B");
+                SetText(statusText, LocalizationManager.Tr("ui.playtime_rewards.not_configured", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u044b"));
                 SetProgress(0f);
                 SetClaimButton(false);
                 return;
@@ -236,15 +251,15 @@ namespace CryingSnow.FarmingIsland
             if (milestone != null && !string.IsNullOrWhiteSpace(milestone.Title))
                 return milestone.Title;
 
-            return "\u041D\u0430\u0433\u0440\u0430\u0434\u0430 \u0437\u0430 \u0432\u0440\u0435\u043C\u044F";
+            return LocalizationManager.Tr("ui.playtime_rewards.title", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430 \u0432\u0440\u0435\u043c\u044f");
         }
 
         private string GetStatusText()
         {
             if (playtimeRewardManager.CanClaimNext)
-                return "\u041C\u043E\u0436\u043D\u043E \u0437\u0430\u0431\u0440\u0430\u0442\u044C";
+                return LocalizationManager.Tr("ui.status.can_claim", "\u041c\u043e\u0436\u043d\u043e \u0437\u0430\u0431\u0440\u0430\u0442\u044c");
 
-            return $"\u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C {FormatTime(playtimeRewardManager.GetSecondsUntilCurrentMilestone())}";
+            return LocalizationManager.TrFormat("ui.playtime_rewards.next_format", FormatTime(playtimeRewardManager.GetSecondsUntilCurrentMilestone()));
         }
 
         private string GetRewardsText(PlaytimeRewardMilestone milestone)
@@ -252,7 +267,7 @@ namespace CryingSnow.FarmingIsland
             rewardsBuilder.Clear();
 
             if (milestone == null || milestone.Rewards == null || milestone.Rewards.Count == 0)
-                return "\u041D\u0435\u0442 \u043D\u0430\u0433\u0440\u0430\u0434\u044B";
+                return LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
 
             for (int i = 0; i < milestone.Rewards.Count; i++)
             {
@@ -268,7 +283,9 @@ namespace CryingSnow.FarmingIsland
                 rewardsBuilder.Append(rewardText);
             }
 
-            return rewardsBuilder.Length > 0 ? rewardsBuilder.ToString() : "\u041D\u0435\u0442 \u043D\u0430\u0433\u0440\u0430\u0434\u044B";
+            return rewardsBuilder.Length > 0
+                ? rewardsBuilder.ToString()
+                : LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
         }
 
         private string FormatTime(float seconds)

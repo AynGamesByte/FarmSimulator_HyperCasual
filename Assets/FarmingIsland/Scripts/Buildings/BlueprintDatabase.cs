@@ -8,12 +8,13 @@ namespace CryingSnow.FarmingIsland
     {
         [SerializeField] private string id;
         [SerializeField] private string displayName;
+        [SerializeField] private LocalizedString localizedDisplayName;
         [SerializeField] private int price;
         [SerializeField] private Sprite icon;
         [SerializeField] private bool unlockedByDefault;
 
         public string Id => id;
-        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
+        public string DisplayName => localizedDisplayName.Get(string.IsNullOrWhiteSpace(displayName) ? id : displayName);
         public int Price => price;
         public Sprite Icon => icon;
         public bool UnlockedByDefault => unlockedByDefault;

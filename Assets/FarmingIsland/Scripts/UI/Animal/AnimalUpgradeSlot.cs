@@ -15,15 +15,15 @@ namespace CryingSnow.FarmingIsland
         public void Setup(AnimalConfig config, int currentLevel, int maxLevel)
         {
             if (config.Icon != null) iconImage.sprite = config.Icon;
-            nameText.text = $"{config.DisplayName} (Lv. {currentLevel})";
+            nameText.text = LocalizationManager.TrFormat("ui.animal.title_format", config.GetDisplayName(), currentLevel);
 
             float currentSpeed = Barn.Instance.CalculateProductionTime(config.Type);
 
-            rateText.text = $"Rate: {currentSpeed:0.##}s";
+            rateText.text = LocalizationManager.TrFormat("ui.animal.rate_format", currentSpeed);
 
             if (currentLevel >= maxLevel)
             {
-                priceText.text = "MAX";
+                priceText.text = LocalizationManager.Tr("ui.label.max", "\u041c\u0410\u041a\u0421");
                 upgradeButton.interactable = false;
             }
             else

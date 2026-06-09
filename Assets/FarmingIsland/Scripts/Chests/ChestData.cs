@@ -9,13 +9,24 @@ namespace CryingSnow.FarmingIsland
         private const string PlayerDisplayName = "\u0421\u0443\u043D\u0434\u0443\u043A";
 
         [SerializeField] private string displayName = PlayerDisplayName;
+        [SerializeField] private LocalizedString localizedDisplayName;
         [SerializeField, Min(1)] private int rollCount = 1;
         [SerializeField] private List<ChestRewardOption> rewardOptions = new List<ChestRewardOption>();
 
-        public string DisplayName => PlayerDisplayName;
+        public string DisplayName => GetDisplayName();
         public string InternalDisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
         public int RollCount => rollCount;
         public bool HasRewards => rewardOptions != null && rewardOptions.Count > 0;
+
+        private string GetDisplayName()
+        {
+            string fallback = string.IsNullOrWhiteSpace(displayName) ? PlayerDisplayName : displayName;
+            if (localizedDisplayName.HasValue())
+                return localizedDisplayName.Get(fallback);
+
+            string key = "chest." + LocalizationManager.NormalizeKey(fallback);
+            return LocalizationManager.Tr(key, fallback);
+        }
 
         public void RollRewards(List<RewardData> results)
         {

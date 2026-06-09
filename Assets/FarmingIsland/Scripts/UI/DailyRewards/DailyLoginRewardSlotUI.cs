@@ -36,6 +36,16 @@ namespace CryingSnow.FarmingIsland
                 claimButton.onClick.AddListener(ClaimReward);
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
         private void OnDestroy()
         {
             if (claimButton != null)
@@ -95,21 +105,26 @@ namespace CryingSnow.FarmingIsland
             dailyLoginManager.TryClaimDay(dayIndex, out _);
         }
 
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
+        }
+
         private string GetDayText(DailyLoginRewardDay rewardDay)
         {
             if (rewardDay != null && !string.IsNullOrWhiteSpace(rewardDay.Title))
                 return rewardDay.Title;
 
-            return $"DAY {dayIndex + 1}";
+            return LocalizationManager.TrFormat("ui.daily_rewards.day_format", dayIndex + 1);
         }
 
         private string GetTimeText(bool claimed, bool canClaim, bool timerDay)
         {
             if (claimed)
-                return "DONE";
+                return LocalizationManager.Tr("ui.button.done", "\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e");
 
             if (canClaim)
-                return "CLAIM";
+                return LocalizationManager.Tr("ui.button.claim", "\u0417\u0430\u0431\u0440\u0430\u0442\u044c");
 
             if (timerDay)
                 return FormatTime(dailyLoginManager.GetSecondsUntilDailyReset());

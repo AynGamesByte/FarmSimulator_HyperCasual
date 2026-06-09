@@ -37,9 +37,7 @@ namespace CryingSnow.FarmingIsland
             AddButtonListener(dailyTabButton != null ? dailyTabButton.Button : null, ShowDaily);
             AddButtonListener(questsTabButton != null ? questsTabButton.Button : null, ShowQuests);
 
-            if (playtimeTabButton != null) playtimeTabButton.SetLabel("PLAYTIME");
-            if (dailyTabButton != null) dailyTabButton.SetLabel("DAILY");
-            if (questsTabButton != null) questsTabButton.SetLabel("QUESTS");
+            RefreshTabLabels();
         }
 
         private void Start()
@@ -49,6 +47,16 @@ namespace CryingSnow.FarmingIsland
             RefreshNotifications();
             SelectTab(defaultTab);
             Hide();
+        }
+
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         private void OnDestroy()
@@ -180,7 +188,25 @@ namespace CryingSnow.FarmingIsland
         {
             if (titleText == null) return;
 
-            titleText.text = $"REWARDS - {FormatTimeUntilDailyReset()}";
+            titleText.text = LocalizationManager.TrFormat("ui.rewards_hub.title_format", FormatTimeUntilDailyReset());
+        }
+
+        private void RefreshTabLabels()
+        {
+            if (playtimeTabButton != null)
+                playtimeTabButton.SetLabel(LocalizationManager.Tr("ui.rewards_hub.tab_playtime", "PLAYTIME"));
+
+            if (dailyTabButton != null)
+                dailyTabButton.SetLabel(LocalizationManager.Tr("ui.rewards_hub.tab_daily", "DAILY"));
+
+            if (questsTabButton != null)
+                questsTabButton.SetLabel(LocalizationManager.Tr("ui.rewards_hub.tab_quests", "QUESTS"));
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshTabLabels();
+            RefreshTitle();
         }
 
         private string FormatTimeUntilDailyReset()

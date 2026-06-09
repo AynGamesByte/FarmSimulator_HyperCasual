@@ -35,6 +35,16 @@ namespace CryingSnow.FarmingIsland
                 claimButton.onClick.AddListener(ClaimReward);
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
         private void OnDestroy()
         {
             if (claimButton != null)
@@ -92,13 +102,18 @@ namespace CryingSnow.FarmingIsland
             rewardManager.TryClaimMilestone(milestoneIndex, out _);
         }
 
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
+        }
+
         private string GetTimeText(bool claimed, bool canClaim, bool timerMilestone)
         {
             if (claimed)
-                return "DONE";
+                return LocalizationManager.Tr("ui.button.done", "\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e");
 
             if (canClaim)
-                return "CLAIM";
+                return LocalizationManager.Tr("ui.button.claim", "\u0417\u0430\u0431\u0440\u0430\u0442\u044c");
 
             if (timerMilestone)
                 return FormatTime(rewardManager.GetSecondsUntilMilestone(milestoneIndex));

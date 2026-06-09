@@ -47,6 +47,7 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.OnProgress += HandleProgress;
             QuestEvents.OnItemCollected += HandleItemCollected;
             QuestEvents.OnContentUnlocked += HandleContentUnlocked;
+            LocalizationManager.LanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
@@ -54,6 +55,7 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.OnProgress -= HandleProgress;
             QuestEvents.OnItemCollected -= HandleItemCollected;
             QuestEvents.OnContentUnlocked -= HandleContentUnlocked;
+            LocalizationManager.LanguageChanged -= HandleLanguageChanged;
         }
 
         private void Start()
@@ -141,6 +143,12 @@ namespace CryingSnow.FarmingIsland
 
             if (pendingQuestIds.Add(questStep.Id))
                 pendingContentQuests.Enqueue(questStep);
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            if (!initialized) return;
+            RefreshHUD();
         }
 
         private void CompleteQuest()

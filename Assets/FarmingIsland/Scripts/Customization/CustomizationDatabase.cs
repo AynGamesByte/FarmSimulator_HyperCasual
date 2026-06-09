@@ -8,6 +8,7 @@ namespace CryingSnow.FarmingIsland
     {
         public string id;
         public string name;
+        public LocalizedString localizedName;
         public int price;
         public string category;
         [Tooltip("Model asset from Cute_Characters/Meshes. Legacy prefab references can still be used as renderer sources.")]
@@ -15,7 +16,7 @@ namespace CryingSnow.FarmingIsland
         public Sprite icon;
         public bool unlockedByDefault;
 
-        public string DisplayName => string.IsNullOrWhiteSpace(name) ? id : name.Replace('_', ' ');
+        public string DisplayName => localizedName.Get(string.IsNullOrWhiteSpace(name) ? id : name.Replace('_', ' '));
     }
 
     [CreateAssetMenu(fileName = "CustomizationDatabase", menuName = "FarmingIsland/Customization Database")]
@@ -119,6 +120,13 @@ namespace CryingSnow.FarmingIsland
                 default:
                     return string.IsNullOrEmpty(sourceCategory) ? "Other" : sourceCategory;
             }
+        }
+
+        public static string GetLocalizedDisplayCategory(string sourceCategory)
+        {
+            string displayCategory = GetDisplayCategory(sourceCategory);
+            string key = "customization.category." + LocalizationManager.NormalizeKey(displayCategory);
+            return LocalizationManager.Tr(key, displayCategory);
         }
 
         public static string GetEquipGroup(CustomizationItem item)

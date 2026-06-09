@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +29,24 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Slider to set the game's render scale.")]
         private Slider renderScaleSlider;
 
+        private readonly Dictionary<TMP_Text, string> localizedLabels = new Dictionary<TMP_Text, string>();
+
+        private void Awake()
+        {
+            CacheLocalizedLabels();
+        }
+
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+            RefreshLocalizedLabels();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
         private void Start()
         {
             InitializeWindowVisuals();
@@ -34,6 +54,28 @@ namespace CryingSnow.FarmingIsland
             RegisterEvents();
 
             gameObject.SetActive(false);
+        }
+
+        private void CacheLocalizedLabels()
+        {
+            localizedLabels.Clear();
+
+            TMP_Text[] labels = GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                string key = GetLocalizationKey(labels[i].text);
+                if (!string.IsNullOrEmpty(key))
+                    localizedLabels[labels[i]] = key;
+            }
+        }
+
+        private void RefreshLocalizedLabels()
+        {
+            foreach (var pair in localizedLabels)
+            {
+                if (pair.Key != null)
+                    pair.Key.text = LocalizationManager.Tr(pair.Value, pair.Key.text);
+            }
         }
 
         private void InitializeWindowVisuals()
@@ -74,6 +116,32 @@ namespace CryingSnow.FarmingIsland
             {
                 PlayerPrefs.SetInt("Vibration ON", isOn ? 1 : 0);
             });
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshLocalizedLabels();
+        }
+
+        private string GetLocalizationKey(string text)
+        {
+            switch (text)
+            {
+                case "Settings":
+                    return "ui.settings.title";
+                case "Shadow":
+                    return "ui.settings.shadows";
+                case "Resolution:":
+                    return "ui.settings.resolution";
+                case "Background Music":
+                    return "ui.settings.bgm";
+                case "Sound Effects":
+                    return "ui.settings.sfx";
+                case "Vibration":
+                    return "ui.settings.vibration";
+                default:
+                    return string.Empty;
+            }
         }
     }
 }

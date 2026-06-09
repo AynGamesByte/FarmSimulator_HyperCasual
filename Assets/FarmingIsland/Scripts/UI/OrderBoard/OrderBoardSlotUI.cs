@@ -13,10 +13,22 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private Button sellButton;
         [SerializeField] private Button deleteButton;
+        [SerializeField] private TMP_Text sellButtonText;
 
         private OrderBoard orderBoard;
         private OrderBoardOrder order;
         private int orderIndex;
+
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+            RefreshStaticText();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
 
         public void Initialize(OrderBoard orderBoard, int orderIndex, OrderBoardOrder order)
         {
@@ -75,6 +87,9 @@ namespace CryingSnow.FarmingIsland
 
         private void CacheButtonReferences()
         {
+            if (sellButton != null && sellButtonText == null)
+                sellButtonText = sellButton.GetComponentInChildren<TMP_Text>(true);
+
             if (sellButton != null && deleteButton != null && sellButton != deleteButton) return;
 
             Button[] buttons = GetComponentsInChildren<Button>(true);
@@ -87,6 +102,9 @@ namespace CryingSnow.FarmingIsland
                 else if (button.name == "DeleteButton")
                     deleteButton = button;
             }
+
+            if (sellButton != null && sellButtonText == null)
+                sellButtonText = sellButton.GetComponentInChildren<TMP_Text>(true);
         }
 
         private void SetOrder(OrderBoardOrder order)
@@ -141,6 +159,19 @@ namespace CryingSnow.FarmingIsland
                 : order.Reward;
 
             rewardText.text = reward.ToAbbreviatedString();
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshStaticText();
+        }
+
+        private void RefreshStaticText()
+        {
+            CacheButtonReferences();
+
+            if (sellButtonText != null)
+                sellButtonText.text = LocalizationManager.Tr("ui.button.sell", "Sell");
         }
     }
 }

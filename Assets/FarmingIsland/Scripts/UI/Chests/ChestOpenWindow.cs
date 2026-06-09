@@ -30,7 +30,7 @@ namespace CryingSnow.FarmingIsland
         {
             gameObject.SetActive(true);
 
-            SetText(titleText, chest != null ? chest.DisplayName : "Сундук");
+            SetText(titleText, chest != null ? chest.DisplayName : LocalizationManager.Tr("reward.chest", "\u0421\u0443\u043d\u0434\u0443\u043a"));
             SetText(rewardsText, GetRewardsText(rewards));
         }
 
@@ -44,7 +44,7 @@ namespace CryingSnow.FarmingIsland
             rewardsBuilder.Clear();
 
             if (rewards == null || rewards.Count == 0)
-                return "Нет награды";
+                return LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
 
             for (int i = 0; i < rewards.Count; i++)
             {
@@ -57,7 +57,9 @@ namespace CryingSnow.FarmingIsland
                 rewardsBuilder.Append(rewardText);
             }
 
-            return rewardsBuilder.Length > 0 ? rewardsBuilder.ToString() : "Нет награды";
+            return rewardsBuilder.Length > 0
+                ? rewardsBuilder.ToString()
+                : LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
         }
 
         private void SetText(TextMeshProUGUI text, string value)

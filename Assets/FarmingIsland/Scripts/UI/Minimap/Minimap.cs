@@ -21,6 +21,7 @@ namespace CryingSnow.FarmingIsland
 
         [Tooltip("RectTransform representing the player's icon on the minimap.")]
         [SerializeField] private RectTransform playerIcon;
+        [SerializeField] private TMP_Text playerLabelText;
 
         [Tooltip("Text component for displaying travel message using boat.")]
         [SerializeField] private TMP_Text travelMessage;
@@ -56,9 +57,13 @@ namespace CryingSnow.FarmingIsland
             CreatePurchaserIcons();
 
             dockButtons.ForEach(db => db.enabled = allowTravel);
+            if (travelMessage != null)
+                travelMessage.text = LocalizationManager.Tr("ui.minimap.select_destination", "Select destination dock...");
+
             travelMessage.gameObject.SetActive(allowTravel);
 
             playerIcon.anchoredPosition = GetMinimapPosition(player.transform.position);
+            RefreshPlayerLabel();
             playerIcon.SetAsLastSibling();
 
             AudioManager.Instance.PlaySFX(AudioID.UI_Select);
@@ -148,6 +153,15 @@ namespace CryingSnow.FarmingIsland
         {
             Vector2 minimapPosition = new Vector2(position.x, position.z);
             return minimapPosition * (minimapTileSize / islandSize);
+        }
+
+        private void RefreshPlayerLabel()
+        {
+            if (playerLabelText == null && playerIcon != null)
+                playerLabelText = playerIcon.GetComponentInChildren<TMP_Text>(true);
+
+            if (playerLabelText != null)
+                playerLabelText.text = LocalizationManager.Tr("ui.minimap.you", "You");
         }
     }
 }

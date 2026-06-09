@@ -43,10 +43,11 @@ namespace CryingSnow.FarmingIsland
             List<FarmerData> farmers, System.Action<int> onFarmerUpgrade)
         {
             // Set the silo title with the current level.
-            titleText.text = $"Silo (Lv. {level})";
+            titleText.text = LocalizationManager.TrFormat("ui.silo.title_format", level);
 
             // Display the current capacity and indicate additional capacity from the upgrade.
-            capacityText.text = $"Capacity: {capacity} {(upgradePrice > 0 ? "<color=#3FC36D>(+100)" : "")}";
+            string upgradeHint = upgradePrice > 0 ? "<color=#3FC36D>(+100)</color>" : "";
+            capacityText.text = LocalizationManager.TrFormat("ui.silo.capacity_format", capacity, upgradeHint);
 
             // Enable or disable the upgrade button based on the upgrade price and player's coin amount.
             upgradeButton.interactable = upgradePrice > 0 && IslandManager.Instance.Coin >= upgradePrice;
@@ -54,7 +55,9 @@ namespace CryingSnow.FarmingIsland
             upgradeButton.onClick.AddListener(() => onSiloUpgrade?.Invoke());
 
             // Show the upgrade price or "MAX" if the upgrade is unavailable.
-            priceText.text = upgradePrice > 0 ? upgradePrice.ToAbbreviatedString() : "MAX";
+            priceText.text = upgradePrice > 0
+                ? upgradePrice.ToAbbreviatedString()
+                : LocalizationManager.Tr("ui.label.max", "\u041c\u0410\u041a\u0421");
 
             // Loop through the farmers and display their respective upgrade options.
             for (int index = 0; index < farmers.Count; index++)

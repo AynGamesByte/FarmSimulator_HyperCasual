@@ -76,7 +76,7 @@ namespace CryingSnow.FarmingIsland
 
             // Hide the HUD and show the progress bar
             UIManager.Instance.ToggleHUD(false);
-            UIManager.Instance.ProgressBar.Toggle("Shear the wool!");
+            UIManager.Instance.ProgressBar.Toggle(LocalizationManager.Tr("progress.shear_wool", "\u0421\u0442\u0440\u0438\u0433\u0438 \u0448\u0435\u0440\u0441\u0442\u044c!"));
 
             float shearProgress = 0f;
 

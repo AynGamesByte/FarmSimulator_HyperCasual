@@ -61,7 +61,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (timerText != null)
-                timerText.text = readyText;
+                timerText.text = LocalizationManager.Tr("ui.label.ready", readyText);
         }
 
         private void LateUpdate()

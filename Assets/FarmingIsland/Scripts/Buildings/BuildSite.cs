@@ -9,6 +9,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Identity")]
         [SerializeField] private string siteId;
         [SerializeField] private string displayName;
+        [SerializeField] private LocalizedString localizedDisplayName;
         [SerializeField] private string requiredBlueprintId;
 
         [Header("Cost")]
@@ -206,11 +207,11 @@ namespace CryingSnow.FarmingIsland
 
             if (!HasBlueprint())
             {
-                infoText.text = missingBlueprintText;
+                infoText.text = LocalizationManager.Tr("ui.build.missing_blueprint", missingBlueprintText);
                 return;
             }
 
-            string title = string.IsNullOrEmpty(displayName) ? siteId : displayName;
+            string title = localizedDisplayName.Get(string.IsNullOrEmpty(displayName) ? siteId : displayName);
             int ownedWood = currentPlayer != null && woodItem != null ? currentPlayer.Inventory.CountItem(woodItem.ItemId) : 0;
             int ownedStone = currentPlayer != null && stoneItem != null ? currentPlayer.Inventory.CountItem(stoneItem.ItemId) : 0;
 
@@ -244,9 +245,9 @@ namespace CryingSnow.FarmingIsland
         private string GetResourceName(ItemData item)
         {
             if (item == null || string.IsNullOrEmpty(item.ItemId))
-                return "Resource";
+                return LocalizationManager.Tr("ui.resource.generic", "\u0420\u0435\u0441\u0443\u0440\u0441");
 
-            return QuestStep.FormatItemName(item.ItemId);
+            return item.DisplayName;
         }
     }
 }

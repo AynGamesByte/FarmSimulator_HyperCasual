@@ -61,11 +61,11 @@ namespace CryingSnow.FarmingIsland
             if (buyButtonText == null) return;
 
             if (owned)
-                buyButtonText.text = ownedText;
+                buyButtonText.text = LocalizationManager.Tr("ui.button.owned", ownedText);
             else if (canAfford)
-                buyButtonText.text = buyText;
+                buyButtonText.text = LocalizationManager.Tr("ui.button.buy", buyText);
             else
-                buyButtonText.text = notEnoughCoinsText;
+                buyButtonText.text = LocalizationManager.Tr("ui.toast.not_enough_coins", notEnoughCoinsText);
         }
 
         private void HandleBuy()

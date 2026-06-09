@@ -109,7 +109,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 {
                     SerializedProperty item = quests.GetArrayElementAtIndex(i);
                     item.FindPropertyRelative("type").enumValueIndex = (int)defaults[i].Type;
-                    item.FindPropertyRelative("title").stringValue = defaults[i].Title;
+                    item.FindPropertyRelative("title").stringValue = defaults[i].RawTitle;
                     item.FindPropertyRelative("targetAmount").intValue = defaults[i].TargetAmount;
                     item.FindPropertyRelative("rewardCoins").intValue = defaults[i].RewardCoins;
                 }

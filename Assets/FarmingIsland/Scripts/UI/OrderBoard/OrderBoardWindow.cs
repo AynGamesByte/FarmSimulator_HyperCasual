@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -19,7 +19,7 @@ namespace CryingSnow.FarmingIsland
             this.orderBoard = orderBoard;
 
             if (titleText != null)
-                titleText.text = "Доска заказов";
+                titleText.text = LocalizationManager.Tr("ui.order_board.title", "\u0414\u043e\u0441\u043a\u0430 \u0437\u0430\u043a\u0430\u0437\u043e\u0432");
 
             if (orderSlots != null)
             {
@@ -27,7 +27,7 @@ namespace CryingSnow.FarmingIsland
                 {
                     if (orderSlots[i] == null) continue;
 
-                    bool hasOrder = i < orders.Count && orders[i] != null;
+                    bool hasOrder = orders != null && i < orders.Count && orders[i] != null;
                     orderSlots[i].gameObject.SetActive(hasOrder);
 
                     if (hasOrder)

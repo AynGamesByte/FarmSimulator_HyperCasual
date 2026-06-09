@@ -1,31 +1,63 @@
-﻿using UnityEngine;
+using TMPro;
+using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
     public class FullMessage : MonoBehaviour
     {
-        private Camera mainCamera; // Reference to the main camera for screen-space conversion.
-        private Vector3 displayPosition; // Position in the world where the message should be displayed.
+        [SerializeField] private TMP_Text messageText;
+        [SerializeField] private string messageKey = "ui.silo.full";
+        [SerializeField] private string fallbackMessage = "The silo is full!";
 
-        void Start()
+        private Camera mainCamera;
+        private Vector3 displayPosition;
+
+        private void Awake()
         {
-            // Cache the main camera reference for performance and convenience.
+            if (messageText == null)
+                messageText = GetComponentInChildren<TMP_Text>(true);
+        }
+
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+            RefreshText();
+        }
+
+        private void Start()
+        {
             mainCamera = Camera.main;
         }
 
-        /// <summary>
-        /// Initializes the message with the world position it should track.
-        /// </summary>
-        /// <param name="displayPosition">The world position where the message should be displayed.</param>
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
         public void Initialize(Vector3 displayPosition)
         {
             this.displayPosition = displayPosition;
+            RefreshText();
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
-            // Converts the world position to screen space and updates the UI element's position.
-            transform.position = mainCamera.WorldToScreenPoint(displayPosition);
+            if (mainCamera == null)
+                mainCamera = Camera.main;
+
+            if (mainCamera != null)
+                transform.position = mainCamera.WorldToScreenPoint(displayPosition);
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshText();
+        }
+
+        private void RefreshText()
+        {
+            if (messageText != null)
+                messageText.text = LocalizationManager.Tr(messageKey, fallbackMessage);
         }
     }
 }

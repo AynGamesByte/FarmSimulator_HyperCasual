@@ -9,16 +9,16 @@ namespace CryingSnow.FarmingIsland
             switch (type)
             {
                 case BoosterType.OrderIncome:
-                    return "доход с заказов";
+                    return LocalizationManager.Tr("booster.order_income", "\u0434\u043e\u0445\u043e\u0434 \u0441 \u0437\u0430\u043a\u0430\u0437\u043e\u0432");
 
                 case BoosterType.CropGrowth:
-                    return "рост растений";
+                    return LocalizationManager.Tr("booster.crop_growth", "\u0440\u043e\u0441\u0442 \u0440\u0430\u0441\u0442\u0435\u043d\u0438\u0439");
 
                 case BoosterType.PlayerSpeed:
-                    return "скорость игрока";
+                    return LocalizationManager.Tr("booster.player_speed", "\u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c \u0438\u0433\u0440\u043e\u043a\u0430");
 
                 default:
-                    return "бустер";
+                    return LocalizationManager.Tr("booster.default", "\u0431\u0443\u0441\u0442\u0435\u0440");
             }
         }
 

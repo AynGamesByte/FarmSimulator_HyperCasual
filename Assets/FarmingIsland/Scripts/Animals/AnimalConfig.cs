@@ -15,6 +15,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Identity")]
         public AnimalType Type;
         public string DisplayName;
+        public LocalizedString LocalizedDisplayName;
         public Sprite Icon;
 
         [Header("Production Stats")]
@@ -25,5 +26,15 @@ namespace CryingSnow.FarmingIsland
         public int BaseUpgradePrice = 1500;
         public float PriceMultiplier = 1.1f;
         public int MaxLevel = 10;
+
+        public string GetDisplayName()
+        {
+            string fallback = string.IsNullOrWhiteSpace(DisplayName) ? name : DisplayName;
+            if (LocalizedDisplayName.HasValue())
+                return LocalizedDisplayName.Get(fallback);
+
+            string key = "animal." + LocalizationManager.NormalizeKey(fallback);
+            return LocalizationManager.Tr(key, fallback);
+        }
     }
 }

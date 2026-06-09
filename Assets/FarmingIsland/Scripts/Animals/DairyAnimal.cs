@@ -62,7 +62,7 @@ namespace CryingSnow.FarmingIsland
             vCam.SetActive(true);
 
             // Display the UI prompt and hide the HUD during the minigame.
-            UIManager.Instance.ProgressBar.Toggle($"Milk the {gameObject.name.ToLower()}!");
+            UIManager.Instance.ProgressBar.Toggle(LocalizationManager.TrFormat("progress.milk_format", gameObject.name.ToLower()));
             UIManager.Instance.ToggleHUD(false);
 
             yield return new WaitForSeconds(1f);

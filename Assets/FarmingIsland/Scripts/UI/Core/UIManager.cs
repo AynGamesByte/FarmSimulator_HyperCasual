@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using SimpleInputNamespace;
 using DG.Tweening;
 
@@ -47,6 +48,9 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField, Tooltip("Button used to open the player inventory window.")]
         private Button inventoryButton;
+
+        [SerializeField, Tooltip("Optional label on the inventory button.")]
+        private TMP_Text inventoryButtonText;
 
         [SerializeField, Tooltip("Window used to display player inventory items.")]
         private InventoryWindow inventoryWindow;
@@ -149,6 +153,8 @@ namespace CryingSnow.FarmingIsland
             if (inventoryFullMessageUI != null)
                 inventoryFullMessageUI.HideImmediate();
 
+            RefreshLocalizedStaticText();
+
             // Fade out the screen with a 1-second delay to ensure the scene has fully loaded.
             screenFader.gameObject.SetActive(true);
             screenFader.DOFade(0f, 1f)
@@ -166,6 +172,8 @@ namespace CryingSnow.FarmingIsland
 
             if (inventoryButton != null)
                 inventoryButton.onClick.AddListener(OpenInventory);
+
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
         }
 
         void OnDisable()
@@ -175,6 +183,8 @@ namespace CryingSnow.FarmingIsland
 
             if (inventoryButton != null)
                 inventoryButton.onClick.RemoveListener(OpenInventory);
+
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         public IEnumerator FadeInScreen()
@@ -277,27 +287,27 @@ namespace CryingSnow.FarmingIsland
 
         public void ShowInventoryFullMessage()
         {
-            ShowMessage(inventoryFullMessage);
+            ShowMessage(LocalizationManager.Tr("ui.toast.inventory_full", inventoryFullMessage));
         }
 
         public void ShowNotEnoughCoinsMessage()
         {
-            ShowMessage(notEnoughCoinsMessage);
+            ShowMessage(LocalizationManager.Tr("ui.toast.not_enough_coins", notEnoughCoinsMessage));
         }
 
         public void ShowNotEnoughResourcesMessage()
         {
-            ShowMessage(notEnoughResourcesMessage);
+            ShowMessage(LocalizationManager.Tr("ui.toast.not_enough_resources", notEnoughResourcesMessage));
         }
 
         public void ShowMissingBlueprintMessage()
         {
-            ShowMessage(missingBlueprintMessage);
+            ShowMessage(LocalizationManager.Tr("ui.toast.missing_blueprint", missingBlueprintMessage));
         }
 
         public void ShowMissingToolMessage(GatherToolType toolType)
         {
-            ShowMessage(string.Format(missingToolMessageFormat, GetToolDisplayName(toolType)));
+            ShowMessage(LocalizationManager.TrFormat("ui.toast.missing_tool_format", GetToolDisplayName(toolType)));
         }
 
         public void ShowMessage(string message)
@@ -364,12 +374,26 @@ namespace CryingSnow.FarmingIsland
             switch (toolType)
             {
                 case GatherToolType.Axe:
-                    return "\u0442\u043e\u043f\u043e\u0440";
+                    return LocalizationManager.Tr("tool.axe", "\u0442\u043e\u043f\u043e\u0440");
                 case GatherToolType.Pickaxe:
-                    return "\u043a\u0438\u0440\u043a\u0430";
+                    return LocalizationManager.Tr("tool.pickaxe", "\u043a\u0438\u0440\u043a\u0430");
                 default:
                     return toolType.ToString();
             }
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshLocalizedStaticText();
+        }
+
+        private void RefreshLocalizedStaticText()
+        {
+            if (inventoryButtonText == null && inventoryButton != null)
+                inventoryButtonText = inventoryButton.GetComponentInChildren<TMP_Text>(true);
+
+            if (inventoryButtonText != null)
+                inventoryButtonText.text = LocalizationManager.Tr("ui.inventory.title", "Inventory");
         }
 
         private void RefreshHudItemInfos(List<Item> items)

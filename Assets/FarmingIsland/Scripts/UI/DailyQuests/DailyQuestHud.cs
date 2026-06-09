@@ -20,6 +20,7 @@ namespace CryingSnow.FarmingIsland
         {
             EnsureManager();
             Subscribe();
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
             Refresh();
         }
 
@@ -33,6 +34,7 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             Unsubscribe();
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         private void OnDestroy()
@@ -47,13 +49,13 @@ namespace CryingSnow.FarmingIsland
             if (dailyQuestManager == null || !dailyQuestManager.IsInitialized || dailyQuestManager.ActiveQuestCount == 0)
             {
                 SetRootVisible(!hideWhenUnavailable);
-                SetText(titleText, "> DAILY QUESTS");
+                SetText(titleText, LocalizationManager.Tr("ui.daily_quests.hud_title", "> DAILY QUESTS"));
                 SetText(questsText, "");
                 return;
             }
 
             SetRootVisible(true);
-            SetText(titleText, "> DAILY QUESTS");
+            SetText(titleText, LocalizationManager.Tr("ui.daily_quests.hud_title", "> DAILY QUESTS"));
             SetText(questsText, GetQuestLines());
         }
 
@@ -122,6 +124,11 @@ namespace CryingSnow.FarmingIsland
         }
 
         private void HandleQuestRewardClaimed(int questIndex)
+        {
+            Refresh();
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
         {
             Refresh();
         }

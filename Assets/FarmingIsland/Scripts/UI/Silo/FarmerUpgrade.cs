@@ -1,6 +1,6 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -30,12 +30,6 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Text component for displaying the upgrade or hire price.")]
         [SerializeField] private TMP_Text priceText;
 
-        /// <summary>
-        /// Updates the farmer upgrade UI display based on the current farmer's data.
-        /// </summary>
-        /// <param name="index">The index of the farmer being displayed.</param>
-        /// <param name="farmer">The FarmerData containing the farmer's current stats.</param>
-        /// <param name="onFarmerUpgrade">Callback action for when the upgrade button is clicked.</param>
         public void UpdateDisplay(int index, FarmerData farmer, System.Action<int> onFarmerUpgrade)
         {
             int level = farmer.Level;
@@ -43,32 +37,38 @@ namespace CryingSnow.FarmingIsland
             int capacity = farmer.Capacity;
             int price = farmer.UpgradePrice;
 
-            // Determine the title based on the farmer's level and farm readiness.
-            string title = "No Farm Found";
-            if (level > 0) title = $"Farmer {index + 1} (Lv. {level})";
-            else if (farm.IsReady) title = "No Farmer Hired";
+            string title = LocalizationManager.Tr("ui.farmer.no_farm", "\u0424\u0435\u0440\u043c\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430");
+            if (level > 0)
+                title = LocalizationManager.TrFormat("ui.farmer.title_format", index + 1, level);
+            else if (farm.IsReady)
+                title = LocalizationManager.Tr("ui.farmer.no_farmer", "\u0424\u0435\u0440\u043c\u0435\u0440 \u043d\u0435 \u043d\u0430\u043d\u044f\u0442");
+
             titleText.text = title;
 
-            // Set the crop icon associated with the farm.
             cropIcon.sprite = farm.CropData.Icon;
 
-            // Display the capacity text and highlight potential upgrades if the farmer is at a level.
             if (level > 0)
-                capacityText.text = $"Capacity: {capacity} {(price > 0 ? "<color=#3FC36D>(+10)</color>" : "")}";
+            {
+                string upgradeHint = price > 0 ? "<color=#3FC36D>(+10)</color>" : "";
+                capacityText.text = LocalizationManager.TrFormat("ui.silo.capacity_format", capacity, upgradeHint);
+            }
             else
+            {
                 capacityText.text = "";
+            }
 
-            // Set up the upgrade button's appearance and interactivity.
             upgradeButton.interactable = price > 0 && IslandManager.Instance.Coin >= price && farm.IsReady;
             upgradeButton.image.color = level > 0 ? upgradeColor : hireColor;
             upgradeButton.onClick.RemoveAllListeners();
             upgradeButton.onClick.AddListener(() => onFarmerUpgrade?.Invoke(index));
 
-            // Set the button text to either "Upgrade" or "Hire" depending on the farmer's status.
-            upgradeText.text = level > 0 ? "Upgrade" : "Hire";
+            upgradeText.text = level > 0
+                ? LocalizationManager.Tr("ui.button.upgrade", "\u0423\u043b\u0443\u0447\u0448\u0438\u0442\u044c")
+                : LocalizationManager.Tr("ui.button.hire", "\u041d\u0430\u043d\u044f\u0442\u044c");
 
-            // Display the price or "MAX" if no further upgrades are available.
-            priceText.text = price > 0 ? price.ToAbbreviatedString() : "MAX";
+            priceText.text = price > 0
+                ? price.ToAbbreviatedString()
+                : LocalizationManager.Tr("ui.label.max", "\u041c\u0410\u041a\u0421");
         }
     }
 }

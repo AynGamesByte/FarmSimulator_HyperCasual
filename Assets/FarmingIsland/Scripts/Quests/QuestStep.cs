@@ -8,13 +8,15 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private string id;
         [SerializeField] private QuestType type;
         [SerializeField] private string title;
+        [SerializeField] private LocalizedString localizedTitle;
         [SerializeField] private string itemId;
         [SerializeField, Min(1)] private int targetAmount = 1;
         [SerializeField, Min(0)] private int rewardCoins;
 
         public string Id => string.IsNullOrEmpty(id) ? BuildDefaultId() : id;
         public QuestType Type => type;
-        public string Title => title;
+        public string Title => GetTitle();
+        public string RawTitle => title;
         public string ItemId => itemId;
         public int TargetAmount => targetAmount;
         public int RewardCoins => rewardCoins;
@@ -31,17 +33,19 @@ namespace CryingSnow.FarmingIsland
 
         public QuestStep WithReward(int rewardCoins)
         {
-            return new QuestStep(type, title, targetAmount, rewardCoins, itemId, id);
+            QuestStep copy = new QuestStep(type, title, targetAmount, rewardCoins, itemId, id);
+            copy.localizedTitle = localizedTitle;
+            return copy;
         }
 
         public static QuestStep CreateCollectItem(ItemData item, int targetAmount, int rewardCoins)
         {
             if (item == null || string.IsNullOrEmpty(item.ItemId)) return null;
 
-            string itemName = FormatItemName(item.ItemId);
+            string itemName = item.DisplayName;
             return new QuestStep(
                 QuestType.CollectItem,
-                $"Collect {itemName}",
+                LocalizationManager.TrFormat("quest.collect_item_format", itemName),
                 targetAmount,
                 rewardCoins,
                 item.ItemId,
@@ -51,7 +55,9 @@ namespace CryingSnow.FarmingIsland
 
         public static QuestStep CreateUnlockIslands(int targetAmount, int rewardCoins)
         {
-            string title = targetAmount == 1 ? "Unlock a new island" : $"Unlock {targetAmount} new islands";
+            string title = targetAmount == 1
+                ? LocalizationManager.Tr("quest.unlock_island_one", "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043d\u043e\u0432\u044b\u0439 \u043e\u0441\u0442\u0440\u043e\u0432")
+                : LocalizationManager.TrFormat("quest.unlock_islands_format", targetAmount);
             return new QuestStep(
                 QuestType.UnlockIsland,
                 title,
@@ -72,7 +78,8 @@ namespace CryingSnow.FarmingIsland
 
         public static string FormatItemName(string rawItemId)
         {
-            if (string.IsNullOrEmpty(rawItemId)) return "item";
+            if (string.IsNullOrEmpty(rawItemId))
+                return LocalizationManager.Tr("ui.item.generic", "Item");
 
             var builder = new System.Text.StringBuilder(rawItemId.Length + 4);
 
@@ -93,6 +100,53 @@ namespace CryingSnow.FarmingIsland
             }
 
             return builder.ToString();
+        }
+
+        private string GetTitle()
+        {
+            if (localizedTitle.HasValue())
+                return localizedTitle.Get(title);
+
+            if (type == QuestType.CollectItem && !string.IsNullOrEmpty(itemId))
+                return LocalizationManager.TrFormat("quest.collect_item_format", GetItemDisplayName(itemId));
+
+            string builtinKey = GetBuiltinTitleKey(title);
+            return string.IsNullOrEmpty(builtinKey)
+                ? title
+                : LocalizationManager.Tr(builtinKey, title);
+        }
+
+        private static string GetItemDisplayName(string itemId)
+        {
+            ItemData item = ItemDatabase.GetItemDataById(itemId);
+            return item != null ? item.DisplayName : FormatItemName(itemId);
+        }
+
+        private static string GetBuiltinTitleKey(string rawTitle)
+        {
+            switch (rawTitle)
+            {
+                case "Plant crops":
+                    return "quest.plant_crops";
+                case "Water crops":
+                    return "quest.water_crops";
+                case "Harvest crops":
+                    return "quest.harvest_crops";
+                case "Sell items":
+                    return "quest.sell_items";
+                case "Unlock a new island":
+                    return "quest.unlock_island_one";
+                case "Upgrade the silo":
+                    return "quest.upgrade_silo";
+                case "Hire a farmer":
+                    return "quest.hire_farmer";
+                case "Collect animal product":
+                    return "quest.collect_animal_product";
+                case "Catch a fish":
+                    return "quest.catch_fish";
+                default:
+                    return string.Empty;
+            }
         }
 
         private string BuildDefaultId()

@@ -40,6 +40,11 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.AddListener(Hide);
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+        }
+
         private void Start()
         {
             EnsureManager();
@@ -51,6 +56,11 @@ namespace CryingSnow.FarmingIsland
             }
 
             Refresh();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
         private void OnDestroy()
@@ -100,6 +110,11 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            Refresh();
+        }
+
         private void Refresh()
         {
             EnsureManager();
@@ -120,7 +135,7 @@ namespace CryingSnow.FarmingIsland
 
             if (dailyLoginManager == null || !dailyLoginManager.IsInitialized)
             {
-                SetText(emptyText, "Rewards are loading");
+                SetText(emptyText, LocalizationManager.Tr("ui.daily_rewards.loading", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u044e\u0442\u0441\u044f"));
                 SetSlotsVisible(0);
                 return;
             }
@@ -131,7 +146,7 @@ namespace CryingSnow.FarmingIsland
 
             if (dayCount <= 0)
             {
-                SetText(emptyText, "No rewards configured");
+                SetText(emptyText, LocalizationManager.Tr("ui.daily_rewards.no_config", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u044b"));
                 SetSlotsVisible(0);
                 return;
             }
@@ -159,9 +174,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (dailyLoginManager == null || !dailyLoginManager.IsInitialized)
             {
-                SetText(titleText, "\u0415\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430");
+                SetText(titleText, LocalizationManager.Tr("ui.daily_rewards.title", "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u0430\u044f \u043d\u0430\u0433\u0440\u0430\u0434\u0430"));
                 SetText(rewardsText, "");
-                SetText(statusText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043F\u043E\u043A\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B");
+                SetText(statusText, LocalizationManager.Tr("ui.daily_rewards.unavailable", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b"));
                 SetClaimButton(false);
                 return;
             }
@@ -169,9 +184,9 @@ namespace CryingSnow.FarmingIsland
             DailyLoginRewardDay rewardDay = dailyLoginManager.CurrentRewardDay;
             if (rewardDay == null)
             {
-                SetText(titleText, "\u0415\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u0430\u044F \u043D\u0430\u0433\u0440\u0430\u0434\u0430");
+                SetText(titleText, LocalizationManager.Tr("ui.daily_rewards.title", "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u0430\u044f \u043d\u0430\u0433\u0440\u0430\u0434\u0430"));
                 SetText(rewardsText, "");
-                SetText(statusText, "\u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u044B");
+                SetText(statusText, LocalizationManager.Tr("ui.daily_rewards.not_configured", "\u041d\u0430\u0433\u0440\u0430\u0434\u044b \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u044b"));
                 SetClaimButton(false);
                 return;
             }
@@ -261,15 +276,15 @@ namespace CryingSnow.FarmingIsland
             if (rewardDay != null && !string.IsNullOrWhiteSpace(rewardDay.Title))
                 return rewardDay.Title;
 
-            return $"\u0414\u0435\u043D\u044C {dailyLoginManager.CurrentDayNumber}";
+            return LocalizationManager.TrFormat("ui.daily_rewards.day_format", dailyLoginManager.CurrentDayNumber);
         }
 
         private string GetStatusText()
         {
             if (dailyLoginManager.CanClaimToday)
-                return "\u041C\u043E\u0436\u043D\u043E \u0437\u0430\u0431\u0440\u0430\u0442\u044C";
+                return LocalizationManager.Tr("ui.status.can_claim", "\u041c\u043e\u0436\u043d\u043e \u0437\u0430\u0431\u0440\u0430\u0442\u044c");
 
-            return $"\u0414\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0439 \u043D\u0430\u0433\u0440\u0430\u0434\u044B {FormatTime(dailyLoginManager.GetSecondsUntilDailyReset())}";
+            return LocalizationManager.TrFormat("ui.daily_rewards.next_format", FormatTime(dailyLoginManager.GetSecondsUntilDailyReset()));
         }
 
         private string GetRewardsText(DailyLoginRewardDay rewardDay)
@@ -277,7 +292,7 @@ namespace CryingSnow.FarmingIsland
             rewardsBuilder.Clear();
 
             if (rewardDay == null || rewardDay.Rewards == null || rewardDay.Rewards.Count == 0)
-                return "\u041D\u0435\u0442 \u043D\u0430\u0433\u0440\u0430\u0434\u044B";
+                return LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
 
             for (int i = 0; i < rewardDay.Rewards.Count; i++)
             {
@@ -293,7 +308,9 @@ namespace CryingSnow.FarmingIsland
                 rewardsBuilder.Append(rewardText);
             }
 
-            return rewardsBuilder.Length > 0 ? rewardsBuilder.ToString() : "\u041D\u0435\u0442 \u043D\u0430\u0433\u0440\u0430\u0434\u044B";
+            return rewardsBuilder.Length > 0
+                ? rewardsBuilder.ToString()
+                : LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
         }
 
         private string FormatTime(float seconds)

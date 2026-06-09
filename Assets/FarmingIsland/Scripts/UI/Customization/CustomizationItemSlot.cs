@@ -74,13 +74,13 @@ namespace CryingSnow.FarmingIsland
             if (actionText == null) return;
 
             if (equipped)
-                actionText.text = "Выбрано";
+                actionText.text = LocalizationManager.Tr("ui.button.selected", "\u0412\u044b\u0431\u0440\u0430\u043d\u043e");
             else if (owned)
-                actionText.text = "Выбрать";
+                actionText.text = LocalizationManager.Tr("ui.button.select", "\u0412\u044b\u0431\u0440\u0430\u0442\u044c");
             else if (canAfford)
-                actionText.text = "Купить";
+                actionText.text = LocalizationManager.Tr("ui.button.buy", "\u041a\u0443\u043f\u0438\u0442\u044c");
             else
-                actionText.text = "Мало монет";
+                actionText.text = LocalizationManager.Tr("ui.toast.not_enough_coins", "\u041c\u0430\u043b\u043e \u043c\u043e\u043d\u0435\u0442");
         }
 
         private void HandlePreview()
@@ -91,13 +91,9 @@ namespace CryingSnow.FarmingIsland
         private void HandleAction()
         {
             if (manager.IsOwned(item))
-            {
                 manager.Equip(item);
-            }
             else
-            {
                 manager.TryPurchaseAndEquip(item);
-            }
 
             window.RefreshItems();
         }

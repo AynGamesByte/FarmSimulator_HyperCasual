@@ -9,19 +9,26 @@ namespace CryingSnow.FarmingIsland
             switch (reward.Type)
             {
                 case RewardType.Coins:
-                    return $"+{reward.Amount.ToAbbreviatedString()} монет";
+                    return LocalizationManager.TrFormat("reward.coins_format", reward.Amount.ToAbbreviatedString());
 
                 case RewardType.Diamonds:
-                    return $"+{reward.Amount.ToAbbreviatedString()} алмазов";
+                    return LocalizationManager.TrFormat("reward.diamonds_format", reward.Amount.ToAbbreviatedString());
 
                 case RewardType.Booster:
-                    return $"{BoosterText.FormatMultiplier(reward.BoosterMultiplier)} {BoosterText.GetName(reward.BoosterType)} на {BoosterText.FormatDuration(reward.BoosterDurationSeconds)}";
+                    return LocalizationManager.TrFormat(
+                        "reward.booster_format",
+                        BoosterText.FormatMultiplier(reward.BoosterMultiplier),
+                        BoosterText.GetName(reward.BoosterType),
+                        BoosterText.FormatDuration(reward.BoosterDurationSeconds)
+                    );
 
                 case RewardType.Chest:
-                    return reward.Chest != null ? reward.Chest.DisplayName : "сундук";
+                    return reward.Chest != null
+                        ? reward.Chest.DisplayName
+                        : LocalizationManager.Tr("reward.chest", "\u0421\u0443\u043d\u0434\u0443\u043a");
 
                 case RewardType.CosmeticItem:
-                    return $"\u041D\u043E\u0432\u044B\u0439 \u043F\u0440\u0435\u0434\u043C\u0435\u0442: {GetCosmeticItemName(reward.CosmeticItemId)}";
+                    return LocalizationManager.TrFormat("reward.new_item_format", GetCosmeticItemName(reward.CosmeticItemId));
 
                 default:
                     return "";

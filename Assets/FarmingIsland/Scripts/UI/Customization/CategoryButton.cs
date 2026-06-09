@@ -13,7 +13,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Setup(string name, Action onClick)
         {
-            if (categoryNameText != null) categoryNameText.text = name;
+            if (categoryNameText != null) categoryNameText.text = CustomizationDatabase.GetLocalizedDisplayCategory(name);
             if (button == null) return;
 
             button.onClick.RemoveAllListeners();

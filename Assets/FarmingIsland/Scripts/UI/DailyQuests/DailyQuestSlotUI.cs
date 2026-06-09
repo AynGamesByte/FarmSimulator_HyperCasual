@@ -49,7 +49,7 @@ namespace CryingSnow.FarmingIsland
             DailyQuestSaveData questData = questManager.GetQuestData(questIndex);
             if (definition == null || questData == null)
             {
-                SetText(titleText, "Задание недоступно");
+                SetText(titleText, LocalizationManager.Tr("ui.daily_quests.quest_unavailable", "\u0417\u0430\u0434\u0430\u043d\u0438\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e"));
                 SetText(progressText, "");
                 SetText(rewardsText, "");
                 SetText(statusText, "");
@@ -76,12 +76,12 @@ namespace CryingSnow.FarmingIsland
         private string GetStatusText(DailyQuestSaveData questData)
         {
             if (questData.RewardClaimed)
-                return "Получено";
+                return LocalizationManager.Tr("ui.status.claimed", "\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e");
 
             if (questManager.CanClaimQuestReward(questIndex))
-                return "Можно забрать";
+                return LocalizationManager.Tr("ui.status.can_claim", "\u041c\u043e\u0436\u043d\u043e \u0437\u0430\u0431\u0440\u0430\u0442\u044c");
 
-            return "В процессе";
+            return LocalizationManager.Tr("ui.status.in_progress", "\u0412 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u0435");
         }
 
         private string GetRewardsText(DailyQuestDefinition definition)
@@ -89,7 +89,7 @@ namespace CryingSnow.FarmingIsland
             rewardsBuilder.Clear();
 
             if (definition == null || definition.Rewards == null || definition.Rewards.Count == 0)
-                return "Нет награды";
+                return LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
 
             for (int i = 0; i < definition.Rewards.Count; i++)
             {
@@ -105,7 +105,9 @@ namespace CryingSnow.FarmingIsland
                 rewardsBuilder.Append(rewardText);
             }
 
-            return rewardsBuilder.Length > 0 ? rewardsBuilder.ToString() : "Нет награды";
+            return rewardsBuilder.Length > 0
+                ? rewardsBuilder.ToString()
+                : LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
         }
 
         private void SetProgress(float value)
