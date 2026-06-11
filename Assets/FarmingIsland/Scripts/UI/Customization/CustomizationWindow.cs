@@ -21,21 +21,42 @@ namespace CryingSnow.FarmingIsland
 
         public void Initialize(CustomizationManager manager)
         {
+            if (manager == null)
+            {
+                Debug.LogWarning("CustomizationWindow initialization failed: manager is missing.", this);
+                return;
+            }
+
             if (initialized && this.manager == manager) return;
 
+            CustomizationManager previousManager = this.manager;
             this.manager = manager;
 
             if (closeButton != null)
             {
+                if (previousManager != null)
+                    closeButton.onClick.RemoveListener(previousManager.CloseWindow);
+
                 closeButton.onClick.RemoveListener(manager.CloseWindow);
                 closeButton.onClick.AddListener(manager.CloseWindow);
             }
 
             PopulateCategories();
-            UpdateCoinText(IslandManager.Instance.Coin);
+            UpdateCoinText(IslandManager.Instance != null ? IslandManager.Instance.Coin : 0);
 
-            IslandManager.Instance.OnCoinChanged += UpdateCoinText;
+            if (IslandManager.Instance != null)
+            {
+                IslandManager.Instance.OnCoinChanged -= UpdateCoinText;
+                IslandManager.Instance.OnCoinChanged += UpdateCoinText;
+            }
+
+            if (previousManager != null)
+                previousManager.OnChanged -= RefreshItems;
+
+            manager.OnChanged -= RefreshItems;
             manager.OnChanged += RefreshItems;
+
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
             LocalizationManager.LanguageChanged += OnLanguageChanged;
             initialized = true;
         }
@@ -69,6 +90,8 @@ namespace CryingSnow.FarmingIsland
 
         private void PopulateCategories()
         {
+            if (categoryContainer == null || categoryButtonPrefab == null || manager?.Database == null) return;
+
             foreach (Transform child in categoryContainer) Destroy(child.gameObject);
 
             var categories = manager.Database.GetCategories();
@@ -89,6 +112,8 @@ namespace CryingSnow.FarmingIsland
 
         private void PopulateItems()
         {
+            if (itemContainer == null || itemSlotPrefab == null || manager?.Database == null) return;
+
             foreach (Transform child in itemContainer) Destroy(child.gameObject);
 
             var items = manager.Database.GetItemsByCategory(currentCategory);
@@ -103,7 +128,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (manager == null || string.IsNullOrEmpty(currentCategory)) return;
 
-            UpdateCoinText(IslandManager.Instance.Coin);
+            UpdateCoinText(IslandManager.Instance != null ? IslandManager.Instance.Coin : 0);
             PopulateItems();
         }
 

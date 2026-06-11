@@ -320,7 +320,9 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             Debug.Log(message);
+#endif
         }
 
         public void ShowHarvestPopup(ItemData itemData, int amount, Vector3 worldPosition)
@@ -330,7 +332,9 @@ namespace CryingSnow.FarmingIsland
             var popup = GetHarvestPopup();
             if (popup == null)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 Debug.Log($"+{amount} {itemData.ItemId}");
+#endif
                 return;
             }
 

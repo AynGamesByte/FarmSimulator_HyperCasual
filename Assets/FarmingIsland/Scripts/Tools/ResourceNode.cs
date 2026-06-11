@@ -147,8 +147,10 @@ namespace CryingSnow.FarmingIsland
 
             if (UIManager.Instance != null)
                 UIManager.Instance.ShowMissingToolMessage(requiredTool);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             else
                 Debug.Log($"Required tool is not owned: {requiredTool}");
+#endif
         }
 
         private bool IsPointerOverUI()

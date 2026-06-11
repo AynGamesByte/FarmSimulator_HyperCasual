@@ -14985,7 +14985,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce80ec18c98723f469a5d9eae56d27cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ChestManager
-  chestOpenWindow: {fileID: 457666925}
 --- !u!4 &703944771
 Transform:
   m_ObjectHideFlags: 0
@@ -22905,18 +22904,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PlayerCustomizationView
   modelRoot: {fileID: 1000163505}
   hideBaseSlotRenderers: 1
---- !u!114 &1000163515 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1380816983510755722, guid: 0eeb10102f6d753409094de337cc01fb,
-    type: 3}
-  m_PrefabInstance: {fileID: 1000163503}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 555449238}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d46d7eed5f11d0b42933d4f43124d9dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &1002398692
 GameObject:
   m_ObjectHideFlags: 0
@@ -46359,10 +46346,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.CustomizationPreviewController
   virtualCamera: {fileID: 1936479082}
   previewCameraPoint: {fileID: 0}
-  previewCameraObject: {fileID: 0}
   previewPlayerPoint: {fileID: 1270361195}
   facingTarget: {fileID: 0}
-  fallbackPlayer: {fileID: 1000163515}
   restorePlayerPositionOnClose: 0
   facePlayerToCamera: 1
   restorePlayerRotationOnClose: 0

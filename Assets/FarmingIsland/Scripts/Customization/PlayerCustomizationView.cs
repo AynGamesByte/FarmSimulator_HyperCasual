@@ -50,6 +50,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             string groupId = CustomizationDatabase.GetEquipGroup(item);
+            ClearConflictingGroups(groupId);
             ClearGroup(groupId);
             SetBaseGroupVisible(groupId, false);
 
@@ -180,6 +181,16 @@ namespace CryingSnow.FarmingIsland
 
             spawnedItems.Remove(groupId);
             SetBaseGroupVisible(groupId, true);
+        }
+
+        private void ClearConflictingGroups(string groupId)
+        {
+            string[] conflictingGroups = CustomizationDatabase.GetConflictingEquipGroups(groupId);
+            for (int i = 0; i < conflictingGroups.Length; i++)
+            {
+                ClearGroup(conflictingGroups[i]);
+                SetBaseGroupVisible(conflictingGroups[i], false);
+            }
         }
 
         private void SetBaseGroupVisible(string groupId, bool visible)

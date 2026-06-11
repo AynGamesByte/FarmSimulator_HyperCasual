@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Cinemachine;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
@@ -26,9 +25,6 @@ namespace CryingSnow.FarmingIsland
 
         [Tooltip("The maximum time required for the player to withdraw all crops from the silo.")]
         [SerializeField] private float maxWithdrawTime = 5f;
-
-        [Tooltip("Legacy focus camera. It is kept disabled so the player keeps normal camera control while the upgrade UI is open.")]
-        [SerializeField] private CinemachineVirtualCamera virtualCamera;
 
         [Header("Farmer Settings")]
         [Tooltip("Prefab of the farmer that will be instantiated based on the number of farms assigned to this silo.")]
@@ -73,9 +69,6 @@ namespace CryingSnow.FarmingIsland
         {
             transform.localScale = Vector3.zero;
             inventory = GetComponent<Inventory>();
-
-            if (virtualCamera != null)
-                virtualCamera.gameObject.SetActive(false);
         }
 
         private void OnValidate()

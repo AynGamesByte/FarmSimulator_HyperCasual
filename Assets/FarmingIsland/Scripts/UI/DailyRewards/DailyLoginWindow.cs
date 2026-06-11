@@ -11,7 +11,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Manager")]
         [SerializeField] private DailyLoginManager dailyLoginManager;
 
-        [Header("Legacy Details")]
+        [Header("Details")]
         [SerializeField] private TextMeshProUGUI titleText;
         [SerializeField] private TextMeshProUGUI rewardsText;
         [SerializeField] private TextMeshProUGUI statusText;
@@ -119,7 +119,7 @@ namespace CryingSnow.FarmingIsland
         {
             EnsureManager();
             RefreshSlots();
-            RefreshLegacyDetails();
+            RefreshDetails();
         }
 
         private void EnsureManager()
@@ -170,7 +170,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void RefreshLegacyDetails()
+        private void RefreshDetails()
         {
             if (dailyLoginManager == null || !dailyLoginManager.IsInitialized)
             {

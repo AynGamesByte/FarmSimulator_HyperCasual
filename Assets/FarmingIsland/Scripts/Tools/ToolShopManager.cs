@@ -196,7 +196,7 @@ namespace CryingSnow.FarmingIsland
                     return existingWindow;
             }
 
-            existingWindow = FindObjectOfType<ToolShopWindow>(true);
+            existingWindow = FindFirstObjectByType<ToolShopWindow>(FindObjectsInactive.Include);
             if (existingWindow != null)
                 return existingWindow;
 

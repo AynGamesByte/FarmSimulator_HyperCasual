@@ -19,6 +19,12 @@ namespace CryingSnow.FarmingIsland
 
         public void Setup(CustomizationItem item, CustomizationManager manager, CustomizationWindow window)
         {
+            if (item == null || manager == null || window == null)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+
             this.item = item;
             this.manager = manager;
             this.window = window;

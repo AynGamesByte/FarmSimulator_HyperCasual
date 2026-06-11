@@ -9,13 +9,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private CinemachineVirtualCamera virtualCamera;
         [SerializeField] private Transform previewCameraPoint;
 
-        [Tooltip("Legacy field. If Virtual Camera is empty, the script will try to get CinemachineVirtualCamera from this object.")]
-        [SerializeField] private GameObject previewCameraObject;
-
         [Header("Player")]
         [SerializeField] private Transform previewPlayerPoint;
         [SerializeField] private Transform facingTarget;
-        [SerializeField] private PlayerController fallbackPlayer;
         [SerializeField] private bool restorePlayerPositionOnClose;
         [SerializeField] private bool facePlayerToCamera = true;
         [SerializeField] private bool restorePlayerRotationOnClose = true;
@@ -35,7 +31,7 @@ namespace CryingSnow.FarmingIsland
         {
             End();
 
-            activePlayer = player != null ? player : fallbackPlayer;
+            activePlayer = player;
             StorePlayerState();
             MovePlayerToPreviewPoint();
             ActivatePreviewCamera();
@@ -79,42 +75,30 @@ namespace CryingSnow.FarmingIsland
 
         private void ActivatePreviewCamera()
         {
-            CinemachineVirtualCamera previewCamera = ResolveVirtualCamera();
-            if (previewCamera == null)
+            if (virtualCamera == null)
             {
                 Debug.LogWarning($"{nameof(CustomizationPreviewController)} needs a preview virtual camera.", this);
                 return;
             }
 
-            Transform cameraTransform = previewCamera.transform;
+            Transform cameraTransform = virtualCamera.transform;
             previousCameraPosition = cameraTransform.position;
             previousCameraRotation = cameraTransform.rotation;
-            previousCameraActive = previewCamera.gameObject.activeSelf;
+            previousCameraActive = virtualCamera.gameObject.activeSelf;
             hasCameraState = true;
 
             if (previewCameraPoint != null)
                 cameraTransform.SetPositionAndRotation(previewCameraPoint.position, previewCameraPoint.rotation);
 
-            previewCamera.gameObject.SetActive(true);
-        }
-
-        private CinemachineVirtualCamera ResolveVirtualCamera()
-        {
-            if (virtualCamera != null) return virtualCamera;
-
-            if (previewCameraObject != null)
-                virtualCamera = previewCameraObject.GetComponent<CinemachineVirtualCamera>();
-
-            return virtualCamera;
+            virtualCamera.gameObject.SetActive(true);
         }
 
         private void RestorePreviewCamera()
         {
-            CinemachineVirtualCamera previewCamera = ResolveVirtualCamera();
-            if (!hasCameraState || previewCamera == null) return;
+            if (!hasCameraState || virtualCamera == null) return;
 
-            previewCamera.transform.SetPositionAndRotation(previousCameraPosition, previousCameraRotation);
-            previewCamera.gameObject.SetActive(previousCameraActive);
+            virtualCamera.transform.SetPositionAndRotation(previousCameraPosition, previousCameraRotation);
+            virtualCamera.gameObject.SetActive(previousCameraActive);
         }
 
         private void FacePlayerToPreviewTarget()
@@ -126,9 +110,8 @@ namespace CryingSnow.FarmingIsland
             if (target == null && previewCameraPoint != null)
                 target = previewCameraPoint;
 
-            CinemachineVirtualCamera previewCamera = ResolveVirtualCamera();
-            if (target == null && previewCamera != null)
-                target = previewCamera.transform;
+            if (target == null && virtualCamera != null)
+                target = virtualCamera.transform;
 
             if (target == null)
             {

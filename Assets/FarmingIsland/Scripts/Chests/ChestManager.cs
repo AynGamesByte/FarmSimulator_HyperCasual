@@ -8,9 +8,6 @@ namespace CryingSnow.FarmingIsland
     {
         public static ChestManager Instance { get; private set; }
 
-        [SerializeField] private ChestOpenWindow chestOpenWindow;
-
-        private readonly List<RewardData> rollBuffer = new List<RewardData>();
         private readonly List<RewardData> resolvedRewardBuffer = new List<RewardData>();
 
         public event Action<ChestData, IReadOnlyList<RewardData>> OnChestOpened;
@@ -38,8 +35,7 @@ namespace CryingSnow.FarmingIsland
 
             if (RewardPresentationManager.PresentChestAndGrant(chest, resolvedRewardBuffer))
             {
-                List<RewardData> presentedRewards = new List<RewardData>(resolvedRewardBuffer);
-                OnChestOpened?.Invoke(chest, presentedRewards);
+                OnChestOpened?.Invoke(chest, new List<RewardData>(resolvedRewardBuffer));
 
                 if (AudioManager.Instance != null)
                     AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -47,21 +43,8 @@ namespace CryingSnow.FarmingIsland
                 return true;
             }
 
-            chest.RollRewards(rollBuffer);
-            if (rollBuffer.Count == 0) return false;
-
-            RewardService.GrantAndResolve(rollBuffer, resolvedRewardBuffer);
-            if (resolvedRewardBuffer.Count == 0) return false;
-
-            List<RewardData> fallbackRewards = new List<RewardData>(resolvedRewardBuffer);
-
-            chestOpenWindow?.Show(chest, fallbackRewards);
-            OnChestOpened?.Invoke(chest, fallbackRewards);
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
-            return true;
+            Debug.LogWarning("Chest reward presentation is not configured.");
+            return false;
         }
 
         public void OpenChestFromButton(ChestData chest)

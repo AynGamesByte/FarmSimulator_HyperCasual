@@ -172,12 +172,11 @@ namespace CryingSnow.FarmingIsland
         {
             if (item == null || !IsOwned(item)) return false;
 
-            string groupId = CustomizationDatabase.GetEquipGroup(item);
-            equippedItemsByGroup[groupId] = item.id;
+            SetEquippedItem(item);
             SyncEquippedItemsToProgress();
             ApplyEquippedItems();
 
-            AudioManager.Instance.PlaySFX(AudioID.UI_Accept);
+            PlaySfx(AudioID.UI_Accept);
             OnChanged?.Invoke();
             return true;
         }
@@ -195,7 +194,7 @@ namespace CryingSnow.FarmingIsland
                 if (UIManager.Instance != null)
                     UIManager.Instance.ShowNotEnoughCoinsMessage();
 
-                AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
+                PlaySfx(AudioID.UI_Decline);
                 return false;
             }
 
@@ -203,9 +202,15 @@ namespace CryingSnow.FarmingIsland
             ownedItems.Add(item.id);
             SyncOwnedItemsToProgress();
 
-            AudioManager.Instance.PlaySFX(AudioID.Cash);
+            PlaySfx(AudioID.Cash);
             OnChanged?.Invoke();
             return true;
+        }
+
+        private void PlaySfx(AudioID audioId)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(audioId);
         }
 
         private CustomizationWindow GetWindow()
@@ -223,7 +228,7 @@ namespace CryingSnow.FarmingIsland
                     return existingWindow;
             }
 
-            existingWindow = FindObjectOfType<CustomizationWindow>(true);
+            existingWindow = FindFirstObjectByType<CustomizationWindow>(FindObjectsInactive.Include);
             if (existingWindow != null)
                 return existingWindow;
 
@@ -271,13 +276,31 @@ namespace CryingSnow.FarmingIsland
                     ? CustomizationDatabase.GetEquipGroup(item)
                     : equippedItem.GroupId;
 
-                if (!string.IsNullOrEmpty(groupId))
+                if (item != null)
+                {
+                    SetEquippedItem(item);
+                }
+                else if (!string.IsNullOrEmpty(groupId))
+                {
                     equippedItemsByGroup[groupId] = equippedItem.ItemId;
+                }
             }
 
             SyncOwnedItemsToProgress();
             SyncEquippedItemsToProgress();
             progressLoaded = true;
+        }
+
+        private void SetEquippedItem(CustomizationItem item)
+        {
+            string groupId = CustomizationDatabase.GetEquipGroup(item);
+            if (string.IsNullOrEmpty(groupId)) return;
+
+            string[] conflictingGroups = CustomizationDatabase.GetConflictingEquipGroups(groupId);
+            for (int i = 0; i < conflictingGroups.Length; i++)
+                equippedItemsByGroup.Remove(conflictingGroups[i]);
+
+            equippedItemsByGroup[groupId] = item.id;
         }
 
         private void ApplyEquippedItems()
@@ -301,7 +324,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (playerView != null) return;
 
-            playerView = FindObjectOfType<PlayerCustomizationView>(true);
+            playerView = FindFirstObjectByType<PlayerCustomizationView>(FindObjectsInactive.Include);
         }
 
         private void SyncOwnedItemsToProgress()

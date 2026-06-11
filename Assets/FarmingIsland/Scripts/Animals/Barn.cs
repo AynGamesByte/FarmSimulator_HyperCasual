@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using Cinemachine;
 using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
@@ -14,10 +13,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("List of animal config used to calculate production time and upgrades.")]
         private List<AnimalConfig> animalConfigs;
 
-        [Header("Reference")]
-        [SerializeField, Tooltip("Legacy focus camera. It is kept disabled so the player keeps normal camera control while the upgrade UI is open.")]
-        private CinemachineVirtualCamera virtualCamera;
-
         public Location Location => Location.Barn;
 
         private bool isPlayerInside;
@@ -28,9 +23,6 @@ namespace CryingSnow.FarmingIsland
         {
             Instance = this;
             transform.localScale = Vector3.zero;
-
-            if (virtualCamera != null)
-                virtualCamera.gameObject.SetActive(false);
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)

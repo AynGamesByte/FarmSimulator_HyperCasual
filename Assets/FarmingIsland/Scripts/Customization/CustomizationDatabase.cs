@@ -26,7 +26,10 @@ namespace CryingSnow.FarmingIsland
         {
             "Hair",
             "Face",
-            "Head",
+            "Hats",
+            "Head Accessories",
+            "Beards",
+            "Glasses",
             "Face Accessories",
             "Clothes",
             "Bottoms",
@@ -96,7 +99,11 @@ namespace CryingSnow.FarmingIsland
 
         public static string GetDisplayCategory(CustomizationItem item)
         {
-            return item == null ? string.Empty : GetDisplayCategory(item.category);
+            if (item == null) return string.Empty;
+            if (IsFacialHair(item)) return "Beards";
+            if (IsHeadAccessory(item)) return "Head Accessories";
+
+            return GetDisplayCategory(item.category);
         }
 
         public static string GetDisplayCategory(string sourceCategory)
@@ -106,12 +113,11 @@ namespace CryingSnow.FarmingIsland
                 case "Hairstyle":
                     return "Hair";
                 case "Hat":
-                    return "Head";
+                    return "Hats";
                 case "Faces":
                     return "Face";
-                case "Face Accessories":
                 case "Glasses":
-                    return "Face Accessories";
+                    return "Glasses";
                 case "Outwear":
                     return "Clothes";
                 case "Pants":
@@ -131,7 +137,11 @@ namespace CryingSnow.FarmingIsland
 
         public static string GetEquipGroup(CustomizationItem item)
         {
-            return item == null ? string.Empty : GetEquipGroup(item.category);
+            if (item == null) return string.Empty;
+            if (IsFacialHair(item)) return "Beard";
+            if (IsHeadAccessory(item)) return "HeadAccessory";
+
+            return GetEquipGroup(item.category);
         }
 
         public static string GetEquipGroup(string sourceCategory)
@@ -139,11 +149,13 @@ namespace CryingSnow.FarmingIsland
             switch (sourceCategory)
             {
                 case "Hairstyle":
+                    return "Hair";
                 case "Hat":
-                    return "Head";
+                    return "Hat";
                 case "Face Accessories":
-                case "Glasses":
                     return "FaceAccessories";
+                case "Glasses":
+                    return "Glasses";
                 case "Pants":
                 case "Shorts":
                     return "Bottoms";
@@ -162,14 +174,34 @@ namespace CryingSnow.FarmingIsland
             return sourceCategory == "Face Accessories" ? "Face_Accessories" : sourceCategory;
         }
 
+        public static string[] GetConflictingEquipGroups(string equipGroup)
+        {
+            switch (equipGroup)
+            {
+                case "Hat":
+                    return new[] { "Hair", "HeadAccessory" };
+                case "Hair":
+                case "HeadAccessory":
+                    return new[] { "Hat" };
+                default:
+                    return System.Array.Empty<string>();
+            }
+        }
+
         public static string[] GetAttachmentSlotsForGroup(string equipGroup)
         {
             switch (equipGroup)
             {
-                case "Head":
-                    return new[] { "Hat", "Hairstyle" };
+                case "Hair":
+                    return new[] { "Hairstyle" };
+                case "Hat":
+                    return new[] { "Hat" };
+                case "HeadAccessory":
+                case "Beard":
                 case "FaceAccessories":
-                    return new[] { "Face_Accessories", "Glasses" };
+                    return new[] { "Face_Accessories" };
+                case "Glasses":
+                    return new[] { "Glasses" };
                 case "Bottoms":
                     return new[] { "Pants", "Shorts" };
                 default:
@@ -186,6 +218,26 @@ namespace CryingSnow.FarmingIsland
             }
 
             return false;
+        }
+
+        private static bool IsFacialHair(CustomizationItem item)
+        {
+            return StartsWith(item.id, "Beard")
+                || StartsWith(item.name, "Beard")
+                || StartsWith(item.id, "Mustache")
+                || StartsWith(item.name, "Mustache");
+        }
+
+        private static bool IsHeadAccessory(CustomizationItem item)
+        {
+            return StartsWith(item.id, "Headphones")
+                || StartsWith(item.name, "Headphones");
+        }
+
+        private static bool StartsWith(string value, string prefix)
+        {
+            return !string.IsNullOrEmpty(value)
+                && value.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase);
         }
     }
 }

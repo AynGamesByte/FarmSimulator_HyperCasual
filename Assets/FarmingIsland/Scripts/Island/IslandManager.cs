@@ -556,15 +556,17 @@ namespace CryingSnow.FarmingIsland
             return Mathf.RoundToInt(Mathf.Round(baseUnlockPrice * Mathf.Pow(unlockGrowthFactor, islandIndex)) / 5f) * 5;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void Update()
         {
-            if (SimpleInput.GetButtonDown("One Million Coins"))
-            {
-                Coin += 1000000;
+            if (!SimpleInput.GetButtonDown("One Million Coins")) return;
+
+            Coin += 1000000;
+
+            if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
-                Debug.Log("TESTING: Added 1M Coins. REMOVE ON BUILD!");
-            }
         }
+#endif
 
 #if UNITY_EDITOR
         private void OnDrawGizmos()

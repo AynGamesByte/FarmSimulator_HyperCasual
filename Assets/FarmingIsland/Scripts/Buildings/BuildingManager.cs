@@ -211,7 +211,7 @@ namespace CryingSnow.FarmingIsland
                     return existingBlueprintShopWindow;
             }
 
-            existingBlueprintShopWindow = FindObjectOfType<BlueprintShopWindow>(true);
+            existingBlueprintShopWindow = FindFirstObjectByType<BlueprintShopWindow>(FindObjectsInactive.Include);
             if (existingBlueprintShopWindow != null)
                 return existingBlueprintShopWindow;
 

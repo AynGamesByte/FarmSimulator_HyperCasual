@@ -11,7 +11,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Manager")]
         [SerializeField] private PlaytimeRewardManager playtimeRewardManager;
 
-        [Header("Legacy Details")]
+        [Header("Details")]
         [SerializeField] private TextMeshProUGUI titleText;
         [SerializeField] private TextMeshProUGUI timerText;
         [SerializeField] private TextMeshProUGUI rewardsText;
@@ -109,7 +109,7 @@ namespace CryingSnow.FarmingIsland
         {
             EnsureManager();
             RefreshSlots();
-            RefreshLegacyDetails();
+            RefreshDetails();
         }
 
         private void EnsureManager()
@@ -160,7 +160,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void RefreshLegacyDetails()
+        private void RefreshDetails()
         {
             if (playtimeRewardManager == null || !playtimeRewardManager.IsInitialized)
             {
