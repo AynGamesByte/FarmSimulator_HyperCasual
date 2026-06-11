@@ -566,7 +566,11 @@ PlayerSettings:
   openGLRequireES31: 0
   openGLRequireES31AEP: 0
   openGLRequireES32: 0
-  m_TemplateCustomTags: {}
+  m_TemplateCustomTags:
+    GAMEREADY_AUTOCALL: False
+    PROJECT_ID: 28549
+    SHOW_PRELOADER_AD: False
+    TOKEN: VPWPkYbujWwbByUECTTgE8EKbA1AcYds
   mobileMTRendering:
     Android: 1
     iPhone: 1

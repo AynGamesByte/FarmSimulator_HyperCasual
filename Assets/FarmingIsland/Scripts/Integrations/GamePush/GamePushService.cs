@@ -1,0 +1,523 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+using GamePush;
+using GamePush.Data;
+#endif
+
+namespace CryingSnow.FarmingIsland
+{
+    public sealed class GamePushService : MonoBehaviour
+    {
+        private const float FailedTimerRetryDelay = 5f;
+
+        public static GamePushService Instance { get; private set; }
+
+        public bool IsReady { get; private set; }
+        public bool IsPausedByGamePush => pausedByService;
+
+        public event Action Ready;
+        public event Action InitializationFailed;
+
+        [Header("Interstitial")]
+        [SerializeField] private bool autoInterstitialEnabled = true;
+        [SerializeField, Min(30f)] private float autoInterstitialInterval = 120f;
+        [SerializeField] private bool requireCountdownOverlayForTimerAds = true;
+        [SerializeField] private bool allowTimerAdsOnVk;
+        [SerializeField] private bool allowTimerAdsOnVkPlay;
+
+        [Header("Pause")]
+        [SerializeField] private bool manageGamePause = true;
+        [SerializeField] private bool pauseAudio = true;
+
+#if UNITY_EDITOR
+        [Header("Editor Debug")]
+        [SerializeField] private bool useEditorInterstitialInterval = true;
+        [SerializeField, Min(1f)] private float editorInterstitialInterval = 10f;
+        [SerializeField] private bool emulateCountdownOverlayInEditor = true;
+        [SerializeField] private bool simulateEditorAdPause = true;
+        [SerializeField, Min(0.1f)] private float editorSimulatedAdDuration = 2f;
+#endif
+
+        private float nextAutoInterstitialTime;
+        private float nextAutoInterstitialRetryTime;
+        private float previousTimeScale = 1f;
+        private bool previousAudioPause;
+        private bool pausedByService;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            if (Instance != null) return;
+
+            var gameObject = new GameObject(nameof(GamePushService));
+            gameObject.AddComponent<GamePushService>();
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void OnEnable()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            GP_Init.OnReady += HandleReady;
+            GP_Init.OnError += HandleError;
+
+            GP_Game.OnPause += PauseGame;
+            GP_Game.OnResume += ResumeGame;
+
+            GP_Ads.OnFullscreenStart += PauseGame;
+            GP_Ads.OnFullscreenClose += HandleAdClose;
+            GP_Ads.OnPreloaderStart += PauseGame;
+            GP_Ads.OnPreloaderClose += HandleAdClose;
+            GP_Ads.OnRewardedStart += PauseGame;
+            GP_Ads.OnRewardedClose += HandleAdClose;
+
+            if (GP_Init.isReady)
+            {
+                HandleReady();
+            }
+#endif
+        }
+
+        private void OnDisable()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            GP_Init.OnReady -= HandleReady;
+            GP_Init.OnError -= HandleError;
+
+            GP_Game.OnPause -= PauseGame;
+            GP_Game.OnResume -= ResumeGame;
+
+            GP_Ads.OnFullscreenStart -= PauseGame;
+            GP_Ads.OnFullscreenClose -= HandleAdClose;
+            GP_Ads.OnPreloaderStart -= PauseGame;
+            GP_Ads.OnPreloaderClose -= HandleAdClose;
+            GP_Ads.OnRewardedStart -= PauseGame;
+            GP_Ads.OnRewardedClose -= HandleAdClose;
+#endif
+        }
+
+        private void Update()
+        {
+            if (!autoInterstitialEnabled || !IsReady) return;
+            if (Time.unscaledTime < nextAutoInterstitialTime) return;
+            if (Time.unscaledTime < nextAutoInterstitialRetryTime) return;
+
+            if (!TryShowTimerInterstitial())
+            {
+                nextAutoInterstitialRetryTime = Time.unscaledTime + FailedTimerRetryDelay;
+            }
+        }
+
+        public void SetAutoInterstitialEnabled(bool isEnabled)
+        {
+            autoInterstitialEnabled = isEnabled;
+
+            if (isEnabled)
+            {
+                ScheduleNextAutoInterstitial();
+            }
+        }
+
+        public bool TryShowTimerInterstitial()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanShowTimerInterstitial()) return false;
+
+            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
+            SimulateEditorInterstitial();
+            ScheduleNextAutoInterstitial();
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        public bool TryShowInterstitial()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanShowFullscreenNow()) return false;
+
+            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
+            SimulateEditorInterstitial();
+            ScheduleNextAutoInterstitial();
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        public bool TryShowRewarded(string rewardTag, Action<string> onReward, Action<bool> onClose = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady || IsAnyAdPlaying() || !GP_Ads.IsRewardedAvailable()) return false;
+
+            GP_Ads.ShowRewarded(
+                rewardTag,
+                onRewardedReward: onReward,
+                onRewardedClose: success =>
+                {
+                    onClose?.Invoke(success);
+                    ScheduleNextAutoInterstitial();
+                });
+
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        public void OpenLeaderboard(
+            string orderBy = "score",
+            string order = "DESC",
+            string withMe = "none",
+            int limit = 10,
+            int showNearest = 5,
+            string includeFields = "",
+            string displayFields = "")
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Leaderboard.Open(
+                orderBy,
+                ParseOrder(order),
+                limit,
+                showNearest,
+                ParseWithMe(withMe),
+                includeFields,
+                displayFields);
+#endif
+        }
+
+        public void OpenAchievements(Action onOpen = null, Action onClose = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Achievements.Open(onOpen, onClose);
+#endif
+        }
+
+        public void UnlockAchievement(string idOrTag, Action<string> onUnlock = null, Action<string> onError = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady || string.IsNullOrWhiteSpace(idOrTag)) return;
+
+            GP_Achievements.Unlock(idOrTag, onUnlock, onError);
+#endif
+        }
+
+        public void SetAchievementProgress(string idOrTag, int progress, Action<string> onProgress = null, Action onError = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady || string.IsNullOrWhiteSpace(idOrTag)) return;
+
+            GP_Achievements.SetProgress(idOrTag, progress, onProgress, onError);
+#endif
+        }
+
+        public bool HasAchievement(string idOrTag)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && !string.IsNullOrWhiteSpace(idOrTag) && GP_Achievements.Has(idOrTag);
+#else
+            return false;
+#endif
+        }
+
+        public int GetAchievementProgress(string idOrTag)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && !string.IsNullOrWhiteSpace(idOrTag) ? GP_Achievements.GetProgress(idOrTag) : 0;
+#else
+            return 0;
+#endif
+        }
+
+        public void SetScore(int score)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Player.SetScore(score);
+#endif
+        }
+
+        public void AddScore(int score)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Player.AddScore(score);
+#endif
+        }
+
+        public void SyncPlayer(bool forceOverride = false)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Player.Sync(forceOverride);
+#endif
+        }
+
+        public bool CanShowTimerInterstitial()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanShowFullscreenNow()) return false;
+
+            if (requireCountdownOverlayForTimerAds && !IsCountdownOverlayEnabled())
+            {
+                return false;
+            }
+
+            return IsTimerInterstitialAllowedOnCurrentPlatform();
+#else
+            return false;
+#endif
+        }
+
+        public bool IsCountdownOverlayEnabled()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+#if UNITY_EDITOR
+            if (emulateCountdownOverlayInEditor) return true;
+#endif
+            return IsReady && GP_Ads.IsCountdownOverlayEnabled();
+#else
+            return false;
+#endif
+        }
+
+        public bool CanShowFullscreenBeforeGameplay()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && GP_Ads.CanShowFullscreenBeforeGamePlay();
+#else
+            return false;
+#endif
+        }
+
+        public string GetPlatformType()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady ? GP_Platform.TypeAsString() : string.Empty;
+#else
+            return string.Empty;
+#endif
+        }
+
+        private void HandleReady()
+        {
+            if (IsReady) return;
+
+            IsReady = true;
+            ScheduleNextAutoInterstitial();
+            Ready?.Invoke();
+        }
+
+        private void HandleError()
+        {
+            InitializationFailed?.Invoke();
+        }
+
+        private void HandleInterstitialClose(bool success)
+        {
+            ScheduleNextAutoInterstitial();
+            ResumeGame();
+        }
+
+        private void HandleAdClose(bool success)
+        {
+            ResumeGame();
+        }
+
+        private void ScheduleNextAutoInterstitial()
+        {
+            nextAutoInterstitialTime = Time.unscaledTime + GetAutoInterstitialInterval();
+            nextAutoInterstitialRetryTime = 0f;
+        }
+
+        private float GetAutoInterstitialInterval()
+        {
+#if UNITY_EDITOR
+            if (useEditorInterstitialInterval)
+            {
+                return editorInterstitialInterval;
+            }
+#endif
+
+            return autoInterstitialInterval;
+        }
+
+        private bool CanShowFullscreenNow()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && !IsAnyAdPlaying() && GP_Ads.IsFullscreenAvailable();
+#else
+            return false;
+#endif
+        }
+
+        private bool IsAnyAdPlaying()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return GP_Ads.IsFullscreenPlaying()
+                || GP_Ads.IsPreloaderPlaying()
+                || GP_Ads.IsRewardPlaying();
+#else
+            return false;
+#endif
+        }
+
+        private bool IsTimerInterstitialAllowedOnCurrentPlatform()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            var platform = GP_Platform.Type();
+
+            if (platform == Platform.VK && !allowTimerAdsOnVk) return false;
+            if (platform == Platform.VK_PLAY && !allowTimerAdsOnVkPlay) return false;
+
+            return true;
+#else
+            return false;
+#endif
+        }
+
+#if UNITY_WEBGL || UNITY_EDITOR
+        private static Order ParseOrder(string value)
+        {
+            return Enum.TryParse(value, true, out Order order) ? order : Order.DESC;
+        }
+
+        private static WithMe ParseWithMe(string value)
+        {
+            return Enum.TryParse(value, true, out WithMe withMe) ? withMe : WithMe.none;
+        }
+#endif
+
+        private bool ShouldManagePause()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return manageGamePause && !ProjectData.AUTO_PAUSE_ON_ADS;
+#else
+            return false;
+#endif
+        }
+
+        private void PauseGame()
+        {
+            if (!ShouldManagePause() || pausedByService) return;
+
+            pausedByService = true;
+            previousTimeScale = Time.timeScale;
+            previousAudioPause = AudioListener.pause;
+
+            Time.timeScale = 0f;
+
+            if (pauseAudio)
+            {
+                AudioListener.pause = true;
+            }
+        }
+
+        private void ResumeGame()
+        {
+            if (!ShouldManagePause() || !pausedByService) return;
+
+            pausedByService = false;
+            Time.timeScale = previousTimeScale;
+
+            if (pauseAudio)
+            {
+                AudioListener.pause = previousAudioPause;
+            }
+        }
+
+        private void SimulateEditorInterstitial()
+        {
+#if UNITY_EDITOR
+            if (!simulateEditorAdPause) return;
+
+            StopCoroutine(nameof(SimulateEditorInterstitialRoutine));
+            StartCoroutine(SimulateEditorInterstitialRoutine());
+#endif
+        }
+
+#if UNITY_EDITOR
+        private IEnumerator SimulateEditorInterstitialRoutine()
+        {
+            PauseGame();
+            yield return new WaitForSecondsRealtime(editorSimulatedAdDuration);
+            ResumeGame();
+        }
+
+        [ContextMenu("GamePush/Log State")]
+        private void LogEditorState()
+        {
+            Debug.Log(
+                $"GamePushService: ready={IsReady}, platform={GetPlatformType()}, " +
+                $"fullscreen={CanShowFullscreenNow()}, timerInterstitial={CanShowTimerInterstitial()}, " +
+                $"countdown={IsCountdownOverlayEnabled()}, paused={IsPausedByGamePush}");
+        }
+
+        [ContextMenu("GamePush/Test Timer Interstitial")]
+        private void TestTimerInterstitial()
+        {
+            Debug.Log($"GamePushService: timer interstitial started={TryShowTimerInterstitial()}");
+        }
+
+        [ContextMenu("GamePush/Test Rewarded COINS")]
+        private void TestRewardedCoins()
+        {
+            var started = TryShowRewarded(
+                "COINS",
+                rewardTag => Debug.Log($"GamePushService: rewarded reward={rewardTag}"),
+                success => Debug.Log($"GamePushService: rewarded closed success={success}"));
+
+            Debug.Log($"GamePushService: rewarded started={started}");
+        }
+
+        [ContextMenu("GamePush/Test Leaderboard")]
+        private void TestLeaderboard()
+        {
+            OpenLeaderboard();
+            Debug.Log("GamePushService: leaderboard open requested");
+        }
+
+        [ContextMenu("GamePush/Test Achievements Overlay")]
+        private void TestAchievementsOverlay()
+        {
+            OpenAchievements(
+                () => Debug.Log("GamePushService: achievements opened"),
+                () => Debug.Log("GamePushService: achievements closed"));
+
+            Debug.Log("GamePushService: achievements open requested");
+        }
+
+        [ContextMenu("GamePush/Test Achievement Unlock")]
+        private void TestAchievementUnlock()
+        {
+            const string testAchievementTag = "TEST_ACHIEVEMENT";
+
+            UnlockAchievement(
+                testAchievementTag,
+                idOrTag => Debug.Log($"GamePushService: achievement unlocked={idOrTag}"),
+                error => Debug.LogWarning($"GamePushService: achievement unlock error={error}"));
+        }
+#endif
+    }
+}
