@@ -26,6 +26,9 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The maximum time required for the player to withdraw all crops from the silo.")]
         [SerializeField] private float maxWithdrawTime = 5f;
 
+        [Tooltip("How often the silo checks player distance and opens/closes interaction UI.")]
+        [SerializeField, Min(0.02f)] private float interactionCheckInterval = 0.1f;
+
         [Header("Farmer Settings")]
         [Tooltip("Prefab of the farmer that will be instantiated based on the number of farms assigned to this silo.")]
         [SerializeField] private Farmer farmerPrefab;
@@ -48,10 +51,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private List<FarmerRoute> farmerRoutes = new List<FarmerRoute>();
 
         private PlayerController player;
+        private Transform playerTransform;
         private Inventory inventory;
 
         private string siloId;
         private SiloData data;
+        private float nextInteractionCheckTime;
 
         private int capacity => baseCapacity * data.SiloLevel;
         private int upgradePrice => data.SiloLevel < maxLevel ? (int)(basePrice * Mathf.Pow(priceFactor, data.SiloLevel - 1)) : -1;
@@ -161,7 +166,9 @@ namespace CryingSnow.FarmingIsland
             {
                 // Retrieve the PlayerController component
                 player = other.GetComponent<PlayerController>();
+                playerTransform = player != null ? player.transform : null;
                 isUpgradeClosedManually = false;
+                nextInteractionCheckTime = 0f;
 
                 // Display the silo information UI (SiloInfo) at the current position of the silo.
                 UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
@@ -179,6 +186,7 @@ namespace CryingSnow.FarmingIsland
 
                 // Set the player reference to null, as the player is no longer within the trigger.
                 player = null;
+                playerTransform = null;
 
                 // Hide the silo information UI, as the player has exited the trigger area.
                 UIManager.Instance.SiloInfo.Hide();
@@ -190,11 +198,14 @@ namespace CryingSnow.FarmingIsland
             // Exit early if no player is currently assigned.
             if (player == null) return;
 
+            if (Time.time < nextInteractionCheckTime) return;
+            nextInteractionCheckTime = Time.time + interactionCheckInterval;
+
             // Check if the player is near the silo (within nearDistance).
             if (IsPlayerNear())
             {
                 // If the player is near and there are crops stored in silo (items exist in the inventory),
-                if (inventory.SumItems() > 0)
+                if (HasStoredCrops())
                 {
                     // If the player is not currently withdrawing crops or upgrading,
                     // start the coroutine to withdraw crops.
@@ -234,8 +245,10 @@ namespace CryingSnow.FarmingIsland
 
         bool IsPlayerNear()
         {
-            float distance = Vector3.Distance(player.transform.position, transform.position);
-            return distance <= nearDistance;
+            if (playerTransform == null) return false;
+
+            float sqrDistance = (playerTransform.position - transform.position).sqrMagnitude;
+            return sqrDistance <= nearDistance * nearDistance;
         }
 
         public void CloseUpgradeWindow()
@@ -404,10 +417,10 @@ namespace CryingSnow.FarmingIsland
             float finalPitch = 3f;
 
             // Loop while the player is present, there are crops in silo, and the elapsed time is less than the maximum allowed withdraw time.
-            while (player != null && inventory.SumItems() > 0 && elapsedTime < maxWithdrawTime)
+            while (player != null && elapsedTime < maxWithdrawTime)
             {
                 // Get the first crop item in the inventory with a non-zero amount.
-                var cropItem = inventory.Items.FirstOrDefault(i => i.Amount > 0);
+                var cropItem = GetFirstStoredCrop();
                 if (cropItem == null) break;
 
                 // Calculate the ratio of elapsed time to the maximum withdraw time.
@@ -449,6 +462,28 @@ namespace CryingSnow.FarmingIsland
 
             // Reset the flag to indicate that the withdrawal process is complete.
             isWithdrawing = false;
+        }
+
+        private bool HasStoredCrops()
+        {
+            for (int i = 0; i < inventory.Items.Count; i++)
+            {
+                if (inventory.Items[i].Amount > 0)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private Item GetFirstStoredCrop()
+        {
+            for (int i = 0; i < inventory.Items.Count; i++)
+            {
+                if (inventory.Items[i].Amount > 0)
+                    return inventory.Items[i];
+            }
+
+            return null;
         }
 
         void AnimateCrop(Transform crop)

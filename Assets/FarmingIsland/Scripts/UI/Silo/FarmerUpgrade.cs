@@ -30,8 +30,26 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Text component for displaying the upgrade or hire price.")]
         [SerializeField] private TMP_Text priceText;
 
+        private int farmerIndex;
+        private System.Action<int> onUpgradeClicked;
+
+        private void Awake()
+        {
+            if (upgradeButton != null)
+                upgradeButton.onClick.AddListener(HandleUpgradeClicked);
+        }
+
+        private void OnDestroy()
+        {
+            if (upgradeButton != null)
+                upgradeButton.onClick.RemoveListener(HandleUpgradeClicked);
+        }
+
         public void UpdateDisplay(int index, FarmerData farmer, System.Action<int> onFarmerUpgrade)
         {
+            farmerIndex = index;
+            onUpgradeClicked = onFarmerUpgrade;
+
             int level = farmer.Level;
             Farm farm = farmer.Farm;
             int capacity = farmer.Capacity;
@@ -59,8 +77,6 @@ namespace CryingSnow.FarmingIsland
 
             upgradeButton.interactable = price > 0 && IslandManager.Instance.Coin >= price && farm.IsReady;
             upgradeButton.image.color = level > 0 ? upgradeColor : hireColor;
-            upgradeButton.onClick.RemoveAllListeners();
-            upgradeButton.onClick.AddListener(() => onFarmerUpgrade?.Invoke(index));
 
             upgradeText.text = level > 0
                 ? LocalizationManager.Tr("ui.button.upgrade", "\u0423\u043b\u0443\u0447\u0448\u0438\u0442\u044c")
@@ -69,6 +85,16 @@ namespace CryingSnow.FarmingIsland
             priceText.text = price > 0
                 ? price.ToAbbreviatedString()
                 : LocalizationManager.Tr("ui.label.max", "\u041c\u0410\u041a\u0421");
+        }
+
+        public void Clear()
+        {
+            onUpgradeClicked = null;
+        }
+
+        private void HandleUpgradeClicked()
+        {
+            onUpgradeClicked?.Invoke(farmerIndex);
         }
     }
 }
