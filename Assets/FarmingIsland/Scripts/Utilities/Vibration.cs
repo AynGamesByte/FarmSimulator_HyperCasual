@@ -6,17 +6,12 @@ namespace CryingSnow.FarmingIsland
     {
         public static void Vibrate()
         {
-            if (Application.isMobilePlatform && PlayerPrefs.GetInt("Vibration ON", 1) > 0)
-            {
-                try
-                {
-                    Handheld.Vibrate();
-                }
-                catch (System.Exception ex)
-                {
-                    Debug.LogError($"Failed to vibrate: {ex.Message}");
-                }
-            }
+            if (PlayerPrefs.GetInt("Vibration ON", 1) <= 0) return;
+
+#if UNITY_ANDROID || UNITY_IOS
+            if (Application.isMobilePlatform)
+                Handheld.Vibrate();
+#endif
         }
     }
 }

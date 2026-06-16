@@ -57,7 +57,7 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            string[] saveFiles = Directory.GetFiles(Application.persistentDataPath, "*.dat");
+            string[] saveFiles = Directory.GetFiles(Application.persistentDataPath, SaveSystem.SaveFileSearchPattern);
             if (saveFiles.Length == 0)
             {
                 Debug.LogWarning("No save files found.");

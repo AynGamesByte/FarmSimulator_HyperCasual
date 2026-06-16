@@ -18,6 +18,9 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Button used to either hire or upgrade the farmer.")]
         [SerializeField] private Button upgradeButton;
 
+        [Tooltip("Button used to hire or upgrade the farmer after a rewarded ad.")]
+        [SerializeField] private Button rewardedUpgradeButton;
+
         [Tooltip("Color used for the upgrade button when hiring a new farmer.")]
         [SerializeField] private Color hireColor;
 
@@ -32,23 +35,36 @@ namespace CryingSnow.FarmingIsland
 
         private int farmerIndex;
         private System.Action<int> onUpgradeClicked;
+        private System.Action<int> onRewardedUpgradeClicked;
 
         private void Awake()
         {
             if (upgradeButton != null)
                 upgradeButton.onClick.AddListener(HandleUpgradeClicked);
+
+            if (rewardedUpgradeButton != null)
+                rewardedUpgradeButton.onClick.AddListener(HandleRewardedUpgradeClicked);
         }
 
         private void OnDestroy()
         {
             if (upgradeButton != null)
                 upgradeButton.onClick.RemoveListener(HandleUpgradeClicked);
+
+            if (rewardedUpgradeButton != null)
+                rewardedUpgradeButton.onClick.RemoveListener(HandleRewardedUpgradeClicked);
         }
 
         public void UpdateDisplay(int index, FarmerData farmer, System.Action<int> onFarmerUpgrade)
         {
+            UpdateDisplay(index, farmer, onFarmerUpgrade, null);
+        }
+
+        public void UpdateDisplay(int index, FarmerData farmer, System.Action<int> onFarmerUpgrade, System.Action<int> onRewardedFarmerUpgrade)
+        {
             farmerIndex = index;
             onUpgradeClicked = onFarmerUpgrade;
+            onRewardedUpgradeClicked = onRewardedFarmerUpgrade;
 
             int level = farmer.Level;
             Farm farm = farmer.Farm;
@@ -78,6 +94,18 @@ namespace CryingSnow.FarmingIsland
             upgradeButton.interactable = price > 0 && IslandManager.Instance.Coin >= price && farm.IsReady;
             upgradeButton.image.color = level > 0 ? upgradeColor : hireColor;
 
+            if (rewardedUpgradeButton != null)
+            {
+                bool canShowRewardedUpgrade = price > 0
+                    && farm.IsReady
+                    && onRewardedFarmerUpgrade != null
+                    && GamePushService.Instance != null
+                    && GamePushService.Instance.CanShowRewardedAd();
+
+                rewardedUpgradeButton.gameObject.SetActive(canShowRewardedUpgrade);
+                rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
+            }
+
             upgradeText.text = level > 0
                 ? LocalizationManager.Tr("ui.button.upgrade", "\u0423\u043b\u0443\u0447\u0448\u0438\u0442\u044c")
                 : LocalizationManager.Tr("ui.button.hire", "\u041d\u0430\u043d\u044f\u0442\u044c");
@@ -90,11 +118,17 @@ namespace CryingSnow.FarmingIsland
         public void Clear()
         {
             onUpgradeClicked = null;
+            onRewardedUpgradeClicked = null;
         }
 
         private void HandleUpgradeClicked()
         {
             onUpgradeClicked?.Invoke(farmerIndex);
+        }
+
+        private void HandleRewardedUpgradeClicked()
+        {
+            onRewardedUpgradeClicked?.Invoke(farmerIndex);
         }
     }
 }

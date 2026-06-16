@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
@@ -6,168 +6,202 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        // The amount of in-game currency (coins)
-        public int Coin { get; set; }
+        public int SaveVersion = 1;
+        public long LastSavedUtcTicks;
+        public int Coin;
+        public int Diamonds;
+        public List<bool> UnlockedIslands;
+        public List<PurchaserData> Purchasers;
+        public List<InventoryData> InventoryDatabase;
+        public List<SiloData> SiloDatabase;
+        public int[] AnimalLevels;
+        public QuestProgressData QuestProgress;
+        public DailyLoginProgressData DailyLoginProgress;
+        public PlaytimeRewardProgressData PlaytimeRewardProgress;
+        public DailyQuestProgressData DailyQuestProgress;
+        public List<ActiveBoosterData> ActiveBoosters;
+        public List<string> DiscoveredItemIds;
+        public ExperienceProgressData ExperienceProgress;
+        public CustomizationProgressData CustomizationProgress;
+        public ToolProgressData ToolProgress;
+        public BuildingProgressData BuildingProgress;
 
-        // Rare currency used for meta rewards and future shop systems.
-        public int Diamonds { get; set; }
+        public GameData()
+        {
+            EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+        }
 
-        // List of islands that have been unlocked (true = unlocked, false = locked)
-        public List<bool> UnlockedIslands { get; set; }
-
-        // List of purchasers that available
-        public List<PurchaserData> Purchasers { get; set; }
-
-        // Database of inventory data for various inventories
-        public List<InventoryData> InventoryDatabase { get; set; }
-
-        // Database of silo data for various silos
-        public List<SiloData> SiloDatabase { get; set; }
-
-        // Levels of animals indexed by animal type
-        public int[] AnimalLevels { get; set; }
-
-        // Current tutorial quest progress
-        public QuestProgressData QuestProgress { get; set; }
-
-        // Current daily login reward progress
-        public DailyLoginProgressData DailyLoginProgress { get; set; }
-
-        // Current daily playtime reward progress
-        public PlaytimeRewardProgressData PlaytimeRewardProgress { get; set; }
-
-        // Current daily quest progress
-        public DailyQuestProgressData DailyQuestProgress { get; set; }
-
-        // Active timed boosters
-        public List<ActiveBoosterData> ActiveBoosters { get; set; }
-
-        // Player customization ownership and equipped item ids
-        public CustomizationProgressData CustomizationProgress { get; set; }
-
-        // Bought gathering tools
-        public ToolProgressData ToolProgress { get; set; }
-
-        // Bought blueprints and build site progress
-        public BuildingProgressData BuildingProgress { get; set; }
-
-        /// <summary>
-        /// Initializes a new instance of the GameData class with specified values.
-        /// </summary>
-        /// <param name="coin">The initial amount of coins.</param>
-        /// <param name="unlockedIslands">List indicating which islands are unlocked.</param>
         public GameData(int coin, List<bool> unlockedIslands)
         {
             Coin = coin;
-            UnlockedIslands = unlockedIslands;
-            Purchasers = new List<PurchaserData>();
-            InventoryDatabase = new List<InventoryData>();
-            SiloDatabase = new List<SiloData>();
-            AnimalLevels = new int[System.Enum.GetValues(typeof(AnimalType)).Length];
-            QuestProgress = new QuestProgressData();
-            DailyLoginProgress = new DailyLoginProgressData();
-            PlaytimeRewardProgress = new PlaytimeRewardProgressData();
-            DailyQuestProgress = new DailyQuestProgressData();
-            ActiveBoosters = new List<ActiveBoosterData>();
-            CustomizationProgress = new CustomizationProgressData();
-            ToolProgress = new ToolProgressData();
-            BuildingProgress = new BuildingProgressData();
+            UnlockedIslands = unlockedIslands ?? new List<bool>();
+            EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+        }
+
+        public void EnsureDefaults(int animalTypeCount)
+        {
+            if (SaveVersion <= 0)
+                SaveVersion = 1;
+
+            if (UnlockedIslands == null)
+                UnlockedIslands = new List<bool>();
+
+            if (Purchasers == null)
+                Purchasers = new List<PurchaserData>();
+
+            if (InventoryDatabase == null)
+                InventoryDatabase = new List<InventoryData>();
+
+            if (SiloDatabase == null)
+                SiloDatabase = new List<SiloData>();
+
+            if (AnimalLevels == null)
+            {
+                AnimalLevels = new int[animalTypeCount];
+            }
+            else if (AnimalLevels.Length != animalTypeCount)
+            {
+                int[] resizedLevels = new int[animalTypeCount];
+                int copyLength = Mathf.Min(AnimalLevels.Length, resizedLevels.Length);
+                for (int i = 0; i < copyLength; i++)
+                    resizedLevels[i] = AnimalLevels[i];
+
+                AnimalLevels = resizedLevels;
+            }
+
+            if (QuestProgress == null)
+                QuestProgress = new QuestProgressData();
+            QuestProgress.EnsureDefaults();
+
+            if (DailyLoginProgress == null)
+                DailyLoginProgress = new DailyLoginProgressData();
+            DailyLoginProgress.EnsureDefaults();
+
+            if (PlaytimeRewardProgress == null)
+                PlaytimeRewardProgress = new PlaytimeRewardProgressData();
+            PlaytimeRewardProgress.EnsureDefaults();
+
+            if (DailyQuestProgress == null)
+                DailyQuestProgress = new DailyQuestProgressData();
+            DailyQuestProgress.EnsureDefaults();
+
+            if (ActiveBoosters == null)
+                ActiveBoosters = new List<ActiveBoosterData>();
+
+            if (DiscoveredItemIds == null)
+                DiscoveredItemIds = new List<string>();
+
+            if (ExperienceProgress == null)
+                ExperienceProgress = new ExperienceProgressData();
+            ExperienceProgress.EnsureDefaults();
+
+            if (CustomizationProgress == null)
+                CustomizationProgress = new CustomizationProgressData();
+            CustomizationProgress.EnsureDefaults();
+
+            if (ToolProgress == null)
+                ToolProgress = new ToolProgressData();
+            ToolProgress.EnsureDefaults();
+
+            if (BuildingProgress == null)
+                BuildingProgress = new BuildingProgressData();
+            BuildingProgress.EnsureDefaults();
         }
     }
 
     [System.Serializable]
     public class QuestProgressData
     {
-        public int CurrentQuestIndex { get; set; }
-        public int CurrentProgress { get; set; }
-        public int NextUnlockQuestTarget { get; set; }
-        public int CompletedQuestCount { get; set; }
-        public QuestStep ActiveQuest { get; set; }
-        public List<string> CompletedQuestIds { get; set; }
+        public int CurrentQuestIndex;
+        public int CurrentProgress;
+        public int NextUnlockQuestTarget = 1;
+        public int CompletedQuestCount;
+        public QuestStep ActiveQuest;
+        public List<string> CompletedQuestIds = new List<string>();
 
-        public QuestProgressData()
+        public void EnsureDefaults()
         {
-            NextUnlockQuestTarget = 1;
-            CompletedQuestIds = new List<string>();
+            if (NextUnlockQuestTarget <= 0)
+                NextUnlockQuestTarget = 1;
+
+            if (CompletedQuestIds == null)
+                CompletedQuestIds = new List<string>();
         }
     }
 
     [System.Serializable]
     public class DailyLoginProgressData
     {
-        public int CurrentDayIndex { get; set; }
-        public string LastClaimDate { get; set; }
+        public int CurrentDayIndex;
+        public string LastClaimDate = string.Empty;
 
-        public DailyLoginProgressData()
+        public void EnsureDefaults()
         {
-            CurrentDayIndex = 0;
-            LastClaimDate = string.Empty;
+            if (LastClaimDate == null)
+                LastClaimDate = string.Empty;
         }
     }
 
     [System.Serializable]
     public class PlaytimeRewardProgressData
     {
-        public string CurrentDate { get; set; }
-        public float ActiveSeconds { get; set; }
-        public List<int> ClaimedMilestoneIndexes { get; set; }
+        public string CurrentDate = string.Empty;
+        public float ActiveSeconds;
+        public List<int> ClaimedMilestoneIndexes = new List<int>();
 
-        public PlaytimeRewardProgressData()
+        public void EnsureDefaults()
         {
-            CurrentDate = string.Empty;
-            ActiveSeconds = 0f;
-            ClaimedMilestoneIndexes = new List<int>();
+            if (CurrentDate == null)
+                CurrentDate = string.Empty;
+
+            if (ClaimedMilestoneIndexes == null)
+                ClaimedMilestoneIndexes = new List<int>();
         }
     }
 
     [System.Serializable]
     public class DailyQuestProgressData
     {
-        public string CurrentDate { get; set; }
-        public bool CompletionRewardClaimed { get; set; }
-        public List<DailyQuestSaveData> ActiveQuests { get; set; }
+        public string CurrentDate = string.Empty;
+        public bool CompletionRewardClaimed;
+        public List<DailyQuestSaveData> ActiveQuests = new List<DailyQuestSaveData>();
 
-        public DailyQuestProgressData()
+        public void EnsureDefaults()
         {
-            CurrentDate = string.Empty;
-            CompletionRewardClaimed = false;
-            ActiveQuests = new List<DailyQuestSaveData>();
+            if (CurrentDate == null)
+                CurrentDate = string.Empty;
+
+            if (ActiveQuests == null)
+                ActiveQuests = new List<DailyQuestSaveData>();
         }
     }
 
     [System.Serializable]
     public class DailyQuestSaveData
     {
-        public string DefinitionId { get; set; }
-        public int CurrentProgress { get; set; }
-        public bool RewardClaimed { get; set; }
+        public string DefinitionId = string.Empty;
+        public int CurrentProgress;
+        public bool RewardClaimed;
 
         public DailyQuestSaveData()
         {
-            DefinitionId = string.Empty;
-            CurrentProgress = 0;
-            RewardClaimed = false;
         }
 
         public DailyQuestSaveData(string definitionId)
         {
-            DefinitionId = definitionId;
-            CurrentProgress = 0;
-            RewardClaimed = false;
+            DefinitionId = definitionId ?? string.Empty;
         }
     }
 
     [System.Serializable]
     public class ActiveBoosterData
     {
-        public BoosterType Type { get; set; }
-        public float RemainingSeconds { get; set; }
-        public float Multiplier { get; set; }
+        public BoosterType Type;
+        public float RemainingSeconds;
+        public float Multiplier = 1f;
 
         public ActiveBoosterData()
         {
-            RemainingSeconds = 0f;
-            Multiplier = 1f;
         }
 
         public ActiveBoosterData(BoosterType type, float remainingSeconds, float multiplier)
@@ -179,79 +213,102 @@ namespace CryingSnow.FarmingIsland
     }
 
     [System.Serializable]
+    public class ExperienceProgressData
+    {
+        public int Level = 1;
+        public int CurrentExperience;
+        public int TotalExperience;
+
+        public void EnsureDefaults()
+        {
+            if (Level <= 0)
+                Level = 1;
+
+            CurrentExperience = Mathf.Max(0, CurrentExperience);
+            TotalExperience = Mathf.Max(0, TotalExperience);
+        }
+    }
+
+    [System.Serializable]
     public class CustomizationProgressData
     {
-        public List<string> OwnedItemIds { get; set; }
-        public List<CustomizationEquippedItemData> EquippedItems { get; set; }
+        public List<string> OwnedItemIds = new List<string>();
+        public List<CustomizationEquippedItemData> EquippedItems = new List<CustomizationEquippedItemData>();
 
-        public CustomizationProgressData()
+        public void EnsureDefaults()
         {
-            OwnedItemIds = new List<string>();
-            EquippedItems = new List<CustomizationEquippedItemData>();
+            if (OwnedItemIds == null)
+                OwnedItemIds = new List<string>();
+
+            if (EquippedItems == null)
+                EquippedItems = new List<CustomizationEquippedItemData>();
         }
     }
 
     [System.Serializable]
     public class CustomizationEquippedItemData
     {
-        public string GroupId { get; set; }
-        public string ItemId { get; set; }
+        public string GroupId = string.Empty;
+        public string ItemId = string.Empty;
 
         public CustomizationEquippedItemData()
         {
-            GroupId = string.Empty;
-            ItemId = string.Empty;
         }
 
         public CustomizationEquippedItemData(string groupId, string itemId)
         {
-            GroupId = groupId;
-            ItemId = itemId;
+            GroupId = groupId ?? string.Empty;
+            ItemId = itemId ?? string.Empty;
         }
     }
 
     [System.Serializable]
     public class ToolProgressData
     {
-        public List<string> OwnedToolIds { get; set; }
+        public List<string> OwnedToolIds = new List<string>();
 
-        public ToolProgressData()
+        public void EnsureDefaults()
         {
-            OwnedToolIds = new List<string>();
+            if (OwnedToolIds == null)
+                OwnedToolIds = new List<string>();
         }
     }
 
     [System.Serializable]
     public class BuildingProgressData
     {
-        public List<string> OwnedBlueprintIds { get; set; }
-        public List<string> BuiltSiteIds { get; set; }
-        public List<BuildingSiteProgressData> Sites { get; set; }
+        public List<string> OwnedBlueprintIds = new List<string>();
+        public List<string> BuiltSiteIds = new List<string>();
+        public List<BuildingSiteProgressData> Sites = new List<BuildingSiteProgressData>();
 
-        public BuildingProgressData()
+        public void EnsureDefaults()
         {
-            OwnedBlueprintIds = new List<string>();
-            BuiltSiteIds = new List<string>();
-            Sites = new List<BuildingSiteProgressData>();
+            if (OwnedBlueprintIds == null)
+                OwnedBlueprintIds = new List<string>();
+
+            if (BuiltSiteIds == null)
+                BuiltSiteIds = new List<string>();
+
+            if (Sites == null)
+                Sites = new List<BuildingSiteProgressData>();
         }
     }
 
     [System.Serializable]
     public class BuildingSiteProgressData
     {
-        public string SiteId;
+        public string SiteId = string.Empty;
         public int RemainingWood;
         public int RemainingStone;
         public bool IsBuilt;
 
         public BuildingSiteProgressData()
         {
-            SiteId = string.Empty;
         }
 
         public BuildingSiteProgressData(string siteId, int remainingWood, int remainingStone, bool isBuilt)
         {
-            SiteId = siteId;
+            SiteId = siteId ?? string.Empty;
             RemainingWood = Mathf.Max(0, remainingWood);
             RemainingStone = Mathf.Max(0, remainingStone);
             IsBuilt = isBuilt;
@@ -261,68 +318,59 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class InventoryData
     {
-        // Unique identifier for the inventory
-        public string InventoryId { get; set; }
+        public string InventoryId = string.Empty;
+        public List<Item> Items = new List<Item>();
 
-        // List of items in the inventory
-        public List<Item> Items { get; set; }
+        public InventoryData()
+        {
+        }
 
-        /// <summary>
-        /// Initializes a new instance of the InventoryData class with specified values.
-        /// </summary>
-        /// <param name="inventoryId">The unique identifier for the inventory.</param>
-        /// <param name="items">List of items contained in the inventory.</param>
         public InventoryData(string inventoryId, List<Item> items)
         {
-            InventoryId = inventoryId;
-            Items = items;
+            InventoryId = inventoryId ?? string.Empty;
+            Items = items ?? new List<Item>();
         }
     }
 
     [System.Serializable]
     public class SiloData
     {
-        // Unique identifier for the silo
-        public string SiloId { get; set; }
+        public string SiloId = string.Empty;
+        public int SiloLevel = 1;
+        public List<int> FarmerLevels = new List<int>();
 
-        // Current level of the silo
-        public int SiloLevel { get; set; }
+        public SiloData()
+        {
+        }
 
-        // Levels of farmers associated with this silo
-        public List<int> FarmerLevels { get; set; }
-
-        /// <summary>
-        /// Initializes a new instance of the SiloData class with specified values.
-        /// </summary>
-        /// <param name="siloId">The unique identifier for the silo.</param>
-        /// <param name="siloLevel">The current level of the silo.</param>
-        /// <param name="farmerLevels">List of levels for farmers associated with the silo.</param>
         public SiloData(string siloId, int siloLevel, List<int> farmerLevels)
         {
-            SiloId = siloId;
-            SiloLevel = siloLevel;
-            FarmerLevels = farmerLevels;
+            SiloId = siloId ?? string.Empty;
+            SiloLevel = Mathf.Max(1, siloLevel);
+            FarmerLevels = farmerLevels ?? new List<int>();
         }
     }
 
     [System.Serializable]
     public class PurchaserData
     {
-        // Location of the Purchaser.
-        public int x { get; set; }
-        public int y { get; set; }
-        public int z { get; set; }
+        public int x;
+        public int y;
+        public int z;
+        public int Price;
+
         public Vector3Int Position => new Vector3Int(x, y, z);
 
-        // The current price to be deducted during the purchase.
-        public int Price { get; set; }
+        public PurchaserData()
+        {
+        }
 
         public PurchaserData(Vector3Int position, int price)
         {
             x = position.x;
             y = position.y;
             z = position.z;
-            this.Price = price;
+            Price = price;
         }
     }
 }

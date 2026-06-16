@@ -25,7 +25,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (Directory.Exists(saveFilesDirectory))
             {
-                saveFiles = new DirectoryInfo(saveFilesDirectory).GetFiles("*.dat");
+                saveFiles = new DirectoryInfo(saveFilesDirectory).GetFiles(SaveSystem.SaveFileSearchPattern);
             }
             else
             {

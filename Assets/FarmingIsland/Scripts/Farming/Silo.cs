@@ -8,6 +8,9 @@ namespace CryingSnow.FarmingIsland
 {
     public class Silo : MonoBehaviour, IProp
     {
+        private const string SiloUpgradeRewardTag = "SILO_UPGRADE";
+        private const string FarmerUpgradeRewardTag = "FARMER_UPGRADE";
+
         [Tooltip("The minimum distance between the player and the silo for the upgrade menu to appear.")]
         [SerializeField] private float nearDistance = 2.5f;
 
@@ -69,6 +72,7 @@ namespace CryingSnow.FarmingIsland
         private bool isWithdrawing;
         private bool isUpgrading;
         private bool isUpgradeClosedManually;
+        private bool rewardedUpgradeInProgress;
 
         void Awake()
         {
@@ -263,53 +267,18 @@ namespace CryingSnow.FarmingIsland
         {
             // Define an action for upgrading the silo.
             // This will be called when the player confirms the silo upgrade.
-            System.Action onSiloUpgrade = () =>
-            {
-                // Deduct the upgrade price from the player's coins.
-                IslandManager.Instance.Coin -= upgradePrice;
-
-                // Increment the silo level in the data.
-                data.SiloLevel++;
-                QuestEvents.Report(QuestType.UpgradeSilo);
-
-                // Refresh the upgrade UI to reflect the new silo level and upgrade price.
-                ShowUpgrade();
-
-                // Play a sound effect to indicate the purchase.
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-            };
+            System.Action onSiloUpgrade = TryUpgradeSiloWithCoins;
+            System.Action onRewardedSiloUpgrade = TryUpgradeSiloWithRewardedAd;
 
             // Define an action for upgrading a farmer.
             // This will be called when the player confirms a farmer upgrade.
-            System.Action<int> onFarmerUpgrade = (index) =>
-            {
-                // Retrieve the farmer data for the specified index.
-                var farmer = farmerDatabase[index];
-
-                // If the farmer's level is 0 (not hired), start the coroutine to spawn the farmer.
-                if (farmer.Level == 0) StartCoroutine(SpawnFarmer(index));
-
-                // Deduct the farmer's upgrade price from the player's coins.
-                IslandManager.Instance.Coin -= farmer.UpgradePrice;
-
-                // Increment the farmer's level and the corresponding entry in the silo data.
-                farmer.Level++;
-                data.FarmerLevels[index]++;
-
-                if (farmer.Level == 1)
-                    QuestEvents.Report(QuestType.HireFarmer);
-
-                // Refresh the upgrade UI to reflect the new farmer level and upgrade price.
-                ShowUpgrade();
-
-                // Play a sound effect to indicate the purchase.
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-            };
+            System.Action<int> onFarmerUpgrade = TryUpgradeFarmerWithCoins;
+            System.Action<int> onRewardedFarmerUpgrade = TryUpgradeFarmerWithRewardedAd;
 
             // Show the silo upgrade UI with the current silo level, capacity, upgrade price,
             // and the actions defined for silo and farmer upgrades.
             UIManager.Instance.SiloUpgrade.Show(data.SiloLevel, capacity, upgradePrice, onSiloUpgrade,
-                farmerDatabase, onFarmerUpgrade, CloseUpgradeWindow
+                farmerDatabase, onFarmerUpgrade, CloseUpgradeWindow, onRewardedSiloUpgrade, onRewardedFarmerUpgrade
             );
 
             // Set the upgrading flag to true to indicate that the upgrade UI is currently active.
@@ -317,6 +286,125 @@ namespace CryingSnow.FarmingIsland
 
             // Hide the silo information UI (SiloInfo) since the upgrade UI is now visible.
             UIManager.Instance.SiloInfo.Hide();
+        }
+
+        private void TryUpgradeSiloWithCoins()
+        {
+            ApplySiloUpgrade(chargeCoins: true);
+        }
+
+        private void TryUpgradeSiloWithRewardedAd()
+        {
+            TryShowRewardedUpgrade(SiloUpgradeRewardTag, () => ApplySiloUpgrade(chargeCoins: false));
+        }
+
+        private void ApplySiloUpgrade(bool chargeCoins)
+        {
+            int price = upgradePrice;
+            if (price <= 0) return;
+
+            if (chargeCoins)
+            {
+                if (IslandManager.Instance.Coin < price)
+                {
+                    ShowNotEnoughCoinsMessage();
+                    ShowUpgrade();
+                    return;
+                }
+
+                IslandManager.Instance.Coin -= price;
+            }
+
+            data.SiloLevel++;
+            QuestEvents.Report(QuestType.UpgradeSilo);
+
+            ShowUpgrade();
+            AudioManager.Instance.PlaySFX(AudioID.Cash);
+        }
+
+        private void TryUpgradeFarmerWithCoins(int index)
+        {
+            ApplyFarmerUpgrade(index, chargeCoins: true);
+        }
+
+        private void TryUpgradeFarmerWithRewardedAd(int index)
+        {
+            TryShowRewardedUpgrade(FarmerUpgradeRewardTag, () => ApplyFarmerUpgrade(index, chargeCoins: false));
+        }
+
+        private void ApplyFarmerUpgrade(int index, bool chargeCoins)
+        {
+            if (index < 0 || index >= farmerDatabase.Count) return;
+
+            var farmer = farmerDatabase[index];
+            if (farmer.Farm == null || !farmer.Farm.IsReady) return;
+
+            int price = farmer.UpgradePrice;
+            if (price <= 0) return;
+
+            if (chargeCoins)
+            {
+                if (IslandManager.Instance.Coin < price)
+                {
+                    ShowNotEnoughCoinsMessage();
+                    ShowUpgrade();
+                    return;
+                }
+
+                IslandManager.Instance.Coin -= price;
+            }
+
+            if (farmer.Level == 0)
+                StartCoroutine(SpawnFarmer(index));
+
+            while (data.FarmerLevels.Count <= index)
+                data.FarmerLevels.Add(0);
+
+            farmer.Level++;
+            data.FarmerLevels[index]++;
+
+            if (farmer.Level == 1)
+                QuestEvents.Report(QuestType.HireFarmer);
+
+            ShowUpgrade();
+            AudioManager.Instance.PlaySFX(AudioID.Cash);
+        }
+
+        private bool TryShowRewardedUpgrade(string rewardTag, System.Action onRewarded)
+        {
+            if (rewardedUpgradeInProgress) return false;
+
+            var gamePushService = GamePushService.Instance;
+            if (gamePushService == null)
+            {
+                ShowRewardedAdUnavailableMessage();
+                return false;
+            }
+
+            rewardedUpgradeInProgress = true;
+
+            bool started = gamePushService.TryShowRewarded(
+                rewardTag,
+                _ => onRewarded?.Invoke(),
+                _ => rewardedUpgradeInProgress = false);
+
+            if (!started)
+            {
+                rewardedUpgradeInProgress = false;
+                ShowRewardedAdUnavailableMessage();
+            }
+
+            return started;
+        }
+
+        private void ShowNotEnoughCoinsMessage()
+        {
+            UIManager.Instance.ShowMessage(LocalizationManager.Tr("ui.toast.not_enough_coins", "\u041c\u0430\u043b\u043e \u043c\u043e\u043d\u0435\u0442"));
+        }
+
+        private void ShowRewardedAdUnavailableMessage()
+        {
+            UIManager.Instance.ShowMessage(LocalizationManager.Tr("ui.toast.rewarded_ad_unavailable", "\u0420\u0435\u043a\u043b\u0430\u043c\u0430 \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430"));
         }
 
         void HideUpgrade(bool showInfo = true)

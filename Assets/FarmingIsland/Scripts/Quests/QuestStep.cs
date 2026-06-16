@@ -21,6 +21,10 @@ namespace CryingSnow.FarmingIsland
         public int TargetAmount => targetAmount;
         public int RewardCoins => rewardCoins;
 
+        public QuestStep()
+        {
+        }
+
         public QuestStep(QuestType type, string title, int targetAmount, int rewardCoins, string itemId = "", string id = "")
         {
             this.id = id;

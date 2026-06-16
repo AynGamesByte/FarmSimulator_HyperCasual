@@ -12,6 +12,7 @@ namespace CryingSnow.FarmingIsland
     public sealed class GamePushService : MonoBehaviour
     {
         private const float FailedTimerRetryDelay = 5f;
+        private const string DefaultCloudSaveFieldKey = "progress";
 
         public static GamePushService Instance { get; private set; }
 
@@ -25,12 +26,16 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private bool autoInterstitialEnabled = true;
         [SerializeField, Min(30f)] private float autoInterstitialInterval = 120f;
         [SerializeField] private bool requireCountdownOverlayForTimerAds = true;
-        [SerializeField] private bool allowTimerAdsOnVk;
-        [SerializeField] private bool allowTimerAdsOnVkPlay;
 
         [Header("Pause")]
         [SerializeField] private bool manageGamePause = true;
         [SerializeField] private bool pauseAudio = true;
+
+        [Header("Cloud Save")]
+        [SerializeField] private bool cloudSaveEnabled = true;
+        [SerializeField] private string cloudSaveFieldKey = DefaultCloudSaveFieldKey;
+        [SerializeField, Min(5)] private int cloudAutoSyncInterval = 30;
+        [SerializeField] private bool enableCloudAutoSync = true;
 
 #if UNITY_EDITOR
         [Header("Editor Debug")]
@@ -47,7 +52,7 @@ namespace CryingSnow.FarmingIsland
         private bool previousAudioPause;
         private bool pausedByService;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
         {
             if (Instance != null) return;
@@ -162,7 +167,7 @@ namespace CryingSnow.FarmingIsland
         public bool TryShowRewarded(string rewardTag, Action<string> onReward, Action<bool> onClose = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady || IsAnyAdPlaying() || !GP_Ads.IsRewardedAvailable()) return false;
+            if (!CanShowRewardedAd()) return false;
 
             GP_Ads.ShowRewarded(
                 rewardTag,
@@ -174,6 +179,15 @@ namespace CryingSnow.FarmingIsland
                 });
 
             return true;
+#else
+            return false;
+#endif
+        }
+
+        public bool CanShowRewardedAd()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && !IsAnyAdPlaying() && GP_Ads.IsRewardedAvailable();
 #else
             return false;
 #endif
@@ -208,6 +222,39 @@ namespace CryingSnow.FarmingIsland
             if (!IsReady) return;
 
             GP_Achievements.Open(onOpen, onClose);
+#endif
+        }
+
+        public bool IsMainChatEnabled()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && GP_Channels.IsMainChatEnabled();
+#else
+            return false;
+#endif
+        }
+
+        public void OpenMainChat(Action onOpen = null, Action onClose = null, Action onOpenError = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady)
+            {
+                onOpenError?.Invoke();
+                return;
+            }
+
+            if (!GP_Channels.IsMainChatEnabled())
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogWarning("GamePushService: main chat is not enabled in GamePush settings.");
+#endif
+                onOpenError?.Invoke();
+                return;
+            }
+
+            GP_Channels.OpenChat(onOpen, onClose, onOpenError);
+#else
+            onOpenError?.Invoke();
 #endif
         }
 
@@ -274,6 +321,33 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        public bool TryGetCloudSaveJson(out string json)
+        {
+            json = string.Empty;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanUseCloudSave()) return false;
+
+            json = GP_Player.GetString(cloudSaveFieldKey);
+            return !string.IsNullOrWhiteSpace(json);
+#else
+            return false;
+#endif
+        }
+
+        public bool SaveCloudJson(string json, bool forceOverride = false)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanUseCloudSave() || string.IsNullOrWhiteSpace(json)) return false;
+
+            GP_Player.Set(cloudSaveFieldKey, json);
+            GP_Player.Sync(SyncStorageType.cloud, forceOverride);
+            return true;
+#else
+            return false;
+#endif
+        }
+
         public bool CanShowTimerInterstitial()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
@@ -284,7 +358,7 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            return IsTimerInterstitialAllowedOnCurrentPlatform();
+            return true;
 #else
             return false;
 #endif
@@ -325,6 +399,7 @@ namespace CryingSnow.FarmingIsland
             if (IsReady) return;
 
             IsReady = true;
+            EnableCloudAutoSyncIfNeeded();
             ScheduleNextAutoInterstitial();
             Ready?.Invoke();
         }
@@ -383,17 +458,17 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
-        private bool IsTimerInterstitialAllowedOnCurrentPlatform()
+        private bool CanUseCloudSave()
+        {
+            return IsReady && cloudSaveEnabled && !string.IsNullOrWhiteSpace(cloudSaveFieldKey);
+        }
+
+        private void EnableCloudAutoSyncIfNeeded()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            var platform = GP_Platform.Type();
+            if (!CanUseCloudSave() || !enableCloudAutoSync) return;
 
-            if (platform == Platform.VK && !allowTimerAdsOnVk) return false;
-            if (platform == Platform.VK_PLAY && !allowTimerAdsOnVkPlay) return false;
-
-            return true;
-#else
-            return false;
+            GP_Player.EnableAutoSync(cloudAutoSyncInterval, SyncStorageType.cloud);
 #endif
         }
 
@@ -508,6 +583,17 @@ namespace CryingSnow.FarmingIsland
             Debug.Log("GamePushService: achievements open requested");
         }
 
+        [ContextMenu("GamePush/Test Main Chat")]
+        private void TestMainChat()
+        {
+            OpenMainChat(
+                () => Debug.Log("GamePushService: main chat opened"),
+                () => Debug.Log("GamePushService: main chat closed"),
+                () => Debug.LogWarning("GamePushService: main chat open error"));
+
+            Debug.Log("GamePushService: main chat open requested");
+        }
+
         [ContextMenu("GamePush/Test Achievement Unlock")]
         private void TestAchievementUnlock()
         {
@@ -517,6 +603,25 @@ namespace CryingSnow.FarmingIsland
                 testAchievementTag,
                 idOrTag => Debug.Log($"GamePushService: achievement unlocked={idOrTag}"),
                 error => Debug.LogWarning($"GamePushService: achievement unlock error={error}"));
+        }
+
+        [ContextMenu("GamePush/Log Cloud Save")]
+        private void LogCloudSave()
+        {
+            bool hasSave = TryGetCloudSaveJson(out string json);
+            Debug.Log($"GamePushService: cloudSave hasSave={hasSave}, length={(json != null ? json.Length : 0)}");
+        }
+
+        [ContextMenu("GamePush/Clear Cloud Save Field")]
+        private void ClearCloudSaveField()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanUseCloudSave()) return;
+
+            GP_Player.Set(cloudSaveFieldKey, string.Empty);
+            GP_Player.Sync(SyncStorageType.cloud, true);
+            Debug.Log("GamePushService: cloud save field cleared");
+#endif
         }
 #endif
     }

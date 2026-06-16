@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
@@ -57,6 +58,7 @@ namespace CryingSnow.FarmingIsland
 
         private Dictionary<Vector3Int, Island> islandGrid = new Dictionary<Vector3Int, Island>();
         private Dictionary<Vector3Int, Purchaser> activePurchasers = new Dictionary<Vector3Int, Purchaser>();
+        private bool isReloadingFromCloudSave;
 
         private readonly Dictionary<int, int> tileIndexMap = new Dictionary<int, int>
         {
@@ -121,6 +123,7 @@ namespace CryingSnow.FarmingIsland
             ItemDatabase.Initialize();
             saveFileName = SceneManager.GetActiveScene().name;
             LoadGameData();
+            RegisterGamePushSaveCallbacks();
         }
 
         private void Start()
@@ -139,7 +142,12 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
-            SaveGameData();
+            if (GamePushService.Instance != null)
+                GamePushService.Instance.Ready -= HandleGamePushReady;
+
+            if (!isReloadingFromCloudSave)
+                SaveGameData();
+
             DOTween.KillAll();
         }
 
@@ -398,6 +406,23 @@ namespace CryingSnow.FarmingIsland
             return data.ActiveBoosters;
         }
 
+        public List<string> LoadDiscoveredItemIds()
+        {
+            if (data.DiscoveredItemIds == null)
+                data.DiscoveredItemIds = new List<string>();
+
+            return data.DiscoveredItemIds;
+        }
+
+        public ExperienceProgressData LoadExperienceProgressData()
+        {
+            if (data.ExperienceProgress == null)
+                data.ExperienceProgress = new ExperienceProgressData();
+
+            data.ExperienceProgress.EnsureDefaults();
+            return data.ExperienceProgress;
+        }
+
         public CustomizationProgressData LoadCustomizationProgressData()
         {
             if (data.CustomizationProgress == null)
@@ -461,7 +486,9 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadGameData()
         {
-            data = SaveSystem.LoadData<GameData>(saveFileName);
+            GameData localData = SaveSystem.LoadData<GameData>(saveFileName);
+            GameData cloudData = LoadCloudGameData();
+            data = SelectNewestData(localData, cloudData);
 
             if (data == null)
             {
@@ -470,30 +497,10 @@ namespace CryingSnow.FarmingIsland
             }
             else
             {
-                // Apply unlocked states
-                if (data.QuestProgress == null)
-                    data.QuestProgress = new QuestProgressData();
+                data.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
 
-                if (data.DailyLoginProgress == null)
-                    data.DailyLoginProgress = new DailyLoginProgressData();
-
-                if (data.PlaytimeRewardProgress == null)
-                    data.PlaytimeRewardProgress = new PlaytimeRewardProgressData();
-
-                if (data.DailyQuestProgress == null)
-                    data.DailyQuestProgress = new DailyQuestProgressData();
-
-                if (data.ActiveBoosters == null)
-                    data.ActiveBoosters = new List<ActiveBoosterData>();
-
-                if (data.CustomizationProgress == null)
-                    data.CustomizationProgress = new CustomizationProgressData();
-
-                if (data.ToolProgress == null)
-                    data.ToolProgress = new ToolProgressData();
-
-                if (data.BuildingProgress == null)
-                    data.BuildingProgress = new BuildingProgressData();
+                if (ReferenceEquals(data, cloudData))
+                    SaveSystem.SaveData(data, saveFileName);
 
                 if (data.UnlockedIslands.Count == islands.Count)
                 {
@@ -520,11 +527,84 @@ namespace CryingSnow.FarmingIsland
 
         private void SaveGameData()
         {
+            if (data == null) return;
+
+            data.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
             data.UnlockedIslands = islands.Select(island => island.IsUnlocked).ToList();
             data.Purchasers = Purchasers; // This list is kept in sync in Spawn/Remove methods
             OnSaveGame?.Invoke(data);
+            data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
 
-            SaveSystem.SaveData<GameData>(data, saveFileName);
+            string json = SaveSystem.SerializeData(data, true);
+            SaveSystem.SaveJson(saveFileName, json);
+
+            if (GamePushService.Instance != null)
+                GamePushService.Instance.SaveCloudJson(json);
+        }
+
+        private void RegisterGamePushSaveCallbacks()
+        {
+            if (GamePushService.Instance == null) return;
+
+            GamePushService.Instance.Ready -= HandleGamePushReady;
+            GamePushService.Instance.Ready += HandleGamePushReady;
+
+            if (GamePushService.Instance.IsReady)
+                HandleGamePushReady();
+        }
+
+        private void HandleGamePushReady()
+        {
+            GameData cloudData = LoadCloudGameData();
+
+            if (IsCloudDataNewer(cloudData, data))
+            {
+                string cloudJson = SaveSystem.SerializeData(cloudData, true);
+                SaveSystem.SaveJson(saveFileName, cloudJson);
+                isReloadingFromCloudSave = true;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                return;
+            }
+
+            if (data == null) return;
+
+            string localJson = SaveSystem.SerializeData(data, true);
+            GamePushService.Instance.SaveCloudJson(localJson);
+        }
+
+        private GameData LoadCloudGameData()
+        {
+            if (GamePushService.Instance == null) return null;
+            if (!GamePushService.Instance.TryGetCloudSaveJson(out string cloudJson)) return null;
+
+            GameData cloudData = SaveSystem.DeserializeData<GameData>(cloudJson);
+            if (cloudData == null) return null;
+
+            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            return cloudData;
+        }
+
+        private GameData SelectNewestData(GameData localData, GameData cloudData)
+        {
+            if (localData == null) return cloudData;
+            if (cloudData == null) return localData;
+
+            localData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+
+            return cloudData.LastSavedUtcTicks > localData.LastSavedUtcTicks
+                ? cloudData
+                : localData;
+        }
+
+        private bool IsCloudDataNewer(GameData cloudData, GameData currentData)
+        {
+            if (cloudData == null || currentData == null) return false;
+
+            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            currentData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+
+            return cloudData.LastSavedUtcTicks > currentData.LastSavedUtcTicks;
         }
         #endregion
 

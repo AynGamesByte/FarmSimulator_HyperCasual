@@ -7,6 +7,8 @@ namespace CryingSnow.FarmingIsland
 {
     public class Barn : MonoBehaviour, IProp
     {
+        private const string AnimalUpgradeRewardTag = "ANIMAL_UPGRADE";
+
         public static Barn Instance { get; private set; }
 
         [Header("Database")]
@@ -18,6 +20,7 @@ namespace CryingSnow.FarmingIsland
         private bool isPlayerInside;
         private bool isUpgradeOpen;
         private bool isClosedManually;
+        private bool rewardedUpgradeInProgress;
 
         private void Awake()
         {
@@ -105,20 +108,77 @@ namespace CryingSnow.FarmingIsland
 
         public void TryUpgradeAnimal(AnimalType type)
         {
+            ApplyAnimalUpgrade(type, chargeCoins: true);
+        }
+
+        public void TryUpgradeAnimalWithRewardedAd(AnimalType type)
+        {
+            TryShowRewardedUpgrade(() => ApplyAnimalUpgrade(type, chargeCoins: false));
+        }
+
+        private void ApplyAnimalUpgrade(AnimalType type, bool chargeCoins)
+        {
             var config = GetConfig(type);
+            if (config == null) return;
+
             int index = (int)type;
             int currentLevel = IslandManager.Instance.AnimalLevels[index];
 
             if (currentLevel >= config.MaxLevel) return;
 
             int cost = CalculateUpgradeCost(type);
-            if (IslandManager.Instance.Coin >= cost)
+            if (chargeCoins)
             {
+                if (IslandManager.Instance.Coin < cost)
+                {
+                    ShowNotEnoughCoinsMessage();
+                    UIManager.Instance.AnimalUpgrade.RefreshUI();
+                    return;
+                }
+
                 IslandManager.Instance.Coin -= cost;
-                IslandManager.Instance.AnimalLevels[index]++;
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-                UIManager.Instance.AnimalUpgrade.RefreshUI();
             }
+
+            IslandManager.Instance.AnimalLevels[index]++;
+            AudioManager.Instance.PlaySFX(AudioID.Cash);
+            UIManager.Instance.AnimalUpgrade.RefreshUI();
+        }
+
+        private bool TryShowRewardedUpgrade(System.Action onRewarded)
+        {
+            if (rewardedUpgradeInProgress) return false;
+
+            var gamePushService = GamePushService.Instance;
+            if (gamePushService == null)
+            {
+                ShowRewardedAdUnavailableMessage();
+                return false;
+            }
+
+            rewardedUpgradeInProgress = true;
+
+            bool started = gamePushService.TryShowRewarded(
+                AnimalUpgradeRewardTag,
+                _ => onRewarded?.Invoke(),
+                _ => rewardedUpgradeInProgress = false);
+
+            if (!started)
+            {
+                rewardedUpgradeInProgress = false;
+                ShowRewardedAdUnavailableMessage();
+            }
+
+            return started;
+        }
+
+        private void ShowNotEnoughCoinsMessage()
+        {
+            UIManager.Instance.ShowMessage(LocalizationManager.Tr("ui.toast.not_enough_coins", "\u041c\u0430\u043b\u043e \u043c\u043e\u043d\u0435\u0442"));
+        }
+
+        private void ShowRewardedAdUnavailableMessage()
+        {
+            UIManager.Instance.ShowMessage(LocalizationManager.Tr("ui.toast.rewarded_ad_unavailable", "\u0420\u0435\u043a\u043b\u0430\u043c\u0430 \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430"));
         }
     }
 }

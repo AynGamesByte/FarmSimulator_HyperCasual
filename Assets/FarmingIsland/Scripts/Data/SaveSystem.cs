@@ -1,5 +1,5 @@
+using System;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Linq;
 using UnityEngine;
 
@@ -7,93 +7,95 @@ namespace CryingSnow.FarmingIsland
 {
     public static class SaveSystem
     {
-        /// <summary>
-        /// Saves data to a file with a specified name.
-        /// </summary>
-        /// <typeparam name="T">The type of the data to be saved.</typeparam>
-        /// <param name="data">The data to be saved.</param>
-        /// <param name="fileName">The name of the file to save the data to.</param>
-        public static void SaveData<T>(T data, string fileName)
+        public const string SaveExtension = ".json";
+        public const string SaveFileSearchPattern = "*.json";
+
+        public static void SaveData<T>(T data, string fileName) where T : class
         {
-            // Construct the full path to the save file
-            string filePath = Application.persistentDataPath + "/" + fileName + ".dat";
+            if (data == null || string.IsNullOrWhiteSpace(fileName)) return;
 
-            // Create a new BinaryFormatter for serialization
-            BinaryFormatter formatter = new BinaryFormatter();
+            string json = SerializeData(data, true);
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(GetSaveFilePath(fileName), json);
+        }
 
-            // Open a file stream to create or overwrite the file
-            using (FileStream fileStream = new FileStream(filePath, FileMode.Create))
+        public static T LoadData<T>(string fileName) where T : class
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return default;
+
+            string filePath = GetSaveFilePath(fileName);
+            if (!File.Exists(filePath)) return default;
+
+            string json = File.ReadAllText(filePath);
+            return DeserializeData<T>(json);
+        }
+
+        public static string SerializeData<T>(T data, bool prettyPrint = false) where T : class
+        {
+            return data == null ? string.Empty : JsonUtility.ToJson(data, prettyPrint);
+        }
+
+        public static T DeserializeData<T>(string json) where T : class
+        {
+            if (string.IsNullOrWhiteSpace(json)) return default;
+
+            try
             {
-                // Serialize the data to the file
-                formatter.Serialize(fileStream, data);
+                return JsonUtility.FromJson<T>(json);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Failed to parse save data: {exception.Message}");
+                return default;
             }
         }
 
-        /// <summary>
-        /// Loads data from a file with a specified name.
-        /// </summary>
-        /// <typeparam name="T">The type of the data to be loaded.</typeparam>
-        /// <param name="fileName">The name of the file to load the data from.</param>
-        /// <returns>The loaded data, or default(T) if the file does not exist.</returns>
-        public static T LoadData<T>(string fileName)
+        public static bool TryDeserializeData<T>(string json, out T data) where T : class
         {
-            // Construct the full path to the save file
-            string filePath = Application.persistentDataPath + "/" + fileName + ".dat";
-
-            // Check if the file exists before attempting to load it
-            if (File.Exists(filePath))
-            {
-                // Create a new BinaryFormatter for deserialization
-                BinaryFormatter formatter = new BinaryFormatter();
-
-                // Open a file stream to read the file
-                using (FileStream fileStream = new FileStream(filePath, FileMode.Open))
-                {
-                    // Deserialize the data from the file
-                    T data = (T)formatter.Deserialize(fileStream);
-
-                    return data;
-                }
-            }
-            else
-            {
-                // Optional: Log an error message if the file does not exist
-                // Debug.LogError("Save file not found in " + filePath);
-
-                // Return default value if the file does not exist
-                return default(T);
-            }
+            data = DeserializeData<T>(json);
+            return data != null;
         }
 
-        /// <summary>
-        /// Retrieves the name of the most recently modified save file (without the extension).
-        /// </summary>
-        /// <returns>The name of the latest save file without its extension, or <c>null</c> if no save files are found.</returns>
+        public static string GetSaveJson(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return string.Empty;
+
+            string filePath = GetSaveFilePath(fileName);
+            return File.Exists(filePath) ? File.ReadAllText(filePath) : string.Empty;
+        }
+
+        public static void SaveJson(string fileName, string json)
+        {
+            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(json)) return;
+
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(GetSaveFilePath(fileName), json);
+        }
+
         public static string GetLatestSaveFileName()
         {
-            // Get all .dat save files from the persistent data path
-            var saveFiles = Directory.GetFiles(Application.persistentDataPath, "*.dat");
+            if (!Directory.Exists(Application.persistentDataPath)) return null;
 
-            // Order the files by their last write time in descending order and return the file name without the extension
-            return saveFiles.OrderByDescending(File.GetLastWriteTime)
-                            .Select(Path.GetFileNameWithoutExtension)
-                            .FirstOrDefault(); // Returns null if no save files are found
+            string latestFilePath = Directory.GetFiles(Application.persistentDataPath, SaveFileSearchPattern)
+                .OrderByDescending(File.GetLastWriteTime)
+                .FirstOrDefault();
+
+            return string.IsNullOrEmpty(latestFilePath)
+                ? null
+                : Path.GetFileNameWithoutExtension(latestFilePath);
         }
 
-        /// <summary>
-        /// Checks whether a save file with the specified name exists.
-        /// </summary>
-        /// <param name="fileName">The name of the save file (without extension) to check.</param>
-        /// <returns><c>true</c> if a save file with the given name exists; otherwise, <c>false</c>.</returns>
         public static bool SaveFileExists(string fileName)
         {
-            // Get all .dat save files from the persistent data path and extract their names without extensions
-            var saveFiles = Directory.GetFiles(Application.persistentDataPath, "*.dat")
-                                     .Select(Path.GetFileNameWithoutExtension)
-                                     .ToList();
+            if (string.IsNullOrWhiteSpace(fileName)) return false;
 
-            // Check if the list contains the specified file name
-            return saveFiles.Contains(fileName);
+            return File.Exists(GetSaveFilePath(fileName));
+        }
+
+        public static string GetSaveFilePath(string fileName)
+        {
+            string safeFileName = Path.GetFileNameWithoutExtension(fileName);
+            return Path.Combine(Application.persistentDataPath, safeFileName + SaveExtension);
         }
     }
 }

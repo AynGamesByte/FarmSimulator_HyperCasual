@@ -16,6 +16,9 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Button to trigger the silo upgrade.")]
         [SerializeField] private Button upgradeButton;
 
+        [Tooltip("Button to trigger a free silo upgrade after a rewarded ad.")]
+        [SerializeField] private Button rewardedUpgradeButton;
+
         [Tooltip("Button to close the silo upgrade window.")]
         [SerializeField] private Button closeButton;
 
@@ -27,12 +30,16 @@ namespace CryingSnow.FarmingIsland
 
         private readonly List<FarmerUpgrade> farmerUpgrades = new List<FarmerUpgrade>(); // Pool of reusable FarmerUpgrade components.
         private System.Action onSiloUpgrade;
+        private System.Action onRewardedSiloUpgrade;
         private System.Action onClose;
 
         void Awake()
         {
             if (upgradeButton != null)
                 upgradeButton.onClick.AddListener(HandleSiloUpgradeClicked);
+
+            if (rewardedUpgradeButton != null)
+                rewardedUpgradeButton.onClick.AddListener(HandleRewardedSiloUpgradeClicked);
 
             if (closeButton != null)
                 closeButton.onClick.AddListener(Close);
@@ -45,6 +52,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (upgradeButton != null)
                 upgradeButton.onClick.RemoveListener(HandleSiloUpgradeClicked);
+
+            if (rewardedUpgradeButton != null)
+                rewardedUpgradeButton.onClick.RemoveListener(HandleRewardedSiloUpgradeClicked);
 
             if (closeButton != null)
                 closeButton.onClick.RemoveListener(Close);
@@ -62,13 +72,21 @@ namespace CryingSnow.FarmingIsland
         public void Show(int level, int capacity, int upgradePrice, System.Action onSiloUpgrade,
             List<FarmerData> farmers, System.Action<int> onFarmerUpgrade)
         {
-            Show(level, capacity, upgradePrice, onSiloUpgrade, farmers, onFarmerUpgrade, null);
+            Show(level, capacity, upgradePrice, onSiloUpgrade, farmers, onFarmerUpgrade, null, null, null);
         }
 
         public void Show(int level, int capacity, int upgradePrice, System.Action onSiloUpgrade,
             List<FarmerData> farmers, System.Action<int> onFarmerUpgrade, System.Action onClose)
         {
+            Show(level, capacity, upgradePrice, onSiloUpgrade, farmers, onFarmerUpgrade, onClose, null, null);
+        }
+
+        public void Show(int level, int capacity, int upgradePrice, System.Action onSiloUpgrade,
+            List<FarmerData> farmers, System.Action<int> onFarmerUpgrade, System.Action onClose,
+            System.Action onRewardedSiloUpgrade, System.Action<int> onRewardedFarmerUpgrade)
+        {
             this.onSiloUpgrade = onSiloUpgrade;
+            this.onRewardedSiloUpgrade = onRewardedSiloUpgrade;
             this.onClose = onClose;
 
             // Set the silo title with the current level.
@@ -80,6 +98,17 @@ namespace CryingSnow.FarmingIsland
 
             // Enable or disable the upgrade button based on the upgrade price and player's coin amount.
             upgradeButton.interactable = upgradePrice > 0 && IslandManager.Instance.Coin >= upgradePrice;
+
+            if (rewardedUpgradeButton != null)
+            {
+                bool canShowRewardedUpgrade = upgradePrice > 0
+                    && onRewardedSiloUpgrade != null
+                    && GamePushService.Instance != null
+                    && GamePushService.Instance.CanShowRewardedAd();
+
+                rewardedUpgradeButton.gameObject.SetActive(canShowRewardedUpgrade);
+                rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
+            }
 
             // Show the upgrade price or "MAX" if the upgrade is unavailable.
             priceText.text = upgradePrice > 0
@@ -104,7 +133,7 @@ namespace CryingSnow.FarmingIsland
                 }
 
                 // Update the farmer upgrade UI with the relevant data.
-                farmerUpgrade.UpdateDisplay(index, farmer, onFarmerUpgrade);
+                farmerUpgrade.UpdateDisplay(index, farmer, onFarmerUpgrade, onRewardedFarmerUpgrade);
                 farmerUpgrade.gameObject.SetActive(true);
             }
 
@@ -120,6 +149,7 @@ namespace CryingSnow.FarmingIsland
         public void Hide()
         {
             onSiloUpgrade = null;
+            onRewardedSiloUpgrade = null;
             onClose = null;
 
             HideUnusedFarmerUpgrades(0);
@@ -140,6 +170,11 @@ namespace CryingSnow.FarmingIsland
         private void HandleSiloUpgradeClicked()
         {
             onSiloUpgrade?.Invoke();
+        }
+
+        private void HandleRewardedSiloUpgradeClicked()
+        {
+            onRewardedSiloUpgrade?.Invoke();
         }
 
         private void Close()
