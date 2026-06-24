@@ -9,31 +9,25 @@ namespace CryingSnow.FarmingIsland
 
         public event System.Action OnChanged;
 
-        [SerializeField] private BlueprintDatabase blueprintDatabase;
-        [SerializeField] private BlueprintShopWindow blueprintShopWindowPrefab;
-        [SerializeField] private BlueprintShopWindow existingBlueprintShopWindow;
+        [SerializeField] private BuildingBuildWindow buildWindowPrefab;
+        [SerializeField] private BuildingBuildWindow existingBuildWindow;
 
-        private readonly HashSet<string> ownedBlueprintIds = new HashSet<string>();
         private readonly HashSet<string> builtSiteIds = new HashSet<string>();
-        private readonly Dictionary<string, BuildingSiteProgressData> siteProgressById = new Dictionary<string, BuildingSiteProgressData>();
 
         private BuildingProgressData progressData;
-        private BlueprintShopWindow activeBlueprintShopWindow;
-        private PlayerController currentPlayer;
+        private BuildingBuildWindow activeBuildWindow;
+        private BuildSite activeSite;
         private bool progressLoaded;
-
-        public BlueprintDatabase BlueprintDatabase => blueprintDatabase;
 
         private void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-            }
-            else
+            if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
+                return;
             }
+
+            Instance = this;
         }
 
         private void Start()
@@ -47,127 +41,27 @@ namespace CryingSnow.FarmingIsland
                 Instance = null;
         }
 
-        public void OpenBlueprintShop(PlayerController player)
+        public void OpenBuildWindow(BuildSite site, PlayerController player)
         {
-            currentPlayer = player;
-            if (currentPlayer != null)
-                currentPlayer.IsControllable = false;
+            if (site == null || player == null || site.IsBuilt) return;
 
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ReleaseJoystick();
-                UIManager.Instance.ToggleHUD(false);
-                UIManager.Instance.SetActiveJoystick(false);
-            }
+            activeSite = site;
 
-            LoadProgress();
+            activeBuildWindow = GetBuildWindow();
+            if (activeBuildWindow == null) return;
 
-            activeBlueprintShopWindow = GetBlueprintShopWindow();
-            if (activeBlueprintShopWindow == null)
-            {
-                CloseBlueprintShop();
-                return;
-            }
-
-            activeBlueprintShopWindow.Initialize(this);
-            activeBlueprintShopWindow.Show();
+            activeBuildWindow.transform.SetAsLastSibling();
+            activeBuildWindow.Show(this, site, player);
         }
 
-        public void CloseBlueprintShop()
+        public void CloseBuildWindow(BuildSite site = null)
         {
-            if (activeBlueprintShopWindow != null)
-                activeBlueprintShopWindow.Hide();
+            if (site != null && activeSite != site) return;
 
-            if (currentPlayer != null)
-            {
-                currentPlayer.IsControllable = true;
-                currentPlayer = null;
-            }
+            if (activeBuildWindow != null)
+                activeBuildWindow.Hide();
 
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.ToggleHUD(true);
-                UIManager.Instance.SetActiveJoystick(true);
-            }
-        }
-
-        public bool IsBlueprintOwned(string blueprintId)
-        {
-            if (string.IsNullOrEmpty(blueprintId)) return true;
-
-            LoadProgress();
-            return ownedBlueprintIds.Contains(blueprintId);
-        }
-
-        public bool IsBlueprintOwned(BlueprintItem blueprint)
-        {
-            if (blueprint == null) return false;
-            if (blueprint.UnlockedByDefault) return true;
-            if (string.IsNullOrEmpty(blueprint.Id)) return false;
-
-            return IsBlueprintOwned(blueprint.Id);
-        }
-
-        public bool CanAfford(BlueprintItem blueprint)
-        {
-            if (blueprint == null) return false;
-            return IslandManager.Instance != null && IslandManager.Instance.Coin >= blueprint.Price;
-        }
-
-        public bool TryPurchaseBlueprint(BlueprintItem blueprint)
-        {
-            if (blueprint == null) return false;
-            if (string.IsNullOrEmpty(blueprint.Id))
-            {
-                Debug.LogWarning("Blueprint item has no id.");
-                return false;
-            }
-
-            LoadProgress();
-
-            if (IsBlueprintOwned(blueprint))
-                return true;
-
-            if (!CanAfford(blueprint))
-            {
-                if (UIManager.Instance != null)
-                    UIManager.Instance.ShowNotEnoughCoinsMessage();
-
-                if (AudioManager.Instance != null)
-                    AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
-
-                return false;
-            }
-
-            IslandManager.Instance.Coin -= blueprint.Price;
-            ownedBlueprintIds.Add(blueprint.Id);
-            SyncOwnedBlueprintsToProgress();
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
-            OnChanged?.Invoke();
-            return true;
-        }
-
-        public BuildingSiteProgressData GetSiteProgress(string siteId, int woodCost, int stoneCost)
-        {
-            if (string.IsNullOrEmpty(siteId))
-            {
-                Debug.LogWarning("Build site has no id.");
-                return null;
-            }
-
-            LoadProgress();
-            if (progressData == null) return null;
-
-            if (siteProgressById.TryGetValue(siteId, out BuildingSiteProgressData siteProgress))
-                return siteProgress;
-
-            siteProgress = new BuildingSiteProgressData(siteId, woodCost, stoneCost, false);
-            siteProgressById[siteId] = siteProgress;
-            progressData.Sites.Add(siteProgress);
-            return siteProgress;
+            activeSite = null;
         }
 
         public bool IsSiteBuilt(string siteId)
@@ -178,52 +72,151 @@ namespace CryingSnow.FarmingIsland
             return builtSiteIds.Contains(siteId);
         }
 
-        public void MarkSiteBuilt(string siteId)
+        public bool CanBuild(BuildSite site, PlayerController player)
+        {
+            if (site == null || player == null || site.BuildingData == null) return false;
+            if (IsSiteBuilt(site.SiteId)) return false;
+
+            return HasEnoughCosts(site.BuildingData, player.Inventory);
+        }
+
+        public bool TryBuild(BuildSite site, PlayerController player)
+        {
+            if (site == null || player == null || site.BuildingData == null) return false;
+            if (IsSiteBuilt(site.SiteId)) return false;
+
+            Inventory inventory = player.Inventory;
+            if (!HasEnoughCosts(site.BuildingData, inventory))
+            {
+                ShowMissingCostMessage(site.BuildingData, inventory);
+
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
+
+                return false;
+            }
+
+            SpendCosts(site.BuildingData, inventory);
+            MarkSiteBuilt(site.SiteId);
+            site.ApplyBuiltState(true);
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(AudioID.Cash);
+
+            CloseBuildWindow(site);
+            return true;
+        }
+
+        public string GetCostStatusText(BuildingData buildingData, Inventory inventory)
+        {
+            if (buildingData == null || buildingData.BuildCosts == null || buildingData.BuildCosts.Count == 0)
+                return LocalizationManager.Tr("ui.build.free", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e");
+
+            var builder = new System.Text.StringBuilder(96);
+
+            for (int i = 0; i < buildingData.BuildCosts.Count; i++)
+            {
+                BuildingCost cost = buildingData.BuildCosts[i];
+                if (cost == null || !cost.IsValid) continue;
+
+                if (builder.Length > 0)
+                    builder.AppendLine();
+
+                builder.Append(cost.GetStatusText(inventory));
+            }
+
+            return builder.Length > 0
+                ? builder.ToString()
+                : LocalizationManager.Tr("ui.build.free", "\u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e");
+        }
+
+        private bool HasEnoughCosts(BuildingData buildingData, Inventory inventory)
+        {
+            if (buildingData == null || buildingData.BuildCosts == null) return false;
+
+            for (int i = 0; i < buildingData.BuildCosts.Count; i++)
+            {
+                BuildingCost cost = buildingData.BuildCosts[i];
+                if (cost != null && !cost.HasEnough(inventory))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void ShowMissingCostMessage(BuildingData buildingData, Inventory inventory)
+        {
+            if (UIManager.Instance == null) return;
+
+            if (buildingData != null && buildingData.BuildCosts != null)
+            {
+                for (int i = 0; i < buildingData.BuildCosts.Count; i++)
+                {
+                    BuildingCost cost = buildingData.BuildCosts[i];
+                    if (cost == null || cost.HasEnough(inventory)) continue;
+
+                    if (cost.Type == BuildingCostType.Coins)
+                    {
+                        UIManager.Instance.ShowNotEnoughCoinsMessage();
+                        return;
+                    }
+                }
+            }
+
+            UIManager.Instance.ShowNotEnoughResourcesMessage();
+        }
+
+        private void SpendCosts(BuildingData buildingData, Inventory inventory)
+        {
+            if (buildingData == null || buildingData.BuildCosts == null) return;
+
+            for (int i = 0; i < buildingData.BuildCosts.Count; i++)
+            {
+                BuildingCost cost = buildingData.BuildCosts[i];
+                if (cost != null)
+                    cost.Spend(inventory);
+            }
+        }
+
+        private void MarkSiteBuilt(string siteId)
         {
             if (string.IsNullOrEmpty(siteId)) return;
 
             LoadProgress();
             builtSiteIds.Add(siteId);
-
-            if (siteProgressById.TryGetValue(siteId, out BuildingSiteProgressData siteProgress))
-            {
-                siteProgress.IsBuilt = true;
-                siteProgress.RemainingWood = 0;
-                siteProgress.RemainingStone = 0;
-            }
-
             SyncBuiltSitesToProgress();
+
             OnChanged?.Invoke();
         }
 
-        private BlueprintShopWindow GetBlueprintShopWindow()
+        private BuildingBuildWindow GetBuildWindow()
         {
-            if (existingBlueprintShopWindow != null)
-                return existingBlueprintShopWindow;
+            if (existingBuildWindow != null)
+                return existingBuildWindow;
 
-            if (activeBlueprintShopWindow != null)
-                return activeBlueprintShopWindow;
+            if (activeBuildWindow != null)
+                return activeBuildWindow;
 
             if (UIManager.Instance != null)
             {
-                existingBlueprintShopWindow = UIManager.Instance.GetComponentInChildren<BlueprintShopWindow>(true);
-                if (existingBlueprintShopWindow != null)
-                    return existingBlueprintShopWindow;
+                existingBuildWindow = UIManager.Instance.GetComponentInChildren<BuildingBuildWindow>(true);
+                if (existingBuildWindow != null)
+                    return existingBuildWindow;
             }
 
-            existingBlueprintShopWindow = FindFirstObjectByType<BlueprintShopWindow>(FindObjectsInactive.Include);
-            if (existingBlueprintShopWindow != null)
-                return existingBlueprintShopWindow;
+            existingBuildWindow = FindFirstObjectByType<BuildingBuildWindow>(FindObjectsInactive.Include);
+            if (existingBuildWindow != null)
+                return existingBuildWindow;
 
-            if (blueprintShopWindowPrefab == null)
+            if (buildWindowPrefab == null)
             {
-                Debug.LogWarning("Blueprint shop window is not assigned.");
+                Debug.LogWarning("Building build window is not assigned.");
                 return null;
             }
 
             Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
-            activeBlueprintShopWindow = Instantiate(blueprintShopWindowPrefab, parent);
-            return activeBlueprintShopWindow;
+            activeBuildWindow = Instantiate(buildWindowPrefab, parent);
+            return activeBuildWindow;
         }
 
         private void LoadProgress()
@@ -232,56 +225,30 @@ namespace CryingSnow.FarmingIsland
             if (IslandManager.Instance == null) return;
 
             progressData = IslandManager.Instance.LoadBuildingProgressData();
-            ownedBlueprintIds.Clear();
             builtSiteIds.Clear();
-            siteProgressById.Clear();
 
-            for (int i = 0; i < progressData.OwnedBlueprintIds.Count; i++)
+            if (progressData.BuiltSiteIds != null)
             {
-                string blueprintId = progressData.OwnedBlueprintIds[i];
-                if (!string.IsNullOrEmpty(blueprintId))
-                    ownedBlueprintIds.Add(blueprintId);
-            }
-
-            if (blueprintDatabase != null)
-            {
-                for (int i = 0; i < blueprintDatabase.Items.Count; i++)
+                for (int i = 0; i < progressData.BuiltSiteIds.Count; i++)
                 {
-                    BlueprintItem blueprint = blueprintDatabase.Items[i];
-                    if (blueprint != null && blueprint.UnlockedByDefault && !string.IsNullOrEmpty(blueprint.Id))
-                        ownedBlueprintIds.Add(blueprint.Id);
+                    string siteId = progressData.BuiltSiteIds[i];
+                    if (!string.IsNullOrEmpty(siteId))
+                        builtSiteIds.Add(siteId);
                 }
             }
 
-            for (int i = 0; i < progressData.BuiltSiteIds.Count; i++)
+            if (progressData.Sites != null)
             {
-                string siteId = progressData.BuiltSiteIds[i];
-                if (!string.IsNullOrEmpty(siteId))
-                    builtSiteIds.Add(siteId);
+                for (int i = 0; i < progressData.Sites.Count; i++)
+                {
+                    BuildingSiteProgressData siteProgress = progressData.Sites[i];
+                    if (siteProgress != null && siteProgress.IsBuilt && !string.IsNullOrEmpty(siteProgress.SiteId))
+                        builtSiteIds.Add(siteProgress.SiteId);
+                }
             }
 
-            for (int i = 0; i < progressData.Sites.Count; i++)
-            {
-                BuildingSiteProgressData siteProgress = progressData.Sites[i];
-                if (siteProgress == null || string.IsNullOrEmpty(siteProgress.SiteId)) continue;
-
-                siteProgressById[siteProgress.SiteId] = siteProgress;
-                if (siteProgress.IsBuilt)
-                    builtSiteIds.Add(siteProgress.SiteId);
-            }
-
-            SyncOwnedBlueprintsToProgress();
             SyncBuiltSitesToProgress();
             progressLoaded = true;
-        }
-
-        private void SyncOwnedBlueprintsToProgress()
-        {
-            if (progressData == null) return;
-
-            progressData.OwnedBlueprintIds.Clear();
-            foreach (string blueprintId in ownedBlueprintIds)
-                progressData.OwnedBlueprintIds.Add(blueprintId);
         }
 
         private void SyncBuiltSitesToProgress()

@@ -462,6 +462,9 @@ namespace CryingSnow.FarmingIsland
             if (data.BuildingProgress.Sites == null)
                 data.BuildingProgress.Sites = new List<BuildingSiteProgressData>();
 
+            if (data.BuildingProgress.ProductionBuildings == null)
+                data.BuildingProgress.ProductionBuildings = new List<ProductionBuildingProgressData>();
+
             return data.BuildingProgress;
         }
 

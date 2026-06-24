@@ -1,0 +1,316 @@
+using UnityEngine;
+
+namespace CryingSnow.FarmingIsland
+{
+    [RequireComponent(typeof(Collider))]
+    public class ProductionBuilding : MonoBehaviour
+    {
+        [Header("Identity")]
+        [SerializeField] private string productionId;
+        [SerializeField] private BuildSite requiredBuildSite;
+        [SerializeField] private ProductionRecipeData recipe;
+
+        [Header("UI")]
+        [SerializeField] private ProductionWindow windowPrefab;
+        [SerializeField] private ProductionWindow existingWindow;
+
+        private ProductionWindow activeWindow;
+        private PlayerController currentPlayer;
+        private ProductionBuildingProgressData progressData;
+        private string resolvedProductionId;
+        private bool progressLoaded;
+
+        public ProductionRecipeData Recipe => recipe;
+        public int QueuedBatches => progressData != null ? progressData.QueuedBatches : 0;
+        public int CompletedBatches => progressData != null ? progressData.CompletedBatches : 0;
+        public bool HasActiveBatch => progressData != null && progressData.HasActiveBatch;
+        public float CurrentBatchRemainingSeconds => progressData != null ? progressData.CurrentBatchRemainingSeconds : 0f;
+        public float CurrentBatchDuration => recipe != null ? recipe.SecondsPerBatch : 0f;
+        public float Progress01 => GetProgress01();
+        public string ProductionId => GetProductionId();
+
+        private void Awake()
+        {
+            Collider trigger = GetComponent<Collider>();
+            trigger.isTrigger = true;
+        }
+
+        private void Start()
+        {
+            LoadProgress();
+
+            if (IslandManager.Instance != null)
+                IslandManager.Instance.OnSaveGame += SaveProgress;
+        }
+
+        private void OnDestroy()
+        {
+            if (IslandManager.Instance != null)
+                IslandManager.Instance.OnSaveGame -= SaveProgress;
+        }
+
+        private void Update()
+        {
+            if (!CanUseProduction() || progressData == null) return;
+
+            TickProduction(Time.deltaTime);
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!other.CompareTag("Player")) return;
+            if (!CanUseProduction()) return;
+
+            currentPlayer = other.GetComponent<PlayerController>();
+            if (currentPlayer == null) return;
+
+            OpenWindow();
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (!other.CompareTag("Player")) return;
+
+            CloseWindow();
+            currentPlayer = null;
+        }
+
+        public bool TryQueueBatch(Inventory inventory, int batches = 1)
+        {
+            LoadProgress();
+
+            batches = Mathf.Max(1, batches);
+            if (!CanUseProduction() || recipe == null || !recipe.IsValid) return false;
+
+            if (!recipe.HasEnoughInputs(inventory, batches))
+            {
+                if (UIManager.Instance != null)
+                    UIManager.Instance.ShowNotEnoughResourcesMessage();
+
+                return false;
+            }
+
+            recipe.SpendInputs(inventory, batches);
+            progressData.QueuedBatches += batches;
+            StartNextBatchIfNeeded();
+            RefreshWindow();
+            return true;
+        }
+
+        public bool TryCollect(Inventory inventory)
+        {
+            LoadProgress();
+
+            if (!CanUseProduction() || recipe == null || !recipe.IsValid || progressData.CompletedBatches <= 0)
+                return false;
+
+            int batchesToCollect = progressData.CompletedBatches;
+            if (!recipe.CanAddOutputs(inventory, batchesToCollect))
+            {
+                if (UIManager.Instance != null)
+                    UIManager.Instance.ShowInventoryFullMessage();
+
+                return false;
+            }
+
+            recipe.AddOutputs(inventory, batchesToCollect);
+            progressData.CompletedBatches = 0;
+            RefreshWindow();
+            return true;
+        }
+
+        public int GetAvailableInputBatches(Inventory inventory)
+        {
+            if (inventory == null || recipe == null || !recipe.IsValid) return 0;
+
+            int batches = int.MaxValue;
+            for (int i = 0; i < recipe.Inputs.Count; i++)
+            {
+                ProductionItemStack input = recipe.Inputs[i];
+                if (input == null || !input.IsValid) continue;
+
+                int itemBatches = inventory.CountItem(input.Item.ItemId) / input.Amount;
+                if (itemBatches < batches)
+                    batches = itemBatches;
+            }
+
+            return batches == int.MaxValue ? 0 : Mathf.Max(0, batches);
+        }
+
+        private void TickProduction(float deltaTime)
+        {
+            StartNextBatchIfNeeded();
+
+            if (!progressData.HasActiveBatch) return;
+
+            progressData.CurrentBatchRemainingSeconds -= deltaTime;
+
+            while (progressData.HasActiveBatch && progressData.CurrentBatchRemainingSeconds <= 0f)
+            {
+                progressData.CompletedBatches++;
+
+                if (progressData.QueuedBatches > 0)
+                {
+                    progressData.QueuedBatches--;
+                    progressData.CurrentBatchRemainingSeconds += recipe.SecondsPerBatch;
+                }
+                else
+                {
+                    progressData.HasActiveBatch = false;
+                    progressData.CurrentBatchRemainingSeconds = 0f;
+                }
+            }
+        }
+
+        private void StartNextBatchIfNeeded()
+        {
+            if (progressData == null || recipe == null || progressData.HasActiveBatch) return;
+            if (progressData.QueuedBatches <= 0) return;
+
+            progressData.QueuedBatches--;
+            progressData.HasActiveBatch = true;
+            progressData.CurrentBatchRemainingSeconds = recipe.SecondsPerBatch;
+        }
+
+        private bool CanUseProduction()
+        {
+            if (requiredBuildSite == null) return true;
+            if (requiredBuildSite.IsBuilt) return true;
+
+            return BuildingManager.Instance != null && BuildingManager.Instance.IsSiteBuilt(requiredBuildSite.SiteId);
+        }
+
+        private void OpenWindow()
+        {
+            ProductionWindow window = GetWindow();
+            if (window == null) return;
+
+            activeWindow = window;
+            activeWindow.transform.SetAsLastSibling();
+            activeWindow.Show(this, currentPlayer);
+        }
+
+        private void CloseWindow()
+        {
+            if (activeWindow != null)
+                activeWindow.Hide();
+        }
+
+        private void RefreshWindow()
+        {
+            if (activeWindow != null && activeWindow.gameObject.activeInHierarchy)
+                activeWindow.Refresh();
+        }
+
+        private ProductionWindow GetWindow()
+        {
+            if (existingWindow != null)
+                return existingWindow;
+
+            if (activeWindow != null)
+                return activeWindow;
+
+            if (UIManager.Instance != null)
+            {
+                existingWindow = UIManager.Instance.GetComponentInChildren<ProductionWindow>(true);
+                if (existingWindow != null)
+                    return existingWindow;
+            }
+
+            existingWindow = FindFirstObjectByType<ProductionWindow>(FindObjectsInactive.Include);
+            if (existingWindow != null)
+                return existingWindow;
+
+            if (windowPrefab == null)
+            {
+                Debug.LogWarning("Production window is not assigned.");
+                return null;
+            }
+
+            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
+            activeWindow = Instantiate(windowPrefab, parent);
+            return activeWindow;
+        }
+
+        private float GetProgress01()
+        {
+            if (progressData == null || recipe == null || !progressData.HasActiveBatch)
+                return 0f;
+
+            float duration = recipe.SecondsPerBatch;
+            if (duration <= 0f) return 0f;
+
+            return Mathf.Clamp01(1f - progressData.CurrentBatchRemainingSeconds / duration);
+        }
+
+        private void LoadProgress()
+        {
+            if (progressLoaded) return;
+            progressLoaded = true;
+
+            if (IslandManager.Instance == null)
+            {
+                progressData = new ProductionBuildingProgressData(ProductionId);
+                return;
+            }
+
+            BuildingProgressData buildingProgress = IslandManager.Instance.LoadBuildingProgressData();
+            progressData = FindProgressData(buildingProgress);
+            if (progressData == null)
+            {
+                progressData = new ProductionBuildingProgressData(ProductionId);
+                buildingProgress.ProductionBuildings.Add(progressData);
+            }
+        }
+
+        private ProductionBuildingProgressData FindProgressData(BuildingProgressData buildingProgress)
+        {
+            if (buildingProgress == null || buildingProgress.ProductionBuildings == null) return null;
+
+            string id = ProductionId;
+            for (int i = 0; i < buildingProgress.ProductionBuildings.Count; i++)
+            {
+                ProductionBuildingProgressData data = buildingProgress.ProductionBuildings[i];
+                if (data != null && data.ProductionId == id)
+                    return data;
+            }
+
+            return null;
+        }
+
+        private void SaveProgress(GameData gameData)
+        {
+            if (gameData == null || progressData == null) return;
+
+            gameData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+
+            BuildingProgressData buildingProgress = gameData.BuildingProgress;
+            ProductionBuildingProgressData savedData = FindProgressData(buildingProgress);
+            if (savedData == null)
+            {
+                buildingProgress.ProductionBuildings.Add(progressData);
+                return;
+            }
+
+            savedData.QueuedBatches = progressData.QueuedBatches;
+            savedData.CompletedBatches = progressData.CompletedBatches;
+            savedData.HasActiveBatch = progressData.HasActiveBatch;
+            savedData.CurrentBatchRemainingSeconds = progressData.CurrentBatchRemainingSeconds;
+        }
+
+        private string GetProductionId()
+        {
+            if (!string.IsNullOrWhiteSpace(resolvedProductionId))
+                return resolvedProductionId;
+
+            if (!string.IsNullOrWhiteSpace(productionId))
+                resolvedProductionId = productionId;
+            else if (requiredBuildSite != null)
+                resolvedProductionId = requiredBuildSite.SiteId;
+            else
+                resolvedProductionId = gameObject.name;
+
+            return resolvedProductionId;
+        }
+    }
+}

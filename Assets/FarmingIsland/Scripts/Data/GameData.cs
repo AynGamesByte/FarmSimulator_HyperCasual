@@ -280,6 +280,7 @@ namespace CryingSnow.FarmingIsland
         public List<string> OwnedBlueprintIds = new List<string>();
         public List<string> BuiltSiteIds = new List<string>();
         public List<BuildingSiteProgressData> Sites = new List<BuildingSiteProgressData>();
+        public List<ProductionBuildingProgressData> ProductionBuildings = new List<ProductionBuildingProgressData>();
 
         public void EnsureDefaults()
         {
@@ -291,6 +292,12 @@ namespace CryingSnow.FarmingIsland
 
             if (Sites == null)
                 Sites = new List<BuildingSiteProgressData>();
+
+            if (ProductionBuildings == null)
+                ProductionBuildings = new List<ProductionBuildingProgressData>();
+
+            for (int i = 0; i < ProductionBuildings.Count; i++)
+                ProductionBuildings[i]?.EnsureDefaults();
         }
     }
 
@@ -312,6 +319,38 @@ namespace CryingSnow.FarmingIsland
             RemainingWood = Mathf.Max(0, remainingWood);
             RemainingStone = Mathf.Max(0, remainingStone);
             IsBuilt = isBuilt;
+        }
+    }
+
+    [System.Serializable]
+    public class ProductionBuildingProgressData
+    {
+        public string ProductionId = string.Empty;
+        public int QueuedBatches;
+        public int CompletedBatches;
+        public bool HasActiveBatch;
+        public float CurrentBatchRemainingSeconds;
+
+        public ProductionBuildingProgressData()
+        {
+        }
+
+        public ProductionBuildingProgressData(string productionId)
+        {
+            ProductionId = productionId ?? string.Empty;
+        }
+
+        public void EnsureDefaults()
+        {
+            if (ProductionId == null)
+                ProductionId = string.Empty;
+
+            QueuedBatches = Mathf.Max(0, QueuedBatches);
+            CompletedBatches = Mathf.Max(0, CompletedBatches);
+            CurrentBatchRemainingSeconds = Mathf.Max(0f, CurrentBatchRemainingSeconds);
+
+            if (!HasActiveBatch)
+                CurrentBatchRemainingSeconds = 0f;
         }
     }
 

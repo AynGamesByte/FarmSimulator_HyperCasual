@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 082425d960ab4af1a79ccdd943e13cba, type: 3}
+  m_Name: ToolWorkshop
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BuildingData
+  buildingId: tool_workshop
+  displayName: "\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u043A\u0430\u044F \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432"
+  localizedDisplayName:
+    key: building.tool_workshop.name
+    russian: "\u041C\u0430\u0441\u0442\u0435\u0440\u0441\u043A\u0430\u044F \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432"
+    english: Tool Workshop
+  description: "\u041E\u0431\u0441\u043B\u0443\u0436\u0438\u0432\u0430\u043D\u0438\u0435 \u0438 \u0443\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432."
+  localizedDescription:
+    key: building.tool_workshop.description
+    russian: "\u041E\u0431\u0441\u043B\u0443\u0436\u0438\u0432\u0430\u043D\u0438\u0435 \u0438 \u0443\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u0435 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432."
+    english: Maintains and upgrades tools.
+  type: 5
+  icon: {fileID: 0}
+  canUpgrade: 0
+  buildCosts:
+  - type: 0
+    item: {fileID: 0}
+    amount: 800
+  - type: 1
+    item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+    amount: 60
+  - type: 1
+    item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+    amount: 40
