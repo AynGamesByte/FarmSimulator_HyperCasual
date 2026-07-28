@@ -442,9 +442,7 @@ namespace CryingSnow.FarmingIsland
             if (data.ToolProgress == null)
                 data.ToolProgress = new ToolProgressData();
 
-            if (data.ToolProgress.OwnedToolIds == null)
-                data.ToolProgress.OwnedToolIds = new List<string>();
-
+            data.ToolProgress.EnsureDefaults();
             return data.ToolProgress;
         }
 

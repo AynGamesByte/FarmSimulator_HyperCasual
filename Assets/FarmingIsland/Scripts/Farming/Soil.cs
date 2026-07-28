@@ -190,9 +190,19 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator HarvestPlant()
         {
-            int harvestAmount = Random.Range(2, 5);
             var targetInventory = farmer != null ? farmer.GetComponent<Inventory>() : null;
             bool isPlayerHarvester = targetInventory != null && farmer.CompareTag("Player");
+            int harvestAmount;
+
+            if (isPlayerHarvester)
+            {
+                ToolStats scytheStats = ToolProgression.GetStats(ToolType.Scythe);
+                harvestAmount = Random.Range(scytheStats.SafeMinYield, scytheStats.SafeMaxYield + 1);
+            }
+            else
+            {
+                harvestAmount = Random.Range(2, 5);
+            }
 
             if (isPlayerHarvester)
             {

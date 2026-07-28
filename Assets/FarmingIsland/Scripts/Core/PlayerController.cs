@@ -97,11 +97,12 @@ namespace CryingSnow.FarmingIsland
         private bool isFarmActionActive;
         private bool isResourceActionActive;
         private bool hasResourceToolContext;
-        private GatherToolType resourceToolContext;
+        private ToolType resourceToolContext;
         private bool isFarmActionHeld;
         private float farmActionCanStopTime;
         private Coroutine wateringRoutine;
         private Tween farmLayerTween;
+        private float baseAnimatorSpeed = 1f;
 
         const float gravityValue = -9.81f;
 
@@ -109,12 +110,13 @@ namespace CryingSnow.FarmingIsland
         {
             // Cache the essential components
             animator = GetComponent<Animator>();
+            baseAnimatorSpeed = animator != null ? animator.speed : 1f;
             controller = GetComponent<CharacterController>();
             audioSource = GetComponent<AudioSource>();
             Inventory = GetComponent<Inventory>();
             movementProvider = GetComponent<IPlayerMovementProvider>();
             CacheVisualRenderers();
-            SetGatherToolActive(GatherToolType.Axe, false);
+            SetGatherToolActive(ToolType.Axe, false);
         }
 
         private void Update()
@@ -222,9 +224,10 @@ namespace CryingSnow.FarmingIsland
             isFarmActionActive = false;
             StopWateringRoutine();
             SetFarmAnimationLayerWeight(0f);
+            RestoreAnimatorSpeed();
         }
 
-        public void SetResourceToolContext(GatherToolType toolType)
+        public void SetResourceToolContext(ToolType toolType)
         {
             hasResourceToolContext = true;
             resourceToolContext = toolType;
@@ -234,7 +237,7 @@ namespace CryingSnow.FarmingIsland
             animator.SetInteger("FarmState", (int)Farm.State.Grown);
         }
 
-        public void ClearResourceToolContext(GatherToolType toolType)
+        public void ClearResourceToolContext(ToolType toolType)
         {
             if (!hasResourceToolContext || resourceToolContext != toolType) return;
 
@@ -247,7 +250,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        public IEnumerator PlayResourceGatherAction(GatherToolType toolType, float duration)
+        public IEnumerator PlayResourceGatherAction(ToolType toolType, float duration)
         {
             if (isResourceActionActive) yield break;
 
@@ -258,11 +261,13 @@ namespace CryingSnow.FarmingIsland
 
             SetGatherToolActive(toolType, true);
             animator.SetInteger("FarmState", (int)Farm.State.Grown);
+            animator.speed = baseAnimatorSpeed / Mathf.Max(0.05f, duration);
             SetFarmAnimationLayerWeight(1f);
 
             yield return new WaitForSeconds(Mathf.Max(0.05f, duration));
 
             SetFarmAnimationLayerWeight(0f);
+            RestoreAnimatorSpeed();
 
             if (hasResourceToolContext && resourceToolContext == toolType)
             {
@@ -332,6 +337,10 @@ namespace CryingSnow.FarmingIsland
             if (isFarmActionActive) return;
 
             isFarmActionActive = true;
+
+            if (farmState == Farm.State.Grown)
+                animator.speed = baseAnimatorSpeed * ToolProgression.GetStats(ToolType.Scythe).SafeSpeed;
+
             SetFarmAnimationLayerWeight(1f);
 
             if (farmState == Farm.State.Planted)
@@ -356,13 +365,13 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void SetGatherToolActive(GatherToolType toolType, bool active)
+        private void SetGatherToolActive(ToolType toolType, bool active)
         {
             if (axeTool != null)
-                axeTool.SetActive(active && toolType == GatherToolType.Axe);
+                axeTool.SetActive(active && toolType == ToolType.Axe);
 
             if (pickaxeTool != null)
-                pickaxeTool.SetActive(active && toolType == GatherToolType.Pickaxe);
+                pickaxeTool.SetActive(active && toolType == ToolType.Pickaxe);
         }
 
         private void RestoreFarmToolContext()
@@ -385,6 +394,12 @@ namespace CryingSnow.FarmingIsland
             farmLayerTween?.Kill();
             float startValue = animator.GetLayerWeight(1);
             farmLayerTween = DOVirtual.Float(startValue, targetWeight, 0.2f, value => animator.SetLayerWeight(1, value));
+        }
+
+        private void RestoreAnimatorSpeed()
+        {
+            if (animator != null)
+                animator.speed = baseAnimatorSpeed;
         }
 
         private bool IsPointerOverUI()

@@ -117,6 +117,7 @@ namespace CryingSnow.FarmingIsland
         IEnumerator Fishing(PlayerController player)
         {
             isPlayerFishing = true;
+            ToolStats fishingRodStats = ToolProgression.GetStats(ToolType.FishingRod);
 
             // Disable UI activity button and the virtual joystick during fishing
             UIManager.Instance.ToggleActivityButton(null, null);
@@ -150,7 +151,7 @@ namespace CryingSnow.FarmingIsland
                 .OnComplete(() => bobber.DOMoveY(bobberOscillationHeight, 1f).SetLoops(-1, LoopType.Yoyo));
 
             // Wait for a random amount of time before catching a fish
-            float catchTime = Random.Range(minCatchTime, maxCatchTime);
+            float catchTime = Random.Range(minCatchTime, maxCatchTime) / fishingRodStats.SafeBiteSpeed;
             yield return new WaitForSeconds(catchTime);
 
             // Stop the bobber animation and destroy it
@@ -196,8 +197,8 @@ namespace CryingSnow.FarmingIsland
                 // Increase or decrease progress and tension based on reeling status
                 if (isReeling)
                 {
-                    progress += Time.deltaTime * baseProgressIncreaseRate;
-                    tension += Time.deltaTime * tensionIncreaseRate;
+                    progress += Time.deltaTime * baseProgressIncreaseRate * fishingRodStats.SafeReelSpeed;
+                    tension += Time.deltaTime * tensionIncreaseRate / fishingRodStats.SafeLineStrength;
                 }
                 else
                 {

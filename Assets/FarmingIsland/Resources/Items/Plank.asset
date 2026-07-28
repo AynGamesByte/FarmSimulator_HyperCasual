@@ -19,6 +19,6 @@ MonoBehaviour:
     russian: "\u0414\u043E\u0441\u043A\u0438"
     english: Planks
   price: 90
-  icon: {fileID: 21300000, guid: ec653ba27339ecf4497289aae4c07c0d, type: 3}
+  icon: {fileID: 21300000, guid: 5350e92832f9ab24cbbe89271c9b3a82, type: 3}
   drop: {fileID: 0}
   maxStackSize: 64

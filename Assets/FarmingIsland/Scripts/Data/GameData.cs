@@ -265,12 +265,73 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class ToolProgressData
     {
-        public List<string> OwnedToolIds = new List<string>();
+        public List<ToolLevelProgressData> ToolLevels = new List<ToolLevelProgressData>();
 
         public void EnsureDefaults()
         {
-            if (OwnedToolIds == null)
-                OwnedToolIds = new List<string>();
+            if (ToolLevels == null)
+                ToolLevels = new List<ToolLevelProgressData>();
+
+            ToolType[] toolTypes = (ToolType[])System.Enum.GetValues(typeof(ToolType));
+            for (int i = 0; i < toolTypes.Length; i++)
+            {
+                ToolLevelProgressData savedTool = Find(toolTypes[i]);
+                if (savedTool == null)
+                    ToolLevels.Add(new ToolLevelProgressData(toolTypes[i], 1));
+                else
+                    savedTool.Level = Mathf.Max(1, savedTool.Level);
+            }
+        }
+
+        public int GetLevel(ToolType toolType)
+        {
+            EnsureDefaults();
+            ToolLevelProgressData savedTool = Find(toolType);
+            return savedTool != null ? Mathf.Max(1, savedTool.Level) : 1;
+        }
+
+        public void SetLevel(ToolType toolType, int level)
+        {
+            EnsureDefaults();
+            ToolLevelProgressData savedTool = Find(toolType);
+            if (savedTool == null)
+            {
+                ToolLevels.Add(new ToolLevelProgressData(toolType, level));
+                return;
+            }
+
+            savedTool.Level = Mathf.Max(1, level);
+        }
+
+        private ToolLevelProgressData Find(ToolType toolType)
+        {
+            if (ToolLevels == null) return null;
+
+            for (int i = 0; i < ToolLevels.Count; i++)
+            {
+                ToolLevelProgressData savedTool = ToolLevels[i];
+                if (savedTool != null && savedTool.ToolType == toolType)
+                    return savedTool;
+            }
+
+            return null;
+        }
+    }
+
+    [System.Serializable]
+    public class ToolLevelProgressData
+    {
+        public ToolType ToolType;
+        public int Level = 1;
+
+        public ToolLevelProgressData()
+        {
+        }
+
+        public ToolLevelProgressData(ToolType toolType, int level)
+        {
+            ToolType = toolType;
+            Level = Mathf.Max(1, level);
         }
     }
 

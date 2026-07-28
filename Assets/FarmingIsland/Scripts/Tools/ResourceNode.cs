@@ -1,35 +1,63 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 
 namespace CryingSnow.FarmingIsland
 {
+    [RequireComponent(typeof(Collider))]
     public class ResourceNode : MonoBehaviour, IQuestContentSource
     {
+        private enum NodeState
+        {
+            Active,
+            Depleted,
+            Respawning
+        }
+
+        [Header("Resource")]
         [SerializeField] private ItemData resourceItem;
-        [SerializeField] private GatherToolType requiredTool;
-        [SerializeField, Min(1)] private int minAmount = 1;
-        [SerializeField, Min(1)] private int maxAmount = 3;
-        [SerializeField, Min(0.05f)] private float gatherDuration = 0.65f;
-        [SerializeField, Min(0f)] private float cooldownSeconds = 0.4f;
+        [SerializeField] private ToolType requiredTool;
+        [SerializeField, Min(1)] private int maxDurability = 5;
+        [SerializeField, Min(0.1f)] private float respawnSeconds = 3f;
+
+        [Header("Temporary Visual")]
+        [SerializeField] private Transform visualRoot;
+        [SerializeField, Range(0.05f, 0.95f)] private float minimumHitScale = 0.35f;
+        [SerializeField, Min(0.05f)] private float respawnGrowSeconds = 0.45f;
         [SerializeField] private Vector3 popupOffset = new Vector3(0f, 1.5f, 0f);
 
         private PlayerController currentPlayer;
+        private Transform runtimeVisualRoot;
+        private Renderer sourceRenderer;
+        private Vector3 originalVisualScale = Vector3.one;
+        private NodeState state = NodeState.Active;
+        private int currentDurability;
         private bool isGathering;
         private bool isPointerHeld;
-        private float nextMissingToolFeedbackTime;
+        private float nextInventoryFullMessageTime;
+
+        public ItemData ResourceItem => resourceItem;
+        public ToolType RequiredTool => requiredTool;
+        public int MaxDurability => Mathf.Max(1, maxDurability);
+        public int CurrentDurability => Mathf.Clamp(currentDurability, 0, MaxDurability);
+        public float Durability01 => MaxDurability > 0 ? (float)CurrentDurability / MaxDurability : 0f;
+        public bool IsDepleted => state != NodeState.Active;
 
         private void Awake()
         {
             Collider trigger = GetComponent<Collider>();
-            if (trigger != null)
-            {
-                trigger.isTrigger = true;
-            }
-            else
-            {
-                Debug.LogWarning($"{name} needs a Collider configured as trigger for ResourceNode.");
-            }
+            trigger.isTrigger = true;
+
+            currentDurability = MaxDurability;
+            PrepareVisualRoot();
+            ApplyDurabilityVisual();
+        }
+
+        private void OnDestroy()
+        {
+            if (sourceRenderer != null)
+                sourceRenderer.enabled = true;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -37,9 +65,7 @@ namespace CryingSnow.FarmingIsland
             if (!other.CompareTag("Player")) return;
 
             currentPlayer = other.GetComponent<PlayerController>();
-            if (currentPlayer == null) return;
-
-            if (HasRequiredTool())
+            if (currentPlayer != null)
                 currentPlayer.SetResourceToolContext(requiredTool);
         }
 
@@ -55,7 +81,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
-            if (currentPlayer == null || !currentPlayer.IsControllable)
+            if (currentPlayer == null || !currentPlayer.IsControllable || state != NodeState.Active)
                 return;
 
             if (IsPointerOverUI())
@@ -81,14 +107,8 @@ namespace CryingSnow.FarmingIsland
 
         private void TryStartGathering()
         {
-            if (currentPlayer == null || isGathering || currentPlayer.IsWorking)
+            if (currentPlayer == null || isGathering || currentPlayer.IsWorking || state != NodeState.Active)
                 return;
-
-            if (!HasRequiredTool())
-            {
-                ShowMissingToolFeedback();
-                return;
-            }
 
             if (resourceItem == null)
             {
@@ -96,61 +116,156 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            int amount = Random.Range(minAmount, Mathf.Max(minAmount, maxAmount) + 1);
-            if (!currentPlayer.Inventory.CanAddItem(resourceItem.ItemId, amount))
+            ToolStats stats = ToolProgression.GetStats(requiredTool);
+            int damage = stats.SafeDamage;
+            int rewardAmount = 0;
+
+            if (damage >= currentDurability)
             {
-                UIManager.Instance.ShowInventoryFullMessage();
-                return;
+                rewardAmount = Random.Range(stats.SafeMinYield, stats.SafeMaxYield + 1);
+                if (rewardAmount > 0 && !currentPlayer.Inventory.CanAddItem(resourceItem.ItemId, rewardAmount))
+                {
+                    if (UIManager.Instance != null && Time.unscaledTime >= nextInventoryFullMessageTime)
+                    {
+                        UIManager.Instance.ShowInventoryFullMessage();
+                        nextInventoryFullMessageTime = Time.unscaledTime + 0.5f;
+                    }
+
+                    return;
+                }
             }
 
-            StartCoroutine(GatherRoutine(amount));
+            float hitDuration = 1f / stats.SafeSpeed;
+            StartCoroutine(GatherRoutine(damage, rewardAmount, hitDuration));
         }
 
-        private IEnumerator GatherRoutine(int amount)
+        private IEnumerator GatherRoutine(int damage, int rewardAmount, float hitDuration)
         {
             PlayerController player = currentPlayer;
             if (player == null) yield break;
 
             isGathering = true;
+            yield return player.PlayResourceGatherAction(requiredTool, hitDuration);
 
-            yield return player.PlayResourceGatherAction(requiredTool, gatherDuration);
+            if (state == NodeState.Active)
+                ApplyHit(player, damage, rewardAmount);
 
-            player.Inventory.AddItem(resourceItem.ItemId, amount);
+            isGathering = false;
+        }
 
-            if (UIManager.Instance != null)
-                UIManager.Instance.ShowHarvestPopup(resourceItem, amount, transform.TransformPoint(popupOffset));
+        private void ApplyHit(PlayerController player, int damage, int rewardAmount)
+        {
+            currentDurability = Mathf.Max(0, currentDurability - Mathf.Max(1, damage));
+            ApplyDurabilityVisual();
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Pop);
 
             Vibration.Vibrate();
 
-            if (cooldownSeconds > 0f)
-                yield return new WaitForSeconds(cooldownSeconds);
+            if (currentDurability > 0)
+                return;
 
-            isGathering = false;
+            if (rewardAmount > 0)
+            {
+                player.Inventory.AddItem(resourceItem.ItemId, rewardAmount);
+
+                if (UIManager.Instance != null)
+                    UIManager.Instance.ShowHarvestPopup(resourceItem, rewardAmount, transform.TransformPoint(popupOffset));
+            }
+
+            StartCoroutine(RespawnRoutine());
         }
 
-        private bool HasRequiredTool()
+        private IEnumerator RespawnRoutine()
         {
-            return ToolShopManager.Instance != null && ToolShopManager.Instance.IsOwned(requiredTool);
+            state = NodeState.Depleted;
+
+            if (runtimeVisualRoot != null)
+                runtimeVisualRoot.gameObject.SetActive(false);
+
+            yield return new WaitForSeconds(Mathf.Max(0.1f, respawnSeconds));
+
+            state = NodeState.Respawning;
+            currentDurability = MaxDurability;
+
+            if (runtimeVisualRoot != null)
+            {
+                runtimeVisualRoot.gameObject.SetActive(true);
+                Vector3 startScale = originalVisualScale * minimumHitScale;
+                runtimeVisualRoot.localScale = startScale;
+
+                float duration = Mathf.Max(0.05f, respawnGrowSeconds);
+                float elapsed = 0f;
+                while (elapsed < duration)
+                {
+                    elapsed += Time.deltaTime;
+                    float progress = Mathf.Clamp01(elapsed / duration);
+                    runtimeVisualRoot.localScale = Vector3.LerpUnclamped(
+                        startScale,
+                        originalVisualScale,
+                        Mathf.SmoothStep(0f, 1f, progress));
+                    yield return null;
+                }
+
+                runtimeVisualRoot.localScale = originalVisualScale;
+            }
+
+            state = NodeState.Active;
         }
 
-        private void ShowMissingToolFeedback()
+        private void ApplyDurabilityVisual()
         {
-            if (Time.time < nextMissingToolFeedbackTime) return;
+            if (runtimeVisualRoot == null) return;
 
-            nextMissingToolFeedbackTime = Time.time + 0.5f;
+            float scaleFactor = Mathf.Lerp(minimumHitScale, 1f, Durability01);
+            runtimeVisualRoot.localScale = originalVisualScale * scaleFactor;
+        }
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
+        private void PrepareVisualRoot()
+        {
+            runtimeVisualRoot = visualRoot;
 
-            if (UIManager.Instance != null)
-                UIManager.Instance.ShowMissingToolMessage(requiredTool);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            else
-                Debug.Log($"Required tool is not owned: {requiredTool}");
-#endif
+            if (runtimeVisualRoot == null)
+            {
+                Renderer childRenderer = GetComponentInChildren<Renderer>();
+                if (childRenderer != null && childRenderer.transform != transform)
+                {
+                    runtimeVisualRoot = childRenderer.transform;
+                    while (runtimeVisualRoot.parent != null && runtimeVisualRoot.parent != transform)
+                        runtimeVisualRoot = runtimeVisualRoot.parent;
+                }
+            }
+
+            if (runtimeVisualRoot == null)
+                runtimeVisualRoot = CreateRuntimeMeshVisual();
+
+            if (runtimeVisualRoot != null)
+                originalVisualScale = runtimeVisualRoot.localScale;
+        }
+
+        private Transform CreateRuntimeMeshVisual()
+        {
+            MeshFilter sourceFilter = GetComponent<MeshFilter>();
+            sourceRenderer = GetComponent<Renderer>();
+            if (sourceFilter == null || sourceRenderer == null)
+                return null;
+
+            GameObject visualObject = new GameObject("ResourceNodeVisual");
+            visualObject.transform.SetParent(transform, false);
+
+            MeshFilter visualFilter = visualObject.AddComponent<MeshFilter>();
+            visualFilter.sharedMesh = sourceFilter.sharedMesh;
+
+            MeshRenderer visualRenderer = visualObject.AddComponent<MeshRenderer>();
+            visualRenderer.sharedMaterials = sourceRenderer.sharedMaterials;
+            visualRenderer.shadowCastingMode = sourceRenderer.shadowCastingMode;
+            visualRenderer.receiveShadows = sourceRenderer.receiveShadows;
+            visualRenderer.lightProbeUsage = sourceRenderer.lightProbeUsage;
+            visualRenderer.reflectionProbeUsage = sourceRenderer.reflectionProbeUsage;
+
+            sourceRenderer.enabled = false;
+            return visualObject.transform;
         }
 
         private bool IsPointerOverUI()
@@ -169,8 +284,8 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryCreateQuestStep(out QuestStep questStep)
         {
-            int targetAmount = Mathf.Max(1, maxAmount);
-            questStep = QuestStep.CreateCollectItem(resourceItem, targetAmount, 150);
+            ToolStats stats = ToolProgression.GetStats(requiredTool);
+            questStep = QuestStep.CreateCollectItem(resourceItem, Mathf.Max(1, stats.SafeMaxYield), 150);
             return questStep != null;
         }
     }

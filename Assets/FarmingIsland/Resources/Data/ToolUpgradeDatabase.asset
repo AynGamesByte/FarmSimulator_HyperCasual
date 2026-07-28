@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+# Provisional tool progression balance. Tune values in the Inspector after playtesting.
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29a5b9851a9b24f4aa6a9e1a8238ae09, type: 3}
+  m_Name: ToolUpgradeDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ToolUpgradeDatabase
+  tools:
+  - toolType: 0
+    displayName:
+      key: tool.axe
+      russian: "\u0422\u043E\u043F\u043E\u0440"
+      english: Axe
+    icon: {fileID: 21300000, guid: 346b069487e69014fb7bf205c8fd778a, type: 3}
+    levels:
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 0
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 100
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 180
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 2, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 300
+    - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.15, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 450
+    - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 650
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 900
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 3, Speed: 1.3, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1250
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 3, Speed: 1.4, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1700
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 3, Speed: 1.5, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 2300
+  - toolType: 1
+    displayName:
+      key: tool.pickaxe
+      russian: "\u041A\u0438\u0440\u043A\u0430"
+      english: Pickaxe
+    icon: {fileID: 21300000, guid: 439f622fb58c9f045baa7a55156b3fbd, type: 3}
+    levels:
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 0
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 100
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 180
+    - stats: {MinYield: 1, MaxYield: 4, Damage: 2, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 300
+    - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.15, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 450
+    - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 650
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 900
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 3, Speed: 1.3, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1250
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 3, Speed: 1.4, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1700
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 3, Speed: 1.5, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 2300
+  - toolType: 2
+    displayName:
+      key: tool.scythe
+      russian: "\u041A\u043E\u0441\u0430"
+      english: Scythe
+    icon: {fileID: 21300000, guid: e9ab6ce1d59db924aa3c04c811ea6114, type: 3}
+    levels:
+    - stats: {MinYield: 2, MaxYield: 4, Damage: 1, Speed: 1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 0
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 120
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1.1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 210
+    - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1.1, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 340
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.15, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 500
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 720
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 980
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.25, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1320
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.35, Radius: 1.3, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1780
+    - stats: {MinYield: 4, MaxYield: 6, Damage: 1, Speed: 1.45, Radius: 1.4, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 2400
+  - toolType: 3
+    displayName:
+      key: tool.watering_can
+      russian: "\u041B\u0435\u0439\u043A\u0430"
+      english: Watering Can
+    icon: {fileID: 21300000, guid: b9aa79af34b8f864d9f3032a973ec8cd, type: 3}
+    levels:
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 0
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 100
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 180
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.3, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 300
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.45, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 450
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.6, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 650
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.75, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 900
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1250
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 2.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 1700
+    - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 2.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 2300
+  - toolType: 4
+    displayName:
+      key: tool.fishing_rod
+      russian: "\u0423\u0434\u043E\u0447\u043A\u0430"
+      english: Fishing Rod
+    icon: {fileID: 21300000, guid: 6c4d6509ad3846e459d9cc816e3f512b, type: 3}
+    levels:
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 0
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 140
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1.1, LineStrength: 1}
+      coinCost: 240
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1.1, LineStrength: 1.1}
+      coinCost: 380
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.15, ReelSpeed: 1.15, LineStrength: 1.15}
+      coinCost: 560
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.15, LineStrength: 1.15}
+      coinCost: 780
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.25, LineStrength: 1.15}
+      coinCost: 1060
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.25, LineStrength: 1.25}
+      coinCost: 1420
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.35, ReelSpeed: 1.35, LineStrength: 1.35}
+      coinCost: 1880
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.5, ReelSpeed: 1.5, LineStrength: 1.5}
+      coinCost: 2500

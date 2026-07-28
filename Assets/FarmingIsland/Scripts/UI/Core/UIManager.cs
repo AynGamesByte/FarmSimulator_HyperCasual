@@ -70,9 +70,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Text shown when the player needs a blueprint.")]
         private string missingBlueprintMessage = "\u041d\u0443\u0436\u0435\u043d \u0447\u0435\u0440\u0442\u0435\u0436";
 
-        [SerializeField, Tooltip("Text format shown when the player needs a tool. {0} is the tool name.")]
-        private string missingToolMessageFormat = "\u041d\u0443\u0436\u0435\u043d \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442: {0}";
-
         [Header("Harvest Feedback")]
         [SerializeField, Tooltip("Prefab for small harvest popups with item icon and amount.")]
         private HarvestPopupUI harvestPopupPrefab;
@@ -305,11 +302,6 @@ namespace CryingSnow.FarmingIsland
             ShowMessage(LocalizationManager.Tr("ui.toast.missing_blueprint", missingBlueprintMessage));
         }
 
-        public void ShowMissingToolMessage(GatherToolType toolType)
-        {
-            ShowMessage(LocalizationManager.TrFormat("ui.toast.missing_tool_format", GetToolDisplayName(toolType)));
-        }
-
         public void ShowMessage(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
@@ -371,19 +363,6 @@ namespace CryingSnow.FarmingIsland
             harvestPopups.Add(reusedPopup);
             reusedPopup.HideImmediate();
             return reusedPopup;
-        }
-
-        private string GetToolDisplayName(GatherToolType toolType)
-        {
-            switch (toolType)
-            {
-                case GatherToolType.Axe:
-                    return LocalizationManager.Tr("tool.axe", "\u0442\u043e\u043f\u043e\u0440");
-                case GatherToolType.Pickaxe:
-                    return LocalizationManager.Tr("tool.pickaxe", "\u043a\u0438\u0440\u043a\u0430");
-                default:
-                    return toolType.ToString();
-            }
         }
 
         private void OnLanguageChanged(GameLanguage _)

@@ -289,23 +289,31 @@ namespace CryingSnow.FarmingIsland
 
         public void WaterPlants(Transform farmer)
         {
+            float workRadius = IsPlayer(farmer)
+                ? ToolProgression.GetStats(ToolType.WateringCan).SafeRadius
+                : wateringRadius;
+
             WorkOnNearbySoils(
                 farmer,
                 Soil.State.Sprout,
                 Soil.State.Ripe,
                 wateringDistance,
-                wateringRadius
+                workRadius
             );
         }
 
         public int HarvestPlants(Transform farmer)
         {
+            float workRadius = IsPlayer(farmer)
+                ? ToolProgression.GetStats(ToolType.Scythe).SafeRadius
+                : harvestingRadius;
+
             return WorkOnNearbySoils(
                 farmer,
                 Soil.State.Harvest,
                 Soil.State.Dead,
                 harvestingDistance,
-                harvestingRadius
+                workRadius
             );
         }
 
@@ -349,6 +357,11 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.ShowInventoryFullMessage();
 
             return false;
+        }
+
+        private bool IsPlayer(Transform farmer)
+        {
+            return farmer != null && farmer.CompareTag("Player");
         }
 
         public Vector3 GetTargetSoilPosition()

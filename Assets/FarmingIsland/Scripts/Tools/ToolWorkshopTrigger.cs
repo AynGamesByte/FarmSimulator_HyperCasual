@@ -1,0 +1,166 @@
+using UnityEngine;
+
+namespace CryingSnow.FarmingIsland
+{
+    [RequireComponent(typeof(Collider))]
+    public class ToolWorkshopTrigger : MonoBehaviour
+    {
+        private const string WorkshopSiteId = "tool_workshop_01";
+
+        [SerializeField] private BuildSite requiredBuildSite;
+
+        private Collider interactionTrigger;
+        private PlayerController currentPlayer;
+        private WorkbenchWindow activeWindow;
+        private bool lastAvailability;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureWorkshopTrigger()
+        {
+            BuildSite[] buildSites = FindObjectsByType<BuildSite>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+
+            for (int i = 0; i < buildSites.Length; i++)
+            {
+                BuildSite site = buildSites[i];
+                if (site == null || site.SiteId != WorkshopSiteId)
+                    continue;
+
+                if (site.GetComponentInChildren<ToolWorkshopTrigger>(true) != null)
+                    return;
+
+                GameObject triggerObject = new GameObject("WorkbenchTrigger");
+                triggerObject.transform.SetParent(site.transform, false);
+                triggerObject.transform.localPosition = Vector3.up;
+
+                BoxCollider trigger = triggerObject.AddComponent<BoxCollider>();
+                trigger.isTrigger = true;
+                trigger.size = new Vector3(5f, 2f, 5f);
+
+                ToolWorkshopTrigger workshop = triggerObject.AddComponent<ToolWorkshopTrigger>();
+                workshop.requiredBuildSite = site;
+                return;
+            }
+        }
+
+        private void Awake()
+        {
+            interactionTrigger = GetComponent<Collider>();
+            interactionTrigger.isTrigger = true;
+        }
+
+        private void Start()
+        {
+            RefreshAvailability(force: true);
+        }
+
+        private void Update()
+        {
+            RefreshAvailability(force: false);
+        }
+
+        private void OnDisable()
+        {
+            CloseWindow();
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!CanUseWorkshop() || !other.CompareTag("Player")) return;
+
+            currentPlayer = other.GetComponent<PlayerController>();
+            if (currentPlayer == null) return;
+
+            OpenWindow();
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (!other.CompareTag("Player")) return;
+
+            CloseWindow();
+        }
+
+        public void CloseWindow()
+        {
+            bool wasOpen = currentPlayer != null
+                || (activeWindow != null && activeWindow.gameObject.activeSelf);
+
+            if (activeWindow != null)
+                activeWindow.Hide();
+
+            if (currentPlayer != null)
+            {
+                currentPlayer.IsControllable = true;
+                currentPlayer = null;
+            }
+
+            if (wasOpen && UIManager.Instance != null)
+            {
+                UIManager.Instance.ToggleHUD(true);
+                UIManager.Instance.SetActiveJoystick(true);
+            }
+        }
+
+        private void OpenWindow()
+        {
+            activeWindow = GetWindow();
+            if (activeWindow == null)
+            {
+                CloseWindow();
+                return;
+            }
+
+            currentPlayer.IsControllable = false;
+
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.ReleaseJoystick();
+                UIManager.Instance.ToggleHUD(false);
+                UIManager.Instance.SetActiveJoystick(false);
+            }
+
+            activeWindow.transform.SetAsLastSibling();
+            activeWindow.Show(this, currentPlayer);
+        }
+
+        private WorkbenchWindow GetWindow()
+        {
+            if (activeWindow != null)
+                return activeWindow;
+
+            if (UIManager.Instance != null)
+            {
+                activeWindow = UIManager.Instance.GetComponentInChildren<WorkbenchWindow>(true);
+                if (activeWindow != null)
+                    return activeWindow;
+            }
+
+            activeWindow = FindFirstObjectByType<WorkbenchWindow>(FindObjectsInactive.Include);
+            return activeWindow != null ? activeWindow : WorkbenchWindow.CreateRuntime();
+        }
+
+        private void RefreshAvailability(bool force)
+        {
+            bool available = CanUseWorkshop();
+            if (!force && available == lastAvailability) return;
+
+            lastAvailability = available;
+            if (interactionTrigger != null)
+                interactionTrigger.enabled = available;
+
+            if (!available)
+                CloseWindow();
+        }
+
+        private bool CanUseWorkshop()
+        {
+            if (requiredBuildSite == null) return true;
+            if (requiredBuildSite.IsBuilt) return true;
+
+            return BuildingManager.Instance != null
+                && BuildingManager.Instance.IsSiteBuilt(requiredBuildSite.SiteId);
+        }
+    }
+}
