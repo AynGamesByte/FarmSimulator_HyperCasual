@@ -174,7 +174,9 @@ namespace CryingSnow.FarmingIsland
             yield return player.transform.DORotateQuaternion(lookRotation, 0.3f).WaitForCompletion();
 
             // Display the progress bar UI for shaking the tree.
-            UIManager.Instance.ProgressBar.Toggle("Shake the tree!");
+            ProgressBar progressBar = UIManager.Instance.ProgressBar;
+            if (progressBar != null)
+                progressBar.Toggle("Shake the tree!");
 
             // Continue shaking until the required shake amount is reached.
             while (shakeAmount < shakeRequired)
@@ -188,7 +190,8 @@ namespace CryingSnow.FarmingIsland
                     shakeAmount += shakeIntensity;
 
                     // Update the progress bar display based on the current shake progress.
-                    UIManager.Instance.ProgressBar.UpdateDisplay(shakeAmount / shakeRequired);
+                    if (progressBar != null)
+                        progressBar.UpdateDisplay(shakeAmount / shakeRequired);
 
                     // Ensure the tree is not already in the process of shaking before triggering another shake animation.
                     if (!DOTween.IsTweening(transform))
@@ -207,7 +210,8 @@ namespace CryingSnow.FarmingIsland
 
             // Reset shake amount and hide the progress bar once shaking is complete.
             shakeAmount = 0f;
-            UIManager.Instance.ProgressBar.Toggle("");
+            if (progressBar != null)
+                progressBar.Toggle("");
 
             // Re-enable the HUD and quit the shaking animation.
             UIManager.Instance.ToggleHUD(true);

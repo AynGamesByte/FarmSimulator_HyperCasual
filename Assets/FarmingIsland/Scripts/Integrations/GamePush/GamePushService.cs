@@ -460,6 +460,11 @@ namespace CryingSnow.FarmingIsland
 
         private bool CanUseCloudSave()
         {
+#if UNITY_EDITOR
+            if (LocalPlaytestSaveMode.IgnoreCloudSaves)
+                return false;
+#endif
+
             return IsReady && cloudSaveEnabled && !string.IsNullOrWhiteSpace(cloudSaveFieldKey);
         }
 

@@ -24,23 +24,23 @@ MonoBehaviour:
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 0
     - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 100
+      coinCost: 800
     - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 180
+      coinCost: 1400
     - stats: {MinYield: 1, MaxYield: 4, Damage: 2, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 300
+      coinCost: 2400
     - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.15, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 450
+      coinCost: 3800
     - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 650
+      coinCost: 5800
     - stats: {MinYield: 2, MaxYield: 5, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 900
+      coinCost: 8500
     - stats: {MinYield: 2, MaxYield: 5, Damage: 3, Speed: 1.3, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1250
+      coinCost: 12000
     - stats: {MinYield: 3, MaxYield: 5, Damage: 3, Speed: 1.4, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1700
+      coinCost: 16500
     - stats: {MinYield: 3, MaxYield: 6, Damage: 3, Speed: 1.5, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 2300
+      coinCost: 22000
   - toolType: 1
     displayName:
       key: tool.pickaxe
@@ -51,23 +51,23 @@ MonoBehaviour:
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 0
     - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 100
+      coinCost: 800
     - stats: {MinYield: 1, MaxYield: 4, Damage: 1, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 180
+      coinCost: 1400
     - stats: {MinYield: 1, MaxYield: 4, Damage: 2, Speed: 1.1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 300
+      coinCost: 2400
     - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.15, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 450
+      coinCost: 3800
     - stats: {MinYield: 2, MaxYield: 4, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 650
+      coinCost: 5800
     - stats: {MinYield: 2, MaxYield: 5, Damage: 2, Speed: 1.25, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 900
+      coinCost: 8500
     - stats: {MinYield: 2, MaxYield: 5, Damage: 3, Speed: 1.3, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1250
+      coinCost: 12000
     - stats: {MinYield: 3, MaxYield: 5, Damage: 3, Speed: 1.4, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1700
+      coinCost: 16500
     - stats: {MinYield: 3, MaxYield: 6, Damage: 3, Speed: 1.5, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 2300
+      coinCost: 22000
   - toolType: 2
     displayName:
       key: tool.scythe
@@ -78,23 +78,23 @@ MonoBehaviour:
     - stats: {MinYield: 2, MaxYield: 4, Damage: 1, Speed: 1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 0
     - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 120
+      coinCost: 800
     - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1.1, Radius: 0.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 210
+      coinCost: 1400
     - stats: {MinYield: 2, MaxYield: 5, Damage: 1, Speed: 1.1, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 340
-    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.15, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 500
-    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 720
-    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 980
-    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.25, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1320
-    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.35, Radius: 1.3, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1780
-    - stats: {MinYield: 4, MaxYield: 6, Damage: 1, Speed: 1.45, Radius: 1.4, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 2400
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.15, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 3800
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 5800
+    - stats: {MinYield: 3, MaxYield: 5, Damage: 1, Speed: 1.2, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 8500
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.25, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 12000
+    - stats: {MinYield: 3, MaxYield: 6, Damage: 1, Speed: 1.35, Radius: 1.3, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 16500
+    - stats: {MinYield: 4, MaxYield: 6, Damage: 1, Speed: 1.45, Radius: 1.4, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
+      coinCost: 22000
   - toolType: 3
     displayName:
       key: tool.watering_can
@@ -105,23 +105,23 @@ MonoBehaviour:
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 0
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 100
+      coinCost: 800
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 180
+      coinCost: 1400
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.3, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 300
+      coinCost: 2400
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.45, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 450
+      coinCost: 3800
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.6, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 650
+      coinCost: 5800
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.75, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 900
+      coinCost: 8500
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 1.9, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1250
+      coinCost: 12000
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 2.05, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 1700
+      coinCost: 16500
     - stats: {MinYield: 1, MaxYield: 3, Damage: 1, Speed: 1, Radius: 2.2, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 2300
+      coinCost: 22000
   - toolType: 4
     displayName:
       key: tool.fishing_rod
@@ -132,20 +132,20 @@ MonoBehaviour:
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1}
       coinCost: 0
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1, LineStrength: 1}
-      coinCost: 140
+      coinCost: 800
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1.1, LineStrength: 1}
-      coinCost: 240
+      coinCost: 1400
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.1, ReelSpeed: 1.1, LineStrength: 1.1}
-      coinCost: 380
+      coinCost: 2400
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.15, ReelSpeed: 1.15, LineStrength: 1.15}
-      coinCost: 560
+      coinCost: 3800
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.15, LineStrength: 1.15}
-      coinCost: 780
+      coinCost: 5800
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.25, LineStrength: 1.15}
-      coinCost: 1060
+      coinCost: 8500
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.25, ReelSpeed: 1.25, LineStrength: 1.25}
-      coinCost: 1420
+      coinCost: 12000
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.35, ReelSpeed: 1.35, LineStrength: 1.35}
-      coinCost: 1880
+      coinCost: 16500
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.5, ReelSpeed: 1.5, LineStrength: 1.5}
-      coinCost: 2500
+      coinCost: 22000

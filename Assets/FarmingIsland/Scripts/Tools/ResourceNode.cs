@@ -118,12 +118,13 @@ namespace CryingSnow.FarmingIsland
 
             ToolStats stats = ToolProgression.GetStats(requiredTool);
             int damage = stats.SafeDamage;
-            int rewardAmount = 0;
+            int appliedDamage = Mathf.Min(damage, currentDurability);
+            int rewardAmount = RollHitReward(stats, appliedDamage);
 
-            if (damage >= currentDurability)
+            if (rewardAmount > 0)
             {
-                rewardAmount = Random.Range(stats.SafeMinYield, stats.SafeMaxYield + 1);
-                if (rewardAmount > 0 && !currentPlayer.Inventory.CanAddItem(resourceItem.ItemId, rewardAmount))
+                int addableAmount = currentPlayer.Inventory.GetAddableAmount(resourceItem.ItemId, rewardAmount);
+                if (addableAmount <= 0)
                 {
                     if (UIManager.Instance != null && Time.unscaledTime >= nextInventoryFullMessageTime)
                     {
@@ -133,10 +134,12 @@ namespace CryingSnow.FarmingIsland
 
                     return;
                 }
+
+                rewardAmount = addableAmount;
             }
 
             float hitDuration = 1f / stats.SafeSpeed;
-            StartCoroutine(GatherRoutine(damage, rewardAmount, hitDuration));
+            StartCoroutine(GatherRoutine(appliedDamage, rewardAmount, hitDuration));
         }
 
         private IEnumerator GatherRoutine(int damage, int rewardAmount, float hitDuration)
@@ -163,18 +166,28 @@ namespace CryingSnow.FarmingIsland
 
             Vibration.Vibrate();
 
-            if (currentDurability > 0)
-                return;
-
             if (rewardAmount > 0)
             {
-                player.Inventory.AddItem(resourceItem.ItemId, rewardAmount);
-
-                if (UIManager.Instance != null)
+                bool added = player.Inventory.AddItem(resourceItem.ItemId, rewardAmount);
+                if (added && UIManager.Instance != null)
                     UIManager.Instance.ShowHarvestPopup(resourceItem, rewardAmount, transform.TransformPoint(popupOffset));
             }
 
+            if (currentDurability > 0)
+                return;
+
             StartCoroutine(RespawnRoutine());
+        }
+
+        private static int RollHitReward(ToolStats stats, int appliedDamage)
+        {
+            int rewardAmount = 0;
+            int rewardRolls = Mathf.Max(1, appliedDamage);
+
+            for (int i = 0; i < rewardRolls; i++)
+                rewardAmount += Random.Range(stats.SafeMinYield, stats.SafeMaxYield + 1);
+
+            return rewardAmount;
         }
 
         private IEnumerator RespawnRoutine()
