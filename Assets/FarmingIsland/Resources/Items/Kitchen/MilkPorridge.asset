@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6e472784d67b7444b196dcf99e468d5, type: 3}
+  m_Name: MilkPorridge
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ItemData
+  itemId: MilkPorridge
+  displayName: "\u041C\u043E\u043B\u043E\u0447\u043D\u0430\u044F \u043A\u0430\u0448\u0430"
+  localizedDisplayName:
+    key: item.milk_porridge
+    russian: "\u041C\u043E\u043B\u043E\u0447\u043D\u0430\u044F \u043A\u0430\u0448\u0430"
+    english: Milk Porridge
+  price: 900
+  icon: {fileID: 21300000, guid: 8813ebe7f00eb6444a131a42440374a6, type: 3}
+  drop: {fileID: 0}
+  maxStackSize: 64

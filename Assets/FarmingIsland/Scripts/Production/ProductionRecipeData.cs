@@ -26,12 +26,14 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private string recipeId;
         [SerializeField] private string displayName;
         [SerializeField] private LocalizedString localizedDisplayName;
+        [SerializeField] private int sortOrder;
         [SerializeField, Min(0.1f)] private float secondsPerBatch = 3f;
         [SerializeField] private List<ProductionItemStack> inputs = new List<ProductionItemStack>();
         [SerializeField] private List<ProductionItemStack> outputs = new List<ProductionItemStack>();
 
         public string RecipeId => string.IsNullOrWhiteSpace(recipeId) ? name : recipeId;
         public string DisplayName => localizedDisplayName.Get(string.IsNullOrWhiteSpace(displayName) ? RecipeId : displayName);
+        public int SortOrder => sortOrder;
         public float SecondsPerBatch => Mathf.Max(0.1f, secondsPerBatch);
         public IReadOnlyList<ProductionItemStack> Inputs => inputs;
         public IReadOnlyList<ProductionItemStack> Outputs => outputs;

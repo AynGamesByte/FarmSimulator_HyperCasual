@@ -391,6 +391,8 @@ namespace CryingSnow.FarmingIsland
         public int CompletedBatches;
         public bool HasActiveBatch;
         public float CurrentBatchRemainingSeconds;
+        public string ActiveRecipeId = string.Empty;
+        public string CompletedRecipeId = string.Empty;
 
         public ProductionBuildingProgressData()
         {
@@ -405,6 +407,12 @@ namespace CryingSnow.FarmingIsland
         {
             if (ProductionId == null)
                 ProductionId = string.Empty;
+
+            if (ActiveRecipeId == null)
+                ActiveRecipeId = string.Empty;
+
+            if (CompletedRecipeId == null)
+                CompletedRecipeId = string.Empty;
 
             QueuedBatches = Mathf.Max(0, QueuedBatches);
             CompletedBatches = Mathf.Max(0, CompletedBatches);

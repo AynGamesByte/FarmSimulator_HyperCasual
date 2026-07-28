@@ -1,0 +1,431 @@
+using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace CryingSnow.FarmingIsland.Editor
+{
+    [InitializeOnLoad]
+    public static class KitchenContentBuilder
+    {
+        private sealed class IngredientSpec
+        {
+            public readonly string ItemId;
+            public readonly int Amount;
+
+            public IngredientSpec(string itemId, int amount)
+            {
+                ItemId = itemId;
+                Amount = amount;
+            }
+        }
+
+        private sealed class RecipeSpec
+        {
+            public readonly string ItemId;
+            public readonly string RecipeId;
+            public readonly string RussianName;
+            public readonly string EnglishName;
+            public readonly string IconName;
+            public readonly int Price;
+            public readonly float Seconds;
+            public readonly int SortOrder;
+            public readonly IngredientSpec[] Inputs;
+
+            public RecipeSpec(
+                string itemId,
+                string recipeId,
+                string russianName,
+                string englishName,
+                string iconName,
+                int price,
+                float seconds,
+                int sortOrder,
+                params IngredientSpec[] inputs)
+            {
+                ItemId = itemId;
+                RecipeId = recipeId;
+                RussianName = russianName;
+                EnglishName = englishName;
+                IconName = iconName;
+                Price = price;
+                Seconds = seconds;
+                SortOrder = sortOrder;
+                Inputs = inputs;
+            }
+        }
+
+        private const string IconFolder = "Assets/FarmingIsland/Sprites/Kitchen";
+        private const string ItemFolder = "Assets/FarmingIsland/Resources/Items/Kitchen";
+        private const string RecipeFolder =
+            "Assets/FarmingIsland/Resources/ProductionRecipes/Kitchen";
+        private const string BuildSessionKey = "FarmingIsland.KitchenContent.Built.v1";
+
+        private static readonly Dictionary<string, string> IngredientGuids =
+            new Dictionary<string, string>
+            {
+                { "Tomato", "2f1c44ab0555d3a4bb2d0f7100e40d56" },
+                { "Corn", "27b589b35aea9ad43b41d4398d6cae22" },
+                { "Carrot", "270aa91f2c5aa5f46be71e84c44bb0d2" },
+                { "Radish", "04a3999d4503d384d9cce6e082d2d0fe" },
+                { "Daikon", "5ef7248e09ad160479043edcbc35261d" },
+                { "Apple", "ff755a22e57bccc448363336d1afdfed" },
+                { "Orange", "a213ed6e8a2aa0548a47fcf2d6a3dc2e" },
+                { "Pear", "36035301911081f44a0dfd92016a62d2" },
+                { "Aloe", "63acfda2c90bc0d42842a6570735bd83" },
+                { "Coconut", "4d94f5fbae6052446853ddee366c41b4" },
+                { "Dates", "7659c0d7cbb3f254b9a817b8d1ba21cf" },
+                { "Fig", "77484dfd40c123846ad67428d99f23e5" },
+                { "Flour", "66fb9d32382847b7acaeae7e3840eaef" },
+                { "Egg_Chicken", "660a766079cdcea498becdc581be5713" },
+                { "Milk_Cow", "3b1d715201a88924396bca48d4941371" },
+                { "Millet", "8643b47223e25b44d9b337217c60cf13" },
+                { "Milk_Camel", "5bc27d84d5a716d48b01e7968c73ba7a" },
+                { "Lemon", "2902e09aff660c34182ad293812fa36b" },
+                { "Sunfish", "33f4d76827dda23489c190c568336f51" },
+                { "Catfish", "a011c0b6b02c1e84a8347d108e8b0f2b" },
+                { "Grouper", "d283bc40b06c56f4b9043c583229303a" }
+            };
+
+        private static readonly RecipeSpec[] Recipes =
+        {
+            new RecipeSpec(
+                "VegetableSalad", "kitchen_vegetable_salad",
+                "Овощной салат", "Vegetable Salad", "VegetableSalad",
+                65, 5f, 10,
+                Input("Tomato", 2), Input("Corn", 2), Input("Carrot", 1)),
+            new RecipeSpec(
+                "RootVegetableSoup", "kitchen_root_vegetable_soup",
+                "Суп из корнеплодов", "Root Vegetable Soup", "RootVegetableSoup",
+                130, 8f, 20,
+                Input("Carrot", 2), Input("Radish", 2), Input("Daikon", 1)),
+            new RecipeSpec(
+                "FruitSalad", "kitchen_fruit_salad",
+                "Фруктовый салат", "Fruit Salad", "FruitSalad",
+                150, 6f, 30,
+                Input("Apple", 1), Input("Orange", 1), Input("Pear", 1)),
+            new RecipeSpec(
+                "TropicalSmoothie", "kitchen_tropical_smoothie",
+                "Тропический смузи", "Tropical Smoothie", "TropicalSmoothie",
+                180, 7f, 40,
+                Input("Aloe", 2), Input("Coconut", 1), Input("Orange", 1)),
+            new RecipeSpec(
+                "TropicalDessert", "kitchen_tropical_dessert",
+                "Тропический десерт", "Tropical Dessert", "TropicalDessert",
+                290, 8f, 50,
+                Input("Coconut", 1), Input("Dates", 1), Input("Fig", 1)),
+            new RecipeSpec(
+                "ApplePie", "kitchen_apple_pie",
+                "Яблочный пирог", "Apple Pie", "ApplePie",
+                200, 10f, 60,
+                Input("Flour", 2), Input("Apple", 2)),
+            new RecipeSpec(
+                "DateCookies", "kitchen_date_cookies",
+                "Печенье с финиками", "Date Cookies", "DateCookies",
+                330, 10f, 70,
+                Input("Flour", 2), Input("Dates", 2)),
+            new RecipeSpec(
+                "VegetableOmelet", "kitchen_vegetable_omelet",
+                "Овощной омлет", "Vegetable Omelet", "VegetableOmelet",
+                350, 10f, 80,
+                Input("Egg_Chicken", 1), Input("Tomato", 2), Input("Corn", 2)),
+            new RecipeSpec(
+                "CarrotCake", "kitchen_carrot_cake",
+                "Морковный пирог", "Carrot Cake", "CarrotCake",
+                480, 12f, 90,
+                Input("Flour", 2), Input("Carrot", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "Pancakes", "kitchen_pancakes",
+                "Блины", "Pancakes", "Pancakes",
+                1150, 15f, 100,
+                Input("Flour", 2), Input("Egg_Chicken", 1), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "MilkPorridge", "kitchen_milk_porridge",
+                "Молочная каша", "Milk Porridge", "MilkPorridge",
+                900, 15f, 110,
+                Input("Millet", 3), Input("Milk_Cow", 1), Input("Fig", 1)),
+            new RecipeSpec(
+                "DateShake", "kitchen_date_shake",
+                "Финиковый коктейль", "Date Shake", "DateShake",
+                1400, 18f, 120,
+                Input("Milk_Camel", 1), Input("Dates", 2), Input("Coconut", 1)),
+            new RecipeSpec(
+                "FishWithLemon", "kitchen_fish_with_lemon",
+                "Рыба с лимоном", "Fish With Lemon", "FishWithLemon",
+                1400, 18f, 130,
+                Input("Sunfish", 1), Input("Lemon", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "CatfishSoup", "kitchen_catfish_soup",
+                "Суп из сома", "Catfish Soup", "CatfishSoup",
+                1850, 20f, 140,
+                Input("Catfish", 1), Input("Carrot", 2), Input("Tomato", 2)),
+            new RecipeSpec(
+                "BakedGrouper", "kitchen_baked_grouper",
+                "Запечённый групер", "Baked Grouper", "BakedGrouper",
+                2550, 25f, 150,
+                Input("Grouper", 1), Input("Lemon", 2), Input("Corn", 2))
+        };
+
+        static KitchenContentBuilder()
+        {
+            EditorApplication.delayCall += EnsureContent;
+        }
+
+        [MenuItem("Tools/Farming Island/Rebuild Kitchen Content")]
+        public static void RebuildContent()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            EnsureFolder(ItemFolder);
+            EnsureFolder(RecipeFolder);
+
+            var outputItems = new Dictionary<string, ItemData>();
+            for (int i = 0; i < Recipes.Length; i++)
+            {
+                RecipeSpec spec = Recipes[i];
+                Sprite icon = ImportIcon(spec);
+                outputItems.Add(spec.ItemId, CreateOrUpdateItem(spec, icon));
+            }
+
+            for (int i = 0; i < Recipes.Length; i++)
+            {
+                RecipeSpec spec = Recipes[i];
+                CreateOrUpdateRecipe(spec, outputItems[spec.ItemId], i + 1);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            ItemDatabase.ClearDatabase();
+
+            Debug.Log(
+                $"Kitchen content rebuilt: {Recipes.Length} dishes and " +
+                $"{Recipes.Length} recipes.");
+        }
+
+        private static void EnsureContent()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+
+            if (!IsContentMissing())
+                return;
+
+            if (SessionState.GetBool(BuildSessionKey, false))
+                return;
+
+            SessionState.SetBool(BuildSessionKey, true);
+
+            try
+            {
+                RebuildContent();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+        }
+
+        private static bool IsContentMissing()
+        {
+            for (int i = 0; i < Recipes.Length; i++)
+            {
+                RecipeSpec spec = Recipes[i];
+                if (AssetDatabase.LoadAssetAtPath<ItemData>(GetItemPath(spec)) == null
+                    || AssetDatabase.LoadAssetAtPath<ProductionRecipeData>(
+                        GetRecipePath(spec, i + 1)) == null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static Sprite ImportIcon(RecipeSpec spec)
+        {
+            string path = $"{IconFolder}/{spec.IconName}.png";
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+
+            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+                throw new InvalidOperationException($"Kitchen icon not found: {path}");
+
+            bool requiresReimport = importer.textureType != TextureImporterType.Sprite
+                || importer.spriteImportMode != SpriteImportMode.Single
+                || !importer.alphaIsTransparency
+                || importer.mipmapEnabled
+                || importer.maxTextureSize != 256;
+
+            if (requiresReimport)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.maxTextureSize = 256;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+
+            Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (icon == null)
+                throw new InvalidOperationException($"Kitchen icon is not a sprite: {path}");
+
+            return icon;
+        }
+
+        private static ItemData CreateOrUpdateItem(RecipeSpec spec, Sprite icon)
+        {
+            string path = GetItemPath(spec);
+            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+            if (item == null)
+            {
+                item = ScriptableObject.CreateInstance<ItemData>();
+                item.name = spec.ItemId;
+                AssetDatabase.CreateAsset(item, path);
+            }
+
+            SerializedObject serializedItem = new SerializedObject(item);
+            serializedItem.FindProperty("itemId").stringValue = spec.ItemId;
+            serializedItem.FindProperty("displayName").stringValue = spec.RussianName;
+            SetLocalizedString(
+                serializedItem.FindProperty("localizedDisplayName"),
+                $"item.{ToLocalizationKey(spec.ItemId)}",
+                spec.RussianName,
+                spec.EnglishName);
+            serializedItem.FindProperty("price").intValue = spec.Price;
+            serializedItem.FindProperty("icon").objectReferenceValue = icon;
+            serializedItem.FindProperty("drop").objectReferenceValue = null;
+            serializedItem.FindProperty("maxStackSize").intValue = 64;
+            serializedItem.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(item);
+            return item;
+        }
+
+        private static void CreateOrUpdateRecipe(
+            RecipeSpec spec,
+            ItemData outputItem,
+            int recipeNumber)
+        {
+            string path = GetRecipePath(spec, recipeNumber);
+            ProductionRecipeData recipe =
+                AssetDatabase.LoadAssetAtPath<ProductionRecipeData>(path);
+
+            if (recipe == null)
+            {
+                recipe = ScriptableObject.CreateInstance<ProductionRecipeData>();
+                recipe.name = spec.IconName;
+                AssetDatabase.CreateAsset(recipe, path);
+            }
+
+            SerializedObject serializedRecipe = new SerializedObject(recipe);
+            serializedRecipe.FindProperty("recipeId").stringValue = spec.RecipeId;
+            serializedRecipe.FindProperty("displayName").stringValue = spec.RussianName;
+            SetLocalizedString(
+                serializedRecipe.FindProperty("localizedDisplayName"),
+                $"production.{spec.RecipeId}.name",
+                spec.RussianName,
+                spec.EnglishName);
+            serializedRecipe.FindProperty("sortOrder").intValue = spec.SortOrder;
+            serializedRecipe.FindProperty("secondsPerBatch").floatValue = spec.Seconds;
+
+            SerializedProperty inputs = serializedRecipe.FindProperty("inputs");
+            inputs.arraySize = spec.Inputs.Length;
+            for (int i = 0; i < spec.Inputs.Length; i++)
+            {
+                IngredientSpec inputSpec = spec.Inputs[i];
+                ItemData ingredient = LoadIngredient(inputSpec.ItemId);
+                SetStack(inputs.GetArrayElementAtIndex(i), ingredient, inputSpec.Amount);
+            }
+
+            SerializedProperty outputs = serializedRecipe.FindProperty("outputs");
+            outputs.arraySize = 1;
+            SetStack(outputs.GetArrayElementAtIndex(0), outputItem, 1);
+
+            serializedRecipe.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(recipe);
+        }
+
+        private static ItemData LoadIngredient(string itemId)
+        {
+            if (!IngredientGuids.TryGetValue(itemId, out string guid))
+                throw new InvalidOperationException(
+                    $"Ingredient GUID is not configured: {itemId}");
+
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+            if (item == null)
+                throw new InvalidOperationException(
+                    $"Ingredient ItemData not found: {itemId} ({guid})");
+
+            return item;
+        }
+
+        private static void SetStack(
+            SerializedProperty stack,
+            ItemData item,
+            int amount)
+        {
+            stack.FindPropertyRelative("item").objectReferenceValue = item;
+            stack.FindPropertyRelative("amount").intValue = amount;
+        }
+
+        private static void SetLocalizedString(
+            SerializedProperty property,
+            string key,
+            string russian,
+            string english)
+        {
+            property.FindPropertyRelative("key").stringValue = key;
+            property.FindPropertyRelative("russian").stringValue = russian;
+            property.FindPropertyRelative("english").stringValue = english;
+        }
+
+        private static void EnsureFolder(string folderPath)
+        {
+            string[] parts = folderPath.Split('/');
+            string current = parts[0];
+
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = $"{current}/{parts[i]}";
+                if (!AssetDatabase.IsValidFolder(next))
+                    AssetDatabase.CreateFolder(current, parts[i]);
+
+                current = next;
+            }
+        }
+
+        private static string GetItemPath(RecipeSpec spec)
+        {
+            return $"{ItemFolder}/{spec.ItemId}.asset";
+        }
+
+        private static string GetRecipePath(RecipeSpec spec, int recipeNumber)
+        {
+            return $"{RecipeFolder}/{recipeNumber:00}_{spec.IconName}.asset";
+        }
+
+        private static IngredientSpec Input(string itemId, int amount)
+        {
+            return new IngredientSpec(itemId, amount);
+        }
+
+        private static string ToLocalizationKey(string value)
+        {
+            var result = new System.Text.StringBuilder(value.Length + 4);
+            for (int i = 0; i < value.Length; i++)
+            {
+                char character = value[i];
+                if (i > 0 && char.IsUpper(character))
+                    result.Append('_');
+
+                result.Append(char.ToLowerInvariant(character));
+            }
+
+            return result.ToString();
+        }
+    }
+}

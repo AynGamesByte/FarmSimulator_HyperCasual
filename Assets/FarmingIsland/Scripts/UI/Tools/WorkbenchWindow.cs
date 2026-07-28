@@ -33,6 +33,7 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text costText;
         private TMP_Text upgradeButtonText;
         private Image selectedIcon;
+        private Button closeButton;
         private Button upgradeButton;
         private Image upgradeButtonImage;
 
@@ -75,7 +76,12 @@ namespace CryingSnow.FarmingIsland
 
         private void Awake()
         {
-            BuildRuntimeUi();
+            if (transform.Find("Panel") == null)
+                BuildRuntimeUi();
+
+            CacheUiReferences();
+            BindUiEvents();
+
             ToolProgression.Changed += OnToolChanged;
             LocalizationManager.LanguageChanged += OnLanguageChanged;
 
@@ -320,6 +326,7 @@ namespace CryingSnow.FarmingIsland
             font = ResolveFont();
 
             RectTransform panel = CreatePanel("Panel", root, PanelColor, new Vector2(920f, 580f));
+            panel.localScale = Vector3.one * 2f;
 
             CreateText("Title", panel, LocalizationManager.Tr("ui.workbench.title", "WORKBENCH"),
                 36f, FontStyles.Bold, TextAlignmentOptions.Center,
@@ -328,9 +335,8 @@ namespace CryingSnow.FarmingIsland
             coinText = CreateText("Coins", panel, string.Empty, 26f, FontStyles.Bold,
                 TextAlignmentOptions.Right, new Vector2(310f, 250f), new Vector2(180f, 44f));
 
-            Button closeButton = CreateButton("CloseButton", panel, new Vector2(410f, 250f),
+            CreateButton("CloseButton", panel, new Vector2(410f, 250f),
                 new Vector2(54f, 54f), new Color(0.68f, 0.22f, 0.20f, 1f), "\u00d7", 34f);
-            closeButton.onClick.AddListener(HandleClose);
 
             BuildToolTabs(panel);
 
@@ -359,7 +365,6 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(420f, 62f), UpgradeColor, string.Empty, 23f);
             upgradeButtonImage = upgradeButton.GetComponent<Image>();
             upgradeButtonText = upgradeButton.GetComponentInChildren<TMP_Text>();
-            upgradeButton.onClick.AddListener(HandleUpgrade);
         }
 
         private void BuildToolTabs(RectTransform panel)
@@ -382,7 +387,6 @@ namespace CryingSnow.FarmingIsland
                 Button button = CreateButton($"Tab_{capturedType}", panel,
                     new Vector2(startX + spacing * i, 185f),
                     new Vector2(132f, 72f), TabColor, string.Empty, 18f);
-                button.onClick.AddListener(() => SelectTool(capturedType));
 
                 Image icon = CreateImage("Icon", button.GetComponent<RectTransform>(),
                     new Vector2(0f, -8f), new Vector2(40f, 40f));
@@ -402,6 +406,106 @@ namespace CryingSnow.FarmingIsland
                 });
             }
         }
+
+        private void CacheUiReferences()
+        {
+            RectTransform panel = transform.Find("Panel") as RectTransform;
+            if (panel == null) return;
+
+            font = ResolveFont();
+            coinText = FindComponent<TMP_Text>(panel, "Coins");
+            closeButton = FindComponent<Button>(panel, "CloseButton");
+            costText = FindComponent<TMP_Text>(panel, "Cost");
+            upgradeButton = FindComponent<Button>(panel, "UpgradeButton");
+            upgradeButtonImage = upgradeButton != null ? upgradeButton.GetComponent<Image>() : null;
+            upgradeButtonText = upgradeButton != null
+                ? upgradeButton.GetComponentInChildren<TMP_Text>(true)
+                : null;
+
+            RectTransform details = panel.Find("Details") as RectTransform;
+            if (details != null)
+            {
+                selectedIcon = FindComponent<Image>(details, "SelectedIcon");
+                selectedNameText = FindComponent<TMP_Text>(details, "SelectedName");
+                selectedLevelText = FindComponent<TMP_Text>(details, "SelectedLevel");
+                statsText = FindComponent<TMP_Text>(details, "Stats");
+                descriptionText = FindComponent<TMP_Text>(details, "Description");
+            }
+
+            tabs.Clear();
+            ToolType[] toolTypes =
+            {
+                ToolType.Axe,
+                ToolType.Pickaxe,
+                ToolType.Scythe,
+                ToolType.WateringCan,
+                ToolType.FishingRod
+            };
+
+            for (int i = 0; i < toolTypes.Length; i++)
+            {
+                ToolType toolType = toolTypes[i];
+                Button button = FindComponent<Button>(panel, $"Tab_{toolType}");
+                if (button == null) continue;
+
+                tabs.Add(new ToolTab
+                {
+                    ToolType = toolType,
+                    Button = button,
+                    Background = button.GetComponent<Image>(),
+                    Icon = FindComponent<Image>(button.transform, "Icon"),
+                    Label = button.GetComponentInChildren<TMP_Text>(true)
+                });
+            }
+
+            levelSegments.Clear();
+            if (details != null)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    Image segment = FindComponent<Image>(details, $"Level_{i + 1}");
+                    if (segment != null)
+                        levelSegments.Add(segment);
+                }
+            }
+        }
+
+        private void BindUiEvents()
+        {
+            if (closeButton != null)
+                closeButton.onClick.AddListener(HandleClose);
+
+            if (upgradeButton != null)
+                upgradeButton.onClick.AddListener(HandleUpgrade);
+
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                ToolTab tab = tabs[i];
+                ToolType capturedType = tab.ToolType;
+                tab.Button.onClick.AddListener(() => SelectTool(capturedType));
+            }
+        }
+
+        private static T FindComponent<T>(Transform parent, string childPath) where T : Component
+        {
+            if (parent == null) return null;
+
+            Transform child = parent.Find(childPath);
+            return child != null ? child.GetComponent<T>() : null;
+        }
+
+#if UNITY_EDITOR
+        public void RebuildEditorLayout()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(transform.GetChild(i).gameObject);
+
+            tabs.Clear();
+            levelSegments.Clear();
+            BuildRuntimeUi();
+            CacheUiReferences();
+        }
+#endif
 
         private void BuildLevelSegments(RectTransform parent)
         {

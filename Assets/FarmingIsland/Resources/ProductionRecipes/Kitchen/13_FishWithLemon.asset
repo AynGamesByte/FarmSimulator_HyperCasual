@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 13_FishWithLemon
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_fish_with_lemon
+  displayName: "\u0420\u044B\u0431\u0430 \u0441 \u043B\u0438\u043C\u043E\u043D\u043E\u043C"
+  localizedDisplayName:
+    key: production.kitchen_fish_with_lemon.name
+    russian: "\u0420\u044B\u0431\u0430 \u0441 \u043B\u0438\u043C\u043E\u043D\u043E\u043C"
+    english: Fish With Lemon
+  sortOrder: 130
+  secondsPerBatch: 18
+  inputs:
+  - item: {fileID: 11400000, guid: 33f4d76827dda23489c190c568336f51, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2902e09aff660c34182ad293812fa36b, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: 4703181f6ac18cc40a7cd27aead1e3e7, type: 2}
+    amount: 1

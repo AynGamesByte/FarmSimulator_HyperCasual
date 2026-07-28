@@ -6,6 +6,7 @@ namespace CryingSnow.FarmingIsland
     public class ToolWorkshopTrigger : MonoBehaviour
     {
         private const string WorkshopSiteId = "tool_workshop_01";
+        private const string WorkbenchWindowResourcePath = "UI/WorkbenchWindow";
 
         [SerializeField] private BuildSite requiredBuildSite;
 
@@ -138,7 +139,24 @@ namespace CryingSnow.FarmingIsland
             }
 
             activeWindow = FindFirstObjectByType<WorkbenchWindow>(FindObjectsInactive.Include);
-            return activeWindow != null ? activeWindow : WorkbenchWindow.CreateRuntime();
+            if (activeWindow != null)
+                return activeWindow;
+
+            GameObject prefabObject = Resources.Load<GameObject>(WorkbenchWindowResourcePath);
+            WorkbenchWindow prefab = prefabObject != null
+                ? prefabObject.GetComponent<WorkbenchWindow>()
+                : null;
+            if (prefab != null)
+            {
+                Transform parent = UIManager.Instance != null
+                    ? UIManager.Instance.GetComponentInChildren<Canvas>(true)?.transform
+                    : null;
+
+                activeWindow = Instantiate(prefab, parent);
+                return activeWindow;
+            }
+
+            return WorkbenchWindow.CreateRuntime();
         }
 
         private void RefreshAvailability(bool force)

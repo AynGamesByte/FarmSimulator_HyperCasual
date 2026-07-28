@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 12_DateShake
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_date_shake
+  displayName: "\u0424\u0438\u043D\u0438\u043A\u043E\u0432\u044B\u0439 \u043A\u043E\u043A\u0442\u0435\u0439\u043B\u044C"
+  localizedDisplayName:
+    key: production.kitchen_date_shake.name
+    russian: "\u0424\u0438\u043D\u0438\u043A\u043E\u0432\u044B\u0439 \u043A\u043E\u043A\u0442\u0435\u0439\u043B\u044C"
+    english: Date Shake
+  sortOrder: 120
+  secondsPerBatch: 18
+  inputs:
+  - item: {fileID: 11400000, guid: 5bc27d84d5a716d48b01e7968c73ba7a, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 7659c0d7cbb3f254b9a817b8d1ba21cf, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 4d94f5fbae6052446853ddee366c41b4, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 3c5494df64f79ea43997a7836561e7bd, type: 2}
+    amount: 1
