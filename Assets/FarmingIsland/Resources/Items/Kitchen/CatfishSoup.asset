@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Catfish Soup
   price: 1850
   icon: {fileID: 21300000, guid: b64712cfced66ec48bf9d443322c0a80, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

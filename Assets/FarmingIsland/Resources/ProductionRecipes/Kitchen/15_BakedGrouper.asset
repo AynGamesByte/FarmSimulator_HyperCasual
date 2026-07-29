@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0417\u0430\u043F\u0435\u0447\u0451\u043D\u043D\u044B\u0439 \u0433\u0440\u0443\u043F\u0435\u0440"
     english: Baked Grouper
   sortOrder: 150
-  secondsPerBatch: 25
+  secondsPerBatch: 300
   inputs:
   - item: {fileID: 11400000, guid: d283bc40b06c56f4b9043c583229303a, type: 2}
     amount: 1

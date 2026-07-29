@@ -14,8 +14,7 @@
         Fish,
         Silo,
         Stall,
-        Barn,
-        Dock,
-        Tower
+        Dock = 7,
+        Tower = 8
     }
 }

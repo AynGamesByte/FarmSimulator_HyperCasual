@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0421\u0443\u043F \u0438\u0437 \u043A\u043E\u0440\u043D\u0435\u043F\u043B\u043E\u0434\u043E\u0432"
     english: Root Vegetable Soup
   sortOrder: 20
-  secondsPerBatch: 8
+  secondsPerBatch: 180
   inputs:
   - item: {fileID: 11400000, guid: 270aa91f2c5aa5f46be71e84c44bb0d2, type: 2}
     amount: 2

@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0420\u044B\u0431\u0430 \u0441 \u043B\u0438\u043C\u043E\u043D\u043E\u043C"
     english: Fish With Lemon
   sortOrder: 130
-  secondsPerBatch: 18
+  secondsPerBatch: 240
   inputs:
   - item: {fileID: 11400000, guid: 33f4d76827dda23489c190c568336f51, type: 2}
     amount: 1

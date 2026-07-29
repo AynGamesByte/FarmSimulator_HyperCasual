@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Pancakes
   price: 1150
   icon: {fileID: 21300000, guid: 9ceeb690499c35540bc8296a000f48c0, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Fruit Salad
   price: 150
   icon: {fileID: 21300000, guid: 86f372ba48897bc40b06ca5dfa725a76, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
 using DG.Tweening;
@@ -15,10 +14,10 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The minimum shake intensity required to start shaking the tree.")]
         [SerializeField] private float shakeThreshold = 0.3f;
 
-        [Tooltip("The total amount of shaking required to drop the fruits.")]
+        [Tooltip("The total amount of shaking required to collect the fruits.")]
         [SerializeField] private float shakeRequired = 50f;
 
-        [Tooltip("The time it takes for the fruits to regrow after being dropped.")]
+        [Tooltip("The time it takes for the fruits to regrow after collection.")]
         [SerializeField] private float regrowTime = 10f;
 
         [Tooltip("The target position for the camera when focusing on this tree.")]
@@ -218,8 +217,8 @@ namespace CryingSnow.FarmingIsland
             player.SetAnimatorBool("IsShaking", false);
             player.SetIK(null, null, 0f);
 
-            // Drop fruits for the player to collect.
-            yield return DropFruits(player);
+            // Collect the fruits directly without spawning physical drop prefabs.
+            yield return CollectFruits(player);
 
             // Re-enable player control and deactivate the virtual camera.
             player.IsControllable = true;
@@ -232,62 +231,30 @@ namespace CryingSnow.FarmingIsland
             StartCoroutine(Regrow());
         }
 
-        IEnumerator DropFruits(PlayerController player)
+        IEnumerator CollectFruits(PlayerController player)
         {
-            // Set the point where fruits will be collected by the player.
-            Vector3 collectPoint = player.transform.TransformPoint(Vector3.up * 2f);
-            float dropDuration = 1f;  // Duration for the fruit drop animation.
-            float collectDuration = 0.3f;  // Duration for the collection animation.
-            List<Transform> fruitDrops = new List<Transform>();  // List to store dropped fruit objects.
+            int fruitCount = fruits != null ? fruits.Length : 0;
+            if (fruitCount <= 0)
+                yield break;
 
-            // Loop through each fruit in the tree and perform the dropping animation.
+            if (!player.Inventory.AddItem(fruitItem.ItemId, fruitCount))
+            {
+                UIManager.Instance?.ShowInventoryFullMessage();
+                yield break;
+            }
+
             foreach (Transform fruit in fruits)
             {
-                // Deactivate the original fruit objects on the tree.
-                fruit.gameObject.SetActive(false);
-
-                // Calculate the position and direction for dropping the fruit.
-                var dropPosition = fruit.position.Flatten();  // Flatten to remove height difference.
-                var dropDirection = dropPosition - transform.position;
-                dropPosition += dropDirection.normalized * 1.1f;  // Adjust the position for a natural drop.
-
-                // Spawn a fruit object from the pool for the drop animation.
-                var fruitDrop = PoolManager.Instance.SpawnObject(fruitItem.Drop.name).transform;
-                fruitDrop.position = fruit.position;  // Set the initial position of the dropped fruit.
-                fruitDrop.rotation = fruit.rotation;  // Maintain the original rotation of the fruit.
-                fruitDrops.Add(fruitDrop);
-
-                // Perform the drop animation with a jump effect and a bounce.
-                fruitDrop.DOJump(dropPosition, Random.Range(1f, 3f), 1, dropDuration).SetEase(Ease.OutBounce);
-                fruitDrop.DORotate(Vector3.zero, dropDuration);  // Reset the rotation during the drop.
+                if (fruit != null)
+                    fruit.gameObject.SetActive(false);
             }
 
-            // Wait for half of the drop duration before playing the bouncing sound effect.
-            // The purpose is to time the sound approximately when the fruits land the first time.
-            // Since the OutBounce easing curve creates a few bounces, this rough estimation aligns
-            // the sound effect (which contains multiple thuds) with the first impactful landing.
-            yield return new WaitForSeconds(dropDuration / 2);
-            AudioManager.Instance.PlaySFX(bouncingSound, waitForCooldown: false);
-
-            // Wait for the remaining half of the drop duration to complete the bounce animation.
-            yield return new WaitForSeconds(dropDuration / 2);
-
-            // Animate the collection of fruits by moving them to the player's collection point (above head).
-            foreach (var fruitDrop in fruitDrops)
-            {
-                fruitDrop.DOMove(collectPoint, collectDuration)
-                    .SetEase(Ease.InQuad)
-                    .OnComplete(() =>
-                    {
-                        // Return the fruit object to the pool after the collection animation.
-                        PoolManager.Instance.ReturnObject(fruitDrop.gameObject);
-                        // Add the collected fruit to the player's inventory.
-                        player.Inventory.AddItem(fruitItem.ItemId);
-                    });
-            }
-
-            // Wait for the collection duration before ending the coroutine.
-            yield return new WaitForSeconds(collectDuration);
+            UIManager.Instance?.ShowHarvestPopup(
+                fruitItem,
+                fruitCount,
+                transform.position + Vector3.up * 2f);
+            AudioManager.Instance?.PlaySFX(AudioID.Pop);
+            yield return null;
         }
 
         IEnumerator Regrow()
@@ -299,17 +266,6 @@ namespace CryingSnow.FarmingIsland
             }
 
             treeTrigger.enabled = true;
-        }
-
-        // Utility method to update the fruit meshes in the editor.
-        [ContextMenu("Update Fruit Mesh")]
-        void UpdateFruitMesh()
-        {
-            foreach (Transform fruit in fruits)
-            {
-                var fruitMeshFilter = fruit.GetComponent<MeshFilter>();
-                fruitMeshFilter.mesh = fruitItem.Drop.GetComponent<MeshFilter>().sharedMesh;
-            }
         }
 
         public bool TryCreateQuestStep(out QuestStep questStep)

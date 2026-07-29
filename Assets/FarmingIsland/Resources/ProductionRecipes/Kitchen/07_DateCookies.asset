@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u041F\u0435\u0447\u0435\u043D\u044C\u0435 \u0441 \u0444\u0438\u043D\u0438\u043A\u0430\u043C\u0438"
     english: Date Cookies
   sortOrder: 70
-  secondsPerBatch: 10
+  secondsPerBatch: 210
   inputs:
   - item: {fileID: 11400000, guid: 66fb9d32382847b7acaeae7e3840eaef, type: 2}
     amount: 2

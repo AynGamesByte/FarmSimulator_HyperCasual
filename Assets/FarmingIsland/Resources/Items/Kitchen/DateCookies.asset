@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Date Cookies
   price: 330
   icon: {fileID: 21300000, guid: e8abd1307c8e5474f9514018826c3f97, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

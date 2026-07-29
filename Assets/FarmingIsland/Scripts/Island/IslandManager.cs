@@ -82,8 +82,6 @@ namespace CryingSnow.FarmingIsland
         public List<PurchaserData> Purchasers { get; private set; } = new List<PurchaserData>();
         public List<(Vector3Int, Location)> PropLocations { get; private set; } = new List<(Vector3Int, Location)>();
 
-        public int[] AnimalLevels => data.AnimalLevels;
-
         public int Coin
         {
             get => data.Coin;
@@ -451,17 +449,7 @@ namespace CryingSnow.FarmingIsland
             if (data.BuildingProgress == null)
                 data.BuildingProgress = new BuildingProgressData();
 
-            if (data.BuildingProgress.OwnedBlueprintIds == null)
-                data.BuildingProgress.OwnedBlueprintIds = new List<string>();
-
-            if (data.BuildingProgress.BuiltSiteIds == null)
-                data.BuildingProgress.BuiltSiteIds = new List<string>();
-
-            if (data.BuildingProgress.Sites == null)
-                data.BuildingProgress.Sites = new List<BuildingSiteProgressData>();
-
-            if (data.BuildingProgress.ProductionBuildings == null)
-                data.BuildingProgress.ProductionBuildings = new List<ProductionBuildingProgressData>();
+            data.BuildingProgress.EnsureDefaults();
 
             return data.BuildingProgress;
         }
@@ -498,7 +486,7 @@ namespace CryingSnow.FarmingIsland
             }
             else
             {
-                data.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+                data.EnsureDefaults();
 
                 if (ReferenceEquals(data, cloudData))
                     SaveSystem.SaveData(data, saveFileName);
@@ -530,7 +518,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (data == null) return;
 
-            data.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            data.EnsureDefaults();
             data.UnlockedIslands = islands.Select(island => island.IsUnlocked).ToList();
             data.Purchasers = Purchasers; // This list is kept in sync in Spawn/Remove methods
             OnSaveGame?.Invoke(data);
@@ -581,7 +569,7 @@ namespace CryingSnow.FarmingIsland
             GameData cloudData = SaveSystem.DeserializeData<GameData>(cloudJson);
             if (cloudData == null) return null;
 
-            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            cloudData.EnsureDefaults();
             return cloudData;
         }
 
@@ -590,8 +578,8 @@ namespace CryingSnow.FarmingIsland
             if (localData == null) return cloudData;
             if (cloudData == null) return localData;
 
-            localData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
-            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            localData.EnsureDefaults();
+            cloudData.EnsureDefaults();
 
             return cloudData.LastSavedUtcTicks > localData.LastSavedUtcTicks
                 ? cloudData
@@ -602,8 +590,8 @@ namespace CryingSnow.FarmingIsland
         {
             if (cloudData == null || currentData == null) return false;
 
-            cloudData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
-            currentData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            cloudData.EnsureDefaults();
+            currentData.EnsureDefaults();
 
             return cloudData.LastSavedUtcTicks > currentData.LastSavedUtcTicks;
         }

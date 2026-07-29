@@ -33,6 +33,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0.02f)] private float interactionCheckInterval = 0.1f;
 
         [Header("Farmer Settings")]
+        [SerializeField, Tooltip(
+            "Legacy compatibility only. New workers are managed by FarmWorkerHouse.")]
+        private bool enableLegacyWorkerSystem;
+
         [Tooltip("Prefab of the farmer that will be instantiated based on the number of farms assigned to this silo.")]
         [SerializeField] private Farmer farmerPrefab;
 
@@ -97,14 +101,16 @@ namespace CryingSnow.FarmingIsland
             if (data == null)
             {
                 // Initialize farmer levels to 0 (not hired) for each configured route.
-                var farmerLevels = Enumerable.Repeat(0, FarmerCount).ToList();
+                var farmerLevels = Enumerable.Repeat(
+                    0,
+                    ActiveFarmerCount).ToList();
 
                 // Create new SiloData with an initial level of 1 and the initialized farmer levels
                 data = new SiloData(siloId, 1, farmerLevels);
             }
 
             // Iterate through each configured farm to set up the corresponding farmer.
-            for (int index = 0; index < FarmerCount; index++)
+            for (int index = 0; index < ActiveFarmerCount; index++)
             {
                 var farm = GetFarmerFarm(index);
                 if (farm == null) continue;
@@ -438,6 +444,8 @@ namespace CryingSnow.FarmingIsland
         }
 
         private int FarmerCount => farmerRoutes.Count > 0 ? farmerRoutes.Count : farms.Count;
+        private int ActiveFarmerCount =>
+            enableLegacyWorkerSystem ? FarmerCount : 0;
 
         private Farm GetFarmerFarm(int index)
         {
@@ -535,11 +543,23 @@ namespace CryingSnow.FarmingIsland
                 // Play the sound effect with the current pitch.
                 AudioManager.Instance.PlaySFX(AudioID.Pop, pitch: currentPitch);
 
-                // Spawn a crop object from the pool and position it above the ground.
-                var crop = PoolManager.Instance.SpawnObject(cropItem.Data.Drop.name).transform;
-                crop.position = transform.TransformPoint(Vector3.up * 2f);
+                Vector3 feedbackPosition =
+                    transform.TransformPoint(Vector3.up * 2f);
+                GameFeelManager gameFeel = UIManager.Instance != null
+                    ? GameFeelManager.Ensure(UIManager.Instance)
+                    : GameFeelManager.Instance;
 
-                AnimateCrop(crop);
+                if (gameFeel == null
+                    || !gameFeel.FlyItemToInventory(
+                        cropItem.Data,
+                        actualDeduction,
+                        feedbackPosition))
+                {
+                    UIManager.Instance?.ShowHarvestPopup(
+                        cropItem.Data,
+                        actualDeduction,
+                        feedbackPosition);
+                }
 
                 // Wait for a short period before continuing the loop.
                 yield return new WaitForSeconds(0.05f);
@@ -574,23 +594,6 @@ namespace CryingSnow.FarmingIsland
             return null;
         }
 
-        void AnimateCrop(Transform crop)
-        {
-            Vector3 siloFront = transform.TransformPoint(Vector3.forward * 3f);
-            Vector3 randomPos = (siloFront + Random.insideUnitSphere).Flatten();
-
-            crop.DOJump(randomPos, 2f, 1, 0.5f)
-                .SetEase(Ease.InQuad)
-                .OnComplete(() =>
-                {
-                    crop.DOJump(crop.position, 1f, 1, 0.5f)
-                        .SetEase(Ease.OutBounce)
-                        .OnComplete(() =>
-                        {
-                            PoolManager.Instance.ReturnObject(crop.gameObject);
-                        });
-                });
-        }
     }
 
     [System.Serializable]

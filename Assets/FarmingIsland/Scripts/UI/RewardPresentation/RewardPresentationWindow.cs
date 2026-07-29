@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -231,24 +232,46 @@ namespace CryingSnow.FarmingIsland
                 : rewardRect.position + Vector3.up * 150f;
             Vector3 targetScale = Vector3.one * 0.25f;
 
-            float elapsed = 0f;
-            while (elapsed < flySeconds)
+            GameFeelManager gameFeel = GameFeelManager.Instance;
+            Tween sharedFlight = gameFeel != null
+                ? gameFeel.AnimateExistingIconToTarget(
+                    rewardRect,
+                    target,
+                    flySeconds,
+                    targetScale.x)
+                : null;
+
+            if (sharedFlight != null)
             {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / flySeconds);
-                float eased = EaseInBack(t);
+                yield return sharedFlight.WaitForCompletion();
+            }
+            else
+            {
+                float elapsed = 0f;
+                while (elapsed < flySeconds)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float t = Mathf.Clamp01(elapsed / flySeconds);
+                    float eased = EaseInBack(t);
 
-                rewardRect.position = Vector3.LerpUnclamped(startPosition, targetPosition, eased);
-                rewardRect.localScale = Vector3.LerpUnclamped(startScale, targetScale, eased);
+                    rewardRect.position = Vector3.LerpUnclamped(
+                        startPosition,
+                        targetPosition,
+                        eased);
+                    rewardRect.localScale = Vector3.LerpUnclamped(
+                        startScale,
+                        targetScale,
+                        eased);
 
-                yield return null;
+                    yield return null;
+                }
             }
 
             rewardItem.SetActive(false);
             rewardRect.position = rewardCenterPosition;
             rewardRect.localScale = Vector3.one;
 
-            if (target != null)
+            if (target != null && sharedFlight == null)
                 yield return PunchTarget(target);
         }
 

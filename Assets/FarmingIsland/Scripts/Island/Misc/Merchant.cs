@@ -11,27 +11,10 @@ namespace CryingSnow.FarmingIsland
         public List<ItemData> Items => stall.AcceptedItems;
 
         private Stall stall;
-        private MerchantInfo info;
 
         void Awake()
         {
             stall = GetComponentInParent<Stall>();
-        }
-
-        void OnTriggerEnter(Collider other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                info = UIManager.Instance.DisplayMerchantInfo(this);
-            }
-        }
-
-        void OnTriggerExit(Collider other)
-        {
-            if (other.CompareTag("Player"))
-            {
-                if (info != null) Destroy(info.gameObject);
-            }
         }
 
 #if UNITY_EDITOR

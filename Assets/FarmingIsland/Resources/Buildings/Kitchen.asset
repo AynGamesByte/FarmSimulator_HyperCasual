@@ -27,7 +27,7 @@ MonoBehaviour:
     english: Cooks meals from farm products.
   type: 3
   icon: {fileID: 0}
-  canUpgrade: 0
+  canUpgrade: 1
   buildCosts:
   - type: 0
     item: {fileID: 0}

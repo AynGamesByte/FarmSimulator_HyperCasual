@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Vegetable Salad
   price: 65
   icon: {fileID: 21300000, guid: 8738a52b6f3900d458e906485022ebde, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

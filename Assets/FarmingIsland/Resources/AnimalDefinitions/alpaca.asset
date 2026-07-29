@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a30c5f56f9a437b488ba86cdebb82be7, type: 3}
+  m_Name: alpaca
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.AnimalDefinition
+  speciesId: alpaca
+  displayName: "\u0410\u043B\u044C\u043F\u0430\u043A\u0430"
+  localizedDisplayName:
+    key: animal.species.alpaca
+    russian: "\u0410\u043B\u044C\u043F\u0430\u043A\u0430"
+    english: Alpaca
+  portrait: {fileID: 21300000, guid: 13e0dcd197ce34b4e85deb8abc7bb6f1, type: 3}
+  prefab: {fileID: 6675234935940896514, guid: 3be3146207b1cff4f9be83bcbc71c71d, type: 3}
+  product: {fileID: 11400000, guid: 2d0ee11a664a137449532a2b8ed6b427, type: 2}
+  category: 2
+  requiredHabitatLevel: 1
+  purchasePrice: 1800
+  baseProductionTime: 180
+  timeReductionPerLevel: 0.05
+  maxLevel: 10
+  baseUpgradePrice: 1500
+  upgradePriceMultiplier: 1.1

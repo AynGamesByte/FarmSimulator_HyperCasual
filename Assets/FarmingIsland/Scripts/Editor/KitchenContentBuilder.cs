@@ -59,7 +59,23 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string ItemFolder = "Assets/FarmingIsland/Resources/Items/Kitchen";
         private const string RecipeFolder =
             "Assets/FarmingIsland/Resources/ProductionRecipes/Kitchen";
-        private const string BuildSessionKey = "FarmingIsland.KitchenContent.Built.v1";
+        private const string ConfigFolder =
+            "Assets/FarmingIsland/Resources/Kitchen";
+        private const string ConfigPath =
+            ConfigFolder + "/DefaultKitchen.asset";
+        private const string BuildSessionKey =
+            "FarmingIsland.KitchenContent.Built.v2";
+
+        private static readonly int[] KitchenSlots =
+            { 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
+        private static readonly float[] KitchenSpeeds =
+            { 1f, 1.25f, 1.25f, 1.5f, 2f, 2f, 2.5f, 3f, 3f, 4f };
+        private static readonly int[] UpgradeCoins =
+            { 0, 2500, 4000, 6000, 9000, 13000, 18000, 25000, 35000, 50000 };
+        private static readonly int[] UpgradePlanks =
+            { 0, 20, 30, 45, 60, 80, 110, 150, 200, 280 };
+        private static readonly int[] UpgradeBricks =
+            { 0, 10, 15, 25, 35, 50, 70, 100, 140, 200 };
 
         private static readonly Dictionary<string, string> IngredientGuids =
             new Dictionary<string, string>
@@ -92,77 +108,77 @@ namespace CryingSnow.FarmingIsland.Editor
             new RecipeSpec(
                 "VegetableSalad", "kitchen_vegetable_salad",
                 "Овощной салат", "Vegetable Salad", "VegetableSalad",
-                65, 5f, 10,
+                65, 120f, 10,
                 Input("Tomato", 2), Input("Corn", 2), Input("Carrot", 1)),
             new RecipeSpec(
                 "RootVegetableSoup", "kitchen_root_vegetable_soup",
                 "Суп из корнеплодов", "Root Vegetable Soup", "RootVegetableSoup",
-                130, 8f, 20,
+                130, 180f, 20,
                 Input("Carrot", 2), Input("Radish", 2), Input("Daikon", 1)),
             new RecipeSpec(
                 "FruitSalad", "kitchen_fruit_salad",
                 "Фруктовый салат", "Fruit Salad", "FruitSalad",
-                150, 6f, 30,
+                150, 120f, 30,
                 Input("Apple", 1), Input("Orange", 1), Input("Pear", 1)),
             new RecipeSpec(
                 "TropicalSmoothie", "kitchen_tropical_smoothie",
                 "Тропический смузи", "Tropical Smoothie", "TropicalSmoothie",
-                180, 7f, 40,
+                180, 150f, 40,
                 Input("Aloe", 2), Input("Coconut", 1), Input("Orange", 1)),
             new RecipeSpec(
                 "TropicalDessert", "kitchen_tropical_dessert",
                 "Тропический десерт", "Tropical Dessert", "TropicalDessert",
-                290, 8f, 50,
+                290, 180f, 50,
                 Input("Coconut", 1), Input("Dates", 1), Input("Fig", 1)),
             new RecipeSpec(
                 "ApplePie", "kitchen_apple_pie",
                 "Яблочный пирог", "Apple Pie", "ApplePie",
-                200, 10f, 60,
+                200, 240f, 60,
                 Input("Flour", 2), Input("Apple", 2)),
             new RecipeSpec(
                 "DateCookies", "kitchen_date_cookies",
                 "Печенье с финиками", "Date Cookies", "DateCookies",
-                330, 10f, 70,
+                330, 210f, 70,
                 Input("Flour", 2), Input("Dates", 2)),
             new RecipeSpec(
                 "VegetableOmelet", "kitchen_vegetable_omelet",
                 "Овощной омлет", "Vegetable Omelet", "VegetableOmelet",
-                350, 10f, 80,
+                350, 180f, 80,
                 Input("Egg_Chicken", 1), Input("Tomato", 2), Input("Corn", 2)),
             new RecipeSpec(
                 "CarrotCake", "kitchen_carrot_cake",
                 "Морковный пирог", "Carrot Cake", "CarrotCake",
-                480, 12f, 90,
+                480, 240f, 90,
                 Input("Flour", 2), Input("Carrot", 2), Input("Egg_Chicken", 1)),
             new RecipeSpec(
                 "Pancakes", "kitchen_pancakes",
                 "Блины", "Pancakes", "Pancakes",
-                1150, 15f, 100,
+                1150, 210f, 100,
                 Input("Flour", 2), Input("Egg_Chicken", 1), Input("Milk_Cow", 1)),
             new RecipeSpec(
                 "MilkPorridge", "kitchen_milk_porridge",
                 "Молочная каша", "Milk Porridge", "MilkPorridge",
-                900, 15f, 110,
+                900, 180f, 110,
                 Input("Millet", 3), Input("Milk_Cow", 1), Input("Fig", 1)),
             new RecipeSpec(
                 "DateShake", "kitchen_date_shake",
                 "Финиковый коктейль", "Date Shake", "DateShake",
-                1400, 18f, 120,
+                1400, 150f, 120,
                 Input("Milk_Camel", 1), Input("Dates", 2), Input("Coconut", 1)),
             new RecipeSpec(
                 "FishWithLemon", "kitchen_fish_with_lemon",
                 "Рыба с лимоном", "Fish With Lemon", "FishWithLemon",
-                1400, 18f, 130,
+                1400, 240f, 130,
                 Input("Sunfish", 1), Input("Lemon", 1), Input("Tomato", 2)),
             new RecipeSpec(
                 "CatfishSoup", "kitchen_catfish_soup",
                 "Суп из сома", "Catfish Soup", "CatfishSoup",
-                1850, 20f, 140,
+                1850, 270f, 140,
                 Input("Catfish", 1), Input("Carrot", 2), Input("Tomato", 2)),
             new RecipeSpec(
                 "BakedGrouper", "kitchen_baked_grouper",
                 "Запечённый групер", "Baked Grouper", "BakedGrouper",
-                2550, 25f, 150,
+                2550, 300f, 150,
                 Input("Grouper", 1), Input("Lemon", 2), Input("Corn", 2))
         };
 
@@ -180,6 +196,7 @@ namespace CryingSnow.FarmingIsland.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EnsureFolder(ItemFolder);
             EnsureFolder(RecipeFolder);
+            EnsureFolder(ConfigFolder);
 
             var outputItems = new Dictionary<string, ItemData>();
             for (int i = 0; i < Recipes.Length; i++)
@@ -194,6 +211,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 RecipeSpec spec = Recipes[i];
                 CreateOrUpdateRecipe(spec, outputItems[spec.ItemId], i + 1);
             }
+
+            CreateOrUpdateKitchenConfig();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -229,6 +248,12 @@ namespace CryingSnow.FarmingIsland.Editor
 
         private static bool IsContentMissing()
         {
+            if (AssetDatabase.LoadAssetAtPath<KitchenUpgradeConfig>(
+                    ConfigPath) == null)
+            {
+                return true;
+            }
+
             for (int i = 0; i < Recipes.Length; i++)
             {
                 RecipeSpec spec = Recipes[i];
@@ -241,6 +266,89 @@ namespace CryingSnow.FarmingIsland.Editor
             }
 
             return false;
+        }
+
+        private static void CreateOrUpdateKitchenConfig()
+        {
+            KitchenUpgradeConfig config =
+                AssetDatabase.LoadAssetAtPath<KitchenUpgradeConfig>(
+                    ConfigPath);
+            if (config == null)
+            {
+                config =
+                    ScriptableObject.CreateInstance<
+                        KitchenUpgradeConfig>();
+                config.name = "DefaultKitchen";
+                AssetDatabase.CreateAsset(config, ConfigPath);
+            }
+
+            ItemData planks =
+                AssetDatabase.LoadAssetAtPath<ItemData>(
+                    "Assets/FarmingIsland/Resources/Items/Plank.asset");
+            ItemData bricks =
+                AssetDatabase.LoadAssetAtPath<ItemData>(
+                    "Assets/FarmingIsland/Resources/Items/Brick.asset");
+
+            SerializedObject serialized =
+                new SerializedObject(config);
+            SerializedProperty levels =
+                serialized.FindProperty("levels");
+            levels.arraySize = KitchenSlots.Length;
+
+            for (int i = 0; i < KitchenSlots.Length; i++)
+            {
+                SerializedProperty level =
+                    levels.GetArrayElementAtIndex(i);
+                level.FindPropertyRelative("level").intValue =
+                    i + 1;
+                level.FindPropertyRelative("slotCount").intValue =
+                    KitchenSlots[i];
+                level.FindPropertyRelative(
+                        "speedMultiplier")
+                    .floatValue = KitchenSpeeds[i];
+
+                SerializedProperty costs =
+                    level.FindPropertyRelative("upgradeCosts");
+                if (i == 0)
+                {
+                    costs.arraySize = 0;
+                    continue;
+                }
+
+                costs.arraySize = 3;
+                SetBuildingCost(
+                    costs.GetArrayElementAtIndex(0),
+                    BuildingCostType.Coins,
+                    null,
+                    UpgradeCoins[i]);
+                SetBuildingCost(
+                    costs.GetArrayElementAtIndex(1),
+                    BuildingCostType.Item,
+                    planks,
+                    UpgradePlanks[i]);
+                SetBuildingCost(
+                    costs.GetArrayElementAtIndex(2),
+                    BuildingCostType.Item,
+                    bricks,
+                    UpgradeBricks[i]);
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(config);
+        }
+
+        private static void SetBuildingCost(
+            SerializedProperty property,
+            BuildingCostType type,
+            ItemData item,
+            int amount)
+        {
+            property.FindPropertyRelative("type").enumValueIndex =
+                (int)type;
+            property.FindPropertyRelative("item")
+                .objectReferenceValue = item;
+            property.FindPropertyRelative("amount").intValue =
+                amount;
         }
 
         private static Sprite ImportIcon(RecipeSpec spec)
@@ -297,7 +405,6 @@ namespace CryingSnow.FarmingIsland.Editor
                 spec.EnglishName);
             serializedItem.FindProperty("price").intValue = spec.Price;
             serializedItem.FindProperty("icon").objectReferenceValue = icon;
-            serializedItem.FindProperty("drop").objectReferenceValue = null;
             serializedItem.FindProperty("maxStackSize").intValue = 64;
             serializedItem.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(item);

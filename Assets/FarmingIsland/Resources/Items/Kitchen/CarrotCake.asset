@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Carrot Cake
   price: 480
   icon: {fileID: 21300000, guid: 1ae04b0e277643a4b9029cdb8df3e102, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

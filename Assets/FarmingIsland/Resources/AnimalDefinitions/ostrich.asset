@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a30c5f56f9a437b488ba86cdebb82be7, type: 3}
+  m_Name: ostrich
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.AnimalDefinition
+  speciesId: ostrich
+  displayName: "\u0421\u0442\u0440\u0430\u0443\u0441"
+  localizedDisplayName:
+    key: animal.species.ostrich
+    russian: "\u0421\u0442\u0440\u0430\u0443\u0441"
+    english: Ostrich
+  portrait: {fileID: 21300000, guid: 43d443b4c5ff55340bb8b215be014dc5, type: 3}
+  prefab: {fileID: 7416806997121023946, guid: f25700abc77d3114b94a2e80dce3b60e, type: 3}
+  product: {fileID: 11400000, guid: 7235d94f481f14a44a3655218ec612f7, type: 2}
+  category: 0
+  requiredHabitatLevel: 3
+  purchasePrice: 4500
+  baseProductionTime: 60
+  timeReductionPerLevel: 0.05
+  maxLevel: 10
+  baseUpgradePrice: 1500
+  upgradePriceMultiplier: 1.1

@@ -83,6 +83,8 @@ namespace CryingSnow.FarmingIsland
 
         #region Public Getters
         public CropData CropData => cropData;
+        public int GridLength => length;
+        public int GridWidth => width;
 
         public float PlantingDistance => plantingDistance;
         public float PlantingRadius => plantingRadius;
@@ -278,12 +280,19 @@ namespace CryingSnow.FarmingIsland
 
         public void PlantSeeds(Transform farmer)
         {
+            PlantSeeds(farmer, plantingRadius);
+        }
+
+        public void PlantSeeds(
+            Transform farmer,
+            float workRadius)
+        {
             WorkOnNearbySoils(
                 farmer,
                 Soil.State.None,
                 Soil.State.Seed,
                 plantingDistance,
-                plantingRadius
+                Mathf.Max(0.1f, workRadius)
             );
         }
 
@@ -293,12 +302,19 @@ namespace CryingSnow.FarmingIsland
                 ? ToolProgression.GetStats(ToolType.WateringCan).SafeRadius
                 : wateringRadius;
 
+            WaterPlants(farmer, workRadius);
+        }
+
+        public void WaterPlants(
+            Transform farmer,
+            float workRadius)
+        {
             WorkOnNearbySoils(
                 farmer,
                 Soil.State.Sprout,
                 Soil.State.Ripe,
                 wateringDistance,
-                workRadius
+                Mathf.Max(0.1f, workRadius)
             );
         }
 
@@ -308,12 +324,19 @@ namespace CryingSnow.FarmingIsland
                 ? ToolProgression.GetStats(ToolType.Scythe).SafeRadius
                 : harvestingRadius;
 
+            return HarvestPlants(farmer, workRadius);
+        }
+
+        public int HarvestPlants(
+            Transform farmer,
+            float workRadius)
+        {
             return WorkOnNearbySoils(
                 farmer,
                 Soil.State.Harvest,
                 Soil.State.Dead,
                 harvestingDistance,
-                workRadius
+                Mathf.Max(0.1f, workRadius)
             );
         }
 

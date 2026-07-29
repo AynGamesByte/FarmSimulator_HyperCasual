@@ -9070,20 +9070,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -1393556948094368954, guid: 1588a1e7fc22ddc49bc0a9f5cb5b3d62,
         type: 3}
-    - target: {fileID: 7184616870706615835, guid: a8adb2d893e87a541a2bc0cb879ed3d8,
-        type: 3}
-      propertyPath: basePrice
-      value: 1550
-      objectReference: {fileID: 0}
-    - target: {fileID: 7184616870706615835, guid: a8adb2d893e87a541a2bc0cb879ed3d8,
-        type: 3}
-      propertyPath: priceFactor
-      value: 1.15
-      objectReference: {fileID: 0}
     - target: {fileID: 8535199128309088741, guid: a8adb2d893e87a541a2bc0cb879ed3d8,
         type: 3}
       propertyPath: m_Name
-      value: Barn
+      value: DairyFarmVisual
       objectReference: {fileID: 0}
     - target: {fileID: 9023189239082654559, guid: a8adb2d893e87a541a2bc0cb879ed3d8,
         type: 3}

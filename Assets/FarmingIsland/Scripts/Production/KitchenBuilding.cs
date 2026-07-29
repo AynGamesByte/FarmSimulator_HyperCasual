@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,18 +8,28 @@ namespace CryingSnow.FarmingIsland
     public class KitchenBuilding : MonoBehaviour
     {
         private const string KitchenSiteId = "kitchen_01";
-        private const string DefaultProductionId = "kitchen_01_production";
-        private const string RecipeResourcePath = "ProductionRecipes/Kitchen";
-        private const string WindowResourcePath = "UI/KitchenWindow";
+        private const string DefaultProductionId =
+            "kitchen_01_production";
+        private const string RecipeResourcePath =
+            "ProductionRecipes/Kitchen";
+        private const string WindowResourcePath =
+            "UI/KitchenWindow";
+        private const string ConfigResourcePath =
+            "Kitchen/DefaultKitchen";
 
         [Header("Identity")]
-        [SerializeField] private string productionId = DefaultProductionId;
+        [SerializeField] private string productionId =
+            DefaultProductionId;
         [SerializeField] private BuildSite requiredBuildSite;
-        [SerializeField] private List<ProductionRecipeData> recipes = new List<ProductionRecipeData>();
+        [SerializeField] private List<ProductionRecipeData> recipes =
+            new List<ProductionRecipeData>();
+        [SerializeField] private KitchenUpgradeConfig upgradeConfig;
 
         [Header("UI")]
         [SerializeField] private KitchenWindow windowPrefab;
         [SerializeField] private KitchenWindow existingWindow;
+
+        public event Action Changed;
 
         private KitchenWindow activeWindow;
         private PlayerController currentPlayer;
@@ -26,19 +37,98 @@ namespace CryingSnow.FarmingIsland
         private string resolvedProductionId;
         private bool progressLoaded;
         private bool lastAvailability;
+        private int lastReadySlotCount = -1;
+        private float nextCompletionCheck;
 
         public IReadOnlyList<ProductionRecipeData> Recipes => recipes;
-        public bool HasActiveRecipe => progressData != null && progressData.HasActiveBatch;
-        public bool HasCompletedRecipe => progressData != null && progressData.CompletedBatches > 0;
-        public float RemainingSeconds => progressData != null ? progressData.CurrentBatchRemainingSeconds : 0f;
-        public ProductionRecipeData ActiveRecipe => GetRecipeById(
-            progressData != null ? progressData.ActiveRecipeId : string.Empty);
-        public ProductionRecipeData CompletedRecipe => GetRecipeById(
-            progressData != null ? progressData.CompletedRecipeId : string.Empty);
-        public float Progress01 => GetProgress01();
         public string ProductionId => GetProductionId();
+        public int Level =>
+            progressData != null
+                ? Mathf.Clamp(progressData.KitchenLevel, 1, MaxLevel)
+                : 1;
+        public int MaxLevel =>
+            upgradeConfig != null ? upgradeConfig.MaxLevel : 10;
+        public int SlotCapacity
+        {
+            get
+            {
+                KitchenLevelDefinition definition =
+                    CurrentLevelDefinition;
+                return definition != null
+                    ? definition.SlotCount
+                    : GetFallbackSlotCount(Level);
+            }
+        }
+        public int MaxSlotCount =>
+            upgradeConfig != null
+                ? upgradeConfig.MaxSlotCount
+                : 4;
+        public float SpeedMultiplier
+        {
+            get
+            {
+                KitchenLevelDefinition definition =
+                    CurrentLevelDefinition;
+                return definition != null
+                    ? definition.SpeedMultiplier
+                    : GetFallbackSpeedMultiplier(Level);
+            }
+        }
+        public KitchenLevelDefinition CurrentLevelDefinition =>
+            upgradeConfig != null
+                ? upgradeConfig.GetLevel(Level)
+                : null;
+        public KitchenLevelDefinition NextLevelDefinition =>
+            upgradeConfig != null
+                ? upgradeConfig.GetNextLevel(Level)
+                : null;
+        public bool HasFreeSlot => FindFreeSlotIndex() >= 0;
+        public int OccupiedSlotCount => CountSlots(readyOnly: false);
+        public int ReadySlotCount => CountSlots(readyOnly: true);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        // Compatibility properties for the original single-slot kitchen.
+        public bool HasActiveRecipe =>
+            FindFirstSlot(ready: false, activeOnly: true) >= 0;
+        public bool HasCompletedRecipe => ReadySlotCount > 0;
+        public float RemainingSeconds
+        {
+            get
+            {
+                int index =
+                    FindFirstSlot(ready: false, activeOnly: true);
+                return index >= 0 ? GetSlotRemainingSeconds(index) : 0f;
+            }
+        }
+        public ProductionRecipeData ActiveRecipe
+        {
+            get
+            {
+                int index =
+                    FindFirstSlot(ready: false, activeOnly: true);
+                return index >= 0 ? GetSlotRecipe(index) : null;
+            }
+        }
+        public ProductionRecipeData CompletedRecipe
+        {
+            get
+            {
+                int index =
+                    FindFirstSlot(ready: true, activeOnly: false);
+                return index >= 0 ? GetSlotRecipe(index) : null;
+            }
+        }
+        public float Progress01
+        {
+            get
+            {
+                int index =
+                    FindFirstSlot(ready: false, activeOnly: true);
+                return index >= 0 ? GetSlotProgress01(index) : 0f;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(
+            RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureKitchenTrigger()
         {
             BuildSite[] buildSites = FindObjectsByType<BuildSite>(
@@ -51,18 +141,24 @@ namespace CryingSnow.FarmingIsland
                 if (site == null || site.SiteId != KitchenSiteId)
                     continue;
 
-                if (site.GetComponentInChildren<KitchenBuilding>(true) != null)
+                if (site.GetComponentInChildren<KitchenBuilding>(true)
+                    != null)
+                {
                     return;
+                }
 
-                GameObject triggerObject = new GameObject("KitchenTrigger");
+                GameObject triggerObject =
+                    new GameObject("KitchenTrigger");
                 triggerObject.transform.SetParent(site.transform, false);
                 triggerObject.transform.localPosition = Vector3.up;
 
-                BoxCollider trigger = triggerObject.AddComponent<BoxCollider>();
+                BoxCollider trigger =
+                    triggerObject.AddComponent<BoxCollider>();
                 trigger.isTrigger = true;
                 trigger.size = new Vector3(5f, 2f, 5f);
 
-                KitchenBuilding kitchen = triggerObject.AddComponent<KitchenBuilding>();
+                KitchenBuilding kitchen =
+                    triggerObject.AddComponent<KitchenBuilding>();
                 kitchen.requiredBuildSite = site;
                 return;
             }
@@ -73,6 +169,13 @@ namespace CryingSnow.FarmingIsland
             Collider trigger = GetComponent<Collider>();
             trigger.isTrigger = true;
 
+            if (upgradeConfig == null)
+            {
+                upgradeConfig =
+                    Resources.Load<KitchenUpgradeConfig>(
+                        ConfigResourcePath);
+            }
+
             LoadRecipesFromResources();
         }
 
@@ -80,6 +183,7 @@ namespace CryingSnow.FarmingIsland
         {
             LoadProgress();
             RefreshAvailability(force: true);
+            lastReadySlotCount = ReadySlotCount;
 
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnSaveGame += SaveProgress;
@@ -99,19 +203,29 @@ namespace CryingSnow.FarmingIsland
         private void Update()
         {
             RefreshAvailability(force: false);
-
-            if (!CanUseKitchen() || progressData == null || !progressData.HasActiveBatch)
+            if (!CanUseKitchen() || progressData == null)
                 return;
 
-            TickProduction(Time.deltaTime);
+            if (Time.unscaledTime < nextCompletionCheck)
+                return;
+
+            nextCompletionCheck = Time.unscaledTime + 0.25f;
+            int readyCount = ReadySlotCount;
+            if (readyCount == lastReadySlotCount)
+                return;
+
+            lastReadySlotCount = readyCount;
+            NotifyChanged();
         }
 
         private void OnTriggerEnter(Collider other)
         {
             if (!CanUseKitchen()) return;
 
-            PlayerController player = other.GetComponentInParent<PlayerController>();
-            if (player == null || !player.CompareTag("Player")) return;
+            PlayerController player =
+                other.GetComponentInParent<PlayerController>();
+            if (player == null || !player.CompareTag("Player"))
+                return;
 
             currentPlayer = player;
             OpenWindow();
@@ -119,76 +233,236 @@ namespace CryingSnow.FarmingIsland
 
         private void OnTriggerExit(Collider other)
         {
-            PlayerController player = other.GetComponentInParent<PlayerController>();
-            if (player == null || player != currentPlayer) return;
+            PlayerController player =
+                other.GetComponentInParent<PlayerController>();
+            if (player == null || player != currentPlayer)
+                return;
 
             CloseWindow();
         }
 
-        public bool CanCook(ProductionRecipeData recipe, Inventory inventory)
+        public bool CanCook(
+            ProductionRecipeData recipe,
+            Inventory inventory)
         {
             LoadProgress();
 
             return CanUseKitchen()
                 && ContainsRecipe(recipe)
                 && recipe.IsValid
-                && !HasActiveRecipe
-                && !HasCompletedRecipe
+                && HasFreeSlot
                 && recipe.HasEnoughInputs(inventory, 1);
         }
 
-        public bool TryCook(ProductionRecipeData recipe, Inventory inventory)
+        public bool TryCook(
+            ProductionRecipeData recipe,
+            Inventory inventory)
         {
-            if (!CanCook(recipe, inventory))
-            {
-                if (recipe != null
-                    && !HasActiveRecipe
-                    && !HasCompletedRecipe
-                    && UIManager.Instance != null)
-                {
-                    UIManager.Instance.ShowNotEnoughResourcesMessage();
-                }
+            LoadProgress();
+            int slotIndex = FindFreeSlotIndex();
 
+            if (!CanUseKitchen()
+                || !ContainsRecipe(recipe)
+                || recipe == null
+                || !recipe.IsValid
+                || slotIndex < 0)
+            {
+                return false;
+            }
+
+            if (!recipe.HasEnoughInputs(inventory, 1))
+            {
+                UIManager.Instance
+                    ?.ShowNotEnoughResourcesMessage();
                 return false;
             }
 
             recipe.SpendInputs(inventory, 1);
-            progressData.ActiveRecipeId = recipe.RecipeId;
-            progressData.CompletedRecipeId = string.Empty;
-            progressData.CompletedBatches = 0;
-            progressData.HasActiveBatch = true;
-            progressData.CurrentBatchRemainingSeconds = recipe.SecondsPerBatch;
-            RefreshWindow();
+
+            float duration = GetEffectiveCookingSeconds(recipe);
+            long nowTicks = DateTime.UtcNow.Ticks;
+            KitchenCookingSlotProgressData slot =
+                progressData.KitchenSlots[slotIndex];
+            slot.RecipeId = recipe.RecipeId;
+            slot.StartedUtcTicks = nowTicks;
+            slot.FinishUtcTicks =
+                SafeAddTicks(
+                    nowTicks,
+                    TimeSpan.FromSeconds(duration).Ticks);
+
+            AudioManager.Instance?.PlaySFX(AudioID.UI_Accept);
+            NotifyChanged();
+            return true;
+        }
+
+        public bool TryCollect(
+            int slotIndex,
+            Inventory inventory)
+        {
+            LoadProgress();
+            if (!CanUseKitchen()
+                || !IsSlotUnlocked(slotIndex)
+                || !IsSlotReady(slotIndex))
+            {
+                return false;
+            }
+
+            ProductionRecipeData recipe =
+                GetSlotRecipe(slotIndex);
+            if (recipe == null)
+            {
+                ClearSlot(slotIndex);
+                return false;
+            }
+
+            if (!recipe.CanAddOutputs(inventory, 1))
+            {
+                UIManager.Instance?.ShowInventoryFullMessage();
+                return false;
+            }
+
+            recipe.AddOutputs(inventory, 1);
+            ClearSlot(slotIndex);
+            AudioManager.Instance?.PlaySFX(AudioID.Pop);
+            NotifyChanged();
             return true;
         }
 
         public bool TryCollect(Inventory inventory)
         {
+            int slotIndex =
+                FindFirstSlot(ready: true, activeOnly: false);
+            return slotIndex >= 0
+                && TryCollect(slotIndex, inventory);
+        }
+
+        public bool TryUpgrade(Inventory inventory)
+        {
             LoadProgress();
 
-            ProductionRecipeData recipe = CompletedRecipe;
-            if (!CanUseKitchen() || recipe == null || !HasCompletedRecipe)
+            KitchenLevelDefinition next = NextLevelDefinition;
+            if (next == null)
                 return false;
 
-            if (!recipe.CanAddOutputs(inventory, 1))
+            if (!next.HasEnough(inventory))
             {
-                if (UIManager.Instance != null)
-                    UIManager.Instance.ShowInventoryFullMessage();
-
+                UIManager.Instance
+                    ?.ShowNotEnoughResourcesMessage();
+                AudioManager.Instance?.PlaySFX(
+                    AudioID.UI_Decline);
                 return false;
             }
 
-            recipe.AddOutputs(inventory, 1);
-            progressData.CompletedBatches = 0;
-            progressData.CompletedRecipeId = string.Empty;
-            RefreshWindow();
+            next.Spend(inventory);
+            progressData.KitchenLevel =
+                Mathf.Clamp(next.Level, 1, MaxLevel);
+            EnsureSlotData();
+
+            AudioManager.Instance?.PlaySFX(AudioID.Cash);
+            NotifyChanged();
             return true;
+        }
+
+        public bool IsSlotUnlocked(int slotIndex)
+        {
+            return slotIndex >= 0 && slotIndex < SlotCapacity;
+        }
+
+        public bool IsSlotOccupied(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            return slot != null && slot.IsOccupied;
+        }
+
+        public bool IsSlotReady(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            return slot != null
+                && slot.IsOccupied
+                && slot.FinishUtcTicks > 0L
+                && slot.FinishUtcTicks <= DateTime.UtcNow.Ticks;
+        }
+
+        public ProductionRecipeData GetSlotRecipe(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            return slot != null
+                ? GetRecipeById(slot.RecipeId)
+                : null;
+        }
+
+        public float GetSlotRemainingSeconds(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            if (slot == null
+                || !slot.IsOccupied
+                || slot.FinishUtcTicks <= 0L)
+            {
+                return 0f;
+            }
+
+            long remainingTicks =
+                slot.FinishUtcTicks - DateTime.UtcNow.Ticks;
+            return remainingTicks > 0L
+                ? (float)TimeSpan
+                    .FromTicks(remainingTicks)
+                    .TotalSeconds
+                : 0f;
+        }
+
+        public float GetSlotProgress01(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            if (slot == null
+                || !slot.IsOccupied
+                || slot.FinishUtcTicks <= slot.StartedUtcTicks)
+            {
+                return 0f;
+            }
+
+            long duration = slot.FinishUtcTicks
+                - slot.StartedUtcTicks;
+            long elapsed = DateTime.UtcNow.Ticks
+                - slot.StartedUtcTicks;
+            return Mathf.Clamp01((float)((double)elapsed / duration));
+        }
+
+        public float GetEffectiveCookingSeconds(
+            ProductionRecipeData recipe)
+        {
+            return recipe != null
+                ? recipe.SecondsPerBatch
+                    / Mathf.Max(1f, SpeedMultiplier)
+                : 0f;
+        }
+
+        public int GetSlotUnlockLevel(int slotIndex)
+        {
+            if (upgradeConfig != null)
+            {
+                return upgradeConfig.GetSlotUnlockLevel(
+                    slotIndex);
+            }
+
+            switch (slotIndex)
+            {
+                case 0: return 1;
+                case 1: return 3;
+                case 2: return 6;
+                default: return 9;
+            }
         }
 
         public void CloseWindow()
         {
             bool wasOpen = currentPlayer != null
-                || (activeWindow != null && activeWindow.gameObject.activeSelf);
+                || (activeWindow != null
+                    && activeWindow.gameObject.activeSelf);
 
             if (activeWindow != null)
                 activeWindow.Hide();
@@ -226,6 +500,14 @@ namespace CryingSnow.FarmingIsland
 
             activeWindow.transform.SetAsLastSibling();
             activeWindow.Show(this, currentPlayer);
+
+            if (!activeWindow.gameObject.activeInHierarchy)
+            {
+                Debug.LogError(
+                    "Kitchen window failed to open.",
+                    this);
+                CloseWindow();
+            }
         }
 
         private KitchenWindow GetWindow()
@@ -238,72 +520,66 @@ namespace CryingSnow.FarmingIsland
 
             if (UIManager.Instance != null)
             {
-                existingWindow = UIManager.Instance.GetComponentInChildren<KitchenWindow>(true);
+                existingWindow =
+                    UIManager.Instance
+                        .GetComponentInChildren<KitchenWindow>(
+                            true);
                 if (existingWindow != null)
                     return existingWindow;
             }
 
-            existingWindow = FindFirstObjectByType<KitchenWindow>(FindObjectsInactive.Include);
+            existingWindow =
+                FindFirstObjectByType<KitchenWindow>(
+                    FindObjectsInactive.Include);
             if (existingWindow != null)
                 return existingWindow;
 
             KitchenWindow prefab = windowPrefab;
             if (prefab == null)
             {
-                GameObject prefabObject = Resources.Load<GameObject>(WindowResourcePath);
+                GameObject prefabObject =
+                    Resources.Load<GameObject>(
+                        WindowResourcePath);
                 prefab = prefabObject != null
-                    ? prefabObject.GetComponent<KitchenWindow>()
+                    ? prefabObject
+                        .GetComponent<KitchenWindow>()
                     : null;
             }
 
             if (prefab == null)
             {
-                Debug.LogWarning("Kitchen window prefab is not assigned.");
+                Debug.LogWarning(
+                    "Kitchen window prefab is not assigned.");
                 return null;
             }
 
             Transform parent = UIManager.Instance != null
-                ? UIManager.Instance.GetComponentInChildren<Canvas>(true)?.transform
+                ? UIManager.Instance
+                    .GetComponentInChildren<Canvas>(true)
+                    ?.transform
                 : null;
 
             activeWindow = Instantiate(prefab, parent);
             return activeWindow;
         }
 
-        private void TickProduction(float deltaTime)
+        private void NotifyChanged()
         {
-            ProductionRecipeData recipe = ActiveRecipe;
-            if (recipe == null)
+            lastReadySlotCount = ReadySlotCount;
+            Changed?.Invoke();
+
+            if (activeWindow != null
+                && activeWindow.gameObject.activeInHierarchy)
             {
-                progressData.HasActiveBatch = false;
-                progressData.ActiveRecipeId = string.Empty;
-                progressData.CurrentBatchRemainingSeconds = 0f;
-                RefreshWindow();
-                return;
-            }
-
-            progressData.CurrentBatchRemainingSeconds -= deltaTime;
-            if (progressData.CurrentBatchRemainingSeconds > 0f)
-                return;
-
-            progressData.HasActiveBatch = false;
-            progressData.CurrentBatchRemainingSeconds = 0f;
-            progressData.CompletedBatches = 1;
-            progressData.CompletedRecipeId = recipe.RecipeId;
-            progressData.ActiveRecipeId = string.Empty;
-            RefreshWindow();
-        }
-
-        private void RefreshWindow()
-        {
-            if (activeWindow != null && activeWindow.gameObject.activeInHierarchy)
                 activeWindow.Refresh();
+            }
         }
 
         private void RefreshAvailability(bool force)
         {
             bool available = CanUseKitchen();
-            if (!force && available == lastAvailability) return;
+            if (!force && available == lastAvailability)
+                return;
 
             lastAvailability = available;
 
@@ -321,12 +597,14 @@ namespace CryingSnow.FarmingIsland
             if (requiredBuildSite.IsBuilt) return true;
 
             return BuildingManager.Instance != null
-                && BuildingManager.Instance.IsSiteBuilt(requiredBuildSite.SiteId);
+                && BuildingManager.Instance.IsSiteBuilt(
+                    requiredBuildSite.SiteId);
         }
 
         private bool ContainsRecipe(ProductionRecipeData recipe)
         {
-            if (recipe == null || recipes == null) return false;
+            if (recipe == null || recipes == null)
+                return false;
 
             for (int i = 0; i < recipes.Count; i++)
             {
@@ -337,29 +615,26 @@ namespace CryingSnow.FarmingIsland
             return false;
         }
 
-        private ProductionRecipeData GetRecipeById(string recipeId)
+        private ProductionRecipeData GetRecipeById(
+            string recipeId)
         {
-            if (string.IsNullOrWhiteSpace(recipeId) || recipes == null)
+            if (string.IsNullOrWhiteSpace(recipeId)
+                || recipes == null)
+            {
                 return null;
+            }
 
             for (int i = 0; i < recipes.Count; i++)
             {
                 ProductionRecipeData recipe = recipes[i];
-                if (recipe != null && recipe.RecipeId == recipeId)
+                if (recipe != null
+                    && recipe.RecipeId == recipeId)
+                {
                     return recipe;
+                }
             }
 
             return null;
-        }
-
-        private float GetProgress01()
-        {
-            ProductionRecipeData recipe = ActiveRecipe;
-            if (progressData == null || recipe == null || !progressData.HasActiveBatch)
-                return 0f;
-
-            return Mathf.Clamp01(
-                1f - progressData.CurrentBatchRemainingSeconds / recipe.SecondsPerBatch);
         }
 
         private void LoadRecipesFromResources()
@@ -368,13 +643,17 @@ namespace CryingSnow.FarmingIsland
                 recipes = new List<ProductionRecipeData>();
 
             ProductionRecipeData[] resourceRecipes =
-                Resources.LoadAll<ProductionRecipeData>(RecipeResourcePath);
+                Resources.LoadAll<ProductionRecipeData>(
+                    RecipeResourcePath);
 
             for (int i = 0; i < resourceRecipes.Length; i++)
             {
                 ProductionRecipeData recipe = resourceRecipes[i];
-                if (recipe != null && !recipes.Contains(recipe))
+                if (recipe != null
+                    && !recipes.Contains(recipe))
+                {
                     recipes.Add(recipe);
+                }
             }
 
             recipes.Sort(CompareRecipes);
@@ -388,14 +667,15 @@ namespace CryingSnow.FarmingIsland
             if (left == null) return 1;
             if (right == null) return -1;
 
-            int orderComparison = left.SortOrder.CompareTo(right.SortOrder);
+            int orderComparison =
+                left.SortOrder.CompareTo(right.SortOrder);
             if (orderComparison != 0)
                 return orderComparison;
 
             return string.Compare(
                 left.DisplayName,
                 right.DisplayName,
-                System.StringComparison.CurrentCulture);
+                StringComparison.CurrentCulture);
         }
 
         private void LoadProgress()
@@ -405,30 +685,167 @@ namespace CryingSnow.FarmingIsland
 
             if (IslandManager.Instance == null)
             {
-                progressData = new ProductionBuildingProgressData(ProductionId);
-                return;
+                progressData =
+                    new ProductionBuildingProgressData(
+                        ProductionId);
             }
-
-            BuildingProgressData buildingProgress = IslandManager.Instance.LoadBuildingProgressData();
-            progressData = FindProgressData(buildingProgress);
-            if (progressData == null)
+            else
             {
-                progressData = new ProductionBuildingProgressData(ProductionId);
-                buildingProgress.ProductionBuildings.Add(progressData);
+                BuildingProgressData buildingProgress =
+                    IslandManager.Instance
+                        .LoadBuildingProgressData();
+                progressData =
+                    FindProgressData(buildingProgress);
+
+                if (progressData == null)
+                {
+                    progressData =
+                        new ProductionBuildingProgressData(
+                            ProductionId);
+                    buildingProgress.ProductionBuildings.Add(
+                        progressData);
+                }
             }
 
             progressData.EnsureDefaults();
+            progressData.KitchenLevel = Mathf.Clamp(
+                progressData.KitchenLevel,
+                1,
+                MaxLevel);
+            EnsureSlotData();
+            MigrateLegacyProgress();
         }
 
-        private ProductionBuildingProgressData FindProgressData(BuildingProgressData buildingProgress)
+        private void EnsureSlotData()
         {
-            if (buildingProgress == null || buildingProgress.ProductionBuildings == null)
+            if (progressData.KitchenSlots == null)
+            {
+                progressData.KitchenSlots =
+                    new List<KitchenCookingSlotProgressData>();
+            }
+
+            int requiredCount = Mathf.Max(4, MaxSlotCount);
+            while (progressData.KitchenSlots.Count
+                < requiredCount)
+            {
+                progressData.KitchenSlots.Add(
+                    new KitchenCookingSlotProgressData());
+            }
+
+            for (int i = 0;
+                 i < progressData.KitchenSlots.Count;
+                 i++)
+            {
+                if (progressData.KitchenSlots[i] == null)
+                {
+                    progressData.KitchenSlots[i] =
+                        new KitchenCookingSlotProgressData();
+                }
+
+                progressData.KitchenSlots[i]
+                    .EnsureDefaults();
+            }
+        }
+
+        private void MigrateLegacyProgress()
+        {
+            bool alreadyMigrated = false;
+            for (int i = 0;
+                 i < progressData.KitchenSlots.Count;
+                 i++)
+            {
+                if (progressData.KitchenSlots[i].IsOccupied)
+                {
+                    alreadyMigrated = true;
+                    break;
+                }
+            }
+
+            if (!alreadyMigrated)
+            {
+                string recipeId =
+                    progressData.CompletedBatches > 0
+                        ? progressData.CompletedRecipeId
+                        : progressData.HasActiveBatch
+                            ? progressData.ActiveRecipeId
+                            : string.Empty;
+
+                ProductionRecipeData recipe =
+                    GetRecipeById(recipeId);
+                if (recipe != null)
+                {
+                    long nowTicks = DateTime.UtcNow.Ticks;
+                    float fullDuration =
+                        GetEffectiveCookingSeconds(recipe);
+                    KitchenCookingSlotProgressData slot =
+                        progressData.KitchenSlots[0];
+                    slot.RecipeId = recipe.RecipeId;
+
+                    if (progressData.CompletedBatches > 0)
+                    {
+                        slot.StartedUtcTicks =
+                            SafeAddTicks(
+                                nowTicks,
+                                -TimeSpan
+                                    .FromSeconds(fullDuration)
+                                    .Ticks);
+                        slot.FinishUtcTicks = nowTicks - 1L;
+                    }
+                    else
+                    {
+                        float remaining = Mathf.Max(
+                            0f,
+                            progressData
+                                .CurrentBatchRemainingSeconds);
+                        float elapsed = Mathf.Max(
+                            0f,
+                            fullDuration - remaining);
+                        slot.StartedUtcTicks =
+                            SafeAddTicks(
+                                nowTicks,
+                                -TimeSpan
+                                    .FromSeconds(elapsed)
+                                    .Ticks);
+                        slot.FinishUtcTicks =
+                            SafeAddTicks(
+                                nowTicks,
+                                TimeSpan
+                                    .FromSeconds(remaining)
+                                    .Ticks);
+                    }
+                }
+            }
+
+            ClearLegacyProgress();
+        }
+
+        private void ClearLegacyProgress()
+        {
+            progressData.QueuedBatches = 0;
+            progressData.CompletedBatches = 0;
+            progressData.HasActiveBatch = false;
+            progressData.CurrentBatchRemainingSeconds = 0f;
+            progressData.ActiveRecipeId = string.Empty;
+            progressData.CompletedRecipeId = string.Empty;
+        }
+
+        private ProductionBuildingProgressData FindProgressData(
+            BuildingProgressData buildingProgress)
+        {
+            if (buildingProgress == null
+                || buildingProgress.ProductionBuildings == null)
+            {
                 return null;
+            }
 
             string id = ProductionId;
-            for (int i = 0; i < buildingProgress.ProductionBuildings.Count; i++)
+            for (int i = 0;
+                 i < buildingProgress
+                     .ProductionBuildings.Count;
+                 i++)
             {
-                ProductionBuildingProgressData data = buildingProgress.ProductionBuildings[i];
+                ProductionBuildingProgressData data =
+                    buildingProgress.ProductionBuildings[i];
                 if (data != null && data.ProductionId == id)
                     return data;
             }
@@ -438,39 +855,174 @@ namespace CryingSnow.FarmingIsland
 
         private void SaveProgress(GameData gameData)
         {
-            if (gameData == null || progressData == null) return;
+            if (gameData == null || progressData == null)
+                return;
 
-            gameData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            gameData.EnsureDefaults();
 
-            BuildingProgressData buildingProgress = gameData.BuildingProgress;
-            ProductionBuildingProgressData savedData = FindProgressData(buildingProgress);
+            BuildingProgressData buildingProgress =
+                gameData.BuildingProgress;
+            ProductionBuildingProgressData savedData =
+                FindProgressData(buildingProgress);
             if (savedData == null)
             {
-                buildingProgress.ProductionBuildings.Add(progressData);
+                buildingProgress.ProductionBuildings.Add(
+                    progressData);
                 return;
             }
 
+            savedData.KitchenLevel =
+                progressData.KitchenLevel;
+            savedData.KitchenSlots =
+                progressData.KitchenSlots;
             savedData.QueuedBatches = 0;
-            savedData.CompletedBatches = progressData.CompletedBatches;
-            savedData.HasActiveBatch = progressData.HasActiveBatch;
-            savedData.CurrentBatchRemainingSeconds = progressData.CurrentBatchRemainingSeconds;
-            savedData.ActiveRecipeId = progressData.ActiveRecipeId;
-            savedData.CompletedRecipeId = progressData.CompletedRecipeId;
+            savedData.CompletedBatches = 0;
+            savedData.HasActiveBatch = false;
+            savedData.CurrentBatchRemainingSeconds = 0f;
+            savedData.ActiveRecipeId = string.Empty;
+            savedData.CompletedRecipeId = string.Empty;
+        }
+
+        private KitchenCookingSlotProgressData GetSlotData(
+            int slotIndex)
+        {
+            if (progressData == null
+                || progressData.KitchenSlots == null
+                || slotIndex < 0
+                || slotIndex
+                    >= progressData.KitchenSlots.Count)
+            {
+                return null;
+            }
+
+            return progressData.KitchenSlots[slotIndex];
+        }
+
+        private int FindFreeSlotIndex()
+        {
+            if (progressData == null)
+                return -1;
+
+            EnsureSlotData();
+            for (int i = 0; i < SlotCapacity; i++)
+            {
+                if (!progressData.KitchenSlots[i].IsOccupied)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private int FindFirstSlot(
+            bool ready,
+            bool activeOnly)
+        {
+            if (progressData == null)
+                return -1;
+
+            for (int i = 0; i < SlotCapacity; i++)
+            {
+                if (!IsSlotOccupied(i))
+                    continue;
+
+                bool isReady = IsSlotReady(i);
+                if ((ready && isReady)
+                    || (activeOnly && !isReady))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private int CountSlots(bool readyOnly)
+        {
+            if (progressData == null)
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < SlotCapacity; i++)
+            {
+                if (!IsSlotOccupied(i))
+                    continue;
+
+                if (!readyOnly || IsSlotReady(i))
+                    count++;
+            }
+
+            return count;
+        }
+
+        private void ClearSlot(int slotIndex)
+        {
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            slot?.Clear();
         }
 
         private string GetProductionId()
         {
-            if (!string.IsNullOrWhiteSpace(resolvedProductionId))
+            if (!string.IsNullOrWhiteSpace(
+                    resolvedProductionId))
+            {
                 return resolvedProductionId;
+            }
 
             if (!string.IsNullOrWhiteSpace(productionId))
                 resolvedProductionId = productionId;
             else if (requiredBuildSite != null)
-                resolvedProductionId = requiredBuildSite.SiteId;
+                resolvedProductionId =
+                    requiredBuildSite.SiteId;
             else
                 resolvedProductionId = gameObject.name;
 
             return resolvedProductionId;
+        }
+
+        private static int GetFallbackSlotCount(int level)
+        {
+            if (level >= 9) return 4;
+            if (level >= 6) return 3;
+            if (level >= 3) return 2;
+            return 1;
+        }
+
+        private static float GetFallbackSpeedMultiplier(
+            int level)
+        {
+            switch (Mathf.Clamp(level, 1, 10))
+            {
+                case 1: return 1f;
+                case 2:
+                case 3: return 1.25f;
+                case 4: return 1.5f;
+                case 5:
+                case 6: return 2f;
+                case 7: return 2.5f;
+                case 8:
+                case 9: return 3f;
+                default: return 4f;
+            }
+        }
+
+        private static long SafeAddTicks(
+            long value,
+            long delta)
+        {
+            if (delta > 0L
+                && value > DateTime.MaxValue.Ticks - delta)
+            {
+                return DateTime.MaxValue.Ticks;
+            }
+
+            if (delta < 0L
+                && value < DateTime.MinValue.Ticks - delta)
+            {
+                return DateTime.MinValue.Ticks;
+            }
+
+            return value + delta;
         }
     }
 }

@@ -96,9 +96,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Handles upgrading the silo.")]
         private SiloUpgrade siloUpgrade;
 
-        [SerializeField, Tooltip("Handles upgrading animals.")]
-        private AnimalUpgrade animalUpgrade;
-
         [SerializeField, Tooltip("Prefab for displaying product information.")]
         private ProductInfo productInfoPrefab;
 
@@ -111,10 +108,42 @@ namespace CryingSnow.FarmingIsland
         // Public Getters
         public SiloInfo SiloInfo => siloInfo;
         public SiloUpgrade SiloUpgrade => siloUpgrade;
-        public AnimalUpgrade AnimalUpgrade => animalUpgrade;
         public ProgressBar ProgressBar => progressBar;
         public LineTension LineTension => lineTension;
         public Minimap Minimap => minimap;
+        internal Canvas FeedbackCanvas => canvas;
+        internal HarvestPopupUI HarvestPopupPrefab => harvestPopupPrefab;
+        internal Transform HarvestFeedbackContainer =>
+            harvestPopupContainer != null
+                ? harvestPopupContainer
+                : canvas != null
+                    ? canvas.transform
+                    : transform;
+        internal RectTransform InventoryFeedbackTarget =>
+            inventoryButton != null
+                ? inventoryButton.transform as RectTransform
+                : null;
+        internal RectTransform CoinFeedbackTarget
+        {
+            get
+            {
+                if (coinFeedbackTarget == null)
+                {
+                    CoinDisplay display =
+                        GetComponentInChildren<CoinDisplay>(true);
+                    if (display != null)
+                    {
+                        coinFeedbackTarget =
+                            display.transform.parent as RectTransform
+                            ?? display.transform as RectTransform;
+                    }
+                }
+
+                return coinFeedbackTarget;
+            }
+        }
+        internal int MaxHarvestFeedbackPopups =>
+            Mathf.Max(1, maxHarvestPopups);
 
         // List of item info UI elements currently being used. This list is dynamically updated based on the number of items.
         private List<ItemInfo> itemInfos = new List<ItemInfo>();
@@ -122,6 +151,7 @@ namespace CryingSnow.FarmingIsland
         private List<Item> currentPlayerItems;
         private int currentPlayerSlotCount;
         private readonly List<HarvestPopupUI> harvestPopups = new List<HarvestPopupUI>();
+        private RectTransform coinFeedbackTarget;
 
         // Stores the last recorded position of the joystick to calculate shake intensity in tree mini game.
         private Vector2 lastJoystickPosition;
@@ -151,6 +181,7 @@ namespace CryingSnow.FarmingIsland
                 inventoryFullMessageUI.HideImmediate();
 
             RefreshLocalizedStaticText();
+            GameFeelManager.Ensure(this);
 
             // Fade out the screen with a 1-second delay to ensure the scene has fully loaded.
             screenFader.gameObject.SetActive(true);
@@ -320,6 +351,13 @@ namespace CryingSnow.FarmingIsland
         public void ShowHarvestPopup(ItemData itemData, int amount, Vector3 worldPosition)
         {
             if (itemData == null || amount <= 0) return;
+
+            GameFeelManager gameFeel = GameFeelManager.Ensure(this);
+            if (gameFeel != null
+                && gameFeel.ShowWorldItemGain(itemData, amount, worldPosition))
+            {
+                return;
+            }
 
             var popup = GetHarvestPopup();
             if (popup == null)

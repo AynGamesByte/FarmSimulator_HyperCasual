@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Fish With Lemon
   price: 1400
   icon: {fileID: 21300000, guid: 48e81a8e9c8bba145b88f89fbf8702e8, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

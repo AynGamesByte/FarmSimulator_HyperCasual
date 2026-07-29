@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0424\u0438\u043D\u0438\u043A\u043E\u0432\u044B\u0439 \u043A\u043E\u043A\u0442\u0435\u0439\u043B\u044C"
     english: Date Shake
   sortOrder: 120
-  secondsPerBatch: 18
+  secondsPerBatch: 150
   inputs:
   - item: {fileID: 11400000, guid: 5bc27d84d5a716d48b01e7968c73ba7a, type: 2}
     amount: 1

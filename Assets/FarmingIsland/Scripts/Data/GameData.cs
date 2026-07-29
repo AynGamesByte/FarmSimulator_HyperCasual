@@ -14,7 +14,6 @@ namespace CryingSnow.FarmingIsland
         public List<PurchaserData> Purchasers;
         public List<InventoryData> InventoryDatabase;
         public List<SiloData> SiloDatabase;
-        public int[] AnimalLevels;
         public QuestProgressData QuestProgress;
         public DailyLoginProgressData DailyLoginProgress;
         public PlaytimeRewardProgressData PlaytimeRewardProgress;
@@ -28,17 +27,17 @@ namespace CryingSnow.FarmingIsland
 
         public GameData()
         {
-            EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            EnsureDefaults();
         }
 
         public GameData(int coin, List<bool> unlockedIslands)
         {
             Coin = coin;
             UnlockedIslands = unlockedIslands ?? new List<bool>();
-            EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            EnsureDefaults();
         }
 
-        public void EnsureDefaults(int animalTypeCount)
+        public void EnsureDefaults()
         {
             if (SaveVersion <= 0)
                 SaveVersion = 1;
@@ -54,20 +53,6 @@ namespace CryingSnow.FarmingIsland
 
             if (SiloDatabase == null)
                 SiloDatabase = new List<SiloData>();
-
-            if (AnimalLevels == null)
-            {
-                AnimalLevels = new int[animalTypeCount];
-            }
-            else if (AnimalLevels.Length != animalTypeCount)
-            {
-                int[] resizedLevels = new int[animalTypeCount];
-                int copyLength = Mathf.Min(AnimalLevels.Length, resizedLevels.Length);
-                for (int i = 0; i < copyLength; i++)
-                    resizedLevels[i] = AnimalLevels[i];
-
-                AnimalLevels = resizedLevels;
-            }
 
             if (QuestProgress == null)
                 QuestProgress = new QuestProgressData();
@@ -342,6 +327,9 @@ namespace CryingSnow.FarmingIsland
         public List<string> BuiltSiteIds = new List<string>();
         public List<BuildingSiteProgressData> Sites = new List<BuildingSiteProgressData>();
         public List<ProductionBuildingProgressData> ProductionBuildings = new List<ProductionBuildingProgressData>();
+        public List<AnimalHabitatProgressData> AnimalHabitats = new List<AnimalHabitatProgressData>();
+        public List<FarmWorkerHouseProgressData> WorkerHouses =
+            new List<FarmWorkerHouseProgressData>();
 
         public void EnsureDefaults()
         {
@@ -359,6 +347,124 @@ namespace CryingSnow.FarmingIsland
 
             for (int i = 0; i < ProductionBuildings.Count; i++)
                 ProductionBuildings[i]?.EnsureDefaults();
+
+            if (AnimalHabitats == null)
+                AnimalHabitats = new List<AnimalHabitatProgressData>();
+
+            for (int i = 0; i < AnimalHabitats.Count; i++)
+                AnimalHabitats[i]?.EnsureDefaults();
+
+            if (WorkerHouses == null)
+                WorkerHouses = new List<FarmWorkerHouseProgressData>();
+
+            for (int i = 0; i < WorkerHouses.Count; i++)
+                WorkerHouses[i]?.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class FarmWorkerHouseProgressData
+    {
+        public string HouseId = string.Empty;
+        public int HouseLevel = 1;
+        public int WorkerLevel;
+        public int StoredAmount;
+        public int CarriedAmount;
+        public bool AutoSellEnabled;
+
+        public FarmWorkerHouseProgressData()
+        {
+        }
+
+        public FarmWorkerHouseProgressData(string houseId)
+        {
+            HouseId = houseId ?? string.Empty;
+        }
+
+        public void EnsureDefaults()
+        {
+            if (HouseId == null)
+                HouseId = string.Empty;
+
+            HouseLevel = Mathf.Max(1, HouseLevel);
+            WorkerLevel = Mathf.Max(0, WorkerLevel);
+            StoredAmount = Mathf.Max(0, StoredAmount);
+            CarriedAmount = Mathf.Max(0, CarriedAmount);
+        }
+    }
+
+    [System.Serializable]
+    public class AnimalHabitatProgressData
+    {
+        public string HabitatId = string.Empty;
+        public int Level = 1;
+        public List<AnimalSpeciesProgressData> Animals =
+            new List<AnimalSpeciesProgressData>();
+
+        public AnimalHabitatProgressData()
+        {
+        }
+
+        public AnimalHabitatProgressData(string habitatId)
+        {
+            HabitatId = habitatId ?? string.Empty;
+            Level = 1;
+        }
+
+        public void EnsureDefaults()
+        {
+            if (HabitatId == null)
+                HabitatId = string.Empty;
+
+            Level = Mathf.Max(1, Level);
+
+            if (Animals == null)
+                Animals = new List<AnimalSpeciesProgressData>();
+
+            for (int i = 0; i < Animals.Count; i++)
+                Animals[i]?.EnsureDefaults();
+        }
+
+        public AnimalSpeciesProgressData GetOrCreateAnimal(string speciesId)
+        {
+            EnsureDefaults();
+
+            for (int i = 0; i < Animals.Count; i++)
+            {
+                AnimalSpeciesProgressData animal = Animals[i];
+                if (animal != null && animal.SpeciesId == speciesId)
+                    return animal;
+            }
+
+            var created = new AnimalSpeciesProgressData(speciesId);
+            Animals.Add(created);
+            return created;
+        }
+    }
+
+    [System.Serializable]
+    public class AnimalSpeciesProgressData
+    {
+        public string SpeciesId = string.Empty;
+        public bool Owned;
+        public int Level = 1;
+
+        public AnimalSpeciesProgressData()
+        {
+        }
+
+        public AnimalSpeciesProgressData(string speciesId)
+        {
+            SpeciesId = speciesId ?? string.Empty;
+            Level = 1;
+        }
+
+        public void EnsureDefaults()
+        {
+            if (SpeciesId == null)
+                SpeciesId = string.Empty;
+
+            Level = Mathf.Max(1, Level);
         }
     }
 
@@ -384,6 +490,36 @@ namespace CryingSnow.FarmingIsland
     }
 
     [System.Serializable]
+    public class KitchenCookingSlotProgressData
+    {
+        public string RecipeId = string.Empty;
+        public long StartedUtcTicks;
+        public long FinishUtcTicks;
+
+        public bool IsOccupied =>
+            !string.IsNullOrWhiteSpace(RecipeId);
+
+        public void Clear()
+        {
+            RecipeId = string.Empty;
+            StartedUtcTicks = 0L;
+            FinishUtcTicks = 0L;
+        }
+
+        public void EnsureDefaults()
+        {
+            if (RecipeId == null)
+                RecipeId = string.Empty;
+
+            StartedUtcTicks = System.Math.Max(0L, StartedUtcTicks);
+            FinishUtcTicks = System.Math.Max(0L, FinishUtcTicks);
+
+            if (!IsOccupied)
+                Clear();
+        }
+    }
+
+    [System.Serializable]
     public class ProductionBuildingProgressData
     {
         public string ProductionId = string.Empty;
@@ -393,6 +529,9 @@ namespace CryingSnow.FarmingIsland
         public float CurrentBatchRemainingSeconds;
         public string ActiveRecipeId = string.Empty;
         public string CompletedRecipeId = string.Empty;
+        public int KitchenLevel = 1;
+        public List<KitchenCookingSlotProgressData> KitchenSlots =
+            new List<KitchenCookingSlotProgressData>();
 
         public ProductionBuildingProgressData()
         {
@@ -417,6 +556,16 @@ namespace CryingSnow.FarmingIsland
             QueuedBatches = Mathf.Max(0, QueuedBatches);
             CompletedBatches = Mathf.Max(0, CompletedBatches);
             CurrentBatchRemainingSeconds = Mathf.Max(0f, CurrentBatchRemainingSeconds);
+            KitchenLevel = Mathf.Max(1, KitchenLevel);
+
+            if (KitchenSlots == null)
+            {
+                KitchenSlots =
+                    new List<KitchenCookingSlotProgressData>();
+            }
+
+            for (int i = 0; i < KitchenSlots.Count; i++)
+                KitchenSlots[i]?.EnsureDefaults();
 
             if (!HasActiveBatch)
                 CurrentBatchRemainingSeconds = 0f;

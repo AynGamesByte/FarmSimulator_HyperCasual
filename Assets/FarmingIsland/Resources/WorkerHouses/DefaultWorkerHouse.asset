@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e27e938b19866643a37e7ebe9a4dd7a, type: 3}
+  m_Name: DefaultWorkerHouse
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.WorkerHouseConfig
+  displayName: "\u0414\u043E\u043C\u0438\u043A \u0444\u0435\u0440\u043C\u0435\u0440\u0430"
+  localizedDisplayName:
+    key: ui.worker_house.title
+    russian: "\u0414\u043E\u043C\u0438\u043A \u0444\u0435\u0440\u043C\u0435\u0440\u0430"
+    english: Farmer House
+  farmerPrefab: {fileID: 5482747247951546152, guid: 3966b5ce398986a4a8787148f2ec9ebb,
+    type: 3}
+  storageCapacities: 3200000064000000c80000005e01000058020000
+  houseUpgrades:
+  - targetLevel: 2
+    costs:
+    - type: 0
+      item: {fileID: 0}
+      amount: 1500
+    - type: 1
+      item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+      amount: 80
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 40
+  - targetLevel: 3
+    costs:
+    - type: 0
+      item: {fileID: 0}
+      amount: 3000
+    - type: 1
+      item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+      amount: 150
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 80
+  - targetLevel: 4
+    costs:
+    - type: 0
+      item: {fileID: 0}
+      amount: 6000
+    - type: 1
+      item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+      amount: 250
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 140
+  - targetLevel: 5
+    costs:
+    - type: 0
+      item: {fileID: 0}
+      amount: 10000
+    - type: 1
+      item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+      amount: 400
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 220
+  hirePrice: 2000
+  carryCapacity: 30
+  baseMoveSpeed: 3
+  basePlantingRadius: 1.2
+  baseWateringRadius: 1
+  baseWorkSpeed: 1
+  baseHarvestRadius: 0.9
+  baseMinHarvestYield: 2
+  baseMaxHarvestYield: 4
+  workerUpgrades:
+  - targetLevel: 2
+    stat: 0
+    amount: 0.4
+    coinCost: 1500
+  - targetLevel: 3
+    stat: 1
+    amount: 0.25
+    coinCost: 2200
+  - targetLevel: 4
+    stat: 2
+    amount: 0.25
+    coinCost: 3200
+  - targetLevel: 5
+    stat: 3
+    amount: 0.15
+    coinCost: 4500
+  - targetLevel: 6
+    stat: 4
+    amount: 0.25
+    coinCost: 6000
+  - targetLevel: 7
+    stat: 0
+    amount: 0.4
+    coinCost: 8000
+  - targetLevel: 8
+    stat: 1
+    amount: 0.25
+    coinCost: 10500
+  - targetLevel: 9
+    stat: 3
+    amount: 0.15
+    coinCost: 13500
+  - targetLevel: 10
+    stat: 5
+    amount: 1
+    coinCost: 17000

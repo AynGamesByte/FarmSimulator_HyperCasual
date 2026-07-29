@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: CowBarn
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BuildingData
   buildingId: cow_barn
-  displayName: "\u041A\u043E\u0440\u043E\u0432\u043D\u0438\u043A"
+  displayName: "\u041C\u043E\u043B\u043E\u0447\u043D\u0430\u044F \u0444\u0435\u0440\u043C\u0430"
   localizedDisplayName:
     key: building.cow_barn.name
-    russian: "\u041A\u043E\u0440\u043E\u0432\u043D\u0438\u043A"
-    english: Cow Barn
-  description: "\u041C\u0435\u0441\u0442\u043E \u0434\u043B\u044F \u043A\u043E\u0440\u043E\u0432 \u0438 \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u0430 \u043C\u043E\u043B\u043E\u043A\u0430."
+    russian: "\u041C\u043E\u043B\u043E\u0447\u043D\u0430\u044F \u0444\u0435\u0440\u043C\u0430"
+    english: Dairy Farm
+  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u043E\u0440\u043E\u0432, \u043E\u0441\u043B\u043E\u0432 \u0438 \u0432\u0435\u0440\u0431\u043B\u044E\u0434\u043E\u0432."
   localizedDescription:
     key: building.cow_barn.description
-    russian: "\u041C\u0435\u0441\u0442\u043E \u0434\u043B\u044F \u043A\u043E\u0440\u043E\u0432 \u0438 \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u0430 \u043C\u043E\u043B\u043E\u043A\u0430."
-    english: A place for cows and milk production.
+    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u043E\u0440\u043E\u0432, \u043E\u0441\u043B\u043E\u0432 \u0438 \u0432\u0435\u0440\u0431\u043B\u044E\u0434\u043E\u0432."
+    english: A home for cows, donkeys, and camels.
   type: 9
   icon: {fileID: 0}
-  canUpgrade: 0
+  canUpgrade: 1
   buildCosts:
   - type: 0
     item: {fileID: 0}

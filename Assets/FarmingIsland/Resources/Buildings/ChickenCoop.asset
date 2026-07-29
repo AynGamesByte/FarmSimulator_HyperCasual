@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: ChickenCoop
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BuildingData
   buildingId: chicken_coop
-  displayName: "\u041A\u0443\u0440\u044F\u0442\u043D\u0438\u043A"
+  displayName: "\u041F\u0442\u0438\u0447\u0438\u0439 \u0434\u0432\u043E\u0440"
   localizedDisplayName:
     key: building.chicken_coop.name
-    russian: "\u041A\u0443\u0440\u044F\u0442\u043D\u0438\u043A"
-    english: Chicken Coop
-  description: "\u041C\u0435\u0441\u0442\u043E \u0434\u043B\u044F \u043A\u0443\u0440 \u0438 \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u0430 \u044F\u0438\u0446."
+    russian: "\u041F\u0442\u0438\u0447\u0438\u0439 \u0434\u0432\u043E\u0440"
+    english: Poultry Yard
+  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
   localizedDescription:
     key: building.chicken_coop.description
-    russian: "\u041C\u0435\u0441\u0442\u043E \u0434\u043B\u044F \u043A\u0443\u0440 \u0438 \u043F\u0440\u043E\u0438\u0437\u0432\u043E\u0434\u0441\u0442\u0432\u0430 \u044F\u0438\u0446."
-    english: A place for chickens and egg production.
+    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
+    english: A home for chickens, ducks, and ostriches.
   type: 8
   icon: {fileID: 0}
-  canUpgrade: 0
+  canUpgrade: 1
   buildCosts:
   - type: 0
     item: {fileID: 0}

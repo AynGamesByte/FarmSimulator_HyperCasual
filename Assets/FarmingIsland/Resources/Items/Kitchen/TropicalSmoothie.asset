@@ -22,5 +22,4 @@ MonoBehaviour:
     english: Tropical Smoothie
   price: 180
   icon: {fileID: 21300000, guid: 7b892ecf2bf6abb43958ae92c008efe0, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

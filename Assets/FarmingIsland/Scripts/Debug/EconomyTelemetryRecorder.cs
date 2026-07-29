@@ -286,11 +286,29 @@ namespace CryingSnow.FarmingIsland
                 CountUnlockedIslands(manager, out snapshot.UnlockedIslands, out snapshot.UnlockedBridges);
                 snapshot.BuiltBuildings = CountBuiltBuildings(manager);
 
-                int[] animalLevels = manager.AnimalLevels;
-                if (animalLevels != null)
+                BuildingProgressData buildingProgress =
+                    manager.LoadBuildingProgressData();
+                if (buildingProgress?.AnimalHabitats != null)
                 {
-                    for (int i = 0; i < animalLevels.Length; i++)
-                        snapshot.AnimalUpgradeLevels += Mathf.Max(0, animalLevels[i]);
+                    for (int i = 0;
+                        i < buildingProgress.AnimalHabitats.Count;
+                        i++)
+                    {
+                        AnimalHabitatProgressData habitat =
+                            buildingProgress.AnimalHabitats[i];
+                        if (habitat?.Animals == null) continue;
+
+                        for (int j = 0; j < habitat.Animals.Count; j++)
+                        {
+                            AnimalSpeciesProgressData animal =
+                                habitat.Animals[j];
+                            if (animal != null && animal.Owned)
+                            {
+                                snapshot.AnimalUpgradeLevels +=
+                                    Mathf.Max(1, animal.Level);
+                            }
+                        }
+                    }
                 }
             }
 

@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u041E\u0432\u043E\u0449\u043D\u043E\u0439 \u0441\u0430\u043B\u0430\u0442"
     english: Vegetable Salad
   sortOrder: 10
-  secondsPerBatch: 5
+  secondsPerBatch: 120
   inputs:
   - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
     amount: 2

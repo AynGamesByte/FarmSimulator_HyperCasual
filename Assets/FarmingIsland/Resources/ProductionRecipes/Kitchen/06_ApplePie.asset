@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u042F\u0431\u043B\u043E\u0447\u043D\u044B\u0439 \u043F\u0438\u0440\u043E\u0433"
     english: Apple Pie
   sortOrder: 60
-  secondsPerBatch: 10
+  secondsPerBatch: 240
   inputs:
   - item: {fileID: 11400000, guid: 66fb9d32382847b7acaeae7e3840eaef, type: 2}
     amount: 2

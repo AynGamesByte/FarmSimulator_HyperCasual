@@ -21,7 +21,7 @@ MonoBehaviour:
       \u0441\u043C\u0443\u0437\u0438"
     english: Tropical Smoothie
   sortOrder: 40
-  secondsPerBatch: 7
+  secondsPerBatch: 150
   inputs:
   - item: {fileID: 11400000, guid: 63acfda2c90bc0d42842a6570735bd83, type: 2}
     amount: 2

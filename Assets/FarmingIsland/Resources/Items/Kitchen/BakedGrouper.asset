@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Baked Grouper
   price: 2550
   icon: {fileID: 21300000, guid: 1c100334c3ec4384a85380fb0f689270, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

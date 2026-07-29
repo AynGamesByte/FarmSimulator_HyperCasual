@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u041E\u0432\u043E\u0449\u043D\u043E\u0439 \u043E\u043C\u043B\u0435\u0442"
     english: Vegetable Omelet
   sortOrder: 80
-  secondsPerBatch: 10
+  secondsPerBatch: 180
   inputs:
   - item: {fileID: 11400000, guid: 660a766079cdcea498becdc581be5713, type: 2}
     amount: 1

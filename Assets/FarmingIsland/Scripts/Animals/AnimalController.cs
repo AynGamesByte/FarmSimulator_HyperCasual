@@ -29,19 +29,47 @@ namespace CryingSnow.FarmingIsland
 
         private Animator animator; // Animator component controlling the animal's animations.
         private Vector3 spawnPosition;
+        private Vector3 originalScale;
         private int waypointIndex;
         private int waypointDirection = 1;
+        private bool initialized;
 
         void Awake()
         {
             animator = GetComponent<Animator>();
             spawnPosition = transform.position;
+            originalScale = transform.localScale;
             gameObject.SetActive(false);
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)
         {
+            Activate(instant, onFinished);
+        }
+
+        public void ActivateForHabitat(
+            Vector3 position,
+            float newWanderRadius,
+            bool instant)
+        {
+            transform.position = position;
+            spawnPosition = position;
+            waypointPath = null;
+            wanderRadius = Mathf.Max(0.5f, newWanderRadius);
+            Activate(instant, null);
+        }
+
+        private void Activate(bool instant, System.Action onFinished)
+        {
             gameObject.SetActive(true);
+
+            if (initialized)
+            {
+                onFinished?.Invoke();
+                return;
+            }
+
+            initialized = true;
             StartCoroutine(Initialize(instant, onFinished));
         }
 
@@ -51,9 +79,13 @@ namespace CryingSnow.FarmingIsland
             {
                 // Scale in the animal smoothly using a bounce effect.
                 transform.localScale = Vector3.zero;
-                yield return transform.DOScale(Vector3.one, 1f)
+                yield return transform.DOScale(originalScale, 1f)
                     .SetEase(Ease.OutBounce)
                     .WaitForCompletion();
+            }
+            else
+            {
+                transform.localScale = originalScale;
             }
 
             onFinished?.Invoke();

@@ -192,6 +192,19 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.UpdateInventory(this);
         }
 
+        public bool RemoveStack(Item stack)
+        {
+            if (stack == null) return false;
+
+            int index = Items.IndexOf(stack);
+            if (index < 0) return false;
+
+            string itemId = stack.ItemId;
+            Items.RemoveAt(index);
+            NotifyPlayerInventoryChanged(itemId, 0);
+            return true;
+        }
+
         public void SetMaxSlots(int maxSlots)
         {
             maxUniqueItems = Mathf.Max(0, maxSlots);

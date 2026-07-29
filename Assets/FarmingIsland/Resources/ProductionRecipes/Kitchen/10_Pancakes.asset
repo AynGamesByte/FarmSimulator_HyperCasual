@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0411\u043B\u0438\u043D\u044B"
     english: Pancakes
   sortOrder: 100
-  secondsPerBatch: 15
+  secondsPerBatch: 210
   inputs:
   - item: {fileID: 11400000, guid: 66fb9d32382847b7acaeae7e3840eaef, type: 2}
     amount: 2

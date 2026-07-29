@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2643c68460e7a8f4e9d2b555440f3610, type: 3}
+  m_Name: DefaultGameFeelProfile
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.GameFeelProfile
+  popupSize: {x: 164, y: 64}
+  popupIconSize: 50
+  popupFontSize: 32
+  popupBaseScale: 1.12
+  popupStartScale: 0.52
+  popupPeakScale: 1.22
+  popupMoveUpPixels: 92
+  popupHorizontalJitter: 18
+  popupDuration: 0.9
+  popupFadeStart: 0.58
+  popupMergeWindow: 0.2
+  popupMergeDistancePixels: 110
+  maxWorldPopups: 10
+  popupMoveEase: 9
+  popupTextColor: {r: 1, g: 1, b: 1, a: 1}
+  flyIconSize: 70
+  maxFlyIcons: 3
+  flyScatterRadius: 62
+  flyScatterSeconds: 0.17
+  flyHoldSeconds: 0.04
+  flySeconds: 0.5
+  flyStaggerSeconds: 0.055
+  flyStartScale: 0.48
+  flyPeakScale: 1.06
+  flyTargetScale: 0.2
+  flyArcHeight: 58
+  flyFadeSeconds: 0.09
+  flyEase: 8
+  targetPunchScale: 0.14
+  targetPunchSeconds: 0.22
+  targetPunchVibrato: 6
+  targetPunchElasticity: 0.55

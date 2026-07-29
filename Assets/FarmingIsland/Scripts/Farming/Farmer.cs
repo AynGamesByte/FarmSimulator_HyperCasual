@@ -1,19 +1,22 @@
-﻿using System.Collections;
-using UnityEngine;
+using System.Collections;
 using DG.Tweening;
+using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
-    [RequireComponent(typeof(Animator), typeof(AudioSource))]
+    [RequireComponent(
+        typeof(Animator),
+        typeof(AudioSource),
+        typeof(Inventory))]
     public class Farmer : MonoBehaviour
     {
-        [Tooltip("Farmer's movement speed in units per second.")]
+        [Tooltip("Legacy movement speed used by silo workers.")]
         [SerializeField] private float moveSpeed = 3f;
 
         [Tooltip("Farmer's rotation speed in degrees per second.")]
         [SerializeField] private float turnSpeed = 360f;
 
-        [Tooltip("References to the tools used by the farmer when working (e.g., seed bag, watering can, scythe).")]
+        [Tooltip("References to the tools used by the farmer when working.")]
         [SerializeField] private GameObject[] farmTools;
 
         [Header("VFX and SFX")]
@@ -27,7 +30,8 @@ namespace CryingSnow.FarmingIsland
         private Animator animator;
         private AudioSource audioSource;
 
-        private FarmerData data;
+        private FarmerData legacyData;
+        private FarmWorkerHouse workerHouse;
         private Inventory inventory;
         private State currentState;
 
@@ -35,115 +39,223 @@ namespace CryingSnow.FarmingIsland
         private bool isWorking;
         private bool isWatering;
 
-        public void Initialize(FarmerData data) => this.data = data;
+        public Inventory Inventory => inventory;
 
-        void Awake()
+        private Farm ActiveFarm =>
+            workerHouse != null
+                ? workerHouse.Farm
+                : legacyData?.Farm;
+
+        private WaypointPath ActiveRoute =>
+            workerHouse != null
+                ? workerHouse.Route
+                : legacyData?.Route;
+
+        private int CarryCapacity =>
+            workerHouse != null
+                ? workerHouse.CarryCapacity
+                : legacyData != null
+                    ? legacyData.Capacity
+                    : 30;
+
+        private FarmWorkerStats CurrentStats =>
+            workerHouse != null
+                ? workerHouse.GetWorkerStats()
+                : new FarmWorkerStats(
+                    moveSpeed,
+                    ActiveFarm != null ? ActiveFarm.PlantingRadius : 1.2f,
+                    ActiveFarm != null ? ActiveFarm.WateringRadius : 1f,
+                    1f,
+                    ActiveFarm != null ? ActiveFarm.HarvestingRadius : 0.9f,
+                    2,
+                    4);
+
+        private float CurrentMoveSpeed =>
+            (isWorking
+                ? CurrentStats.MoveSpeed * 0.5f
+                : CurrentStats.MoveSpeed);
+
+        private bool HasValidContext =>
+            ActiveFarm != null
+            && (workerHouse != null || legacyData != null);
+
+        public void Initialize(FarmerData data)
+        {
+            legacyData = data;
+            workerHouse = null;
+        }
+
+        public void Initialize(FarmWorkerHouse house)
+        {
+            workerHouse = house;
+            legacyData = null;
+        }
+
+        private void Awake()
         {
             animator = GetComponent<Animator>();
             audioSource = GetComponent<AudioSource>();
             inventory = GetComponent<Inventory>();
         }
 
-        IEnumerator Start()
+        private IEnumerator Start()
         {
-            // Start state update after a random delay
             yield return new WaitForSeconds(Random.Range(0.5f, 2.5f));
-            StartCoroutine(UpdateState());
+
+            while (isActiveAndEnabled)
+            {
+                if (!HasValidContext)
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    continue;
+                }
+
+                yield return UpdateState();
+            }
         }
 
-        IEnumerator UpdateState()
+        private void OnDestroy()
         {
-            // State machine to handle the farmer's behavior
+            DOTween.Kill(animator);
+        }
+
+        private IEnumerator UpdateState()
+        {
             switch (currentState)
             {
                 case State.Idle:
+                    if (workerHouse != null
+                        && !workerHouse.HasStorageSpace
+                        && inventory.SumItems() <= 0)
+                    {
+                        workerHouse.SetWorkerStatus(
+                            FarmWorkerHouse.WorkerStatus.StorageFull);
+                        yield return new WaitForSeconds(0.5f);
+                        yield break;
+                    }
+
+                    SetStatus(FarmWorkerHouse.WorkerStatus.GoingToFarm);
                     yield return TravelToFarm();
                     currentState = State.AtFarm;
                     break;
 
                 case State.AtFarm:
+                    SetStatus(FarmWorkerHouse.WorkerStatus.Working);
                     yield return Work();
                     currentState = State.FullBag;
                     break;
 
                 case State.FullBag:
-                    yield return TravelToSilo();
-                    currentState = State.AtSilo;
+                    SetStatus(FarmWorkerHouse.WorkerStatus.ReturningHome);
+                    yield return TravelHome();
+                    currentState = State.AtHome;
                     break;
 
-                case State.AtSilo:
+                case State.AtHome:
                     yield return Deposit();
                     currentState = State.Idle;
-                    break;
-
-                default:
+                    SetStatus(FarmWorkerHouse.WorkerStatus.Idle);
                     break;
             }
-
-            // Recursively call to continue updating states
-            StartCoroutine(UpdateState());
         }
 
-        IEnumerator TravelToFarm()
+        private IEnumerator TravelToFarm()
         {
-            if (data.Route != null && data.Route.IsValid)
+            if (ActiveRoute != null && ActiveRoute.IsValid)
             {
-                yield return MoveAlongRoute(0, data.Route.Count - 1, 1);
+                yield return MoveAlongRoute(
+                    0,
+                    ActiveRoute.Count - 1,
+                    1);
                 yield break;
             }
 
-            yield return MoveTo(data.FarmIslandPosition);
+            Vector3 destination =
+                ActiveFarm != null
+                    ? ActiveFarm.GetTargetSoilPosition()
+                    : transform.position;
+            yield return MoveTo(destination);
         }
 
-        IEnumerator TravelToSilo()
+        private IEnumerator TravelHome()
         {
-            if (data.Route != null && data.Route.IsValid)
+            if (ActiveRoute != null && ActiveRoute.IsValid)
             {
-                yield return MoveAlongRoute(data.Route.Count - 1, 0, -1);
+                yield return MoveAlongRoute(
+                    ActiveRoute.Count - 1,
+                    0,
+                    -1);
                 yield break;
             }
 
-            yield return MoveTo(data.SiloIslandPosition);
+            Vector3 destination =
+                workerHouse != null
+                    ? workerHouse.GetHomePosition()
+                    : legacyData != null
+                        ? legacyData.SiloIslandPosition
+                        : transform.position;
+            yield return MoveTo(destination);
         }
 
-        IEnumerator MoveAlongRoute(int startIndex, int endIndex, int step)
+        private IEnumerator MoveAlongRoute(
+            int startIndex,
+            int endIndex,
+            int step)
         {
             if (step == 0) yield break;
 
             for (int i = startIndex; ; i += step)
             {
-                yield return MoveTo(data.Route.GetPoint(i), useHeight: true);
+                yield return MoveTo(
+                    ActiveRoute.GetPoint(i),
+                    useHeight: true);
 
                 if (i == endIndex) break;
             }
         }
 
-        // Handle movement within the farm area
-        IEnumerator Move(Vector3 destination)
+        private IEnumerator Move(Vector3 destination)
         {
             isMoving = true;
-            yield return MoveTo(destination, () => currentState == State.FullBag);
+            yield return MoveTo(
+                destination,
+                () => inventory.SumItems() >= CarryCapacity);
             isMoving = false;
         }
 
-        private IEnumerator MoveTo(Vector3 destination, System.Func<bool> stopCondition = null, bool useHeight = false)
+        private IEnumerator MoveTo(
+            Vector3 destination,
+            System.Func<bool> stopCondition = null,
+            bool useHeight = false)
         {
             animator.SetBool("IsMoving", true);
 
             if (!useHeight)
                 destination.y = transform.position.y;
 
-            while (GetMoveDelta(destination, useHeight).sqrMagnitude > 0.01f)
+            while (GetMoveDelta(destination, useHeight).sqrMagnitude
+                   > 0.01f)
             {
-                if (stopCondition != null && stopCondition()) break;
+                if (stopCondition != null && stopCondition())
+                    break;
 
-                Vector3 direction = GetMoveDelta(destination, false);
+                Vector3 direction =
+                    GetMoveDelta(destination, false);
 
                 if (direction.sqrMagnitude > 0.001f)
                 {
-                    Quaternion targetRotation = Quaternion.LookRotation(direction);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
-                    transform.position = Vector3.MoveTowards(transform.position, destination, CurrentMoveSpeed * Time.deltaTime);
+                    Quaternion targetRotation =
+                        Quaternion.LookRotation(direction);
+                    transform.rotation =
+                        Quaternion.RotateTowards(
+                            transform.rotation,
+                            targetRotation,
+                            turnSpeed * Time.deltaTime);
+                    transform.position =
+                        Vector3.MoveTowards(
+                            transform.position,
+                            destination,
+                            CurrentMoveSpeed * Time.deltaTime);
                 }
 
                 yield return null;
@@ -152,42 +264,58 @@ namespace CryingSnow.FarmingIsland
             animator.SetBool("IsMoving", false);
         }
 
-        private Vector3 GetMoveDelta(Vector3 destination, bool useHeight)
+        private Vector3 GetMoveDelta(
+            Vector3 destination,
+            bool useHeight)
         {
             Vector3 delta = destination - transform.position;
             return useHeight ? delta : delta.Flatten();
         }
 
-        IEnumerator Work()
+        private IEnumerator Work()
         {
             SetWorking(true);
 
-            // Continue working until the inventory is full
-            while (inventory.SumItems() < data.Capacity)
+            while (inventory.SumItems() < CarryCapacity)
             {
-                var farmState = data.Farm.GetState();
-
-                // Activate the correct farm tool based on the farm state
-                for (int i = 0; i < farmTools.Length; i++)
+                Farm activeFarm = ActiveFarm;
+                if (activeFarm == null || !activeFarm.IsReady)
                 {
-                    farmTools[i].SetActive(i == (int)farmState);
+                    yield return new WaitForSeconds(0.25f);
+                    continue;
                 }
+
+                if (workerHouse != null
+                    && !workerHouse.HasStorageSpace
+                    && inventory.SumItems() <= 0)
+                {
+                    break;
+                }
+
+                Farm.State farmState = activeFarm.GetState();
+
+                for (int i = 0; i < farmTools.Length; i++)
+                    farmTools[i].SetActive(i == (int)farmState);
 
                 animator.SetInteger("FarmState", (int)farmState);
 
                 if (!isMoving)
                 {
-                    Vector3 targetPos = data.Farm.GetTargetSoilPosition();
+                    Vector3 targetPos =
+                        activeFarm.GetTargetSoilPosition();
 
-                    // Adjust target position if it's too close
-                    if (Vector3.Distance(transform.position, targetPos) < 0.5f)
-                        targetPos = data.Farm.transform.position;
+                    if (Vector3.Distance(
+                            transform.position,
+                            targetPos) < 0.5f)
+                    {
+                        targetPos = activeFarm.transform.position;
+                    }
 
                     StartCoroutine(Move(targetPos));
                 }
 
-                // Start watering plants if the farm is in the planted state
-                if (farmState == Farm.State.Planted && !isWatering)
+                if (farmState == Farm.State.Planted
+                    && !isWatering)
                 {
                     StartCoroutine(WaterPlants());
                 }
@@ -195,140 +323,164 @@ namespace CryingSnow.FarmingIsland
                 yield return null;
             }
 
-            // Deactivate tools and reset animations after work is done
-            foreach (var tool in farmTools) tool.SetActive(false);
+            foreach (GameObject tool in farmTools)
+                tool.SetActive(false);
+
             animator.SetInteger("FarmState", -1);
             SetWorking(false);
         }
 
-        void SetWorking(bool working)
+        private void SetWorking(bool working)
         {
             isWorking = working;
 
-            animator.SetFloat("Speed", isWorking ? 0f : 1f);
+            animator.speed =
+                working ? CurrentStats.WorkSpeed : 1f;
+            animator.SetFloat("Speed", working ? 0f : 1f);
 
-            // Smooth transition for layer weights in animation
             float startValue = animator.GetLayerWeight(1);
-            float endValue = isWorking ? 1f : 0f;
-            DOVirtual.Float(startValue, endValue, 0.5f, value => animator.SetLayerWeight(1, value));
+            float endValue = working ? 1f : 0f;
+            DOVirtual.Float(
+                startValue,
+                endValue,
+                0.5f,
+                value => animator.SetLayerWeight(1, value))
+                .SetTarget(animator);
         }
 
-        IEnumerator Deposit()
+        private IEnumerator Deposit()
         {
-            string itemId = data.Farm.CropData.ItemId;
-            float timer = 0f;
-            float deltaTime = 0.02f;
-            float spawnTime = 0.05f;
+            Farm activeFarm = ActiveFarm;
+            if (activeFarm == null) yield break;
 
-            FullMessage fullMessage = null;
+            string itemId = activeFarm.CropData.ItemId;
+            SetStatus(FarmWorkerHouse.WorkerStatus.Depositing);
 
-            // Continue depositing until inventory is empty
-            while (inventory.SumItems() > 0)
+            while (inventory.CountItem(itemId) > 0)
             {
-                timer += deltaTime;
-
-                if (data.Silo.DepositCrop(itemId))
+                if (workerHouse != null)
                 {
-                    inventory.SubtractItem(itemId);
+                    int carriedAmount =
+                        inventory.CountItem(itemId);
+                    int accepted =
+                        workerHouse.DepositCrop(
+                            itemId,
+                            carriedAmount);
 
-                    if (timer >= spawnTime)
+                    if (accepted > 0)
                     {
-                        AnimateCrop();
-                        timer = 0f;
+                        inventory.SubtractItem(itemId, accepted);
+                        yield return new WaitForSeconds(0.08f);
+                        continue;
                     }
 
-                    if (fullMessage != null) Destroy(fullMessage.gameObject);
-                }
-                else if (fullMessage == null)
-                {
-                    // Display message when silo is full
-                    Vector3 displayPosition = transform.TransformPoint(Vector3.up * 2.5f);
-                    fullMessage = UIManager.Instance.DisplayFullMessage(displayPosition);
+                    SetStatus(
+                        FarmWorkerHouse.WorkerStatus.StorageFull);
+                    yield return new WaitForSeconds(0.5f);
+                    continue;
                 }
 
-                yield return new WaitForSeconds(deltaTime);
+                if (legacyData != null
+                    && legacyData.Silo != null
+                    && legacyData.Silo.DepositCrop(itemId))
+                {
+                    inventory.SubtractItem(itemId);
+                    yield return new WaitForSeconds(0.02f);
+                    continue;
+                }
+
+                yield return new WaitForSeconds(0.5f);
             }
         }
 
-        void AnimateCrop()
+        public void OnStep()
         {
-            var crop = PoolManager.Instance.SpawnObject(data.Farm.CropData.Drop.name).transform;
-            crop.position = transform.TransformPoint(Vector3.up * 2f);
-
-            var randomPos = transform.position + Random.insideUnitSphere.Flatten();
-
-            crop.DOJump(randomPos, 2f, 1, 0.5f)
-                .SetEase(Ease.InQuad)
-                .OnComplete(() =>
-                {
-                    crop.DOJump(crop.position, 1f, 1, 0.5f)
-                        .SetEase(Ease.OutBounce)
-                        .OnComplete(() =>
-                        {
-                            PoolManager.Instance.ReturnObject(crop.gameObject);
-                        });
-                });
         }
 
-        // Event handler for footstep sounds or effects (not used here)
-        public void OnStep() { }
-
-        // Event handler for planting seeds
         public void OnPlant(AnimationEvent animationEvent)
         {
-            if (animationEvent.animatorClipInfo.weight < 0.5f) return;
+            if (animationEvent.animatorClipInfo.weight < 0.5f)
+                return;
 
-            if (data.Farm != null)
-            {
-                seedsParticle.Play();
+            Farm activeFarm = ActiveFarm;
+            if (activeFarm == null) return;
+
+            seedsParticle?.Play();
+            if (seedSound != null)
                 audioSource.PlayOneShot(seedSound);
-                data.Farm.PlantSeeds(transform);
-            }
+
+            activeFarm.PlantSeeds(
+                transform,
+                CurrentStats.PlantingRadius);
         }
 
         private IEnumerator WaterPlants()
         {
             isWatering = true;
-            waterParticle.Play();
+            waterParticle?.Play();
             audioSource.loop = true;
             audioSource.clip = waterSound;
-            audioSource.Play();
+            if (waterSound != null)
+                audioSource.Play();
 
-            // Watering loop until the farm state changes
-            while (data.Farm.GetState() == Farm.State.Planted)
+            Farm activeFarm = ActiveFarm;
+            while (activeFarm != null
+                   && activeFarm.GetState() == Farm.State.Planted
+                   && inventory.SumItems() < CarryCapacity)
             {
-                data.Farm.WaterPlants(transform);
-                yield return new WaitForSeconds(0.5f);
+                activeFarm.WaterPlants(
+                    transform,
+                    CurrentStats.WateringRadius);
+                yield return new WaitForSeconds(
+                    0.5f
+                    / Mathf.Max(0.1f, CurrentStats.WorkSpeed));
             }
 
             isWatering = false;
-            waterParticle.Stop();
+            waterParticle?.Stop();
             audioSource.Stop();
             audioSource.clip = null;
             audioSource.loop = false;
         }
 
-        // Event handler for harvesting crops
         public void OnHarvest(AnimationEvent animationEvent)
         {
-            if (animationEvent.animatorClipInfo.weight < 0.5f) return;
+            if (animationEvent.animatorClipInfo.weight < 0.5f)
+                return;
 
-            if (data.Farm.HarvestPlants(transform) > 0)
+            Farm activeFarm = ActiveFarm;
+            if (activeFarm == null) return;
+
+            if (activeFarm.HarvestPlants(
+                    transform,
+                    CurrentStats.HarvestRadius) > 0)
             {
-                leavesParticle.Play();
-                audioSource.PlayOneShot(scytheSound);
+                leavesParticle?.Play();
+                if (scytheSound != null)
+                    audioSource.PlayOneShot(scytheSound);
             }
         }
 
-        // Enumeration for different farmer states
-        public enum State
+        public int RollHarvestAmount()
+        {
+            FarmWorkerStats stats = CurrentStats;
+            return Random.Range(
+                stats.MinHarvestYield,
+                stats.MaxHarvestYield + 1);
+        }
+
+        private void SetStatus(
+            FarmWorkerHouse.WorkerStatus status)
+        {
+            workerHouse?.SetWorkerStatus(status);
+        }
+
+        private enum State
         {
             Idle,
             AtFarm,
             FullBag,
-            AtSilo
+            AtHome
         }
-
-        private float CurrentMoveSpeed => isWorking ? moveSpeed / 2f : moveSpeed;
     }
 }

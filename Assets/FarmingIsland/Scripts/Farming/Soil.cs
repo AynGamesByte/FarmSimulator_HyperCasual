@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
@@ -191,7 +190,15 @@ namespace CryingSnow.FarmingIsland
         IEnumerator HarvestPlant()
         {
             var targetInventory = farmer != null ? farmer.GetComponent<Inventory>() : null;
-            bool isPlayerHarvester = targetInventory != null && farmer.CompareTag("Player");
+
+            if (targetInventory == null)
+            {
+                Debug.LogWarning($"Unable to harvest {name}: harvester has no Inventory.", this);
+                SetSoilState(State.Harvest, farmer);
+                yield break;
+            }
+
+            bool isPlayerHarvester = farmer.CompareTag("Player");
             int harvestAmount;
 
             if (isPlayerHarvester)
@@ -201,7 +208,11 @@ namespace CryingSnow.FarmingIsland
             }
             else
             {
-                harvestAmount = Random.Range(2, 5);
+                Farmer farmWorker =
+                    farmer.GetComponent<Farmer>();
+                harvestAmount = farmWorker != null
+                    ? farmWorker.RollHarvestAmount()
+                    : Random.Range(2, 5);
             }
 
             if (isPlayerHarvester)
@@ -226,13 +237,21 @@ namespace CryingSnow.FarmingIsland
                     yield break;
                 }
             }
+            else if (!targetInventory.AddItem(farm.CropData.ItemId, harvestAmount))
+            {
+                SetSoilState(State.Harvest, farmer);
+                yield break;
+            }
 
-            // Get the plant (assumed to be the first child of this object) and stop any existing animations on it.
-            Transform plant = transform.GetChild(0);
-            DOTween.Kill(plant);
-            Destroy(plant.gameObject);
+            if (transform.childCount > 0)
+            {
+                Transform plant = transform.GetChild(0);
+                DOTween.Kill(plant);
+                Destroy(plant.gameObject);
+            }
 
             AnimateSoilColor(dryColor, farm.SoilDryTime);
+            SetSoilState(State.None, farmer);
 
             if (isPlayerHarvester)
             {
@@ -241,76 +260,8 @@ namespace CryingSnow.FarmingIsland
                 if (AudioManager.Instance != null)
                     AudioManager.Instance.PlaySFX(AudioID.Pop);
 
-                SetSoilState(State.None, farmer);
                 yield break;
             }
-
-            // Determine the number of crops to yield randomly between 2 and 4.
-            List<GameObject> crops = new List<GameObject>();
-
-            while (harvestAmount > 0)
-            {
-                // Spawn a crop object from the pool.
-                var crop = PoolManager.Instance.SpawnObject(farm.CropData.Drop.name);
-
-                // Set the crop's initial position to the soil's position.
-                crop.transform.position = transform.position;
-
-                // Generate a random position within a sphere around the soil for the crop to jump to.
-                var randomPos = Random.insideUnitSphere * 1.5f;
-                randomPos.y = 0f;
-
-                // Animate the crop's jump to the random position and back to simulate a drop effect.
-                crop.transform.DOJump(transform.position + randomPos, 1.5f, 1, 0.5f)
-                    .SetEase(Ease.Linear)
-                    .OnComplete(() =>
-                        crop.transform.DOJump(crop.transform.position, 0.5f, 1, 0.5f)
-                            .SetEase(Ease.OutBounce)
-                );
-
-                // Play a sound effect if the farmer is player.
-                if (farmer.CompareTag("Player"))
-                    AudioManager.Instance.PlaySFX(AudioID.Pop);
-
-                crops.Add(crop);
-                harvestAmount--;
-
-                // Wait for a short random duration before spawning the next crop.
-                yield return new WaitForSeconds(Random.Range(0.1f, 0.25f));
-            }
-
-            // Wait for a moment before starting the crop movement.
-            yield return new WaitForSeconds(1f);
-
-            // Move each crop to the farmer who harvested them (can be farmer NPC or player).
-            crops.ForEach(crop => StartCoroutine(MoveCropToTarget(crop.transform, farmer)));
-
-            // Update the soil state to indicate no plant is present.
-            SetSoilState(State.None, farmer);
-        }
-
-        IEnumerator MoveCropToTarget(Transform crop, Transform target)
-        {
-            float duration = 1f;
-            float elapsedTime = 0f;
-
-            while (elapsedTime < duration && Vector3.Distance(crop.position, target.position + Vector3.up) > 0.1f)
-            {
-                // Calculate interpolation factor with ease-in effect.
-                float t = elapsedTime / duration;
-                t = 1f - Mathf.Pow(1f - t, 2);
-
-                // Move the crop towards the target position, adjusting the height slightly.
-                crop.position = Vector3.Lerp(crop.position, target.position + Vector3.up, t);
-
-                elapsedTime += Time.deltaTime;
-
-                yield return null;
-            }
-
-            // Return the crop to the object pool and add it to the target's inventory (farmer NPC or player).
-            PoolManager.Instance.ReturnObject(crop.gameObject);
-            target.GetComponent<Inventory>().AddItem(farm.CropData.ItemId);
         }
 
         private Tween AnimateSoilColor(Color targetColor, float duration)

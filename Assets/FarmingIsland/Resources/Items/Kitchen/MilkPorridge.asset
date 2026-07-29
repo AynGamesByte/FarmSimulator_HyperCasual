@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Milk Porridge
   price: 900
   icon: {fileID: 21300000, guid: 8813ebe7f00eb6444a131a42440374a6, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

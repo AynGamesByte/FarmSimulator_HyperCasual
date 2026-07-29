@@ -20,5 +20,4 @@ MonoBehaviour:
     english: Apple Pie
   price: 200
   icon: {fileID: 21300000, guid: 2f15a07d1a353a549bab24c8263b4abf, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

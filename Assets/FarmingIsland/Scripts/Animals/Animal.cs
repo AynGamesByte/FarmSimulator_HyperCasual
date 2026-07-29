@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using UnityEngine;
-using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -18,7 +17,7 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The type of animal, which determines production time.")]
         [SerializeField] private AnimalType type;
 
-        [Tooltip("The number of items dropped when the product is collected.")]
+        [Tooltip("The number of items awarded when the product is collected.")]
         [SerializeField] private int amount = 4;
 
         [Tooltip("Offset for the product info UI relative to the animal.")]
@@ -90,7 +89,7 @@ namespace CryingSnow.FarmingIsland
 
         protected virtual IEnumerator Produce()
         {
-            productionDuration = Barn.Instance.CalculateProductionTime(ProductionType);
+            productionDuration = CalculateProductionTime();
             float readyTime = Time.time + productionDuration;
 
             EnsureProductInfo();
@@ -111,6 +110,24 @@ namespace CryingSnow.FarmingIsland
             // Display the product info UI or reactivate it if already present.
             EnsureProductInfo();
             productInfo?.SetReady();
+        }
+
+        private float CalculateProductionTime()
+        {
+            AnimalHabitatResident resident =
+                GetComponent<AnimalHabitatResident>();
+            if (resident != null && resident.Definition != null)
+                return resident.CalculateProductionTime();
+
+            switch (ProductionType)
+            {
+                case AnimalType.Dairy:
+                    return 120f;
+                case AnimalType.Fiber:
+                    return 180f;
+                default:
+                    return 60f;
+            }
         }
 
         private void EnsureProductInfo()
@@ -143,43 +160,19 @@ namespace CryingSnow.FarmingIsland
 
             // Play the collection sound (this animal sound).
             audioSource.Play();
-            QuestEvents.Report(QuestType.CollectAnimalProduct);
-
-            // Drop the specified amount of product items.
-            for (int i = 0; i < amount; i++)
+            if (!player.Inventory.AddItem(product.ItemId, amount))
             {
-                // Spawn the product object from the pool.
-                var productDrop = PoolManager.Instance.SpawnObject(product.Drop.name).transform;
-
-                // Set the initial position to the animal's position.
-                productDrop.transform.position = transform.position;
-
-                // Calculate a random nearby position for the item drop.
-                var randomPos = transform.position + Random.insideUnitSphere.Flatten();
-
-                // Animate the drop with a jump effect.
-                productDrop.DOJump(randomPos, 2f, 1, 0.5f)
-                    .SetEase(Ease.InQuad)
-                    .OnComplete(() =>
-                    {
-                        // Add a bounce effect on landing and then return the object to the pool.
-                        productDrop.DOJump(productDrop.position, 1f, 1, 0.5f)
-                            .SetEase(Ease.OutBounce)
-                            .OnComplete(() =>
-                            {
-                                PoolManager.Instance.ReturnObject(productDrop.gameObject);
-                                player.Inventory.AddItem(product.ItemId); // Add the product to the player's inventory.
-                            });
-                    });
-
-                // Adjust pitch for a pop sound based on item count ratio.
-                float ratio = Mathf.Clamp01((float)i / amount);
-                float pitch = Mathf.Lerp(1f, 2f, ratio);
-                AudioManager.Instance.PlaySFX(AudioID.Pop, pitch: pitch);
-
-                // Wait between drops.
-                yield return new WaitForSeconds(0.1f);
+                hasProduct = true;
+                EnsureProductInfo();
+                productInfo?.SetReady();
+                yield break;
             }
+
+            QuestEvents.Report(QuestType.CollectAnimalProduct);
+            UIManager.Instance?.ShowHarvestPopup(
+                product,
+                amount,
+                transform.position + Vector3.up * 1.75f);
 
             // Restart the production cycle.
             StartCoroutine(Produce());

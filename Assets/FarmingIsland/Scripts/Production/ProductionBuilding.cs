@@ -282,7 +282,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (gameData == null || progressData == null) return;
 
-            gameData.EnsureDefaults(System.Enum.GetValues(typeof(AnimalType)).Length);
+            gameData.EnsureDefaults();
 
             BuildingProgressData buildingProgress = gameData.BuildingProgress;
             ProductionBuildingProgressData savedData = FindProgressData(buildingProgress);

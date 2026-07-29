@@ -19,7 +19,7 @@ MonoBehaviour:
     russian: "\u0421\u0443\u043F \u0438\u0437 \u0441\u043E\u043C\u0430"
     english: Catfish Soup
   sortOrder: 140
-  secondsPerBatch: 20
+  secondsPerBatch: 270
   inputs:
   - item: {fileID: 11400000, guid: a011c0b6b02c1e84a8347d108e8b0f2b, type: 2}
     amount: 1

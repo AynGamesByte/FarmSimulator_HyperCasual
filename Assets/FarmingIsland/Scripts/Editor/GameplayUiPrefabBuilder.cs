@@ -11,7 +11,12 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string ResourceUiFolder = "Assets/FarmingIsland/Resources/UI";
         private const string WorkbenchPrefabPath = ResourceUiFolder + "/WorkbenchWindow.prefab";
         private const string KitchenPrefabPath = ResourceUiFolder + "/KitchenWindow.prefab";
-        private const string BuildSessionKey = "FarmingIsland.GameplayUiPrefabs.Built.v1";
+        private const string AnimalHabitatPrefabPath =
+            ResourceUiFolder + "/AnimalHabitatWindow.prefab";
+        private const string WorkerHousePrefabPath =
+            ResourceUiFolder + "/WorkerHouseWindow.prefab";
+        private const string BuildSessionKey =
+            "FarmingIsland.GameplayUiPrefabs.Built.v6";
 
         static GameplayUiPrefabBuilder()
         {
@@ -24,11 +29,13 @@ namespace CryingSnow.FarmingIsland.Editor
             EnsureFolder();
             BuildWorkbenchPrefab();
             BuildKitchenPrefab();
+            BuildAnimalHabitatPrefab();
+            BuildWorkerHousePrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log(
-                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}");
+                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}");
         }
 
         private static void EnsurePrefabs()
@@ -37,17 +44,51 @@ namespace CryingSnow.FarmingIsland.Editor
                 return;
 
             bool workbenchMissing = AssetDatabase.LoadAssetAtPath<GameObject>(WorkbenchPrefabPath) == null;
-            bool kitchenMissing = AssetDatabase.LoadAssetAtPath<GameObject>(KitchenPrefabPath) == null;
+            GameObject kitchenPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    KitchenPrefabPath);
+            bool kitchenMissing = kitchenPrefab == null;
+            bool kitchenOutdated = !kitchenMissing
+                && kitchenPrefab.transform.Find("Panel/Tabs")
+                    == null;
+            GameObject animalHabitatPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(AnimalHabitatPrefabPath);
+            bool animalHabitatMissing = animalHabitatPrefab == null;
+            bool workerHouseMissing =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    WorkerHousePrefabPath) == null;
+            bool animalHabitatOutdated = !animalHabitatMissing
+                && (animalHabitatPrefab.transform.Find(
+                        "Panel/Habitat/UpgradeCosts") == null
+                    || animalHabitatPrefab.transform.Find(
+                        "Panel/AnimalDetails/ActionCostIcon") == null);
             bool builtThisSession = SessionState.GetBool(BuildSessionKey, false);
 
-            if (!workbenchMissing && !kitchenMissing)
+            if (!workbenchMissing
+                && !kitchenMissing
+                && !kitchenOutdated
+                && !animalHabitatMissing
+                && !animalHabitatOutdated
+                && !workerHouseMissing)
                 return;
 
             if (builtThisSession)
                 return;
 
             SessionState.SetBool(BuildSessionKey, true);
-            RebuildPrefabs();
+            EnsureFolder();
+
+            if (workbenchMissing)
+                BuildWorkbenchPrefab();
+            if (kitchenMissing || kitchenOutdated)
+                BuildKitchenPrefab();
+            if (animalHabitatMissing || animalHabitatOutdated)
+                BuildAnimalHabitatPrefab();
+            if (workerHouseMissing)
+                BuildWorkerHousePrefab();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
         }
 
         private static void BuildWorkbenchPrefab()
@@ -71,6 +112,37 @@ namespace CryingSnow.FarmingIsland.Editor
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
             root.SetActive(false);
             PrefabUtility.SaveAsPrefabAsset(root, KitchenPrefabPath);
+            Object.DestroyImmediate(root);
+        }
+
+        private static void BuildAnimalHabitatPrefab()
+        {
+            GameObject root = CreateWindowRoot("AnimalHabitatWindow");
+            AnimalHabitatWindow window =
+                root.AddComponent<AnimalHabitatWindow>();
+            window.RebuildEditorLayout();
+
+            SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
+            root.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(root, AnimalHabitatPrefabPath);
+            Object.DestroyImmediate(root);
+        }
+
+        private static void BuildWorkerHousePrefab()
+        {
+            GameObject root =
+                CreateWindowRoot("WorkerHouseWindow");
+            WorkerHouseWindow window =
+                root.AddComponent<WorkerHouseWindow>();
+            window.RebuildEditorLayout();
+
+            SetLayerRecursively(
+                root,
+                LayerMask.NameToLayer("UI"));
+            root.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(
+                root,
+                WorkerHousePrefabPath);
             Object.DestroyImmediate(root);
         }
 
