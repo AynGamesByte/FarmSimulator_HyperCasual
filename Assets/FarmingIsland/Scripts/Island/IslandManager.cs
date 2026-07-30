@@ -216,6 +216,11 @@ namespace CryingSnow.FarmingIsland
 
             if (island.IsUnlocked)
             {
+                // Keep the visual state consistent with the gameplay state.
+                // This also recovers an island that was disabled by a refresh
+                // while its unlock animation was still running.
+                island.gameObject.SetActive(true);
+
                 if (!UnlockedIslands.Contains(island)) UnlockedIslands.Add(island);
 
                 RemovePurchaserAt(islandPos);

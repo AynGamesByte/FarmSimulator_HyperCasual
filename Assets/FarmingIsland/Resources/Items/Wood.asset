@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: Wood
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ItemData
   itemId: Wood
-  price: 60
+  displayName: 
+  localizedDisplayName:
+    key: 
+    russian: 
+    english: 
+  price: 10
   icon: {fileID: 21300000, guid: ec653ba27339ecf4497289aae4c07c0d, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64

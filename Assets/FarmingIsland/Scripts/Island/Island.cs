@@ -134,6 +134,13 @@ namespace CryingSnow.FarmingIsland
 
         public void Activate()
         {
+            if (IsUnlocked) return;
+
+            // Mark the island as unlocked before the animation starts. Otherwise,
+            // refreshing another island during this tween can treat this one as
+            // still locked and disable its GameObject.
+            IsUnlocked = true;
+
             transform.localScale = Vector3.zero;
             gameObject.SetActive(true);
 
@@ -144,7 +151,6 @@ namespace CryingSnow.FarmingIsland
                 .SetEase(Ease.OutBounce)
                 .OnComplete(() =>
                 {
-                    IsUnlocked = true;
                     QuestEvents.Report(QuestType.UnlockIsland);
                     ReportQuestContent();
                     OnActivated?.Invoke();

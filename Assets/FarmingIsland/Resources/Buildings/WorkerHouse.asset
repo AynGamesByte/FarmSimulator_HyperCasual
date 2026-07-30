@@ -35,10 +35,10 @@ MonoBehaviour:
   buildCosts:
   - type: 0
     item: {fileID: 0}
-    amount: 1800
+    amount: 600
   - type: 1
     item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
-    amount: 100
+    amount: 40
   - type: 1
     item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
-    amount: 40
+    amount: 20

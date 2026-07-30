@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: Stone
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ItemData
   itemId: Stone
-  price: 60
+  displayName: 
+  localizedDisplayName:
+    key: 
+    russian: 
+    english: 
+  price: 5
   icon: {fileID: 21300000, guid: e25450bd839627a47924497c1d549f00, type: 3}
-  drop: {fileID: 0}
   maxStackSize: 64
