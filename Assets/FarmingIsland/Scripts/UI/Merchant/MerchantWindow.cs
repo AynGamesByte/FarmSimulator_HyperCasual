@@ -7,6 +7,8 @@ namespace CryingSnow.FarmingIsland
 {
     public class MerchantWindow : MonoBehaviour
     {
+        private const int MinimumOfferSlots = 12;
+
         private sealed class TradeSlotView
         {
             public RectTransform Rect;
@@ -42,6 +44,8 @@ namespace CryingSnow.FarmingIsland
             new Color(0.34f, 0.34f, 0.38f, 1f);
         private static readonly Color ClearColor =
             new Color(0.36f, 0.33f, 0.39f, 1f);
+
+        [SerializeField] private Sprite roundedSprite;
 
         private readonly List<Item> selectedStacks = new List<Item>();
         private readonly List<Item> availableStacks = new List<Item>();
@@ -294,9 +298,13 @@ namespace CryingSnow.FarmingIsland
                 inventorySlots,
                 inventoryContent,
                 false);
+
+            int offerSlots = Mathf.Max(
+                MinimumOfferSlots,
+                selectedStacks.Count);
             EnsureSlotViewCount(
                 offerSlotViews,
-                selectedStacks.Count,
+                offerSlots,
                 offerContent,
                 true);
 
@@ -314,11 +322,14 @@ namespace CryingSnow.FarmingIsland
 
             for (int i = 0; i < offerSlotViews.Count; i++)
             {
-                bool visible = i < selectedStacks.Count;
+                bool visible = i < offerSlots;
                 offerSlotViews[i].Rect.gameObject.SetActive(visible);
                 if (!visible) continue;
 
-                BindSlot(offerSlotViews[i], selectedStacks[i], true);
+                Item stack = i < selectedStacks.Count
+                    ? selectedStacks[i]
+                    : null;
+                BindSlot(offerSlotViews[i], stack, true);
             }
 
             int selectedItems = 0;
@@ -503,7 +514,7 @@ namespace CryingSnow.FarmingIsland
                 isOffer ? "OfferSlot" : "InventorySlot",
                 parent,
                 EmptySlotColor,
-                new Vector2(92f, 106f));
+                new Vector2(82f, 100f));
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = rect.GetComponent<Image>();
@@ -512,8 +523,8 @@ namespace CryingSnow.FarmingIsland
             Image icon = CreateImage(
                 "Icon",
                 rect,
-                new Vector2(0f, 13f),
-                new Vector2(62f, 62f));
+                new Vector2(0f, 12f),
+                new Vector2(56f, 56f));
 
             TMP_Text amount = CreateText(
                 "Amount",
@@ -522,14 +533,14 @@ namespace CryingSnow.FarmingIsland
                 17f,
                 FontStyles.Bold,
                 TextAlignmentOptions.TopRight,
-                new Vector2(20f, 37f),
-                new Vector2(46f, 24f));
+                new Vector2(18f, 35f),
+                new Vector2(42f, 24f));
 
             Image coinIcon = CreateImage(
                 "CoinIcon",
                 rect,
-                new Vector2(-28f, -38f),
-                new Vector2(20f, 20f));
+                new Vector2(-25f, -36f),
+                new Vector2(18f, 18f));
             coinIcon.sprite = coinSprite;
 
             TMP_Text price = CreateText(
@@ -539,8 +550,8 @@ namespace CryingSnow.FarmingIsland
                 15f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(14f, -38f),
-                new Vector2(58f, 24f));
+                new Vector2(12f, -36f),
+                new Vector2(52f, 24f));
             price.color = new Color(1f, 0.82f, 0.30f, 1f);
 
             var view = new TradeSlotView
@@ -623,141 +634,139 @@ namespace CryingSnow.FarmingIsland
                 "Panel",
                 root,
                 PanelColor,
-                new Vector2(1320f, 720f));
+                new Vector2(1240f, 650f));
             panel.localScale = Vector3.one * 1.45f;
+            AddOutline(
+                panel.gameObject,
+                new Color(0f, 0f, 0f, 0.85f),
+                new Vector2(2f, -2f));
 
             titleText = CreateText(
                 "Title",
                 panel,
                 string.Empty,
-                40f,
+                36f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 315f),
-                new Vector2(440f, 58f));
+                new Vector2(0f, 282f),
+                new Vector2(420f, 54f));
 
             coinBalanceTarget = CreatePanel(
                 "CoinBalance",
                 panel,
                 SectionColor,
-                new Vector2(220f, 54f));
-            coinBalanceTarget.anchoredPosition = new Vector2(485f, 315f);
+                new Vector2(200f, 50f));
+            coinBalanceTarget.anchoredPosition =
+                new Vector2(458f, 282f);
             Image headerCoin = CreateImage(
                 "Icon",
                 coinBalanceTarget,
-                new Vector2(-78f, 0f),
-                new Vector2(38f, 38f));
+                new Vector2(-72f, 0f),
+                new Vector2(34f, 34f));
             headerCoin.sprite = coinSprite;
             coinBalanceText = CreateText(
                 "Amount",
                 coinBalanceTarget,
                 string.Empty,
-                25f,
+                23f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Right,
-                new Vector2(24f, 0f),
-                new Vector2(150f, 42f));
+                new Vector2(22f, 0f),
+                new Vector2(138f, 40f));
 
             closeButton = CreateButton(
                 "CloseButton",
                 panel,
-                new Vector2(620f, 315f),
-                new Vector2(58f, 58f),
+                new Vector2(588f, 282f),
+                new Vector2(50f, 50f),
                 new Color(0.68f, 0.22f, 0.20f, 1f),
-                "X",
-                36f);
+                "\u00D7",
+                32f);
 
             inventoryTitleText = CreateText(
                 "InventoryTitle",
                 panel,
                 string.Empty,
-                26f,
+                23f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(-355f, 260f),
-                new Vector2(510f, 42f));
+                new Vector2(-398f, 213f),
+                new Vector2(350f, 38f));
 
             offerTitleText = CreateText(
                 "OfferTitle",
                 panel,
                 string.Empty,
-                26f,
+                23f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(360f, 260f),
-                new Vector2(520f, 42f));
+                new Vector2(130f, 213f),
+                new Vector2(350f, 38f));
+
+            inventoryCountText = CreateText(
+                "InventoryCount",
+                panel,
+                string.Empty,
+                20f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Right,
+                new Vector2(-112f, 213f),
+                new Vector2(150f, 36f));
 
             inventoryContent = CreateScrollArea(
                 "InventoryScroll",
                 panel,
-                new Vector2(-350f, 10f),
-                new Vector2(630f, 470f),
+                new Vector2(-306f, 5f),
+                new Vector2(580f, 445f),
                 6);
             offerContent = CreateScrollArea(
                 "OfferScroll",
                 panel,
-                new Vector2(350f, 10f),
-                new Vector2(560f, 470f),
+                new Vector2(306f, 5f),
+                new Vector2(580f, 445f),
                 4);
-
-            RectTransform divider = CreatePanel(
-                "Divider",
-                panel,
-                new Color(0.37f, 0.34f, 0.41f, 0.9f),
-                new Vector2(4f, 540f));
-            divider.anchoredPosition = new Vector2(0f, 6f);
 
             inventoryEmptyText = CreateText(
                 "InventoryEmpty",
                 panel,
                 string.Empty,
-                20f,
+                18f,
                 FontStyles.Italic,
                 TextAlignmentOptions.Center,
-                new Vector2(-350f, 10f),
-                new Vector2(500f, 80f));
+                new Vector2(-306f, -3f),
+                new Vector2(500f, 70f));
             inventoryEmptyText.color = new Color(1f, 1f, 1f, 0.58f);
 
             offerEmptyText = CreateText(
                 "OfferEmpty",
                 panel,
                 string.Empty,
-                20f,
+                18f,
                 FontStyles.Italic,
                 TextAlignmentOptions.Center,
-                new Vector2(350f, 10f),
-                new Vector2(470f, 80f));
+                new Vector2(306f, -3f),
+                new Vector2(470f, 70f));
             offerEmptyText.color = new Color(1f, 1f, 1f, 0.58f);
 
             selectAllButton = CreateButton(
                 "SelectAllButton",
                 panel,
-                new Vector2(-470f, -305f),
-                new Vector2(260f, 62f),
+                new Vector2(-462f, -278f),
+                new Vector2(250f, 58f),
                 AccentColor,
                 string.Empty,
-                22f);
+                20f);
             selectAllButtonText =
                 selectAllButton.GetComponentInChildren<TMP_Text>(true);
-
-            inventoryCountText = CreateText(
-                "InventoryCount",
-                panel,
-                string.Empty,
-                22f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(-210f, -305f),
-                new Vector2(170f, 50f));
 
             clearButton = CreateButton(
                 "ClearButton",
                 panel,
-                new Vector2(105f, -305f),
-                new Vector2(170f, 62f),
+                new Vector2(305f, -278f),
+                new Vector2(160f, 58f),
                 ClearColor,
                 string.Empty,
-                21f);
+                19f);
             clearButtonText =
                 clearButton.GetComponentInChildren<TMP_Text>(true);
 
@@ -765,30 +774,30 @@ namespace CryingSnow.FarmingIsland
                 "Selected",
                 panel,
                 string.Empty,
-                20f,
+                17f,
                 FontStyles.Normal,
                 TextAlignmentOptions.Left,
-                new Vector2(300f, -289f),
-                new Vector2(230f, 30f));
+                new Vector2(94f, -265f),
+                new Vector2(220f, 27f));
             totalText = CreateText(
                 "Total",
                 panel,
                 string.Empty,
-                21f,
+                18f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(300f, -322f),
-                new Vector2(230f, 34f));
+                new Vector2(94f, -291f),
+                new Vector2(220f, 29f));
             totalText.color = new Color(1f, 0.82f, 0.30f, 1f);
 
             sellButton = CreateButton(
                 "SellButton",
                 panel,
-                new Vector2(535f, -305f),
-                new Vector2(220f, 70f),
+                new Vector2(500f, -278f),
+                new Vector2(200f, 62f),
                 SellColor,
                 string.Empty,
-                24f);
+                21f);
             sellButtonImage = sellButton.GetComponent<Image>();
             sellButtonText =
                 sellButton.GetComponentInChildren<TMP_Text>(true);
@@ -807,6 +816,10 @@ namespace CryingSnow.FarmingIsland
                 SectionColor,
                 size);
             background.anchoredPosition = position;
+            AddOutline(
+                background.gameObject,
+                new Color(0f, 0f, 0f, 0.34f),
+                new Vector2(1f, -1f));
 
             GameObject viewportObject = new GameObject(
                 "Viewport",
@@ -821,7 +834,7 @@ namespace CryingSnow.FarmingIsland
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;
             viewport.offsetMin = new Vector2(12f, 12f);
-            viewport.offsetMax = new Vector2(-30f, -12f);
+            viewport.offsetMax = new Vector2(-30f, -56f);
             viewportObject.GetComponent<Image>().color =
                 new Color(0f, 0f, 0f, 0.001f);
 
@@ -843,11 +856,13 @@ namespace CryingSnow.FarmingIsland
             GridLayoutGroup grid =
                 contentObject.GetComponent<GridLayoutGroup>();
             grid.padding = new RectOffset(4, 4, 4, 4);
-            grid.cellSize = new Vector2(92f, 106f);
-            grid.spacing = new Vector2(8f, 10f);
+            grid.cellSize = new Vector2(82f, 100f);
+            grid.spacing = new Vector2(7f, 8f);
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            grid.childAlignment = TextAnchor.UpperLeft;
+            grid.childAlignment = columns == 4
+                ? TextAnchor.UpperCenter
+                : TextAnchor.UpperLeft;
             grid.constraint =
                 GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = Mathf.Max(1, columns);
@@ -1092,6 +1107,10 @@ namespace CryingSnow.FarmingIsland
 
             Image image = panelObject.GetComponent<Image>();
             image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
             return rect;
         }
 
@@ -1115,6 +1134,17 @@ namespace CryingSnow.FarmingIsland
             button.targetGraphic = rect.GetComponent<Image>();
             button.navigation =
                 new Navigation { mode = Navigation.Mode.None };
+
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor =
+                new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
 
             TMP_Text text = CreateText(
                 "Label",
@@ -1212,6 +1242,19 @@ namespace CryingSnow.FarmingIsland
             return TMP_Settings.defaultFontAsset;
         }
 
+        private static void AddOutline(
+            GameObject target,
+            Color color,
+            Vector2 distance)
+        {
+            if (target == null) return;
+
+            Outline outline = target.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = distance;
+            outline.useGraphicAlpha = true;
+        }
+
         private static T FindComponent<T>(
             Transform parent,
             string childPath)
@@ -1222,5 +1265,23 @@ namespace CryingSnow.FarmingIsland
             Transform child = parent.Find(childPath);
             return child != null ? child.GetComponent<T>() : null;
         }
+
+#if UNITY_EDITOR
+        public void SetRoundedSprite(Sprite sprite)
+        {
+            roundedSprite = sprite;
+        }
+
+        public void RebuildEditorLayout()
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+                DestroyImmediate(transform.GetChild(i).gameObject);
+
+            inventorySlotViews.Clear();
+            offerSlotViews.Clear();
+            BuildRuntimeUi();
+            CacheUiReferences();
+        }
+#endif
     }
 }
