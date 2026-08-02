@@ -6,7 +6,6 @@ using UnityEngine.SceneManagement;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class WorkerHouseSceneConnector
     {
         private const string LevelScenePath =
@@ -19,12 +18,6 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab";
         private const string ConnectSessionKey =
             "FarmingIsland.WorkerHouse.Scene.v1";
-
-        static WorkerHouseSceneConnector()
-        {
-            EditorApplication.delayCall +=
-                EnsureCurrentSceneConnections;
-        }
 
         [MenuItem("Tools/Farming Island/Connect Worker Houses In Scene")]
         public static void EnsureCurrentSceneConnections()

@@ -3832,7 +3832,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_01
+      value: worker_house_island_10
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -12555,7 +12555,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_12
+      value: worker_house_island_85
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -15518,7 +15518,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_11
+      value: worker_house_island_83
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -17802,13 +17802,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_04
+      value: worker_house_island_3
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 979704198}
+      objectReference: {fileID: 1960235759}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -19522,13 +19522,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_03
+      value: worker_house_island_23
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 1813883853}
+      objectReference: {fileID: 258995333}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -19612,7 +19612,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_09
+      value: worker_house_island_81
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -23150,13 +23150,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_02
+      value: worker_house_island_18
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 1342271282}
+      objectReference: {fileID: 979704198}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -25599,7 +25599,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_17
+      value: worker_house_island_95
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -26478,7 +26478,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_07
+      value: worker_house_island_50_02
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -30364,9 +30364,24 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1380816983510755722, guid: 0eeb10102f6d753409094de337cc01fb,
         type: 3}
+      propertyPath: swimSpeed
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1380816983510755722, guid: 0eeb10102f6d753409094de337cc01fb,
+        type: 3}
+      propertyPath: jumpHeight
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 1380816983510755722, guid: 0eeb10102f6d753409094de337cc01fb,
+        type: 3}
       propertyPath: pickaxeTool
       value: 
       objectReference: {fileID: 1987642838}
+    - target: {fileID: 1380816983510755722, guid: 0eeb10102f6d753409094de337cc01fb,
+        type: 3}
+      propertyPath: swimmingVisualOffset
+      value: -0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 1487063939017086902, guid: 0eeb10102f6d753409094de337cc01fb,
         type: 3}
       propertyPath: m_LocalScale.x
@@ -34366,7 +34381,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_10
+      value: worker_house_island_82
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -36572,7 +36587,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_15
+      value: worker_house_island_90
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -37766,7 +37781,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_13
+      value: worker_house_island_87
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -37992,7 +38007,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_16
+      value: worker_house_island_92_02
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -39643,7 +39658,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_03
+      value: worker_house_island_107
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -42248,13 +42263,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_02
+      value: worker_house_island_92_01
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 1342271282}
+      objectReference: {fileID: 124244157}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -42766,6 +42781,21 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2416173302401976370, guid: 0dad17f685b06494dae6e622586b081c,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4560578596734878360, guid: 0dad17f685b06494dae6e622586b081c,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5202661571110432291, guid: 0dad17f685b06494dae6e622586b081c,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5658434931092471509, guid: 0dad17f685b06494dae6e622586b081c,
         type: 3}
       propertyPath: m_RootOrder
@@ -42819,6 +42849,11 @@ PrefabInstance:
     - target: {fileID: 5658434931092471509, guid: 0dad17f685b06494dae6e622586b081c,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5757674662049362823, guid: 0dad17f685b06494dae6e622586b081c,
+        type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -44441,7 +44476,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_03
+      value: worker_house_island_111
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -46495,13 +46530,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_03
+      value: worker_house_island_97_01
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 1813883853}
+      objectReference: {fileID: 321515947}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -48681,7 +48716,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_14
+      value: worker_house_island_89
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -54100,13 +54135,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_06
+      value: worker_house_island_60_01
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 1960235759}
+      objectReference: {fileID: 284468560}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -57976,7 +58011,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_08
+      value: worker_house_island_60_02
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -60766,13 +60801,13 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_05
+      value: worker_house_island_50_01
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
-      objectReference: {fileID: 258995333}
+      objectReference: {fileID: 6400220}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: windowPrefab
@@ -61848,7 +61883,7 @@ PrefabInstance:
     - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: siteId
-      value: worker_house_18
+      value: worker_house_island_97_02
       objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}

@@ -17,6 +17,25 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Speed at which the player turns (degrees per second)")]
         private float turnSpeed = 360f;
 
+        [Header("Jump & Swimming")]
+        [SerializeField, Tooltip("Maximum height of a jump in world units.")]
+        private float jumpHeight = 1.25f;
+
+        [SerializeField, Tooltip("Movement speed while swimming.")]
+        private float swimSpeed = 2.8f;
+
+        [SerializeField, Tooltip("Name of the scene object whose collider represents the water surface.")]
+        private string waterObjectName = "Water";
+
+        [SerializeField, Tooltip("How far below the water surface the character model is displayed while swimming.")]
+        private float swimmingVisualOffset = -0.65f;
+
+        [SerializeField, Tooltip("Local X tilt applied to the character model while swimming.")]
+        private float swimmingVisualTilt = -35f;
+
+        [SerializeField, Tooltip("How quickly the character model blends between its walking and swimming heights.")]
+        private float swimmingVisualBlendSpeed = 8f;
+
         [SerializeField, Tooltip("Footstep sounds for walking on islands")]
         private AudioClip[] islandFootsteps;
 
@@ -68,6 +87,7 @@ namespace CryingSnow.FarmingIsland
 
         // Public Getters
         public bool IsWorking => isFarmActionActive || isResourceActionActive;
+        public bool IsSwimming => isSwimming;
         public bool IsControllable { get; set; } = true;
         public Inventory Inventory { get; private set; }
         public GameObject FishingRod => fishingRod;
@@ -78,6 +98,9 @@ namespace CryingSnow.FarmingIsland
         private AudioSource audioSource;
         private Renderer[] visualRenderers;
         private Material[][] visibleMaterials;
+        private Transform visualRoot;
+        private Vector3 visualRootDefaultLocalPosition;
+        private Quaternion visualRootDefaultLocalRotation;
         private IPlayerMovementProvider movementProvider;
 
         // Inverse Kinematics
@@ -90,7 +113,11 @@ namespace CryingSnow.FarmingIsland
         private Vector3 movement;
         private Vector3 velocity;
         private bool isGrounded;
+        private bool isSwimming;
         private bool hasDestination;
+        private Collider waterCollider;
+        private readonly RaycastHit[] surfaceProbeHits = new RaycastHit[8];
+        private LocomotionMode locomotionMode = LocomotionMode.Grounded;
 
         // The current farm instance that the player is standing near.
         private Farm farm;
@@ -105,6 +132,23 @@ namespace CryingSnow.FarmingIsland
         private float baseAnimatorSpeed = 1f;
 
         const float gravityValue = -9.81f;
+        private const float groundedVelocity = -2f;
+        private const float waterEnterHeight = 0.15f;
+        private const float waterExitHeight = 0.35f;
+        private const float surfaceProbeHeight = 0.3f;
+        private const float surfaceProbeDistance = 1.75f;
+
+        private static readonly int jumpStateHash = Animator.StringToHash("Base Layer.Jump");
+        private static readonly int swimmingStateHash = Animator.StringToHash("Base Layer.Swimming");
+        private static readonly int idleStateHash = Animator.StringToHash("Base Layer.Idle");
+        private static readonly int moveStateHash = Animator.StringToHash("Base Layer.Move");
+
+        private enum LocomotionMode
+        {
+            Grounded,
+            Jumping,
+            Swimming
+        }
 
         private void Awake()
         {
@@ -116,17 +160,20 @@ namespace CryingSnow.FarmingIsland
             Inventory = GetComponent<Inventory>();
             movementProvider = GetComponent<IPlayerMovementProvider>();
             CacheVisualRenderers();
+            ResolveWaterCollider();
             SetGatherToolActive(ToolType.Axe, false);
         }
 
         private void Update()
         {
-            // Check if the player is grounded and reset vertical velocity if falling
+            // Check if the player is grounded and reset vertical velocity if falling.
             isGrounded = controller.isGrounded;
-            if (isGrounded && velocity.y < 0)
+            if (!isSwimming && isGrounded && velocity.y < 0f)
             {
-                velocity.y = 0f;
+                velocity.y = groundedVelocity;
             }
+
+            UpdateSwimmingState();
 
             // Update movement input based on player control status
             if (IsControllable)
@@ -155,7 +202,8 @@ namespace CryingSnow.FarmingIsland
                 ? BoosterManager.Instance.ApplyPlayerSpeedMultiplier(moveSpeed)
                 : moveSpeed;
 
-            controller.Move(movement * boostedMoveSpeed * speedFactor * Time.deltaTime); // Move player based on input and speed factor
+            float currentMoveSpeed = isSwimming ? swimSpeed : boostedMoveSpeed;
+            controller.Move(movement * currentMoveSpeed * speedFactor * Time.deltaTime); // Move player based on input and speed factor
 
             // Rotate player towards movement direction
             if (movement != Vector3.zero)
@@ -164,13 +212,161 @@ namespace CryingSnow.FarmingIsland
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, lookRotation, Time.deltaTime * turnSpeed); // Smoothly rotate towards target direction
             }
 
-            // Apply gravity to the player
-            velocity.y += gravityValue * Time.deltaTime;
+            bool jumpPressed = IsControllable && SimpleInput.GetButtonDown("Jump");
+
+            if (isSwimming)
+            {
+                velocity.y = 0f;
+
+                // The same jump button lets the player leave the water and climb onto an island.
+                if (jumpPressed)
+                {
+                    SetSwimming(false);
+                    velocity.y = CalculateJumpVelocity();
+                }
+            }
+            else
+            {
+                if (jumpPressed && isGrounded && !IsWorking)
+                    velocity.y = CalculateJumpVelocity();
+
+                velocity.y += gravityValue * Time.deltaTime;
+            }
+
             controller.Move(velocity * Time.deltaTime); // Move player with applied gravity
 
+            isGrounded = controller.isGrounded;
+            UpdateSwimmingState();
+            UpdateSwimmingVisual();
+
             // Update animator parameters based on movement status
-            animator.SetBool("IsMoving", movement != Vector3.zero); // Set "IsMoving" parameter if there is any movement
-            animator.SetFloat("Speed", IsWorking ? 0f : 1f); // Adjust "Speed" parameter based on working status
+            UpdateLocomotionAnimator();
+        }
+
+        private float CalculateJumpVelocity()
+        {
+            return Mathf.Sqrt(Mathf.Max(0.01f, jumpHeight) * -2f * gravityValue);
+        }
+
+        private void ResolveWaterCollider()
+        {
+            GameObject waterObject = GameObject.Find(waterObjectName);
+            waterCollider = waterObject != null ? waterObject.GetComponent<Collider>() : null;
+
+            if (waterCollider == null)
+                Debug.LogWarning($"PlayerController could not find a water collider on '{waterObjectName}'. Swimming is disabled.", this);
+        }
+
+        private void UpdateSwimmingState()
+        {
+            if (waterCollider == null) return;
+
+            bool waterIsClosestSurface = TryGetSurfaceBelow(out RaycastHit surfaceHit)
+                && surfaceHit.collider == waterCollider;
+            float waterSurfaceY = waterCollider.bounds.max.y;
+
+            if (isSwimming)
+            {
+                if (!waterIsClosestSurface || transform.position.y > waterSurfaceY + waterExitHeight)
+                    SetSwimming(false);
+
+                return;
+            }
+
+            if (velocity.y <= 0f
+                && waterIsClosestSurface
+                && transform.position.y <= waterSurfaceY + waterEnterHeight)
+            {
+                SetSwimming(true);
+            }
+        }
+
+        private bool TryGetSurfaceBelow(out RaycastHit closestHit)
+        {
+            Vector3 origin = transform.position + Vector3.up * surfaceProbeHeight;
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                surfaceProbeHits,
+                surfaceProbeDistance,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore);
+
+            closestHit = default;
+            float closestDistance = float.PositiveInfinity;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = surfaceProbeHits[i];
+                if (hit.collider == null) continue;
+                if (hit.collider == controller || hit.transform.IsChildOf(transform)) continue;
+                if (hit.distance >= closestDistance) continue;
+
+                closestDistance = hit.distance;
+                closestHit = hit;
+            }
+
+            return closestDistance < float.PositiveInfinity;
+        }
+
+        private void SetSwimming(bool value)
+        {
+            if (isSwimming == value) return;
+
+            isSwimming = value;
+
+            if (!isSwimming) return;
+
+            velocity.y = 0f;
+            isFarmActionHeld = false;
+            StopFarmAction();
+            ClearFarmTools();
+
+            if (hasResourceToolContext)
+                SetGatherToolActive(resourceToolContext, false);
+        }
+
+        private void UpdateSwimmingVisual()
+        {
+            if (visualRoot == null) return;
+
+            Vector3 targetPosition = visualRootDefaultLocalPosition
+                + Vector3.up * (isSwimming ? swimmingVisualOffset : 0f);
+            Quaternion targetRotation = isSwimming
+                ? visualRootDefaultLocalRotation * Quaternion.Euler(swimmingVisualTilt, 0f, 0f)
+                : visualRootDefaultLocalRotation;
+            float blend = 1f - Mathf.Exp(-Mathf.Max(0.01f, swimmingVisualBlendSpeed) * Time.deltaTime);
+            visualRoot.localPosition = Vector3.Lerp(visualRoot.localPosition, targetPosition, blend);
+            visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, targetRotation, blend);
+        }
+
+        private void UpdateLocomotionAnimator()
+        {
+            bool isMoving = movement.sqrMagnitude > 0.0001f;
+            LocomotionMode nextMode = isSwimming
+                ? LocomotionMode.Swimming
+                : (!isGrounded ? LocomotionMode.Jumping : LocomotionMode.Grounded);
+
+            if (nextMode != locomotionMode)
+            {
+                locomotionMode = nextMode;
+
+                switch (locomotionMode)
+                {
+                    case LocomotionMode.Jumping:
+                        animator.CrossFade(jumpStateHash, 0.08f, 0);
+                        break;
+                    case LocomotionMode.Swimming:
+                        animator.CrossFade(swimmingStateHash, 0.15f, 0);
+                        break;
+                    default:
+                        animator.CrossFade(isMoving ? moveStateHash : idleStateHash, 0.12f, 0);
+                        break;
+                }
+            }
+
+            animator.SetBool("IsMoving", isMoving);
+            animator.SetFloat("Speed", IsWorking ? 0f : 1f);
         }
 
         public void SetWorking(Farm farm)
@@ -269,7 +465,11 @@ namespace CryingSnow.FarmingIsland
             SetFarmAnimationLayerWeight(0f);
             RestoreAnimatorSpeed();
 
-            if (hasResourceToolContext && resourceToolContext == toolType)
+            if (isSwimming)
+            {
+                SetGatherToolActive(toolType, false);
+            }
+            else if (hasResourceToolContext && resourceToolContext == toolType)
             {
                 SetGatherToolActive(toolType, true);
             }
@@ -285,6 +485,16 @@ namespace CryingSnow.FarmingIsland
         private void HandleFarmActionInput()
         {
             if (isResourceActionActive) return;
+
+            if (isSwimming || !isGrounded)
+            {
+                isFarmActionHeld = false;
+
+                if (isFarmActionActive)
+                    StopFarmAction();
+
+                return;
+            }
 
             if (farm == null)
             {
@@ -452,10 +662,16 @@ namespace CryingSnow.FarmingIsland
 
         private void CacheVisualRenderers()
         {
-            Transform visualRoot = transform.Find("Visual");
+            visualRoot = transform.Find("Visual");
             if (visualRoot == null) visualRoot = transform.Find("Base_Model");
             if (visualRoot == null) visualRoot = transform.Find("Stickman");
             if (visualRoot == null) visualRoot = transform.Find("Armature");
+
+            if (visualRoot != null)
+            {
+                visualRootDefaultLocalPosition = visualRoot.localPosition;
+                visualRootDefaultLocalRotation = visualRoot.localRotation;
+            }
 
             visualRenderers = visualRoot != null
                 ? visualRoot.GetComponentsInChildren<Renderer>(true)
@@ -516,6 +732,8 @@ namespace CryingSnow.FarmingIsland
         /// <param name="animationEvent">The animation event that triggers this method.</param>
         public void OnStep(AnimationEvent animationEvent)
         {
+            if (isSwimming || !isGrounded) return;
+
             // Check if the animation clip weight is below 0.5; if so, exit early
             if (animationEvent.animatorClipInfo.weight < 0.5f) return;
 
