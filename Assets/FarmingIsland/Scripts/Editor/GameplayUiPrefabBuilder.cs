@@ -15,12 +15,14 @@ namespace CryingSnow.FarmingIsland.Editor
             ResourceUiFolder + "/AnimalHabitatWindow.prefab";
         private const string WorkerHousePrefabPath =
             ResourceUiFolder + "/WorkerHouseWindow.prefab";
+        private const string BuildingBuildPrefabPath =
+            ResourceUiFolder + "/BuildingBuildWindow.prefab";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v8";
+            "FarmingIsland.GameplayUiPrefabs.Built.v9";
 
         static GameplayUiPrefabBuilder()
         {
@@ -35,11 +37,12 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildKitchenPrefab();
             BuildAnimalHabitatPrefab();
             BuildWorkerHousePrefab();
+            BuildBuildingBuildPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log(
-                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}");
+                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}");
         }
 
         private static void EnsurePrefabs()
@@ -61,6 +64,9 @@ namespace CryingSnow.FarmingIsland.Editor
             bool workerHouseMissing =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath) == null;
+            bool buildingBuildMissing =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    BuildingBuildPrefabPath) == null;
             GameObject workerHousePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath);
@@ -82,7 +88,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 && !animalHabitatMissing
                 && !animalHabitatOutdated
                 && !workerHouseMissing
-                && !workerHouseOutdated)
+                && !workerHouseOutdated
+                && !buildingBuildMissing)
                 return;
 
             if (builtThisSession)
@@ -99,6 +106,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 BuildAnimalHabitatPrefab();
             if (workerHouseMissing || workerHouseOutdated)
                 BuildWorkerHousePrefab();
+            if (buildingBuildMissing)
+                BuildBuildingBuildPrefab();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -162,6 +171,27 @@ namespace CryingSnow.FarmingIsland.Editor
             PrefabUtility.SaveAsPrefabAsset(
                 root,
                 WorkerHousePrefabPath);
+            Object.DestroyImmediate(root);
+        }
+
+        private static void BuildBuildingBuildPrefab()
+        {
+            GameObject root =
+                CreateWindowRoot("BuildingBuildWindow");
+            BuildingBuildWindow window =
+                root.AddComponent<BuildingBuildWindow>();
+            window.SetRoundedSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    RoundedSpritePath));
+            window.RebuildEditorLayout();
+
+            SetLayerRecursively(
+                root,
+                LayerMask.NameToLayer("UI"));
+            root.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(
+                root,
+                BuildingBuildPrefabPath);
             Object.DestroyImmediate(root);
         }
 

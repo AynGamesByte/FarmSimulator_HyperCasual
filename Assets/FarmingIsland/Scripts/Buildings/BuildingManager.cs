@@ -5,6 +5,9 @@ namespace CryingSnow.FarmingIsland
 {
     public class BuildingManager : MonoBehaviour
     {
+        private const string BuildWindowResourcePath =
+            "UI/BuildingBuildWindow";
+
         public static BuildingManager Instance { get; private set; }
 
         public event System.Action OnChanged;
@@ -191,11 +194,40 @@ namespace CryingSnow.FarmingIsland
 
         private BuildingBuildWindow GetBuildWindow()
         {
-            if (existingBuildWindow != null)
-                return existingBuildWindow;
-
             if (activeBuildWindow != null)
                 return activeBuildWindow;
+
+            BuildingBuildWindow prefab = buildWindowPrefab;
+            if (prefab == null)
+            {
+                GameObject prefabObject =
+                    Resources.Load<GameObject>(
+                        BuildWindowResourcePath);
+                prefab = prefabObject != null
+                    ? prefabObject.GetComponent<BuildingBuildWindow>()
+                    : null;
+            }
+
+            if (prefab != null)
+            {
+                if (existingBuildWindow != null)
+                    existingBuildWindow.Hide();
+
+                Transform parent = null;
+                if (UIManager.Instance != null)
+                {
+                    Canvas canvas = UIManager.Instance
+                        .GetComponentInChildren<Canvas>(true);
+                    parent = canvas != null
+                        ? canvas.transform
+                        : UIManager.Instance.transform;
+                }
+                activeBuildWindow = Instantiate(prefab, parent);
+                return activeBuildWindow;
+            }
+
+            if (existingBuildWindow != null)
+                return existingBuildWindow;
 
             if (UIManager.Instance != null)
             {
@@ -208,15 +240,8 @@ namespace CryingSnow.FarmingIsland
             if (existingBuildWindow != null)
                 return existingBuildWindow;
 
-            if (buildWindowPrefab == null)
-            {
-                Debug.LogWarning("Building build window is not assigned.");
-                return null;
-            }
-
-            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
-            activeBuildWindow = Instantiate(buildWindowPrefab, parent);
-            return activeBuildWindow;
+            Debug.LogWarning("Building build window is not assigned.");
+            return null;
         }
 
         private void LoadProgress()
