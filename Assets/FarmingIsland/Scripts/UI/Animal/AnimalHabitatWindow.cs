@@ -35,6 +35,10 @@ namespace CryingSnow.FarmingIsland
             new Color(0.32f, 0.90f, 0.40f, 1f);
         private static readonly Color MissingColor =
             new Color(1f, 0.32f, 0.32f, 1f);
+        private static readonly Color BorderColor =
+            new Color(0.10f, 0.09f, 0.13f, 1f);
+        private static readonly Color StatRowColor =
+            new Color(0.16f, 0.15f, 0.20f, 1f);
 
         private readonly List<AnimalHabitatCard> cards =
             new List<AnimalHabitatCard>();
@@ -47,6 +51,7 @@ namespace CryingSnow.FarmingIsland
         private TMP_FontAsset font;
         private float refreshTimer;
 
+        private TMP_Text titleText;
         private TMP_Text habitatNameText;
         private TMP_Text habitatLevelText;
         private RectTransform animalList;
@@ -61,9 +66,10 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text animalNameText;
         private Image animalPortrait;
         private TMP_Text animalLevelText;
+        private TMP_Text productLabelText;
         private TMP_Text productText;
+        private TMP_Text productionLabelText;
         private TMP_Text productionText;
-        private TMP_Text descriptionText;
         private Image actionCostIcon;
         private TMP_Text actionCostText;
         private Button actionButton;
@@ -72,6 +78,8 @@ namespace CryingSnow.FarmingIsland
         private Button closeButton;
         private Sprite coinIcon;
         private bool coinIconResolved;
+
+        [SerializeField] private Sprite roundedSprite;
 
         private void Awake()
         {
@@ -150,6 +158,13 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshHeader()
         {
+            if (titleText != null)
+            {
+                titleText.text = LocalizationManager.Tr(
+                    "ui.animal_habitat.title",
+                    "ANIMALS");
+            }
+
             if (habitatNameText != null)
             {
                 habitatNameText.text = habitat.Config != null
@@ -213,7 +228,7 @@ namespace CryingSnow.FarmingIsland
                 if (!unlocked)
                 {
                     animalLevelText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.locked_detail_format",
+                        "ui.animal_habitat.locked_badge_format",
                         selectedAnimal.RequiredHabitatLevel);
                 }
                 else if (!owned)
@@ -236,9 +251,21 @@ namespace CryingSnow.FarmingIsland
                 string productName = selectedAnimal.Product != null
                     ? selectedAnimal.Product.DisplayName
                     : "—";
-                productText.text = LocalizationManager.TrFormat(
-                    "ui.animal_habitat.product_format",
-                    productName);
+                productText.text = productName;
+            }
+
+            if (productLabelText != null)
+            {
+                productLabelText.text = LocalizationManager.Tr(
+                    "ui.animal_habitat.produces_label",
+                    "PRODUCES");
+            }
+
+            if (productionLabelText != null)
+            {
+                productionLabelText.text = LocalizationManager.Tr(
+                    "ui.animal_habitat.interval_label",
+                    "INTERVAL");
             }
 
             if (productionText != null)
@@ -251,37 +278,15 @@ namespace CryingSnow.FarmingIsland
                     float nextTime =
                         selectedAnimal.CalculateProductionTime(level + 1);
                     productionText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.production_next_format",
+                        "ui.animal_habitat.interval_next_value_format",
                         currentTime,
                         nextTime);
                 }
                 else
                 {
                     productionText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.production_format",
+                        "ui.animal_habitat.interval_value_format",
                         currentTime);
-                }
-            }
-
-            if (descriptionText != null)
-            {
-                if (!unlocked)
-                {
-                    descriptionText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.upgrade_building_hint_format",
-                        selectedAnimal.RequiredHabitatLevel);
-                }
-                else if (!owned)
-                {
-                    descriptionText.text = LocalizationManager.Tr(
-                        "ui.animal_habitat.purchase_hint",
-                        "После покупки животное появится рядом со зданием.");
-                }
-                else
-                {
-                    descriptionText.text = LocalizationManager.Tr(
-                        "ui.animal_habitat.upgrade_hint",
-                        "Улучшение сокращает время производства ресурса.");
                 }
             }
         }
@@ -386,6 +391,18 @@ namespace CryingSnow.FarmingIsland
                     ? selectedAnimal.CalculateUpgradeCost(level)
                     : 0;
 
+            if (actionButtonText != null)
+            {
+                RectTransform labelRect =
+                    actionButtonText.rectTransform;
+                labelRect.anchoredPosition = showCoinCost
+                    ? new Vector2(-72f, 0f)
+                    : Vector2.zero;
+                labelRect.sizeDelta = showCoinCost
+                    ? new Vector2(260f, 50f)
+                    : new Vector2(470f, 50f);
+            }
+
             if (actionCostIcon != null)
             {
                 actionCostIcon.sprite = ResolveCoinIcon();
@@ -398,10 +415,10 @@ namespace CryingSnow.FarmingIsland
             {
                 actionCostText.gameObject.SetActive(showCoinCost);
                 actionCostText.text = showCoinCost
-                    ? displayedPrice.ToString()
+                    ? displayedPrice.ToAbbreviatedString()
                     : string.Empty;
                 actionCostText.color =
-                    coin >= displayedPrice ? EnoughColor : MissingColor;
+                    coin >= displayedPrice ? Color.white : MissingColor;
             }
         }
 
@@ -634,26 +651,35 @@ namespace CryingSnow.FarmingIsland
             if (panel == null) return;
 
             font = ResolveFont();
+            titleText = FindComponent<TMP_Text>(panel, "Title");
             closeButton = FindComponent<Button>(panel, "CloseButton");
 
             Transform left = panel.Find("Habitat");
             if (left != null)
             {
                 habitatNameText =
-                    FindComponent<TMP_Text>(left, "HabitatName");
+                    FindComponent<TMP_Text>(
+                        left,
+                        "SelectionSection/HabitatName");
                 habitatLevelText =
-                    FindComponent<TMP_Text>(left, "HabitatLevel");
-                animalList = left.Find("AnimalList") as RectTransform;
+                    FindComponent<TMP_Text>(
+                        left,
+                        "SelectionSection/HabitatLevelBadge/Label");
+                animalList = left.Find(
+                    "SelectionSection/AnimalList") as RectTransform;
                 animalCardTemplate = animalList != null
                     ? animalList.Find("AnimalCardTemplate")?.gameObject
                     : null;
                 habitatUpgradeCosts =
-                    left.Find("UpgradeCosts") as RectTransform;
+                    left.Find(
+                        "UpgradeSection/UpgradeCosts") as RectTransform;
                 habitatCostTemplate = habitatUpgradeCosts != null
                     ? habitatUpgradeCosts.Find("CostTemplate")?.gameObject
                     : null;
                 habitatUpgradeButton =
-                    FindComponent<Button>(left, "UpgradeButton");
+                    FindComponent<Button>(
+                        left,
+                        "UpgradeSection/UpgradeButton");
                 habitatUpgradeButtonImage =
                     habitatUpgradeButton != null
                         ? habitatUpgradeButton.GetComponent<Image>()
@@ -672,24 +698,42 @@ namespace CryingSnow.FarmingIsland
                 animalPortrait =
                     FindComponent<Image>(details, "AnimalPortrait");
                 animalLevelText =
-                    FindComponent<TMP_Text>(details, "AnimalLevel");
+                    FindComponent<TMP_Text>(
+                        details,
+                        "AnimalLevelBadge/Label");
+                productLabelText =
+                    FindComponent<TMP_Text>(
+                        details,
+                        "ProductRow/Label");
                 productText =
-                    FindComponent<TMP_Text>(details, "Product");
+                    FindComponent<TMP_Text>(
+                        details,
+                        "ProductRow/Value");
+                productionLabelText =
+                    FindComponent<TMP_Text>(
+                        details,
+                        "ProductionRow/Label");
                 productionText =
-                    FindComponent<TMP_Text>(details, "Production");
-                descriptionText =
-                    FindComponent<TMP_Text>(details, "Description");
+                    FindComponent<TMP_Text>(
+                        details,
+                        "ProductionRow/Value");
                 actionCostIcon =
-                    FindComponent<Image>(details, "ActionCostIcon");
+                    FindComponent<Image>(
+                        details,
+                        "ActionButton/ActionCostIcon");
                 actionCostText =
-                    FindComponent<TMP_Text>(details, "ActionCost");
+                    FindComponent<TMP_Text>(
+                        details,
+                        "ActionButton/ActionCost");
                 actionButton =
                     FindComponent<Button>(details, "ActionButton");
                 actionButtonImage = actionButton != null
                     ? actionButton.GetComponent<Image>()
                     : null;
                 actionButtonText = actionButton != null
-                    ? actionButton.GetComponentInChildren<TMP_Text>(true)
+                    ? FindComponent<TMP_Text>(
+                        actionButton.transform,
+                        "Label")
                     : null;
             }
         }
@@ -702,12 +746,14 @@ namespace CryingSnow.FarmingIsland
                 animalPortrait.gameObject.SetActive(visible);
             if (animalLevelText != null)
                 animalLevelText.gameObject.SetActive(visible);
+            if (productLabelText != null)
+                productLabelText.gameObject.SetActive(visible);
             if (productText != null)
                 productText.gameObject.SetActive(visible);
+            if (productionLabelText != null)
+                productionLabelText.gameObject.SetActive(visible);
             if (productionText != null)
                 productionText.gameObject.SetActive(visible);
-            if (descriptionText != null)
-                descriptionText.gameObject.SetActive(visible);
             if (actionCostIcon != null)
                 actionCostIcon.gameObject.SetActive(visible);
             if (actionCostText != null)
@@ -725,6 +771,7 @@ namespace CryingSnow.FarmingIsland
             root.offsetMax = Vector2.zero;
 
             Image overlay = GetComponent<Image>();
+            overlay.sprite = null;
             overlay.color = OverlayColor;
             overlay.raycastTarget = true;
 
@@ -736,8 +783,12 @@ namespace CryingSnow.FarmingIsland
                 PanelColor,
                 new Vector2(960f, 620f));
             panel.localScale = Vector3.one * 2f;
+            AddOutline(
+                panel.gameObject,
+                new Color(0f, 0f, 0f, 0.88f),
+                new Vector2(2f, -2f));
 
-            CreateText(
+            titleText = CreateText(
                 "Title",
                 panel,
                 LocalizationManager.Tr(
@@ -748,6 +799,7 @@ namespace CryingSnow.FarmingIsland
                 TextAlignmentOptions.Center,
                 new Vector2(0f, 272f),
                 new Vector2(600f, 52f));
+            AddTextShadow(titleText);
 
             CreateButton(
                 "CloseButton",
@@ -755,55 +807,88 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(435f, 272f),
                 new Vector2(54f, 54f),
                 new Color(0.68f, 0.22f, 0.20f, 1f),
-                "×",
-                34f);
+                "X",
+                30f);
 
             RectTransform habitatPanel = CreatePanel(
                 "Habitat",
                 panel,
+                Color.clear,
+                new Vector2(370f, 500f));
+            habitatPanel.anchoredPosition = new Vector2(-280f, -18f);
+            habitatPanel.GetComponent<Image>().raycastTarget = false;
+
+            RectTransform selectionSection = CreatePanel(
+                "SelectionSection",
+                habitatPanel,
                 CardColor,
-                new Vector2(330f, 500f));
-            habitatPanel.anchoredPosition = new Vector2(-300f, -18f);
+                new Vector2(360f, 365f));
+            selectionSection.anchoredPosition = new Vector2(0f, 67.5f);
+            AddOutline(
+                selectionSection.gameObject,
+                BorderColor,
+                new Vector2(1f, -1f));
 
             CreateText(
                 "HabitatName",
-                habitatPanel,
+                selectionSection,
                 string.Empty,
                 25f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 218f),
-                new Vector2(300f, 40f));
+                new Vector2(0f, 145f),
+                new Vector2(330f, 40f));
 
+            RectTransform habitatLevelBadge = CreatePanel(
+                "HabitatLevelBadge",
+                selectionSection,
+                StatRowColor,
+                new Vector2(185f, 34f));
+            habitatLevelBadge.anchoredPosition = new Vector2(0f, 108f);
             CreateText(
-                "HabitatLevel",
-                habitatPanel,
+                "Label",
+                habitatLevelBadge,
                 string.Empty,
-                18f,
-                FontStyles.Normal,
+                17f,
+                FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 182f),
-                new Vector2(300f, 30f));
+                Vector2.zero,
+                new Vector2(175f, 30f));
 
-            BuildAnimalList(habitatPanel);
+            BuildAnimalList(selectionSection);
 
-            BuildHabitatUpgradeCosts(habitatPanel);
+            RectTransform upgradeSection = CreatePanel(
+                "UpgradeSection",
+                habitatPanel,
+                CardColor,
+                new Vector2(360f, 122f));
+            upgradeSection.anchoredPosition = new Vector2(0f, -189f);
+            AddOutline(
+                upgradeSection.gameObject,
+                BorderColor,
+                new Vector2(1f, -1f));
+
+            BuildHabitatUpgradeCosts(upgradeSection);
 
             CreateButton(
                 "UpgradeButton",
-                habitatPanel,
-                new Vector2(0f, -221f),
-                new Vector2(280f, 52f),
+                upgradeSection,
+                new Vector2(0f, -29f),
+                new Vector2(330f, 56f),
                 AccentColor,
                 string.Empty,
-                18f);
+                20f);
 
             RectTransform detailsPanel = CreatePanel(
                 "AnimalDetails",
                 panel,
                 CardColor,
-                new Vector2(570f, 500f));
-            detailsPanel.anchoredPosition = new Vector2(175f, -18f);
+                new Vector2(540f, 500f));
+            detailsPanel.anchoredPosition = new Vector2(180f, -18f);
+            AddOutline(
+                detailsPanel.gameObject,
+                BorderColor,
+                new Vector2(1f, -1f));
 
             CreateText(
                 "AnimalName",
@@ -812,79 +897,133 @@ namespace CryingSnow.FarmingIsland
                 30f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 214f),
-                new Vector2(520f, 44f));
+                new Vector2(0f, 215f),
+                new Vector2(500f, 44f));
 
             CreateImage(
                 "AnimalPortrait",
                 detailsPanel,
-                new Vector2(0f, 112f),
-                new Vector2(175f, 175f));
+                new Vector2(0f, 103f),
+                new Vector2(215f, 215f));
 
-            CreateText(
-                "AnimalLevel",
+            RectTransform animalLevelBadge = CreatePanel(
+                "AnimalLevelBadge",
                 detailsPanel,
+                StatRowColor,
+                new Vector2(285f, 40f));
+            animalLevelBadge.anchoredPosition = new Vector2(0f, -22f);
+            CreateText(
+                "Label",
+                animalLevelBadge,
                 string.Empty,
                 20f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 12f),
-                new Vector2(510f, 34f));
+                Vector2.zero,
+                new Vector2(270f, 34f));
 
-            CreateText(
-                "Product",
+            RectTransform productRow = CreateStatInfoRow(
+                "ProductRow",
                 detailsPanel,
-                string.Empty,
-                18f,
-                FontStyles.Normal,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, -28f),
-                new Vector2(510f, 32f));
+                -83f);
+            productLabelText = FindComponent<TMP_Text>(
+                productRow,
+                "Label");
+            productText = FindComponent<TMP_Text>(
+                productRow,
+                "Value");
 
-            CreateText(
-                "Production",
+            RectTransform productionRow = CreateStatInfoRow(
+                "ProductionRow",
                 detailsPanel,
-                string.Empty,
-                19f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, -66f),
-                new Vector2(510f, 36f));
+                -143f);
+            productionLabelText = FindComponent<TMP_Text>(
+                productionRow,
+                "Label");
+            productionText = FindComponent<TMP_Text>(
+                productionRow,
+                "Value");
 
-            CreateText(
-                "Description",
-                detailsPanel,
-                string.Empty,
-                16f,
-                FontStyles.Italic,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, -113f),
-                new Vector2(500f, 58f));
-
-            CreateImage(
-                "ActionCostIcon",
-                detailsPanel,
-                new Vector2(-42f, -163f),
-                new Vector2(30f, 30f));
-
-            CreateText(
-                "ActionCost",
-                detailsPanel,
-                string.Empty,
-                20f,
-                FontStyles.Bold,
-                TextAlignmentOptions.MidlineLeft,
-                new Vector2(25f, -163f),
-                new Vector2(100f, 34f));
-
-            CreateButton(
+            actionButton = CreateButton(
                 "ActionButton",
                 detailsPanel,
                 new Vector2(0f, -215f),
-                new Vector2(410f, 58f),
+                new Vector2(500f, 62f),
                 ActionColor,
                 string.Empty,
-                22f);
+                24f);
+            actionButtonText =
+                actionButton.GetComponentInChildren<TMP_Text>();
+            RectTransform actionLabelRect =
+                actionButtonText.rectTransform;
+            actionLabelRect.anchoredPosition =
+                new Vector2(-72f, 0f);
+            actionLabelRect.sizeDelta = new Vector2(260f, 50f);
+            actionButtonText.enableAutoSizing = true;
+            actionButtonText.fontSizeMin = 15f;
+            actionButtonText.fontSizeMax = 24f;
+            actionButtonText.textWrappingMode =
+                TextWrappingModes.NoWrap;
+
+            actionCostIcon = CreateImage(
+                "ActionCostIcon",
+                actionButton.GetComponent<RectTransform>(),
+                new Vector2(87f, 0f),
+                new Vector2(36f, 36f));
+            actionCostText = CreateText(
+                "ActionCost",
+                actionButton.GetComponent<RectTransform>(),
+                string.Empty,
+                24f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(156f, 0f),
+                new Vector2(100f, 44f));
+            actionCostText.enableAutoSizing = true;
+            actionCostText.fontSizeMin = 17f;
+            actionCostText.fontSizeMax = 24f;
+            actionCostText.textWrappingMode =
+                TextWrappingModes.NoWrap;
+        }
+
+        private RectTransform CreateStatInfoRow(
+            string objectName,
+            RectTransform parent,
+            float y)
+        {
+            RectTransform row = CreatePanel(
+                objectName,
+                parent,
+                StatRowColor,
+                new Vector2(500f, 52f));
+            row.anchoredPosition = new Vector2(0f, y);
+
+            TMP_Text label = CreateText(
+                "Label",
+                row,
+                string.Empty,
+                17f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(-150f, 0f),
+                new Vector2(185f, 38f));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 13f;
+            label.fontSizeMax = 17f;
+
+            TMP_Text value = CreateText(
+                "Value",
+                row,
+                string.Empty,
+                18f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineRight,
+                new Vector2(105f, 0f),
+                new Vector2(285f, 38f));
+            value.enableAutoSizing = true;
+            value.fontSizeMin = 13f;
+            value.fontSizeMax = 18f;
+            return row;
         }
 
         private void BuildAnimalList(RectTransform parent)
@@ -898,8 +1037,8 @@ namespace CryingSnow.FarmingIsland
             animalList = listObject.GetComponent<RectTransform>();
             animalList.anchorMin = animalList.anchorMax =
                 animalList.pivot = new Vector2(0.5f, 0.5f);
-            animalList.anchoredPosition = new Vector2(0f, 17f);
-            animalList.sizeDelta = new Vector2(300f, 285f);
+            animalList.anchoredPosition = new Vector2(0f, -34f);
+            animalList.sizeDelta = new Vector2(330f, 260f);
 
             VerticalLayoutGroup layout =
                 listObject.GetComponent<VerticalLayoutGroup>();
@@ -928,8 +1067,8 @@ namespace CryingSnow.FarmingIsland
                 habitatUpgradeCosts.pivot =
                     new Vector2(0.5f, 0.5f);
             habitatUpgradeCosts.anchoredPosition =
-                new Vector2(0f, -174f);
-            habitatUpgradeCosts.sizeDelta = new Vector2(300f, 42f);
+                new Vector2(0f, 27f);
+            habitatUpgradeCosts.sizeDelta = new Vector2(330f, 40f);
 
             HorizontalLayoutGroup layout =
                 rowObject.GetComponent<HorizontalLayoutGroup>();
@@ -987,39 +1126,42 @@ namespace CryingSnow.FarmingIsland
                 "AnimalCardTemplate",
                 parent,
                 EntryColor,
-                new Vector2(300f, 88f));
+                new Vector2(330f, 80f));
 
             LayoutElement layoutElement =
                 rect.gameObject.AddComponent<LayoutElement>();
-            layoutElement.preferredHeight = 88f;
+            layoutElement.preferredHeight = 80f;
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = rect.GetComponent<Image>();
+            ConfigureButtonColors(button);
+            button.navigation =
+                new Navigation { mode = Navigation.Mode.None };
             rect.gameObject.AddComponent<AnimalHabitatCard>();
 
             CreateImage(
                 "Icon",
                 rect,
-                new Vector2(-108f, 0f),
-                new Vector2(62f, 62f));
+                new Vector2(-122f, 0f),
+                new Vector2(66f, 66f));
             CreateText(
                 "Name",
                 rect,
                 string.Empty,
-                19f,
+                20f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(38f, 14f),
-                new Vector2(210f, 32f));
+                new Vector2(42f, 13f),
+                new Vector2(225f, 32f));
             CreateText(
                 "Status",
                 rect,
                 string.Empty,
-                14f,
+                15f,
                 FontStyles.Normal,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(38f, -18f),
-                new Vector2(210f, 28f));
+                new Vector2(42f, -18f),
+                new Vector2(225f, 28f));
 
             return rect.gameObject;
         }
@@ -1043,7 +1185,12 @@ namespace CryingSnow.FarmingIsland
                 rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = size;
 
-            panelObject.GetComponent<Image>().color = color;
+            Image image = panelObject.GetComponent<Image>();
+            image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
             return rect;
         }
 
@@ -1062,6 +1209,9 @@ namespace CryingSnow.FarmingIsland
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = rect.GetComponent<Image>();
+            button.navigation =
+                new Navigation { mode = Navigation.Mode.None };
+            ConfigureButtonColors(button);
 
             TMP_Text text = CreateText(
                 "Label",
@@ -1158,6 +1308,48 @@ namespace CryingSnow.FarmingIsland
             return TMP_Settings.defaultFontAsset;
         }
 
+        private static void ConfigureButtonColors(Button button)
+        {
+            if (button == null)
+                return;
+
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor =
+                new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+        }
+
+        private static void AddOutline(
+            GameObject target,
+            Color color,
+            Vector2 distance)
+        {
+            if (target == null)
+                return;
+
+            Outline outline = target.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = distance;
+            outline.useGraphicAlpha = true;
+        }
+
+        private static void AddTextShadow(TMP_Text text)
+        {
+            if (text == null)
+                return;
+
+            Shadow shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            shadow.effectDistance = new Vector2(2f, -2f);
+            shadow.useGraphicAlpha = true;
+        }
+
         private static T FindComponent<T>(
             Transform parent,
             string childPath)
@@ -1180,6 +1372,11 @@ namespace CryingSnow.FarmingIsland
         }
 
 #if UNITY_EDITOR
+        public void SetRoundedSprite(Sprite sprite)
+        {
+            roundedSprite = sprite;
+        }
+
         public void RebuildEditorLayout()
         {
             for (int i = transform.childCount - 1; i >= 0; i--)

@@ -86,7 +86,7 @@ namespace CryingSnow.FarmingIsland
                 if (!unlocked)
                 {
                     statusText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.unlock_level_format",
+                        "ui.animal_habitat.card_unlock_level_format",
                         definition.RequiredHabitatLevel);
                 }
                 else if (!owned)
@@ -98,9 +98,8 @@ namespace CryingSnow.FarmingIsland
                 else
                 {
                     statusText.text = LocalizationManager.TrFormat(
-                        "ui.animal_habitat.animal_level_format",
-                        habitat.GetAnimalLevel(definition),
-                        definition.MaxLevel);
+                        "ui.animal_habitat.card_level_format",
+                        habitat.GetAnimalLevel(definition));
                 }
             }
 

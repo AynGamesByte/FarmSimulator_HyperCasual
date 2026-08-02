@@ -24,7 +24,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v11";
+            "FarmingIsland.GameplayUiPrefabs.Built.v12";
 
         static GameplayUiPrefabBuilder()
         {
@@ -93,9 +93,13 @@ namespace CryingSnow.FarmingIsland.Editor
                         "Panel/Worker/WorkerStatus") != null);
             bool animalHabitatOutdated = !animalHabitatMissing
                 && (animalHabitatPrefab.transform.Find(
-                        "Panel/Habitat/UpgradeCosts") == null
+                        "Panel/Habitat/SelectionSection/AnimalList") == null
                     || animalHabitatPrefab.transform.Find(
-                        "Panel/AnimalDetails/ActionCostIcon") == null);
+                        "Panel/Habitat/UpgradeSection/UpgradeCosts") == null
+                    || animalHabitatPrefab.transform.Find(
+                        "Panel/AnimalDetails/ProductRow/Value") == null
+                    || animalHabitatPrefab.transform.Find(
+                        "Panel/AnimalDetails/ActionButton/ActionCostIcon") == null);
             bool builtThisSession = SessionState.GetBool(BuildSessionKey, false);
 
             if (!workbenchMissing
@@ -165,6 +169,9 @@ namespace CryingSnow.FarmingIsland.Editor
             GameObject root = CreateWindowRoot("AnimalHabitatWindow");
             AnimalHabitatWindow window =
                 root.AddComponent<AnimalHabitatWindow>();
+            window.SetRoundedSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    RoundedSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
