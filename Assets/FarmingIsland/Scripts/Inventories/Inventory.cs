@@ -79,10 +79,23 @@ namespace CryingSnow.FarmingIsland
 
         private string inventoryId;
 
+        private void OnEnable()
+        {
+            if (gameObject.CompareTag("Player"))
+                ToolProgression.Changed += HandleToolProgressionChanged;
+        }
+
+        private void OnDisable()
+        {
+            ToolProgression.Changed -= HandleToolProgressionChanged;
+        }
+
         private void Start()
         {
             // Generate a unique inventory ID based on the object's name and parent name
             inventoryId = $"{gameObject.name} {(transform.parent != null ? transform.parent.name : "")}";
+
+            ApplyPlayerInventoryCapacity(updateUi: false);
 
             // Load saved inventory data
             var loadedInventoryData = IslandManager.Instance.LoadInventoryData(inventoryId);
@@ -210,6 +223,24 @@ namespace CryingSnow.FarmingIsland
             maxUniqueItems = Mathf.Max(0, maxSlots);
 
             if (gameObject.CompareTag("Player") && UIManager.Instance != null)
+                UIManager.Instance.UpdateInventory(this);
+        }
+
+        private void HandleToolProgressionChanged(ToolType toolType)
+        {
+            if (toolType == ToolType.Inventory)
+                ApplyPlayerInventoryCapacity(updateUi: true);
+        }
+
+        private void ApplyPlayerInventoryCapacity(bool updateUi)
+        {
+            if (!gameObject.CompareTag("Player")) return;
+
+            maxUniqueItems = ToolProgression
+                .GetStats(ToolType.Inventory)
+                .SafeInventorySlots;
+
+            if (updateUi && UIManager.Instance != null)
                 UIManager.Instance.UpdateInventory(this);
         }
 

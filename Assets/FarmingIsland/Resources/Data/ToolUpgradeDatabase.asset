@@ -149,3 +149,30 @@ MonoBehaviour:
       coinCost: 16500
     - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1.5, ReelSpeed: 1.5, LineStrength: 1.5}
       coinCost: 22000
+  - toolType: 5
+    displayName:
+      key: tool.inventory
+      russian: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C"
+      english: Inventory
+    icon: {fileID: 21300000, guid: 615839bbe9f92e14696c7e91f0fc46b7, type: 3}
+    levels:
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 18}
+      coinCost: 0
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 21}
+      coinCost: 800
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 24}
+      coinCost: 1400
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 27}
+      coinCost: 2400
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 30}
+      coinCost: 3800
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 33}
+      coinCost: 5800
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 36}
+      coinCost: 8500
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 39}
+      coinCost: 12000
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 42}
+      coinCost: 16500
+    - stats: {MinYield: 1, MaxYield: 1, Damage: 1, Speed: 1, Radius: 1, BiteSpeed: 1, ReelSpeed: 1, LineStrength: 1, InventorySlots: 45}
+      coinCost: 22000

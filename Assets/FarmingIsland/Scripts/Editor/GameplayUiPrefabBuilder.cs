@@ -24,7 +24,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v10";
+            "FarmingIsland.GameplayUiPrefabs.Built.v11";
 
         static GameplayUiPrefabBuilder()
         {
@@ -53,7 +53,17 @@ namespace CryingSnow.FarmingIsland.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
 
-            bool workbenchMissing = AssetDatabase.LoadAssetAtPath<GameObject>(WorkbenchPrefabPath) == null;
+            GameObject workbenchPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    WorkbenchPrefabPath);
+            bool workbenchMissing = workbenchPrefab == null;
+            bool workbenchOutdated = !workbenchMissing
+                && (workbenchPrefab.transform.Find(
+                        "Panel/Details/StatsCard/StatRow1") == null
+                    || workbenchPrefab.transform.Find(
+                        "Panel/CoinBadge/Amount") == null
+                    || workbenchPrefab.transform.Find(
+                        "Panel/Tab_Inventory") == null);
             GameObject kitchenPrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     KitchenPrefabPath);
@@ -89,6 +99,7 @@ namespace CryingSnow.FarmingIsland.Editor
             bool builtThisSession = SessionState.GetBool(BuildSessionKey, false);
 
             if (!workbenchMissing
+                && !workbenchOutdated
                 && !kitchenMissing
                 && !kitchenOutdated
                 && !animalHabitatMissing
@@ -105,7 +116,7 @@ namespace CryingSnow.FarmingIsland.Editor
             SessionState.SetBool(BuildSessionKey, true);
             EnsureFolder();
 
-            if (workbenchMissing)
+            if (workbenchMissing || workbenchOutdated)
                 BuildWorkbenchPrefab();
             if (kitchenMissing || kitchenOutdated)
                 BuildKitchenPrefab();
@@ -126,6 +137,9 @@ namespace CryingSnow.FarmingIsland.Editor
         {
             GameObject root = CreateWindowRoot("WorkbenchWindow");
             WorkbenchWindow window = root.AddComponent<WorkbenchWindow>();
+            window.SetRoundedSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    RoundedSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));

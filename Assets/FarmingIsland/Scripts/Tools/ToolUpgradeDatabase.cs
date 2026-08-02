@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
         [Min(0.05f)] public float BiteSpeed;
         [Min(0.05f)] public float ReelSpeed;
         [Min(0.05f)] public float LineStrength;
+        [Min(1)] public int InventorySlots;
 
         public int SafeMinYield => Mathf.Max(0, MinYield);
         public int SafeMaxYield => Mathf.Max(SafeMinYield, MaxYield);
@@ -23,6 +24,7 @@ namespace CryingSnow.FarmingIsland
         public float SafeBiteSpeed => Mathf.Max(0.05f, BiteSpeed);
         public float SafeReelSpeed => Mathf.Max(0.05f, ReelSpeed);
         public float SafeLineStrength => Mathf.Max(0.05f, LineStrength);
+        public int SafeInventorySlots => Mathf.Max(1, InventorySlots);
 
         public static ToolStats CreateDefault(ToolType toolType)
         {
@@ -35,7 +37,8 @@ namespace CryingSnow.FarmingIsland
                 Radius = 1f,
                 BiteSpeed = 1f,
                 ReelSpeed = 1f,
-                LineStrength = 1f
+                LineStrength = 1f,
+                InventorySlots = 18
             };
 
             if (toolType == ToolType.Scythe)

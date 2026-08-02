@@ -72,6 +72,7 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text inventoryEmptyText;
         private TMP_Text offerEmptyText;
         private TMP_Text coinBalanceText;
+        private Image saleTotalCoinIcon;
         private Button closeButton;
         private Button selectAllButton;
         private Button clearButton;
@@ -80,6 +81,9 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text clearButtonText;
         private TMP_Text sellButtonText;
         private Image sellButtonImage;
+        private Vector2 saleTotalCenter;
+        private Vector2 saleTotalAreaSize;
+        private bool saleTotalLayoutCached;
 
         public static MerchantWindow CreateRuntime()
         {
@@ -114,6 +118,7 @@ namespace CryingSnow.FarmingIsland
                 BuildRuntimeUi();
 
             CacheUiReferences();
+            EnsureSaleTotalPresentation();
             BindUiEvents();
         }
 
@@ -332,14 +337,12 @@ namespace CryingSnow.FarmingIsland
                 BindSlot(offerSlotViews[i], stack, true);
             }
 
-            int selectedItems = 0;
             long totalCoins = 0;
             for (int i = 0; i < selectedStacks.Count; i++)
             {
                 Item stack = selectedStacks[i];
                 if (!CanSell(stack)) continue;
 
-                selectedItems += Mathf.Max(0, stack.Amount);
                 totalCoins += (long)stack.Amount * stack.Data.Price;
             }
 
@@ -351,20 +354,14 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (selectedText != null)
-            {
-                selectedText.text = LocalizationManager.TrFormat(
-                    "ui.merchant.selected_format",
-                    selectedItems.ToAbbreviatedString());
-            }
+                selectedText.gameObject.SetActive(false);
 
             if (totalText != null)
             {
                 int displayTotal = (int)System.Math.Min(
                     totalCoins,
                     int.MaxValue);
-                totalText.text = LocalizationManager.TrFormat(
-                    "ui.merchant.total_format",
-                    displayTotal.ToAbbreviatedString());
+                UpdateSaleTotalPresentation(displayTotal);
             }
 
             bool hasSellableItems = false;
@@ -1084,6 +1081,100 @@ namespace CryingSnow.FarmingIsland
         {
             if (coinBalanceText != null)
                 coinBalanceText.text = coins.ToAbbreviatedString();
+        }
+
+        private void EnsureSaleTotalPresentation()
+        {
+            if (totalText == null) return;
+
+            RectTransform totalRect = totalText.rectTransform;
+            RectTransform selectedRect = selectedText != null
+                ? selectedText.rectTransform
+                : null;
+
+            if (!saleTotalLayoutCached)
+            {
+                saleTotalCenter = totalRect.anchoredPosition;
+                saleTotalAreaSize = totalRect.sizeDelta;
+
+                if (selectedRect != null)
+                {
+                    saleTotalCenter.y =
+                        (selectedRect.anchoredPosition.y
+                            + totalRect.anchoredPosition.y) * 0.5f;
+                    saleTotalAreaSize.x = Mathf.Max(
+                        selectedRect.sizeDelta.x,
+                        totalRect.sizeDelta.x);
+                    saleTotalAreaSize.y = Mathf.Max(
+                        selectedRect.sizeDelta.y,
+                        totalRect.sizeDelta.y);
+                }
+
+                saleTotalLayoutCached = true;
+            }
+
+            if (selectedText != null)
+                selectedText.gameObject.SetActive(false);
+
+            if (saleTotalCoinIcon == null)
+            {
+                RectTransform parent = totalRect.parent as RectTransform;
+                if (parent == null) return;
+
+                Transform existing = parent.Find("TotalCoinIcon");
+                saleTotalCoinIcon = existing != null
+                    ? existing.GetComponent<Image>()
+                    : CreateImage(
+                        "TotalCoinIcon",
+                        parent,
+                        saleTotalCenter,
+                        new Vector2(28f, 28f));
+            }
+
+            saleTotalCoinIcon.sprite = coinSprite;
+            saleTotalCoinIcon.enabled = coinSprite != null;
+            saleTotalCoinIcon.color = Color.white;
+        }
+
+        private void UpdateSaleTotalPresentation(int totalCoins)
+        {
+            EnsureSaleTotalPresentation();
+            if (totalText == null) return;
+
+            string amount = totalCoins.ToAbbreviatedString();
+            totalText.text = amount;
+            totalText.alignment = TextAlignmentOptions.MidlineLeft;
+
+            float iconSize = saleTotalCoinIcon != null
+                ? Mathf.Clamp(saleTotalAreaSize.y, 24f, 30f)
+                : 0f;
+            float gap = saleTotalCoinIcon != null
+                && saleTotalCoinIcon.enabled
+                ? 8f
+                : 0f;
+            float textWidth = Mathf.Max(
+                24f,
+                Mathf.Ceil(totalText.GetPreferredValues(amount).x) + 4f);
+            float groupWidth = iconSize + gap + textWidth;
+            float left = saleTotalCenter.x - groupWidth * 0.5f;
+
+            if (saleTotalCoinIcon != null)
+            {
+                RectTransform iconRect =
+                    saleTotalCoinIcon.rectTransform;
+                iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+                iconRect.anchoredPosition = new Vector2(
+                    left + iconSize * 0.5f,
+                    saleTotalCenter.y);
+            }
+
+            RectTransform totalRect = totalText.rectTransform;
+            totalRect.sizeDelta = new Vector2(
+                textWidth,
+                saleTotalAreaSize.y);
+            totalRect.anchoredPosition = new Vector2(
+                left + iconSize + gap + textWidth * 0.5f,
+                saleTotalCenter.y);
         }
 
         private RectTransform CreatePanel(
