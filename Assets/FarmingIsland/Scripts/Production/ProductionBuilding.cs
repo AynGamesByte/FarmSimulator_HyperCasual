@@ -221,14 +221,18 @@ namespace CryingSnow.FarmingIsland
             if (existingWindow != null)
                 return existingWindow;
 
-            if (windowPrefab == null)
+            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
+            ProductionWindow prefab = windowPrefab;
+            if (prefab == null)
+                prefab = Resources.Load<ProductionWindow>("UI/ProductionWindow");
+
+            if (prefab == null)
             {
-                Debug.LogWarning("Production window is not assigned.");
+                Debug.LogWarning("Production window is not assigned and the shared UI prefab was not found.");
                 return null;
             }
 
-            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
-            activeWindow = Instantiate(windowPrefab, parent);
+            activeWindow = Instantiate(prefab, parent);
             return activeWindow;
         }
 

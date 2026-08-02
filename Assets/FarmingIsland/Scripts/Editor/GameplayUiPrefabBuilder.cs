@@ -19,12 +19,14 @@ namespace CryingSnow.FarmingIsland.Editor
             ResourceUiFolder + "/BuildingBuildWindow.prefab";
         private const string MerchantPrefabPath =
             ResourceUiFolder + "/MerchantWindow.prefab";
+        private const string ProductionPrefabPath =
+            ResourceUiFolder + "/ProductionWindow.prefab";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v12";
+            "FarmingIsland.GameplayUiPrefabs.Built.v15";
 
         static GameplayUiPrefabBuilder()
         {
@@ -41,11 +43,12 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildWorkerHousePrefab();
             BuildBuildingBuildPrefab();
             BuildMerchantPrefab();
+            BuildProductionPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log(
-                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}");
+                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}");
         }
 
         private static void EnsurePrefabs()
@@ -83,6 +86,17 @@ namespace CryingSnow.FarmingIsland.Editor
             bool merchantMissing =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     MerchantPrefabPath) == null;
+            GameObject productionPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    ProductionPrefabPath);
+            bool productionMissing = productionPrefab == null;
+            bool productionOutdated = !productionMissing
+                && (productionPrefab.transform.Find(
+                        "Panel/ProductionCard") == null
+                    || productionPrefab.transform.Find("Panel") == null
+                    || productionPrefab.transform.Find("Panel").localScale.x < 2.2f
+                    || productionPrefab.transform.Find(
+                        "Panel/QueueCard/InputAmount") == null);
             GameObject workerHousePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath);
@@ -111,7 +125,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 && !workerHouseMissing
                 && !workerHouseOutdated
                 && !buildingBuildMissing
-                && !merchantMissing)
+                && !merchantMissing
+                && !productionMissing
+                && !productionOutdated)
                 return;
 
             if (builtThisSession)
@@ -132,6 +148,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 BuildBuildingBuildPrefab();
             if (merchantMissing)
                 BuildMerchantPrefab();
+            if (productionMissing || productionOutdated)
+                BuildProductionPrefab();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -241,6 +259,28 @@ namespace CryingSnow.FarmingIsland.Editor
             PrefabUtility.SaveAsPrefabAsset(
                 root,
                 MerchantPrefabPath);
+            Object.DestroyImmediate(root);
+        }
+
+        private static void BuildProductionPrefab()
+        {
+            GameObject root = CreateWindowRoot("ProductionWindow");
+            ProductionWindow window = root.AddComponent<ProductionWindow>();
+            window.SetRoundedSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    RoundedSpritePath));
+            window.SetArrowSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    UpgradeArrowSpritePath));
+            window.RebuildEditorLayout();
+
+            SetLayerRecursively(
+                root,
+                LayerMask.NameToLayer("UI"));
+            root.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(
+                root,
+                ProductionPrefabPath);
             Object.DestroyImmediate(root);
         }
 
