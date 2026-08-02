@@ -9,27 +9,41 @@ namespace CryingSnow.FarmingIsland
     public class WorkerHouseWindow : MonoBehaviour
     {
         private static readonly Color OverlayColor =
-            new Color(0f, 0f, 0f, 0.74f);
+            new Color(0f, 0f, 0f, 0.66f);
         private static readonly Color PanelColor =
-            new Color(0.105f, 0.085f, 0.14f, 1f);
+            new Color(0.055f, 0.047f, 0.075f, 0.99f);
         private static readonly Color CardColor =
-            new Color(0.17f, 0.145f, 0.205f, 1f);
+            new Color(0.095f, 0.085f, 0.12f, 1f);
         private static readonly Color AccentColor =
-            new Color(0.24f, 0.72f, 0.32f, 1f);
+            new Color(0.24f, 0.76f, 0.34f, 1f);
         private static readonly Color SecondaryColor =
-            new Color(0.96f, 0.59f, 0.10f, 1f);
+            new Color(1f, 0.60f, 0.08f, 1f);
         private static readonly Color DisabledColor =
-            new Color(0.34f, 0.33f, 0.38f, 1f);
+            new Color(0.23f, 0.22f, 0.27f, 1f);
         private static readonly Color EnoughColor =
             new Color(0.27f, 0.87f, 0.39f, 1f);
         private static readonly Color MissingColor =
             new Color(0.92f, 0.29f, 0.29f, 1f);
+        private static readonly Color DividerColor =
+            new Color(0.34f, 0.32f, 0.39f, 0.72f);
+        private static readonly Color ToggleOffColor =
+            new Color(0.28f, 0.27f, 0.32f, 1f);
+
+        [SerializeField] private Sprite roundedSprite;
 
         private sealed class CostView
         {
             public GameObject Root;
             public Image Icon;
             public TMP_Text Amount;
+        }
+
+        private sealed class UpgradeRowView
+        {
+            public TMP_Text Source;
+            public TMP_Text Current;
+            public Image Arrow;
+            public TMP_Text Next;
         }
 
         private readonly List<CostView> houseCostViews =
@@ -57,15 +71,20 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text houseUpgradeButtonText;
         private Image houseUpgradeButtonImage;
 
-        private TMP_Text workerStatusText;
         private TMP_Text workerLevelText;
         private TMP_Text workerStatsText;
+        private TMP_Text workerNextTitleText;
         private TMP_Text workerNextText;
         private Image workerCostIcon;
         private TMP_Text workerCostText;
         private Button workerActionButton;
         private TMP_Text workerActionButtonText;
         private Image workerActionButtonImage;
+
+        [SerializeField] private Sprite upgradeArrowSprite;
+
+        private UpgradeRowView houseUpgradeRow;
+        private UpgradeRowView workerUpgradeRow;
 
         private float nextRefreshTime;
         private bool suppressAutoSellCallback;
@@ -181,10 +200,19 @@ namespace CryingSnow.FarmingIsland
                 storageAmountText.text = $"{stored} / {capacity}";
 
             if (storageFill != null)
-                storageFill.fillAmount =
-                    capacity > 0
-                        ? Mathf.Clamp01((float)stored / capacity)
-                        : 0f;
+            {
+                float normalized = capacity > 0
+                    ? Mathf.Clamp01((float)stored / capacity)
+                    : 0f;
+                RectTransform fillRect =
+                    storageFill.rectTransform;
+                fillRect.anchorMin = Vector2.zero;
+                fillRect.anchorMax =
+                    new Vector2(normalized, 1f);
+                fillRect.offsetMin = new Vector2(2f, 2f);
+                fillRect.offsetMax = new Vector2(-2f, -2f);
+                storageFill.enabled = normalized > 0f;
+            }
 
             bool canCollect = stored > 0
                 && player != null
@@ -220,6 +248,7 @@ namespace CryingSnow.FarmingIsland
                 suppressAutoSellCallback = false;
                 autoSellToggle.interactable =
                     crop != null && crop.Price > 0;
+                UpdateAutoSellVisual(house.AutoSellEnabled);
             }
 
             if (autoSellLabel != null)
@@ -227,9 +256,8 @@ namespace CryingSnow.FarmingIsland
                 autoSellLabel.text = LocalizationManager.Tr(
                     "ui.worker_house.auto_sell",
                     "АВТОПРОДАЖА");
-                autoSellLabel.color = house.AutoSellEnabled
-                    ? EnoughColor
-                    : Color.white;
+                autoSellLabel.color =
+                    new Color(0.86f, 0.85f, 0.89f, 1f);
             }
         }
 
@@ -246,17 +274,40 @@ namespace CryingSnow.FarmingIsland
             WorkerHouseUpgradeCost upgrade =
                 house.GetNextHouseUpgrade();
 
-            if (houseNextText != null)
+            if (upgrade != null)
             {
-                houseNextText.text = upgrade != null
-                    ? LocalizationManager.TrFormat(
-                        "ui.worker_house.capacity_upgrade_format",
-                        house.StorageCapacity,
-                        house.Config.GetStorageCapacity(
-                            house.HouseLevel + 1))
-                    : LocalizationManager.Tr(
-                        "ui.worker_house.house_max",
-                        "Вместимость улучшена до максимума");
+                int nextCapacity = house.Config.GetStorageCapacity(
+                    house.HouseLevel + 1);
+                string capacityLabel = LocalizationManager.Tr(
+                    "ui.worker_house.capacity",
+                    "Вместимость:");
+
+                if (houseUpgradeRow != null)
+                {
+                    SetUpgradeRow(
+                        houseUpgradeRow,
+                        capacityLabel,
+                        house.StorageCapacity.ToString(),
+                        nextCapacity.ToString());
+                }
+                else if (houseNextText != null)
+                {
+                    houseNextText.text =
+                        $"{capacityLabel} {house.StorageCapacity}  →  "
+                        + $"<color=#62E878>{nextCapacity}</color>";
+                }
+            }
+            else
+            {
+                string maxMessage = LocalizationManager.Tr(
+                    "ui.worker_house.house_max",
+                    "Вместимость улучшена до максимума");
+                if (houseUpgradeRow != null)
+                    SetUpgradeMessage(houseUpgradeRow, maxMessage);
+                else if (houseNextText != null)
+                {
+                    houseNextText.text = maxMessage;
+                }
             }
 
             RefreshHouseCosts(upgrade);
@@ -267,7 +318,7 @@ namespace CryingSnow.FarmingIsland
                 houseUpgradeButton,
                 houseUpgradeButtonImage,
                 canAfford,
-                SecondaryColor);
+                AccentColor);
 
             if (houseUpgradeButtonText != null)
             {
@@ -293,8 +344,20 @@ namespace CryingSnow.FarmingIsland
             FarmWorkerLevelUpgrade nextUpgrade =
                 house.GetNextWorkerUpgrade();
 
-            if (workerStatusText != null)
-                workerStatusText.text = GetStatusText(house.Status);
+            if (workerNextTitleText != null)
+            {
+                workerNextTitleText.text = !hired
+                    ? LocalizationManager.Tr(
+                        "ui.worker_house.hire_title",
+                        "НАЙМ РАБОЧЕГО")
+                    : nextUpgrade != null
+                        ? LocalizationManager.Tr(
+                            "ui.worker_house.next_upgrade_title",
+                            "СЛЕДУЮЩЕЕ УЛУЧШЕНИЕ:")
+                        : LocalizationManager.Tr(
+                            "ui.worker_house.worker_upgrade_title",
+                            "ПРОКАЧКА РАБОЧЕГО");
+            }
 
             if (workerLevelText != null)
             {
@@ -331,15 +394,16 @@ namespace CryingSnow.FarmingIsland
                         "ui.worker_house.hire",
                         "НАНЯТЬ")
                     : LocalizationManager.Tr(
-                        "ui.toast.not_enough_coins",
-                        "МАЛО МОНЕТ");
+                        "ui.toast.not_enough_resources",
+                        "НЕ ХВАТАЕТ РЕСУРСОВ");
 
-                if (workerNextText != null)
-                {
-                    workerNextText.text = LocalizationManager.Tr(
-                        "ui.worker_house.hire_hint",
-                        "После найма рабочий начнёт обслуживать это поле.");
-                }
+                string hireHint = LocalizationManager.Tr(
+                    "ui.worker_house.hire_hint",
+                    "После найма рабочий начнёт обслуживать это поле.");
+                if (workerUpgradeRow != null)
+                    SetUpgradeMessage(workerUpgradeRow, hireHint);
+                else if (workerNextText != null)
+                    workerNextText.text = hireHint;
             }
             else if (nextUpgrade != null)
             {
@@ -351,16 +415,14 @@ namespace CryingSnow.FarmingIsland
                         "ui.button.upgrade",
                         "УЛУЧШИТЬ")
                     : LocalizationManager.Tr(
-                        "ui.toast.not_enough_coins",
-                        "МАЛО МОНЕТ");
+                        "ui.toast.not_enough_resources",
+                        "НЕ ХВАТАЕТ РЕСУРСОВ");
 
-                if (workerNextText != null)
-                    workerNextText.text =
-                        BuildNextUpgradeText(
-                            nextUpgrade,
-                            currentStats,
-                            house.Config.GetStats(
-                                nextUpgrade.TargetLevel));
+                ShowWorkerNextUpgrade(
+                    nextUpgrade,
+                    currentStats,
+                    house.Config.GetStats(
+                        nextUpgrade.TargetLevel));
             }
             else
             {
@@ -370,12 +432,13 @@ namespace CryingSnow.FarmingIsland
                     "ui.upgrade.max_level",
                     "МАКС. УРОВЕНЬ");
 
-                if (workerNextText != null)
-                {
-                    workerNextText.text = LocalizationManager.Tr(
-                        "ui.worker_house.worker_max",
-                        "Рабочий полностью улучшен");
-                }
+                string maxMessage = LocalizationManager.Tr(
+                    "ui.worker_house.worker_max",
+                    "Рабочий полностью улучшен");
+                if (workerUpgradeRow != null)
+                    SetUpgradeMessage(workerUpgradeRow, maxMessage);
+                else if (workerNextText != null)
+                    workerNextText.text = maxMessage;
             }
 
             if (workerCostIcon != null)
@@ -493,7 +556,7 @@ namespace CryingSnow.FarmingIsland
                 LocalizationManager.Tr(
                     "ui.worker_house.stat_work",
                     "Скорость работы"),
-                $"{FormatNumber(stats.WorkSpeed)}×");
+                FormatNumber(stats.WorkSpeed));
             AppendStat(
                 builder,
                 LocalizationManager.Tr(
@@ -509,7 +572,7 @@ namespace CryingSnow.FarmingIsland
             return builder.ToString();
         }
 
-        private string BuildNextUpgradeText(
+        private void ShowWorkerNextUpgrade(
             FarmWorkerLevelUpgrade upgrade,
             FarmWorkerStats current,
             FarmWorkerStats next)
@@ -538,9 +601,9 @@ namespace CryingSnow.FarmingIsland
                     break;
                 case WorkerUpgradeStat.WorkSpeed:
                     currentValue =
-                        $"{FormatNumber(current.WorkSpeed)}×";
+                        FormatNumber(current.WorkSpeed);
                     nextValue =
-                        $"{FormatNumber(next.WorkSpeed)}×";
+                        FormatNumber(next.WorkSpeed);
                     break;
                 case WorkerUpgradeStat.HarvestRadius:
                     currentValue =
@@ -556,11 +619,20 @@ namespace CryingSnow.FarmingIsland
                     break;
             }
 
-            return LocalizationManager.TrFormat(
-                "ui.worker_house.next_upgrade_format",
-                label,
-                currentValue,
-                nextValue);
+            if (workerUpgradeRow != null)
+            {
+                SetUpgradeRow(
+                    workerUpgradeRow,
+                    label,
+                    currentValue,
+                    nextValue);
+            }
+            else if (workerNextText != null)
+            {
+                workerNextText.text =
+                    $"{label} {currentValue}  →  "
+                    + $"<color=#62E878>{nextValue}</color>";
+            }
         }
 
         private static string GetStatusText(
@@ -640,13 +712,200 @@ namespace CryingSnow.FarmingIsland
                 builder.AppendLine();
 
             builder.Append(label);
-            builder.Append(":  ");
+            builder.Append("<pos=80%>");
             builder.Append(value);
         }
 
         private static string FormatNumber(float value)
         {
             return value.ToString("0.##");
+        }
+
+        private UpgradeRowView EnsureUpgradeRow(TMP_Text source)
+        {
+            if (source == null) return null;
+
+            RectTransform root = source.rectTransform;
+            TMP_Text current = FindComponent<TMP_Text>(
+                root,
+                "CurrentValue");
+            if (current == null)
+            {
+                current = CreateUpgradeRowText(
+                    "CurrentValue",
+                    root,
+                    source);
+            }
+
+            Image arrow = FindComponent<Image>(
+                root,
+                "UpgradeArrow");
+            if (arrow == null)
+            {
+                arrow = CreateImage(
+                    "UpgradeArrow",
+                    root,
+                    Vector2.zero,
+                    new Vector2(30f, 30f));
+            }
+            arrow.sprite = upgradeArrowSprite;
+            arrow.color = Color.white;
+            arrow.preserveAspect = true;
+
+            TMP_Text next = FindComponent<TMP_Text>(
+                root,
+                "NextValue");
+            if (next == null)
+            {
+                next = CreateUpgradeRowText(
+                    "NextValue",
+                    root,
+                    source);
+            }
+
+            source.text = string.Empty;
+            source.raycastTarget = false;
+
+            return new UpgradeRowView
+            {
+                Source = source,
+                Current = current,
+                Arrow = arrow,
+                Next = next
+            };
+        }
+
+        private TMP_Text CreateUpgradeRowText(
+            string objectName,
+            RectTransform parent,
+            TMP_Text source)
+        {
+            TMP_Text text = CreateText(
+                objectName,
+                parent,
+                string.Empty,
+                source.fontSize,
+                source.fontStyle,
+                TextAlignmentOptions.MidlineLeft,
+                Vector2.zero,
+                parent.rect.size);
+            text.font = source.font;
+            if (source.fontSharedMaterial != null)
+                text.fontSharedMaterial = source.fontSharedMaterial;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private void SetUpgradeRow(
+            UpgradeRowView row,
+            string label,
+            string currentValue,
+            string nextValue)
+        {
+            if (row == null) return;
+
+            string currentText = $"{label} {currentValue}";
+            row.Source.text = string.Empty;
+            row.Current.gameObject.SetActive(true);
+            row.Next.gameObject.SetActive(true);
+            row.Arrow.gameObject.SetActive(true);
+
+            row.Current.text = currentText;
+            row.Current.color = Color.white;
+            row.Current.alignment = TextAlignmentOptions.MidlineLeft;
+            row.Next.text = nextValue;
+            row.Next.color = EnoughColor;
+            row.Next.alignment = TextAlignmentOptions.MidlineLeft;
+            row.Arrow.sprite = upgradeArrowSprite;
+            row.Arrow.enabled = upgradeArrowSprite != null;
+
+            float rowWidth = row.Source.rectTransform.rect.width;
+            float rowHeight = Mathf.Max(
+                24f,
+                row.Source.rectTransform.rect.height);
+            float currentWidth = Mathf.Ceil(
+                row.Current.GetPreferredValues(currentText).x);
+            float nextWidth = Mathf.Ceil(
+                row.Next.GetPreferredValues(nextValue).x);
+            float arrowSize = row.Arrow.enabled
+                ? Mathf.Min(32f, rowHeight)
+                : 0f;
+            const float gap = 3f;
+            float totalWidth = currentWidth
+                + nextWidth
+                + arrowSize
+                + gap * 2f;
+
+            if (totalWidth > rowWidth)
+            {
+                currentWidth = Mathf.Max(
+                    40f,
+                    rowWidth - nextWidth - arrowSize - gap * 2f);
+                totalWidth = currentWidth
+                    + nextWidth
+                    + arrowSize
+                    + gap * 2f;
+            }
+
+            float cursor = -totalWidth * 0.5f;
+            SetUpgradeTextRect(
+                row.Current,
+                cursor,
+                currentWidth,
+                rowHeight);
+            cursor += currentWidth + gap;
+
+            RectTransform arrowRect = row.Arrow.rectTransform;
+            arrowRect.anchorMin = arrowRect.anchorMax =
+                new Vector2(0.5f, 0.5f);
+            arrowRect.pivot = new Vector2(0.5f, 0.5f);
+            arrowRect.anchoredPosition =
+                new Vector2(cursor + arrowSize * 0.5f, 0f);
+            arrowRect.sizeDelta = new Vector2(arrowSize, arrowSize);
+            cursor += arrowSize + gap;
+
+            SetUpgradeTextRect(
+                row.Next,
+                cursor,
+                nextWidth,
+                rowHeight);
+        }
+
+        private static void SetUpgradeTextRect(
+            TMP_Text text,
+            float left,
+            float width,
+            float height)
+        {
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax =
+                new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(left, 0f);
+            rect.sizeDelta = new Vector2(width + 2f, height);
+        }
+
+        private void SetUpgradeMessage(
+            UpgradeRowView row,
+            string message)
+        {
+            if (row == null) return;
+
+            row.Source.text = string.Empty;
+            row.Arrow.gameObject.SetActive(false);
+            row.Next.gameObject.SetActive(false);
+            row.Current.gameObject.SetActive(true);
+            row.Current.text = message;
+            row.Current.color = Color.white;
+            row.Current.alignment = TextAlignmentOptions.Center;
+
+            RectTransform rect = row.Current.rectTransform;
+            rect.anchorMin = rect.anchorMax =
+                new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = row.Source.rectTransform.rect.size;
         }
 
         private void BindUiEvents()
@@ -792,6 +1051,8 @@ namespace CryingSnow.FarmingIsland
                     FindComponent<TMP_Text>(
                         storage,
                         "HouseNext");
+                houseUpgradeRow =
+                    EnsureUpgradeRow(houseNextText);
                 houseCosts =
                     storage.Find("HouseCosts") as RectTransform;
                 houseUpgradeButton =
@@ -812,10 +1073,6 @@ namespace CryingSnow.FarmingIsland
             Transform worker = panel.Find("Worker");
             if (worker != null)
             {
-                workerStatusText =
-                    FindComponent<TMP_Text>(
-                        worker,
-                        "WorkerStatus");
                 workerLevelText =
                     FindComponent<TMP_Text>(
                         worker,
@@ -828,6 +1085,12 @@ namespace CryingSnow.FarmingIsland
                     FindComponent<TMP_Text>(
                         worker,
                         "WorkerNext");
+                workerUpgradeRow =
+                    EnsureUpgradeRow(workerNextText);
+                workerNextTitleText =
+                    FindComponent<TMP_Text>(
+                        worker,
+                        "WorkerNextTitle");
                 workerCostIcon =
                     FindComponent<Image>(
                         worker,
@@ -870,25 +1133,30 @@ namespace CryingSnow.FarmingIsland
                 "Panel",
                 root,
                 PanelColor,
-                new Vector2(960f, 620f));
+                new Vector2(880f, 640f));
             panel.localScale = Vector3.one * 2f;
+            AddOutline(
+                panel.gameObject,
+                new Color(0f, 0f, 0f, 0.9f),
+                new Vector2(2f, -2f));
 
-            CreateText(
+            TMP_Text title = CreateText(
                 "Title",
                 panel,
                 string.Empty,
-                34f,
+                32f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 272f),
-                new Vector2(760f, 52f));
+                new Vector2(0f, 282f),
+                new Vector2(700f, 54f));
+            AddTextShadow(title);
 
             CreateButton(
                 "CloseButton",
                 panel,
-                new Vector2(435f, 272f),
+                new Vector2(398f, 282f),
                 new Vector2(54f, 54f),
-                new Color(0.68f, 0.22f, 0.20f, 1f),
+                new Color(0.76f, 0.22f, 0.20f, 1f),
                 "×",
                 34f);
 
@@ -902,9 +1170,13 @@ namespace CryingSnow.FarmingIsland
                 "Storage",
                 panel,
                 CardColor,
-                new Vector2(410f, 500f));
+                new Vector2(392f, 520f));
             storage.anchoredPosition =
-                new Vector2(-245f, -18f);
+                new Vector2(-204f, -20f);
+            AddOutline(
+                storage.gameObject,
+                new Color(0.30f, 0.28f, 0.34f, 0.8f),
+                new Vector2(1f, -1f));
 
             CreateText(
                 "StorageTitle",
@@ -912,80 +1184,115 @@ namespace CryingSnow.FarmingIsland
                 LocalizationManager.Tr(
                     "ui.worker_house.storage",
                     "СКЛАД"),
-                28f,
+                26f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 218f),
-                new Vector2(360f, 42f));
+                new Vector2(0f, 222f),
+                new Vector2(350f, 42f));
+
+            RectTransform levelBadge = CreatePanel(
+                "StorageLevelBadge",
+                storage,
+                new Color(0.075f, 0.067f, 0.095f, 1f),
+                new Vector2(150f, 32f));
+            levelBadge.anchoredPosition = new Vector2(0f, 180f);
+            AddOutline(
+                levelBadge.gameObject,
+                new Color(0.34f, 0.32f, 0.39f, 0.8f),
+                new Vector2(1f, -1f));
+
+            CreateText(
+                "HouseLevel",
+                storage,
+                string.Empty,
+                16f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(0f, 180f),
+                new Vector2(144f, 30f));
 
             CreateImage(
                 "CropIcon",
                 storage,
-                new Vector2(0f, 142f),
-                new Vector2(100f, 100f));
+                new Vector2(0f, 125f),
+                new Vector2(80f, 80f));
             CreateText(
                 "CropName",
                 storage,
                 string.Empty,
-                21f,
+                20f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 80f),
-                new Vector2(360f, 34f));
+                new Vector2(0f, 68f),
+                new Vector2(350f, 32f));
             CreateText(
                 "StorageAmount",
                 storage,
                 string.Empty,
-                26f,
+                25f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 42f),
-                new Vector2(360f, 38f));
+                new Vector2(0f, 37f),
+                new Vector2(350f, 36f));
 
             RectTransform bar = CreatePanel(
                 "StorageBar",
                 storage,
                 new Color(0.09f, 0.08f, 0.11f, 1f),
-                new Vector2(330f, 24f));
-            bar.anchoredPosition = new Vector2(0f, 8f);
+                new Vector2(300f, 22f));
+            bar.anchoredPosition = new Vector2(0f, 5f);
+            Image barImage = bar.GetComponent<Image>();
+            barImage.sprite = null;
+            barImage.type = Image.Type.Simple;
 
             Image fill = CreateImage(
                 "Fill",
                 bar,
                 Vector2.zero,
-                new Vector2(326f, 20f));
+                new Vector2(296f, 18f));
             RectTransform fillRect = fill.rectTransform;
             fillRect.anchorMin = Vector2.zero;
             fillRect.anchorMax = Vector2.one;
             fillRect.offsetMin = new Vector2(2f, 2f);
             fillRect.offsetMax = new Vector2(-2f, -2f);
             fill.color = SecondaryColor;
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.sprite = null;
+            fill.preserveAspect = false;
+            fill.type = Image.Type.Simple;
 
             CreateButton(
                 "CollectButton",
                 storage,
-                new Vector2(-70f, -42f),
-                new Vector2(185f, 50f),
+                new Vector2(-75f, -30f),
+                new Vector2(180f, 48f),
                 AccentColor,
                 string.Empty,
                 19f);
 
             CreateAutoSellToggle(
                 storage,
-                new Vector2(105f, -42f),
-                new Vector2(130f, 50f));
+                new Vector2(104f, -30f),
+                new Vector2(142f, 48f));
+
+            RectTransform divider = CreatePanel(
+                "StorageDivider",
+                storage,
+                DividerColor,
+                new Vector2(340f, 2f));
+            divider.anchoredPosition = new Vector2(0f, -62f);
 
             CreateText(
-                "HouseLevel",
+                "StorageUpgradeTitle",
                 storage,
-                string.Empty,
-                20f,
+                LocalizationManager.Tr(
+                    "ui.worker_house.storage_upgrade",
+                    "УЛУЧШЕНИЕ СКЛАДА"),
+                17f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, -94f),
-                new Vector2(360f, 34f));
+                new Vector2(0f, -87f),
+                new Vector2(350f, 28f));
+
             CreateText(
                 "HouseNext",
                 storage,
@@ -993,8 +1300,8 @@ namespace CryingSnow.FarmingIsland
                 16f,
                 FontStyles.Normal,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, -127f),
-                new Vector2(370f, 32f));
+                new Vector2(0f, -122f),
+                new Vector2(350f, 30f));
 
             GameObject costsObject = new GameObject(
                 "HouseCosts",
@@ -1006,11 +1313,11 @@ namespace CryingSnow.FarmingIsland
             costs.anchorMin = costs.anchorMax =
                 costs.pivot = new Vector2(0.5f, 0.5f);
             costs.anchoredPosition = new Vector2(0f, -166f);
-            costs.sizeDelta = new Vector2(370f, 38f);
+            costs.sizeDelta = new Vector2(350f, 36f);
 
             HorizontalLayoutGroup layout =
                 costsObject.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10f;
+            layout.spacing = 6f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
@@ -1020,9 +1327,9 @@ namespace CryingSnow.FarmingIsland
             CreateButton(
                 "HouseUpgradeButton",
                 storage,
-                new Vector2(0f, -215f),
-                new Vector2(330f, 54f),
-                SecondaryColor,
+                new Vector2(0f, -218f),
+                new Vector2(350f, 68f),
+                AccentColor,
                 string.Empty,
                 18f);
         }
@@ -1041,16 +1348,16 @@ namespace CryingSnow.FarmingIsland
             if (collect != null)
             {
                 collect.anchoredPosition =
-                    new Vector2(-70f, -42f);
-                collect.sizeDelta = new Vector2(185f, 50f);
+                    new Vector2(-75f, -30f);
+                collect.sizeDelta = new Vector2(180f, 48f);
             }
 
             if (storage.Find("AutoSellToggle") == null)
             {
                 CreateAutoSellToggle(
                     storage,
-                    new Vector2(105f, -42f),
-                    new Vector2(130f, 50f));
+                    new Vector2(104f, -30f),
+                    new Vector2(142f, 48f));
             }
         }
 
@@ -1069,26 +1376,7 @@ namespace CryingSnow.FarmingIsland
             Toggle toggle = root.gameObject.AddComponent<Toggle>();
             toggle.navigation =
                 new Navigation { mode = Navigation.Mode.None };
-
-            Image box = CreateImage(
-                "Background",
-                root,
-                new Vector2(-49f, 0f),
-                new Vector2(28f, 28f));
-            box.color = new Color(0.10f, 0.09f, 0.12f, 1f);
-            box.raycastTarget = true;
-
-            TMP_Text checkmark = CreateText(
-                "Checkmark",
-                box.rectTransform,
-                "✓",
-                25f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                Vector2.zero,
-                new Vector2(28f, 28f));
-            checkmark.color = EnoughColor;
-            checkmark.raycastTarget = false;
+            toggle.transition = Selectable.Transition.None;
 
             TMP_Text label = CreateText(
                 "Label",
@@ -1096,18 +1384,59 @@ namespace CryingSnow.FarmingIsland
                 LocalizationManager.Tr(
                     "ui.worker_house.auto_sell",
                     "АВТОПРОДАЖА"),
-                12f,
+                13f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(21f, 0f),
+                new Vector2(-24f, 0f),
                 new Vector2(94f, 38f));
             label.raycastTarget = false;
 
-            toggle.targetGraphic = box;
-            toggle.graphic = checkmark;
+            RectTransform track = CreatePanel(
+                "Track",
+                root,
+                ToggleOffColor,
+                new Vector2(54f, 28f));
+            track.anchoredPosition = new Vector2(44f, 0f);
+            track.GetComponent<Image>().raycastTarget = true;
+
+            RectTransform knob = CreatePanel(
+                "Knob",
+                track,
+                new Color(0.92f, 0.92f, 0.94f, 1f),
+                new Vector2(22f, 22f));
+            knob.anchoredPosition = new Vector2(-12f, 0f);
+            knob.GetComponent<Image>().raycastTarget = false;
+
+            toggle.targetGraphic = track.GetComponent<Image>();
+            toggle.graphic = null;
             toggle.SetIsOnWithoutNotify(false);
-            checkmark.canvasRenderer.SetAlpha(0f);
             return toggle;
+        }
+
+        private void UpdateAutoSellVisual(bool enabled)
+        {
+            if (autoSellToggle == null) return;
+
+            Transform trackTransform =
+                autoSellToggle.transform.Find("Track");
+            if (trackTransform == null) return;
+
+            Image track = trackTransform.GetComponent<Image>();
+            RectTransform knob =
+                trackTransform.Find("Knob") as RectTransform;
+
+            if (track != null)
+            {
+                track.color = enabled
+                    ? AccentColor
+                    : ToggleOffColor;
+            }
+
+            if (knob != null)
+            {
+                knob.anchoredPosition =
+                    new Vector2(enabled ? 12f : -12f, 0f);
+            }
         }
 
         private void BuildWorkerPanel(RectTransform panel)
@@ -1116,9 +1445,13 @@ namespace CryingSnow.FarmingIsland
                 "Worker",
                 panel,
                 CardColor,
-                new Vector2(490f, 500f));
+                new Vector2(392f, 520f));
             worker.anchoredPosition =
-                new Vector2(205f, -18f);
+                new Vector2(204f, -20f);
+            AddOutline(
+                worker.gameObject,
+                new Color(0.30f, 0.28f, 0.34f, 0.8f),
+                new Vector2(1f, -1f));
 
             CreateText(
                 "WorkerTitle",
@@ -1126,71 +1459,93 @@ namespace CryingSnow.FarmingIsland
                 LocalizationManager.Tr(
                     "ui.worker_house.worker",
                     "РАБОЧИЙ"),
-                28f,
+                26f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 218f),
-                new Vector2(440f, 42f));
-            CreateText(
-                "WorkerStatus",
+                new Vector2(0f, 222f),
+                new Vector2(350f, 42f));
+            RectTransform levelBadge = CreatePanel(
+                "WorkerLevelBadge",
                 worker,
-                string.Empty,
-                21f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, 174f),
-                new Vector2(440f, 34f));
+                new Color(0.075f, 0.067f, 0.095f, 1f),
+                new Vector2(150f, 32f));
+            levelBadge.anchoredPosition = new Vector2(0f, 180f);
+            AddOutline(
+                levelBadge.gameObject,
+                new Color(0.34f, 0.32f, 0.39f, 0.8f),
+                new Vector2(1f, -1f));
+
             CreateText(
                 "WorkerLevel",
                 worker,
                 string.Empty,
-                19f,
+                16f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 139f),
-                new Vector2(440f, 32f));
-            CreateText(
+                new Vector2(0f, 180f),
+                new Vector2(144f, 30f));
+            TMP_Text stats = CreateText(
                 "WorkerStats",
                 worker,
                 string.Empty,
-                18f,
+                16f,
                 FontStyles.Normal,
                 TextAlignmentOptions.TopLeft,
-                new Vector2(0f, 35f),
-                new Vector2(410f, 170f));
+                new Vector2(0f, 55f),
+                new Vector2(342f, 180f));
+            stats.lineSpacing = 12f;
+
+            RectTransform divider = CreatePanel(
+                "WorkerDivider",
+                worker,
+                DividerColor,
+                new Vector2(340f, 2f));
+            divider.anchoredPosition = new Vector2(0f, -62f);
+
+            CreateText(
+                "WorkerNextTitle",
+                worker,
+                LocalizationManager.Tr(
+                    "ui.worker_house.next_upgrade_title",
+                    "СЛЕДУЮЩЕЕ УЛУЧШЕНИЕ:"),
+                15f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(0f, -88f),
+                new Vector2(350f, 26f));
             CreateText(
                 "WorkerNext",
                 worker,
                 string.Empty,
-                17f,
-                FontStyles.Italic,
+                16f,
+                FontStyles.Normal,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, -91f),
-                new Vector2(430f, 70f));
+                new Vector2(0f, -122f),
+                new Vector2(350f, 40f));
 
             CreateImage(
                 "WorkerCostIcon",
                 worker,
-                new Vector2(-42f, -151f),
-                new Vector2(30f, 30f));
+                new Vector2(-30f, -166f),
+                new Vector2(25f, 25f));
             CreateText(
                 "WorkerCost",
                 worker,
                 string.Empty,
-                21f,
+                23f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(24f, -151f),
-                new Vector2(100f, 34f));
+                new Vector2(19f, -166f),
+                new Vector2(70f, 28f));
 
             CreateButton(
                 "WorkerActionButton",
                 worker,
-                new Vector2(0f, -215f),
-                new Vector2(410f, 58f),
+                new Vector2(0f, -218f),
+                new Vector2(350f, 68f),
                 AccentColor,
                 string.Empty,
-                21f);
+                18f);
         }
 
         private CostView CreateCostView(
@@ -1253,7 +1608,12 @@ namespace CryingSnow.FarmingIsland
                 rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = size;
 
-            panelObject.GetComponent<Image>().color = color;
+            Image image = panelObject.GetComponent<Image>();
+            image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
             return rect;
         }
 
@@ -1273,6 +1633,20 @@ namespace CryingSnow.FarmingIsland
             Button button =
                 rect.gameObject.AddComponent<Button>();
             button.targetGraphic = rect.GetComponent<Image>();
+            button.navigation =
+                new Navigation { mode = Navigation.Mode.None };
+
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor =
+                new Color(1f, 1f, 1f, 1f);
+            colors.pressedColor =
+                new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
 
             TMP_Text text = CreateText(
                 "Label",
@@ -1349,6 +1723,30 @@ namespace CryingSnow.FarmingIsland
             return text;
         }
 
+        private static void AddOutline(
+            GameObject target,
+            Color color,
+            Vector2 distance)
+        {
+            // Rounded cards use a restrained one-pixel edge for separation.
+            if (target == null) return;
+
+            Outline outline = target.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = distance;
+            outline.useGraphicAlpha = true;
+        }
+
+        private static void AddTextShadow(TMP_Text text)
+        {
+            if (text == null) return;
+
+            Shadow shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            shadow.effectDistance = new Vector2(2f, -2f);
+            shadow.useGraphicAlpha = true;
+        }
+
         private TMP_FontAsset ResolveFont()
         {
             if (LocalizationManager.Instance != null)
@@ -1406,6 +1804,16 @@ namespace CryingSnow.FarmingIsland
         }
 
 #if UNITY_EDITOR
+        public void SetRoundedSprite(Sprite sprite)
+        {
+            roundedSprite = sprite;
+        }
+
+        public void SetUpgradeArrowSprite(Sprite sprite)
+        {
+            upgradeArrowSprite = sprite;
+        }
+
         public void RebuildEditorLayout()
         {
             for (int i = transform.childCount - 1; i >= 0; i--)
