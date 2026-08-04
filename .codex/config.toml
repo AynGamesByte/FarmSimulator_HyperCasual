@@ -1,0 +1,12 @@
+[mcp_servers.blender]
+command = "C:\\Users\\user\\.local\\bin\\uvx.exe"
+args = ["--python", "3.11", "blender-mcp"]
+startup_timeout_sec = 120
+tool_timeout_sec = 180
+default_tools_approval_mode = "writes"
+
+[mcp_servers.blender.env]
+UV_PYTHON_PREFERENCE = "only-managed"
+DISABLE_TELEMETRY = "true"
+BLENDER_HOST = "127.0.0.1"
+BLENDER_PORT = "9876"

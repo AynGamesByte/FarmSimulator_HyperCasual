@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4540516746410427073}
   - component: {fileID: 6890025105927434499}
   - component: {fileID: 4230561103437899922}
+  - component: {fileID: 3652067629429518720}
   m_Layer: 9
   m_Name: Tree_Oak
   m_TagString: Untagged
@@ -127,3 +128,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f72e7962c4c8c044b954087da0e4c8f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &3652067629429518720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2595159276044296980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca722049b23d46cc996d94874812ba44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ResourceNode
+  resourceItem: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+  requiredTool: 0
+  maxDurability: 5
+  respawnSeconds: 3
+  visualRoot: {fileID: 0}
+  minimumHitScale: 0.35
+  respawnGrowSeconds: 0.45
+  popupOffset: {x: 0, y: 1.5, z: 0}

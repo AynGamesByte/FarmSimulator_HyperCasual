@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3383138497708636417}
   - component: {fileID: 2144104445797519352}
   - component: {fileID: 4155754283308570096}
+  - component: {fileID: 1321566491194852280}
   m_Layer: 9
   m_Name: Rock02
   m_TagString: Untagged
@@ -125,3 +126,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f72e7962c4c8c044b954087da0e4c8f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1321566491194852280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3887643291234113748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca722049b23d46cc996d94874812ba44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ResourceNode
+  resourceItem: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+  requiredTool: 1
+  maxDurability: 5
+  respawnSeconds: 3
+  visualRoot: {fileID: 0}
+  minimumHitScale: 0.35
+  respawnGrowSeconds: 0.45
+  popupOffset: {x: 0, y: 1.5, z: 0}
