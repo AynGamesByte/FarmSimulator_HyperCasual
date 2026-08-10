@@ -18,9 +18,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TextMeshProUGUI rewardText;
 
         [Header("Colors")]
-        [SerializeField] private Color lockedColor = new Color(0.45f, 0.45f, 0.45f, 1f);
-        [SerializeField] private Color readyColor = Color.white;
-        [SerializeField] private Color claimedColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        [SerializeField] private Color lockedColor = new Color32(42, 38, 49, 255);
+        [SerializeField] private Color readyColor = new Color32(62, 55, 73, 255);
+        [SerializeField] private Color claimedColor = new Color32(46, 42, 54, 255);
 
         private readonly StringBuilder rewardBuilder = new StringBuilder(64);
         private PlaytimeRewardManager rewardManager;
@@ -31,8 +31,7 @@ namespace CryingSnow.FarmingIsland
             if (claimButton == null)
                 claimButton = GetComponent<Button>();
 
-            if (claimButton != null)
-                claimButton.onClick.AddListener(ClaimReward);
+            BindClaimButton();
         }
 
         private void OnEnable()
@@ -56,6 +55,31 @@ namespace CryingSnow.FarmingIsland
             rewardManager = manager;
             milestoneIndex = index;
             Refresh();
+        }
+
+        public void SetUiReferences(
+            Button targetButton,
+            Image targetBackground,
+            Image targetGift,
+            GameObject targetLock,
+            GameObject targetClaimed,
+            GameObject targetReadyMarker,
+            TextMeshProUGUI targetTime,
+            TextMeshProUGUI targetReward)
+        {
+            if (claimButton != null)
+                claimButton.onClick.RemoveListener(ClaimReward);
+
+            claimButton = targetButton;
+            backgroundImage = targetBackground;
+            giftImage = targetGift;
+            lockIcon = targetLock;
+            claimedIcon = targetClaimed;
+            readyMarker = targetReadyMarker;
+            timeText = targetTime;
+            rewardText = targetReward;
+
+            BindClaimButton();
         }
 
         public void Refresh()
@@ -160,18 +184,34 @@ namespace CryingSnow.FarmingIsland
 
         private void SetTint(bool claimed, bool canClaim, bool timerMilestone)
         {
-            Color color = lockedColor;
+            Color backgroundColor = lockedColor;
+            Color giftColor = new Color(0.42f, 0.42f, 0.46f, 1f);
 
             if (claimed)
-                color = claimedColor;
+            {
+                backgroundColor = claimedColor;
+                giftColor = new Color(0.34f, 0.34f, 0.38f, 1f);
+            }
             else if (canClaim || timerMilestone)
-                color = readyColor;
+            {
+                backgroundColor = readyColor;
+                giftColor = Color.white;
+            }
 
             if (backgroundImage != null)
-                backgroundImage.color = color;
+                backgroundImage.color = backgroundColor;
 
             if (giftImage != null)
-                giftImage.color = color;
+                giftImage.color = giftColor;
+        }
+
+        private void BindClaimButton()
+        {
+            if (claimButton == null)
+                return;
+
+            claimButton.onClick.RemoveListener(ClaimReward);
+            claimButton.onClick.AddListener(ClaimReward);
         }
 
         private void SetInteractable(bool interactable)

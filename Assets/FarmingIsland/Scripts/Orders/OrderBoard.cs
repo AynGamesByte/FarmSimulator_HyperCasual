@@ -45,14 +45,20 @@ namespace CryingSnow.FarmingIsland
             results.AddRange(activeOrders);
         }
 
-        public bool TryCompleteOrder(int orderIndex, out OrderBoardOrder replacementOrder)
+        public bool TryCompleteOrder(
+            int orderIndex,
+            OrderBoardOrder expectedOrder)
         {
-            replacementOrder = null;
-
             if (orderIndex < 0 || orderIndex >= activeOrders.Count) return false;
 
             OrderBoardOrder order = activeOrders[orderIndex];
-            if (order == null || !order.IsValid || currentPlayer == null) return false;
+            if (order == null
+                || !ReferenceEquals(order, expectedOrder)
+                || !order.IsValid
+                || currentPlayer == null)
+            {
+                return false;
+            }
 
             Inventory inventory = currentPlayer.Inventory;
             string itemId = order.Item.ItemId;
@@ -71,23 +77,28 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.Report(QuestType.EarnCoins, reward);
 
             PutOrderOnCooldown(order);
-            ReplaceActiveOrder(orderIndex, out replacementOrder);
+            ReplaceActiveOrder(orderIndex);
 
             AudioManager.Instance.PlaySFX(AudioID.Cash);
             return true;
         }
 
-        public bool TryReplaceOrder(int orderIndex, out OrderBoardOrder replacementOrder)
+        public bool TryReplaceOrder(
+            int orderIndex,
+            OrderBoardOrder expectedOrder)
         {
-            replacementOrder = null;
-
             if (orderIndex < 0 || orderIndex >= activeOrders.Count) return false;
 
             OrderBoardOrder order = activeOrders[orderIndex];
-            if (order == null || !order.IsValid) return false;
+            if (order == null
+                || !ReferenceEquals(order, expectedOrder)
+                || !order.IsValid)
+            {
+                return false;
+            }
 
             PutOrderOnCooldown(order);
-            ReplaceActiveOrder(orderIndex, out replacementOrder);
+            ReplaceActiveOrder(orderIndex);
 
             AudioManager.Instance.PlaySFX(AudioID.UI_Select);
             return true;
@@ -152,14 +163,14 @@ namespace CryingSnow.FarmingIsland
                 Close();
         }
 
-        private void ReplaceActiveOrder(int orderIndex, out OrderBoardOrder replacementOrder)
+        private void ReplaceActiveOrder(int orderIndex)
         {
             activeOrders.RemoveAt(orderIndex);
 
             PurgeExpiredCooldowns();
             RebuildAvailableItemIds();
 
-            replacementOrder = GetRandomAvailableOrder();
+            OrderBoardOrder replacementOrder = GetRandomAvailableOrder();
             if (replacementOrder != null)
                 activeOrders.Insert(Mathf.Min(orderIndex, activeOrders.Count), replacementOrder);
 

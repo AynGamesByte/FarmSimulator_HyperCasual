@@ -94,6 +94,23 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        public void SetUiReferences(
+            DailyLoginManager manager,
+            Transform targetSlotsRoot,
+            DailyLoginRewardSlotUI[] targetStaticSlots,
+            TextMeshProUGUI targetEmptyText = null)
+        {
+            dailyLoginManager = manager;
+            slotsRoot = targetSlotsRoot;
+            staticSlots = targetStaticSlots;
+            emptyText = targetEmptyText;
+            slotPrefab = null;
+            visibleSlotLimit = 0;
+            generatedSlots.Clear();
+            rootSlots.Clear();
+            rootSlotsCached = false;
+        }
+
         public void Hide()
         {
             gameObject.SetActive(false);

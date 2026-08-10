@@ -1,4 +1,3 @@
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,15 +12,22 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private Slider progressSlider;
         [SerializeField] private Button claimButton;
+        [SerializeField] private Image rewardIcon;
+        [SerializeField] private Image claimBackground;
 
-        private readonly StringBuilder rewardsBuilder = new StringBuilder(64);
+        [Header("Reward icons")]
+        [SerializeField] private Sprite coinIcon;
+        [SerializeField] private Sprite diamondIcon;
+        [SerializeField] private Sprite boosterIcon;
+        [SerializeField] private Sprite chestIcon;
+        [SerializeField] private Sprite fallbackIcon;
+
         private DailyQuestManager questManager;
         private int questIndex = -1;
 
         private void Awake()
         {
-            if (claimButton != null)
-                claimButton.onClick.AddListener(ClaimReward);
+            BindClaimButton();
         }
 
         private void OnDestroy()
@@ -35,6 +41,41 @@ namespace CryingSnow.FarmingIsland
             questManager = manager;
             questIndex = index;
             Refresh();
+        }
+
+        public void SetUiReferences(
+            TextMeshProUGUI targetTitle,
+            TextMeshProUGUI targetProgress,
+            TextMeshProUGUI targetRewardAmount,
+            TextMeshProUGUI targetStatus,
+            Slider targetProgressSlider,
+            Button targetClaimButton,
+            Image targetRewardIcon,
+            Image targetClaimBackground,
+            Sprite coins,
+            Sprite diamonds,
+            Sprite booster,
+            Sprite chest,
+            Sprite fallback)
+        {
+            if (claimButton != null)
+                claimButton.onClick.RemoveListener(ClaimReward);
+
+            titleText = targetTitle;
+            progressText = targetProgress;
+            rewardsText = targetRewardAmount;
+            statusText = targetStatus;
+            progressSlider = targetProgressSlider;
+            claimButton = targetClaimButton;
+            rewardIcon = targetRewardIcon;
+            claimBackground = targetClaimBackground;
+            coinIcon = coins;
+            diamondIcon = diamonds;
+            boosterIcon = booster;
+            chestIcon = chest;
+            fallbackIcon = fallback;
+
+            BindClaimButton();
         }
 
         public void Refresh()
@@ -61,6 +102,7 @@ namespace CryingSnow.FarmingIsland
             SetText(titleText, definition.Title);
             SetText(progressText, $"{questData.CurrentProgress}/{definition.TargetAmount}");
             SetText(rewardsText, GetRewardsText(definition));
+            SetRewardIcon(GetRewardIcon(definition));
             SetText(statusText, GetStatusText(questData));
             SetProgress(definition.TargetAmount > 0 ? (float)questData.CurrentProgress / definition.TargetAmount : 1f);
             SetClaimButton(questManager.CanClaimQuestReward(questIndex));
@@ -76,38 +118,86 @@ namespace CryingSnow.FarmingIsland
         private string GetStatusText(DailyQuestSaveData questData)
         {
             if (questData.RewardClaimed)
-                return LocalizationManager.Tr("ui.status.claimed", "\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e");
+            {
+                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                    ? "\u041f\u041e\u041b\u0423\u0427\u0415\u041d\u041e"
+                    : "CLAIMED";
+            }
 
             if (questManager.CanClaimQuestReward(questIndex))
-                return LocalizationManager.Tr("ui.status.can_claim", "\u041c\u043e\u0436\u043d\u043e \u0437\u0430\u0431\u0440\u0430\u0442\u044c");
+            {
+                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                    ? "\u041f\u041e\u041b\u0423\u0427\u0418\u0422\u042c"
+                    : "CLAIM";
+            }
 
-            return LocalizationManager.Tr("ui.status.in_progress", "\u0412 \u043f\u0440\u043e\u0446\u0435\u0441\u0441\u0435");
+            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                ? "\u0412 \u041f\u0420\u041e\u0426\u0415\u0421\u0421\u0415"
+                : "IN PROGRESS";
         }
 
         private string GetRewardsText(DailyQuestDefinition definition)
         {
-            rewardsBuilder.Clear();
+            RewardData reward = GetFirstReward(definition);
+            if (reward == null)
+                return "";
 
-            if (definition == null || definition.Rewards == null || definition.Rewards.Count == 0)
-                return LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
+            switch (reward.Type)
+            {
+                case RewardType.Coins:
+                case RewardType.Diamonds:
+                    return reward.Amount.ToAbbreviatedString();
+
+                case RewardType.Booster:
+                    return $"x{reward.BoosterMultiplier:0.#}";
+
+                case RewardType.Chest:
+                case RewardType.CosmeticItem:
+                    return "x1";
+
+                default:
+                    return "";
+            }
+        }
+
+        private Sprite GetRewardIcon(DailyQuestDefinition definition)
+        {
+            RewardData reward = GetFirstReward(definition);
+            if (reward == null)
+                return fallbackIcon;
+
+            switch (reward.Type)
+            {
+                case RewardType.Coins:
+                    return coinIcon != null ? coinIcon : fallbackIcon;
+
+                case RewardType.Diamonds:
+                    return diamondIcon != null ? diamondIcon : fallbackIcon;
+
+                case RewardType.Booster:
+                    return boosterIcon != null ? boosterIcon : fallbackIcon;
+
+                case RewardType.Chest:
+                    return chestIcon != null ? chestIcon : fallbackIcon;
+
+                default:
+                    return fallbackIcon;
+            }
+        }
+
+        private static RewardData GetFirstReward(DailyQuestDefinition definition)
+        {
+            if (definition == null || definition.Rewards == null)
+                return null;
 
             for (int i = 0; i < definition.Rewards.Count; i++)
             {
                 RewardData reward = definition.Rewards[i];
-                if (reward == null || !reward.IsValid) continue;
-
-                string rewardText = RewardText.Format(reward);
-                if (string.IsNullOrEmpty(rewardText)) continue;
-
-                if (rewardsBuilder.Length > 0)
-                    rewardsBuilder.AppendLine();
-
-                rewardsBuilder.Append(rewardText);
+                if (reward != null && reward.IsValid)
+                    return reward;
             }
 
-            return rewardsBuilder.Length > 0
-                ? rewardsBuilder.ToString()
-                : LocalizationManager.Tr("ui.status.no_reward", "\u041d\u0435\u0442 \u043d\u0430\u0433\u0440\u0430\u0434\u044b");
+            return null;
         }
 
         private void SetProgress(float value)
@@ -120,6 +210,31 @@ namespace CryingSnow.FarmingIsland
         {
             if (claimButton != null)
                 claimButton.interactable = interactable;
+
+            if (claimBackground != null)
+            {
+                claimBackground.color = interactable
+                    ? new Color32(52, 190, 80, 255)
+                    : new Color32(91, 87, 101, 255);
+            }
+        }
+
+        private void SetRewardIcon(Sprite sprite)
+        {
+            if (rewardIcon == null)
+                return;
+
+            rewardIcon.sprite = sprite;
+            rewardIcon.enabled = sprite != null;
+        }
+
+        private void BindClaimButton()
+        {
+            if (claimButton == null)
+                return;
+
+            claimButton.onClick.RemoveListener(ClaimReward);
+            claimButton.onClick.AddListener(ClaimReward);
         }
 
         private void SetText(TextMeshProUGUI text, string value)

@@ -107,11 +107,8 @@ namespace CryingSnow.FarmingIsland
 
         private void CompleteOrder()
         {
-            if (orderBoard.TryCompleteOrder(orderIndex, out OrderBoardOrder replacementOrder))
-            {
-                SetOrder(replacementOrder);
+            if (orderBoard.TryCompleteOrder(orderIndex, order))
                 return;
-            }
 
             AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
             RefreshState();
@@ -119,11 +116,8 @@ namespace CryingSnow.FarmingIsland
 
         private void ReplaceOrder()
         {
-            if (orderBoard.TryReplaceOrder(orderIndex, out OrderBoardOrder replacementOrder))
-            {
-                SetOrder(replacementOrder);
+            if (orderBoard.TryReplaceOrder(orderIndex, order))
                 return;
-            }
 
             AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
         }

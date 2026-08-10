@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,10 +11,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private DailyQuestSlotUI[] questSlots;
         [SerializeField] private TextMeshProUGUI completionRewardText;
+        [SerializeField] private Image completionRewardIcon;
         [SerializeField] private Button completionRewardButton;
         [SerializeField] private Button closeButton;
-
-        private readonly StringBuilder rewardsBuilder = new StringBuilder(64);
 
         private void Awake()
         {
@@ -64,6 +61,32 @@ namespace CryingSnow.FarmingIsland
             gameObject.SetActive(true);
             EnsureManager();
             Refresh();
+        }
+
+        public void SetUiReferences(
+            DailyQuestManager manager,
+            DailyQuestSlotUI[] targetQuestSlots,
+            TextMeshProUGUI targetCompletionText,
+            Image targetCompletionIcon,
+            Button targetCompletionButton)
+        {
+            if (completionRewardButton != null)
+                completionRewardButton.onClick.RemoveListener(
+                    ClaimCompletionReward);
+
+            dailyQuestManager = manager;
+            questSlots = targetQuestSlots;
+            completionRewardText = targetCompletionText;
+            completionRewardIcon = targetCompletionIcon;
+            completionRewardButton = targetCompletionButton;
+
+            if (completionRewardButton != null)
+            {
+                completionRewardButton.onClick.RemoveListener(
+                    ClaimCompletionReward);
+                completionRewardButton.onClick.AddListener(
+                    ClaimCompletionReward);
+            }
         }
 
         public void Hide()
@@ -149,11 +172,15 @@ namespace CryingSnow.FarmingIsland
             if (dailyQuestManager == null || !dailyQuestManager.HasCompletionRewards)
             {
                 SetText(completionRewardText, "");
+                if (completionRewardIcon != null)
+                    completionRewardIcon.gameObject.SetActive(false);
                 SetCompletionButton(false);
                 return;
             }
 
             SetText(completionRewardText, GetCompletionRewardText());
+            if (completionRewardIcon != null)
+                completionRewardIcon.gameObject.SetActive(true);
             SetCompletionButton(dailyQuestManager.CanClaimCompletionReward);
         }
 
@@ -173,31 +200,9 @@ namespace CryingSnow.FarmingIsland
 
         private string GetCompletionRewardText()
         {
-            rewardsBuilder.Clear();
-            string prefix = LocalizationManager.Tr("ui.daily_quests.completion_reward_prefix", "\u0411\u043e\u043d\u0443\u0441 \u0437\u0430 \u0432\u0441\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f: ");
-            rewardsBuilder.Append(prefix);
-
-            IReadOnlyList<RewardData> rewards = dailyQuestManager.CompletionRewards;
-            if (rewards == null || rewards.Count == 0)
-                return "";
-
-            bool hasRewardText = false;
-            for (int i = 0; i < rewards.Count; i++)
-            {
-                RewardData reward = rewards[i];
-                if (reward == null || !reward.IsValid) continue;
-
-                string rewardText = RewardText.Format(reward);
-                if (string.IsNullOrEmpty(rewardText)) continue;
-
-                if (hasRewardText)
-                    rewardsBuilder.Append(", ");
-
-                rewardsBuilder.Append(rewardText);
-                hasRewardText = true;
-            }
-
-            return hasRewardText ? rewardsBuilder.ToString() : "";
+            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                ? "\u0411\u043e\u043d\u0443\u0441 \u0437\u0430 \u0432\u0441\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f: \u0421\u0435\u043a\u0440\u0435\u0442\u043d\u0430\u044f \u043d\u0430\u0433\u0440\u0430\u0434\u0430"
+                : "All tasks bonus: Mystery reward";
         }
 
         private void SetCompletionButton(bool interactable)

@@ -84,6 +84,21 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        public void SetUiReferences(
+            PlaytimeRewardManager manager,
+            Transform targetSlotsRoot,
+            PlaytimeRewardSlotUI[] targetStaticSlots,
+            TextMeshProUGUI targetEmptyText = null)
+        {
+            playtimeRewardManager = manager;
+            slotsRoot = targetSlotsRoot;
+            staticSlots = targetStaticSlots;
+            emptyText = targetEmptyText;
+            slotPrefab = null;
+            visibleSlotLimit = 0;
+            generatedSlots.Clear();
+        }
+
         public void Hide()
         {
             gameObject.SetActive(false);

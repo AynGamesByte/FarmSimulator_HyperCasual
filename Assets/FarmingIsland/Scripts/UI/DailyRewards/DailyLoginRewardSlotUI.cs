@@ -1,4 +1,3 @@
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,11 +18,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TextMeshProUGUI rewardText;
 
         [Header("Colors")]
-        [SerializeField] private Color lockedColor = new Color(0.45f, 0.45f, 0.45f, 1f);
-        [SerializeField] private Color readyColor = Color.white;
-        [SerializeField] private Color claimedColor = new Color(0.35f, 0.35f, 0.35f, 1f);
+        [SerializeField] private Color lockedColor = new Color32(42, 38, 49, 255);
+        [SerializeField] private Color readyColor = new Color32(62, 55, 73, 255);
+        [SerializeField] private Color claimedColor = new Color32(46, 42, 54, 255);
 
-        private readonly StringBuilder rewardBuilder = new StringBuilder(64);
         private DailyLoginManager dailyLoginManager;
         private int dayIndex = -1;
 
@@ -32,8 +30,7 @@ namespace CryingSnow.FarmingIsland
             if (claimButton == null)
                 claimButton = GetComponent<Button>();
 
-            if (claimButton != null)
-                claimButton.onClick.AddListener(ClaimReward);
+            BindClaimButton();
         }
 
         private void OnEnable()
@@ -57,6 +54,33 @@ namespace CryingSnow.FarmingIsland
             dailyLoginManager = manager;
             dayIndex = index;
             Refresh();
+        }
+
+        public void SetUiReferences(
+            Button targetButton,
+            Image targetBackground,
+            Image targetGift,
+            GameObject targetLock,
+            GameObject targetClaimed,
+            GameObject targetReadyMarker,
+            TextMeshProUGUI targetDay,
+            TextMeshProUGUI targetTime,
+            TextMeshProUGUI targetReward)
+        {
+            if (claimButton != null)
+                claimButton.onClick.RemoveListener(ClaimReward);
+
+            claimButton = targetButton;
+            backgroundImage = targetBackground;
+            giftImage = targetGift;
+            lockIcon = targetLock;
+            claimedIcon = targetClaimed;
+            readyMarker = targetReadyMarker;
+            dayText = targetDay;
+            timeText = targetTime;
+            rewardText = targetReward;
+
+            BindClaimButton();
         }
 
         public void Refresh()
@@ -121,10 +145,18 @@ namespace CryingSnow.FarmingIsland
         private string GetTimeText(bool claimed, bool canClaim, bool timerDay)
         {
             if (claimed)
-                return LocalizationManager.Tr("ui.button.done", "\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u043e");
+            {
+                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                    ? "\u041f\u041e\u041b\u0423\u0427\u0415\u041d\u041e"
+                    : "CLAIMED";
+            }
 
             if (canClaim)
-                return LocalizationManager.Tr("ui.button.claim", "\u0417\u0430\u0431\u0440\u0430\u0442\u044c");
+            {
+                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                    ? "\u0414\u041e\u0421\u0422\u0423\u041f\u041d\u041e"
+                    : "AVAILABLE";
+            }
 
             if (timerDay)
                 return FormatTime(dailyLoginManager.GetSecondsUntilDailyReset());
@@ -134,26 +166,7 @@ namespace CryingSnow.FarmingIsland
 
         private string GetRewardText(DailyLoginRewardDay rewardDay)
         {
-            rewardBuilder.Clear();
-
-            if (rewardDay == null || rewardDay.Rewards == null || rewardDay.Rewards.Count == 0)
-                return "";
-
-            for (int i = 0; i < rewardDay.Rewards.Count; i++)
-            {
-                RewardData reward = rewardDay.Rewards[i];
-                if (reward == null || !reward.IsValid) continue;
-
-                string text = RewardText.Format(reward);
-                if (string.IsNullOrEmpty(text)) continue;
-
-                if (rewardBuilder.Length > 0)
-                    rewardBuilder.AppendLine();
-
-                rewardBuilder.Append(text);
-            }
-
-            return rewardBuilder.ToString();
+            return "";
         }
 
         private string FormatTime(float seconds)
@@ -171,18 +184,34 @@ namespace CryingSnow.FarmingIsland
 
         private void SetTint(bool claimed, bool canClaim, bool timerDay)
         {
-            Color color = lockedColor;
+            Color backgroundColor = lockedColor;
+            Color giftColor = new Color(0.42f, 0.42f, 0.46f, 1f);
 
             if (claimed)
-                color = claimedColor;
+            {
+                backgroundColor = claimedColor;
+                giftColor = new Color(0.34f, 0.34f, 0.38f, 1f);
+            }
             else if (canClaim || timerDay)
-                color = readyColor;
+            {
+                backgroundColor = readyColor;
+                giftColor = Color.white;
+            }
 
             if (backgroundImage != null)
-                backgroundImage.color = color;
+                backgroundImage.color = backgroundColor;
 
             if (giftImage != null)
-                giftImage.color = color;
+                giftImage.color = giftColor;
+        }
+
+        private void BindClaimButton()
+        {
+            if (claimButton == null)
+                return;
+
+            claimButton.onClick.RemoveListener(ClaimReward);
+            claimButton.onClick.AddListener(ClaimReward);
         }
 
         private void SetInteractable(bool interactable)

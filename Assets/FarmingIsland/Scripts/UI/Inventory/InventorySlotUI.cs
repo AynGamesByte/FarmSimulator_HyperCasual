@@ -11,6 +11,17 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text amountText;
         [SerializeField] private string amountSuffix;
 
+        public void SetUiReferences(
+            GameObject content,
+            Image icon,
+            TMP_Text amount)
+        {
+            contentRoot = content;
+            iconImage = icon;
+            amountText = amount;
+            amountSuffix = string.Empty;
+        }
+
         public void SetItem(Item item)
         {
             if (item == null || item.Data == null)

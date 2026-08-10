@@ -67,9 +67,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Text shown when the player does not have enough resources.")]
         private string notEnoughResourcesMessage = "\u041d\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u0440\u0435\u0441\u0443\u0440\u0441\u043e\u0432";
 
-        [SerializeField, Tooltip("Text shown when the player needs a blueprint.")]
-        private string missingBlueprintMessage = "\u041d\u0443\u0436\u0435\u043d \u0447\u0435\u0440\u0442\u0435\u0436";
-
         [Header("Harvest Feedback")]
         [SerializeField, Tooltip("Prefab for small harvest popups with item icon and amount.")]
         private HarvestPopupUI harvestPopupPrefab;
@@ -326,11 +323,6 @@ namespace CryingSnow.FarmingIsland
         public void ShowNotEnoughResourcesMessage()
         {
             ShowMessage(LocalizationManager.Tr("ui.toast.not_enough_resources", notEnoughResourcesMessage));
-        }
-
-        public void ShowMissingBlueprintMessage()
-        {
-            ShowMessage(LocalizationManager.Tr("ui.toast.missing_blueprint", missingBlueprintMessage));
         }
 
         public void ShowMessage(string message)
