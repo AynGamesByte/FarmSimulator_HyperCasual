@@ -26,7 +26,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v15";
+            "FarmingIsland.GameplayUiPrefabs.Built.v16";
 
         static GameplayUiPrefabBuilder()
         {
@@ -72,8 +72,8 @@ namespace CryingSnow.FarmingIsland.Editor
                     KitchenPrefabPath);
             bool kitchenMissing = kitchenPrefab == null;
             bool kitchenOutdated = !kitchenMissing
-                && kitchenPrefab.transform.Find("Panel/Tabs")
-                    == null;
+                && kitchenPrefab.transform.Find(
+                    "Panel/ProgressContent/Slot1/LockIcon") == null;
             GameObject animalHabitatPrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(AnimalHabitatPrefabPath);
             bool animalHabitatMissing = animalHabitatPrefab == null;
@@ -174,6 +174,9 @@ namespace CryingSnow.FarmingIsland.Editor
         {
             GameObject root = CreateWindowRoot("KitchenWindow");
             KitchenWindow window = root.AddComponent<KitchenWindow>();
+            window.SetRoundedSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    RoundedSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));

@@ -38,6 +38,7 @@ namespace CryingSnow.FarmingIsland
             public int Index;
             public Image Background;
             public Image Icon;
+            public GameObject LockIcon;
             public TMP_Text NameText;
             public TMP_Text StatusText;
             public Image ProgressFill;
@@ -58,25 +59,28 @@ namespace CryingSnow.FarmingIsland
         private static readonly Color OverlayColor =
             new Color(0.04f, 0.04f, 0.06f, 0.78f);
         private static readonly Color PanelColor =
-            new Color(0.13f, 0.12f, 0.16f, 0.99f);
+            new Color32(33, 31, 41, 254);
         private static readonly Color CardColor =
-            new Color(0.20f, 0.18f, 0.23f, 1f);
+            new Color32(51, 46, 59, 255);
         private static readonly Color EntryColor =
-            new Color(0.26f, 0.23f, 0.29f, 1f);
+            new Color32(74, 69, 82, 255);
         private static readonly Color SelectedColor =
-            new Color(0.88f, 0.55f, 0.16f, 1f);
+            new Color(0.94f, 0.56f, 0.10f, 1f);
         private static readonly Color CookColor =
             new Color(0.24f, 0.70f, 0.31f, 1f);
         private static readonly Color ReadyColor =
             new Color(0.27f, 0.78f, 0.36f, 1f);
         private static readonly Color DisabledColor =
-            new Color(0.34f, 0.34f, 0.38f, 1f);
+            new Color(0.34f, 0.32f, 0.38f, 1f);
         private static readonly Color LockedColor =
-            new Color(0.15f, 0.14f, 0.17f, 1f);
+            new Color(0.15f, 0.14f, 0.18f, 1f);
         private static readonly Color EnoughColor =
             new Color(0.27f, 0.87f, 0.39f, 1f);
         private static readonly Color MissingColor =
             new Color(0.92f, 0.29f, 0.29f, 1f);
+
+        [Header("Style")]
+        [SerializeField] private Sprite roundedSprite;
 
         private readonly List<RecipeEntry> recipeEntries =
             new List<RecipeEntry>();
@@ -476,7 +480,7 @@ namespace CryingSnow.FarmingIsland
                 if (entry.AmountText != null)
                 {
                     entry.AmountText.text =
-                        $"×{input.Amount}  ({owned})";
+                        $"{input.Amount}  ({owned})";
                 }
             }
         }
@@ -611,12 +615,15 @@ namespace CryingSnow.FarmingIsland
                             : EntryColor;
                 }
 
+                if (view.LockIcon != null)
+                    view.LockIcon.SetActive(!unlocked);
+
                 if (!unlocked)
                 {
                     SetSlotIcon(view, null);
                     view.NameText.text =
                         LocalizationManager.TrFormat(
-                            "ui.kitchen.slot_locked_format",
+                            "ui.kitchen.slot_format",
                             slotIndex + 1);
                     view.StatusText.text =
                         LocalizationManager.TrFormat(
@@ -654,7 +661,7 @@ namespace CryingSnow.FarmingIsland
                         ? output.Item.Icon
                         : null);
                 view.NameText.text =
-                    recipe.DisplayName.ToUpperInvariant();
+                    $"{LocalizationManager.TrFormat("ui.kitchen.slot_format", slotIndex + 1)}\n{recipe.DisplayName}";
                 view.ProgressFill.fillAmount =
                     kitchen.GetSlotProgress01(slotIndex);
 
@@ -679,7 +686,7 @@ namespace CryingSnow.FarmingIsland
                 {
                     view.StatusText.text =
                         LocalizationManager.TrFormat(
-                            "ui.kitchen.remaining_format",
+                            "ui.kitchen.cooking_slot_format",
                             FormatDuration(
                                 kitchen
                                     .GetSlotRemainingSeconds(
@@ -785,7 +792,7 @@ namespace CryingSnow.FarmingIsland
             if (upgradeButtonImage != null)
             {
                 upgradeButtonImage.color = canUpgrade
-                    ? SelectedColor
+                    ? CookColor
                     : DisabledColor;
             }
             if (upgradeButtonText != null)
@@ -1193,6 +1200,8 @@ namespace CryingSnow.FarmingIsland
                             Icon = FindComponent<Image>(
                                 slot,
                                 "Icon"),
+                            LockIcon = slot.Find("LockIcon")
+                                ?.gameObject,
                             NameText =
                                 FindComponent<TMP_Text>(
                                     slot,
@@ -1253,6 +1262,33 @@ namespace CryingSnow.FarmingIsland
                 upgradeCostsRoot =
                     upgrade.Find("Next/Costs")
                     as RectTransform;
+                upgradeCostViews.Clear();
+                if (upgradeCostsRoot != null)
+                {
+                    for (int i = 0;
+                         i < upgradeCostsRoot.childCount;
+                         i++)
+                    {
+                        Transform cost =
+                            upgradeCostsRoot.GetChild(i);
+                        Image icon = FindComponent<Image>(
+                            cost,
+                            "Icon");
+                        TMP_Text amount =
+                            FindComponent<TMP_Text>(
+                                cost,
+                                "Amount");
+                        if (icon == null || amount == null)
+                            continue;
+
+                        upgradeCostViews.Add(new CostView
+                        {
+                            Root = cost.gameObject,
+                            Icon = icon,
+                            Amount = amount
+                        });
+                    }
+                }
                 upgradeButton =
                     FindComponent<Button>(
                         upgrade,
@@ -1273,7 +1309,8 @@ namespace CryingSnow.FarmingIsland
 
         private void EnsureCurrentLayout()
         {
-            if (transform.Find("Panel/Tabs") != null)
+            if (transform.Find(
+                    "Panel/ProgressContent/Slot1/LockIcon") != null)
                 return;
 
             for (int i = transform.childCount - 1;
@@ -1314,6 +1351,10 @@ namespace CryingSnow.FarmingIsland
                 PanelColor,
                 new Vector2(980f, 650f));
             panel.localScale = Vector3.one * 2f;
+            AddOutline(
+                panel.gameObject,
+                new Color(0f, 0f, 0f, 0.82f),
+                new Vector2(2f, -2f));
 
             CreateText(
                 "Title",
@@ -1333,7 +1374,7 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(445f, 292f),
                 new Vector2(54f, 54f),
                 new Color(0.68f, 0.22f, 0.20f, 1f),
-                "×",
+                "X",
                 34f);
 
             BuildTabs(panel);
@@ -1398,6 +1439,7 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(320f, 470f));
             list.anchoredPosition = new Vector2(-300f, 0f);
+            AddOutline(list.gameObject, EntryColor, Vector2.one);
 
             CreateText(
                 "Header",
@@ -1429,6 +1471,7 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(580f, 470f));
             details.anchoredPosition = new Vector2(170f, 0f);
+            AddOutline(details.gameObject, EntryColor, Vector2.one);
 
             CreateText(
                 "SelectedName",
@@ -1443,7 +1486,7 @@ namespace CryingSnow.FarmingIsland
                 "SelectedIcon",
                 details,
                 new Vector2(0f, 105f),
-                new Vector2(132f, 132f));
+                new Vector2(144f, 144f));
             CreateText(
                 "IngredientsHeader",
                 details,
@@ -1483,6 +1526,7 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(920f, 470f));
             content.anchoredPosition = new Vector2(0f, -5f);
+            AddOutline(content.gameObject, EntryColor, Vector2.one);
 
             CreateText(
                 "Header",
@@ -1519,12 +1563,17 @@ namespace CryingSnow.FarmingIsland
                 EntryColor,
                 new Vector2(860f, 90f));
             slot.anchoredPosition = new Vector2(0f, y);
+            AddOutline(slot.gameObject, EntryColor, Vector2.one);
 
             CreateImage(
                 "Icon",
                 slot,
                 new Vector2(-382f, 0f),
                 new Vector2(68f, 68f));
+            GameObject lockIcon = CreateLockIcon(
+                slot,
+                new Vector2(-382f, 0f));
+            lockIcon.SetActive(false);
             CreateText(
                 "Name",
                 slot,
@@ -1532,8 +1581,8 @@ namespace CryingSnow.FarmingIsland
                 19f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(-240f, 0f),
-                new Vector2(190f, 56f));
+                new Vector2(-242f, 0f),
+                new Vector2(210f, 70f));
             CreateText(
                 "Status",
                 slot,
@@ -1541,8 +1590,8 @@ namespace CryingSnow.FarmingIsland
                 17f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(55f, 20f),
-                new Vector2(350f, 30f));
+                new Vector2(55f, 21f),
+                new Vector2(350f, 42f));
 
             RectTransform bar = CreatePanel(
                 "ProgressBar",
@@ -1596,6 +1645,7 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(340f, 450f));
             current.anchoredPosition = new Vector2(-280f, 0f);
+            AddOutline(current.gameObject, EntryColor, Vector2.one);
 
             CreateText(
                 "Header",
@@ -1677,6 +1727,7 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(560f, 450f));
             next.anchoredPosition = new Vector2(180f, 0f);
+            AddOutline(next.gameObject, EntryColor, Vector2.one);
 
             CreateText(
                 "Header",
@@ -1749,10 +1800,11 @@ namespace CryingSnow.FarmingIsland
             RectTransform scroll = CreatePanel(
                 "RecipeScroll",
                 parent,
-                new Color(0.11f, 0.10f, 0.13f, 1f),
+                LockedColor,
                 new Vector2(286f, 380f));
             scroll.anchoredPosition =
                 new Vector2(0f, -18f);
+            AddOutline(scroll.gameObject, EntryColor, Vector2.one);
 
             ScrollRect scrollRect =
                 scroll.gameObject.AddComponent<ScrollRect>();
@@ -1827,10 +1879,14 @@ namespace CryingSnow.FarmingIsland
                 "RecipeButtonTemplate",
                 parent,
                 EntryColor,
-                new Vector2(270f, 64f));
+                new Vector2(270f, 68f));
+            AddOutline(
+                rect.gameObject,
+                new Color(0f, 0f, 0f, 0.36f),
+                Vector2.one);
             LayoutElement layout =
                 rect.gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight = 64f;
+            layout.preferredHeight = 68f;
 
             Button button =
                 rect.gameObject.AddComponent<Button>();
@@ -1840,7 +1896,7 @@ namespace CryingSnow.FarmingIsland
                 "Icon",
                 rect,
                 new Vector2(-102f, 0f),
-                new Vector2(48f, 48f));
+                new Vector2(52f, 52f));
             CreateText(
                 "Label",
                 rect,
@@ -1892,11 +1948,15 @@ namespace CryingSnow.FarmingIsland
                 "IngredientTemplate",
                 parent,
                 EnoughColor,
-                new Vector2(135f, 96f));
+                new Vector2(145f, 100f));
+            AddOutline(
+                rect.gameObject,
+                new Color(0f, 0f, 0f, 0.32f),
+                Vector2.one);
             LayoutElement layout =
                 rect.gameObject.AddComponent<LayoutElement>();
-            layout.preferredWidth = 135f;
-            layout.preferredHeight = 96f;
+            layout.preferredWidth = 145f;
+            layout.preferredHeight = 100f;
 
             CreateImage(
                 "Icon",
@@ -1984,7 +2044,12 @@ namespace CryingSnow.FarmingIsland
                 rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = size;
 
-            panelObject.GetComponent<Image>().color = color;
+            Image image = panelObject.GetComponent<Image>();
+            image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
             return rect;
         }
 
@@ -2010,6 +2075,17 @@ namespace CryingSnow.FarmingIsland
             button.navigation =
                 new Navigation { mode = Navigation.Mode.None };
 
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor =
+                new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+
             TMP_Text text = CreateText(
                 "Label",
                 rect,
@@ -2021,6 +2097,51 @@ namespace CryingSnow.FarmingIsland
                 size - new Vector2(12f, 8f));
             text.raycastTarget = false;
             return button;
+        }
+
+        private GameObject CreateLockIcon(
+            RectTransform parent,
+            Vector2 position)
+        {
+            GameObject rootObject = new GameObject(
+                "LockIcon",
+                typeof(RectTransform));
+            rootObject.transform.SetParent(parent, false);
+
+            RectTransform root =
+                rootObject.GetComponent<RectTransform>();
+            root.anchorMin = root.anchorMax = root.pivot =
+                new Vector2(0.5f, 0.5f);
+            root.anchoredPosition = position;
+            root.sizeDelta = new Vector2(68f, 68f);
+
+            Color lockColor = new Color(0.72f, 0.71f, 0.74f, 1f);
+            RectTransform body = CreatePanel(
+                "Body",
+                root,
+                lockColor,
+                new Vector2(38f, 34f));
+            body.anchoredPosition = new Vector2(0f, -10f);
+
+            RectTransform left = CreatePanel(
+                "ShackleLeft",
+                root,
+                lockColor,
+                new Vector2(7f, 21f));
+            left.anchoredPosition = new Vector2(-13f, 14f);
+            RectTransform right = CreatePanel(
+                "ShackleRight",
+                root,
+                lockColor,
+                new Vector2(7f, 21f));
+            right.anchoredPosition = new Vector2(13f, 14f);
+            RectTransform top = CreatePanel(
+                "ShackleTop",
+                root,
+                lockColor,
+                new Vector2(32f, 7f));
+            top.anchoredPosition = new Vector2(0f, 24f);
+            return rootObject;
         }
 
         private Image CreateImage(
@@ -2124,6 +2245,19 @@ namespace CryingSnow.FarmingIsland
                 : null;
         }
 
+        private static void AddOutline(
+            GameObject target,
+            Color color,
+            Vector2 distance)
+        {
+            if (target == null) return;
+
+            Outline outline = target.AddComponent<Outline>();
+            outline.effectColor = color;
+            outline.effectDistance = distance;
+            outline.useGraphicAlpha = true;
+        }
+
         private static Sprite ResolveCoinIcon()
         {
             ItemData coin =
@@ -2142,7 +2276,7 @@ namespace CryingSnow.FarmingIsland
 
         private static string FormatMultiplier(float value)
         {
-            return $"×{value:0.##}";
+            return $"x{value:0.##}";
         }
 
         private void OnLanguageChanged(GameLanguage _)
@@ -2160,6 +2294,11 @@ namespace CryingSnow.FarmingIsland
         }
 
 #if UNITY_EDITOR
+        public void SetRoundedSprite(Sprite sprite)
+        {
+            roundedSprite = sprite;
+        }
+
         public void RebuildEditorLayout()
         {
             for (int i = transform.childCount - 1;
