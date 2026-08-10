@@ -21,12 +21,14 @@ namespace CryingSnow.FarmingIsland.Editor
             ResourceUiFolder + "/MerchantWindow.prefab";
         private const string ProductionPrefabPath =
             ResourceUiFolder + "/ProductionWindow.prefab";
+        private const string OrderBoardPrefabPath =
+            "Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v16";
+            "FarmingIsland.GameplayUiPrefabs.Built.v18";
 
         static GameplayUiPrefabBuilder()
         {
@@ -44,11 +46,12 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildBuildingBuildPrefab();
             BuildMerchantPrefab();
             BuildProductionPrefab();
+            BuildOrderBoardPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log(
-                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}");
+                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}\n{OrderBoardPrefabPath}");
         }
 
         private static void EnsurePrefabs()
@@ -97,6 +100,17 @@ namespace CryingSnow.FarmingIsland.Editor
                     || productionPrefab.transform.Find("Panel").localScale.x < 2.2f
                     || productionPrefab.transform.Find(
                         "Panel/QueueCard/InputAmount") == null);
+            GameObject orderBoardPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    OrderBoardPrefabPath);
+            bool orderBoardMissing = orderBoardPrefab == null;
+            bool orderBoardOutdated = !orderBoardMissing
+                && (orderBoardPrefab.transform.Find(
+                        "Panel/Subtitle") == null
+                    || orderBoardPrefab.transform.Find(
+                        "Panel/LayoutV2") == null
+                    || orderBoardPrefab.transform.Find(
+                        "Panel/Orders/Slot1/ProgressBar/Fill") == null);
             GameObject workerHousePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath);
@@ -127,7 +141,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 && !buildingBuildMissing
                 && !merchantMissing
                 && !productionMissing
-                && !productionOutdated)
+                && !productionOutdated
+                && !orderBoardMissing
+                && !orderBoardOutdated)
                 return;
 
             if (builtThisSession)
@@ -150,6 +166,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 BuildMerchantPrefab();
             if (productionMissing || productionOutdated)
                 BuildProductionPrefab();
+            if (orderBoardMissing || orderBoardOutdated)
+                BuildOrderBoardPrefab();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -285,6 +303,51 @@ namespace CryingSnow.FarmingIsland.Editor
                 root,
                 ProductionPrefabPath);
             Object.DestroyImmediate(root);
+        }
+
+        private static void BuildOrderBoardPrefab()
+        {
+            GameObject existing =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    OrderBoardPrefabPath);
+            bool loadedContents = existing != null;
+            GameObject root = loadedContents
+                ? PrefabUtility.LoadPrefabContents(
+                    OrderBoardPrefabPath)
+                : CreateWindowRoot("OrderBoardWindow");
+
+            try
+            {
+                if (root.GetComponent<CanvasRenderer>() == null)
+                    root.AddComponent<CanvasRenderer>();
+                if (root.GetComponent<Image>() == null)
+                    root.AddComponent<Image>();
+
+                OrderBoardWindow window =
+                    root.GetComponent<OrderBoardWindow>();
+                if (window == null)
+                    window = root.AddComponent<OrderBoardWindow>();
+
+                window.SetRoundedSprite(
+                    AssetDatabase.LoadAssetAtPath<Sprite>(
+                        RoundedSpritePath));
+                window.RebuildEditorLayout();
+
+                SetLayerRecursively(
+                    root,
+                    LayerMask.NameToLayer("UI"));
+                root.SetActive(false);
+                PrefabUtility.SaveAsPrefabAsset(
+                    root,
+                    OrderBoardPrefabPath);
+            }
+            finally
+            {
+                if (loadedContents)
+                    PrefabUtility.UnloadPrefabContents(root);
+                else
+                    Object.DestroyImmediate(root);
+            }
         }
 
         private static GameObject CreateWindowRoot(string name)

@@ -11,13 +11,18 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text amountText;
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private TMP_Text statusText;
+        [SerializeField] private Image progressFill;
         [SerializeField] private Button sellButton;
         [SerializeField] private Button deleteButton;
         [SerializeField] private TMP_Text sellButtonText;
+        [SerializeField] private TMP_Text deleteButtonText;
+
+        private const float RefreshInterval = 0.25f;
 
         private OrderBoard orderBoard;
         private OrderBoardOrder order;
         private int orderIndex;
+        private float refreshTimer;
 
         private void OnEnable()
         {
@@ -30,10 +35,48 @@ namespace CryingSnow.FarmingIsland
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
 
+        private void Update()
+        {
+            if (order == null || orderBoard == null)
+                return;
+
+            refreshTimer -= Time.unscaledDeltaTime;
+            if (refreshTimer > 0f)
+                return;
+
+            refreshTimer = RefreshInterval;
+            RefreshState();
+        }
+
+        public void SetUiReferences(
+            Image icon,
+            TMP_Text orderName,
+            TMP_Text amount,
+            TMP_Text reward,
+            TMP_Text status,
+            Image progress,
+            Button sell,
+            Button delete,
+            TMP_Text sellLabel,
+            TMP_Text deleteLabel)
+        {
+            iconImage = icon;
+            nameText = orderName;
+            amountText = amount;
+            rewardText = reward;
+            statusText = status;
+            progressFill = progress;
+            sellButton = sell;
+            deleteButton = delete;
+            sellButtonText = sellLabel;
+            deleteButtonText = deleteLabel;
+        }
+
         public void Initialize(OrderBoard orderBoard, int orderIndex, OrderBoardOrder order)
         {
             this.orderBoard = orderBoard;
             this.orderIndex = orderIndex;
+            refreshTimer = 0f;
 
             CacheButtonReferences();
             SetOrder(order);
@@ -90,6 +133,9 @@ namespace CryingSnow.FarmingIsland
             if (sellButton != null && sellButtonText == null)
                 sellButtonText = sellButton.GetComponentInChildren<TMP_Text>(true);
 
+            if (deleteButton != null && deleteButtonText == null)
+                deleteButtonText = deleteButton.GetComponentInChildren<TMP_Text>(true);
+
             if (sellButton != null && deleteButton != null && sellButton != deleteButton) return;
 
             Button[] buttons = GetComponentsInChildren<Button>(true);
@@ -105,6 +151,9 @@ namespace CryingSnow.FarmingIsland
 
             if (sellButton != null && sellButtonText == null)
                 sellButtonText = sellButton.GetComponentInChildren<TMP_Text>(true);
+
+            if (deleteButton != null && deleteButtonText == null)
+                deleteButtonText = deleteButton.GetComponentInChildren<TMP_Text>(true);
         }
 
         private void SetOrder(OrderBoardOrder order)
@@ -148,6 +197,13 @@ namespace CryingSnow.FarmingIsland
 
             if (statusText != null)
                 statusText.text = $"{currentAmount.ToAbbreviatedString()}/{order.Amount.ToAbbreviatedString()}";
+
+            if (progressFill != null)
+            {
+                progressFill.fillAmount = order.Amount > 0
+                    ? Mathf.Clamp01((float)currentAmount / order.Amount)
+                    : 0f;
+            }
         }
 
         private void RefreshReward()
@@ -172,6 +228,13 @@ namespace CryingSnow.FarmingIsland
 
             if (sellButtonText != null)
                 sellButtonText.text = LocalizationManager.Tr("ui.button.sell", "Sell");
+
+            if (deleteButtonText != null)
+            {
+                deleteButtonText.text = LocalizationManager.Tr(
+                    "ui.button.remove",
+                    "Remove");
+            }
         }
     }
 }
