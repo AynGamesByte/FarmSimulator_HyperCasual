@@ -9,25 +9,25 @@ namespace CryingSnow.FarmingIsland
     public class WorkerHouseWindow : MonoBehaviour
     {
         private static readonly Color OverlayColor =
-            new Color(0f, 0f, 0f, 0.66f);
+            new Color(0.04f, 0.04f, 0.06f, 0.78f);
         private static readonly Color PanelColor =
-            new Color(0.055f, 0.047f, 0.075f, 0.99f);
+            new Color(0.13f, 0.12f, 0.16f, 0.99f);
         private static readonly Color CardColor =
-            new Color(0.095f, 0.085f, 0.12f, 1f);
+            new Color(0.20f, 0.18f, 0.23f, 1f);
         private static readonly Color AccentColor =
-            new Color(0.24f, 0.76f, 0.34f, 1f);
+            new Color(0.24f, 0.70f, 0.31f, 1f);
         private static readonly Color SecondaryColor =
-            new Color(1f, 0.60f, 0.08f, 1f);
+            new Color(0.95f, 0.64f, 0.18f, 1f);
         private static readonly Color DisabledColor =
-            new Color(0.23f, 0.22f, 0.27f, 1f);
+            new Color(0.34f, 0.34f, 0.38f, 1f);
         private static readonly Color EnoughColor =
-            new Color(0.27f, 0.87f, 0.39f, 1f);
+            new Color(0.31f, 0.86f, 0.36f, 1f);
         private static readonly Color MissingColor =
             new Color(0.92f, 0.29f, 0.29f, 1f);
         private static readonly Color DividerColor =
-            new Color(0.34f, 0.32f, 0.39f, 0.72f);
+            new Color(0.30f, 0.28f, 0.33f, 0.80f);
         private static readonly Color ToggleOffColor =
-            new Color(0.28f, 0.27f, 0.32f, 1f);
+            new Color(0.30f, 0.28f, 0.33f, 1f);
 
         [SerializeField] private Sprite roundedSprite;
 
@@ -1156,7 +1156,7 @@ namespace CryingSnow.FarmingIsland
                 panel,
                 new Vector2(398f, 282f),
                 new Vector2(54f, 54f),
-                new Color(0.76f, 0.22f, 0.20f, 1f),
+                new Color(0.68f, 0.22f, 0.20f, 1f),
                 "×",
                 34f);
 
@@ -1175,7 +1175,7 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(-204f, -20f);
             AddOutline(
                 storage.gameObject,
-                new Color(0.30f, 0.28f, 0.34f, 0.8f),
+                new Color(0.30f, 0.28f, 0.33f, 1f),
                 new Vector2(1f, -1f));
 
             CreateText(
@@ -1193,12 +1193,12 @@ namespace CryingSnow.FarmingIsland
             RectTransform levelBadge = CreatePanel(
                 "StorageLevelBadge",
                 storage,
-                new Color(0.075f, 0.067f, 0.095f, 1f),
+                new Color(0.16f, 0.15f, 0.20f, 1f),
                 new Vector2(150f, 32f));
             levelBadge.anchoredPosition = new Vector2(0f, 180f);
             AddOutline(
                 levelBadge.gameObject,
-                new Color(0.34f, 0.32f, 0.39f, 0.8f),
+                new Color(0.30f, 0.28f, 0.33f, 1f),
                 new Vector2(1f, -1f));
 
             CreateText(
@@ -1238,7 +1238,7 @@ namespace CryingSnow.FarmingIsland
             RectTransform bar = CreatePanel(
                 "StorageBar",
                 storage,
-                new Color(0.09f, 0.08f, 0.11f, 1f),
+                new Color(0.10f, 0.09f, 0.13f, 1f),
                 new Vector2(300f, 22f));
             bar.anchoredPosition = new Vector2(0f, 5f);
             Image barImage = bar.GetComponent<Image>();
@@ -1450,7 +1450,7 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(204f, -20f);
             AddOutline(
                 worker.gameObject,
-                new Color(0.30f, 0.28f, 0.34f, 0.8f),
+                new Color(0.30f, 0.28f, 0.33f, 1f),
                 new Vector2(1f, -1f));
 
             CreateText(
@@ -1467,12 +1467,12 @@ namespace CryingSnow.FarmingIsland
             RectTransform levelBadge = CreatePanel(
                 "WorkerLevelBadge",
                 worker,
-                new Color(0.075f, 0.067f, 0.095f, 1f),
+                new Color(0.16f, 0.15f, 0.20f, 1f),
                 new Vector2(150f, 32f));
             levelBadge.anchoredPosition = new Vector2(0f, 180f);
             AddOutline(
                 levelBadge.gameObject,
-                new Color(0.34f, 0.32f, 0.39f, 0.8f),
+                new Color(0.30f, 0.28f, 0.33f, 1f),
                 new Vector2(1f, -1f));
 
             CreateText(
