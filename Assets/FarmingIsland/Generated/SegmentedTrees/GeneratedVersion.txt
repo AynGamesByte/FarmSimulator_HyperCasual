@@ -1,0 +1,8 @@
+Segmented ProBuilder Trees version 3
+Generated 2026-08-12T14:09:21.7696985+03:00
+SegmentedTree_01_PyramidPine: 12 cubes
+SegmentedTree_02_ClassicBlock: 12 cubes
+SegmentedTree_03_TieredCedar: 12 cubes
+SegmentedTree_04_CrossOak: 14 cubes
+SegmentedTree_05_ColumnPoplar: 12 cubes
+SegmentedTree_06_WideCanopy: 14 cubes

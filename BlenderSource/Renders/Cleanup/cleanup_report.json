@@ -1,0 +1,430 @@
+{
+  "blend": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Models\\NewBuildings.blend",
+  "backup": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Models\\Backups\\NewBuildings_before_hardsurface_cleanup_20260811_202715.blend",
+  "objects": {
+    "sawmill": {
+      "vertices": 3419,
+      "faces": 3571,
+      "moved_vertices": 1536,
+      "max_local_move": 0.006623852900342575,
+      "max_world_move": 0.02214043501158227,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 2,
+          "axis": "X",
+          "max_local_move": 0.006230309708079594
+        },
+        {
+          "type": "circle",
+          "component": 9,
+          "axis": "Y",
+          "max_local_move": 0.00537109375
+        },
+        {
+          "type": "circle",
+          "component": 10,
+          "axis": "Y",
+          "max_local_move": 0.00390625
+        },
+        {
+          "type": "circle",
+          "component": 13,
+          "axis": "X",
+          "max_local_move": 0.0007268343279899191
+        },
+        {
+          "type": "circle",
+          "component": 14,
+          "axis": "X",
+          "max_local_move": 0.0007282359584358694
+        }
+      ]
+    },
+    "stoneCutter": {
+      "vertices": 2417,
+      "faces": 2653,
+      "moved_vertices": 622,
+      "max_local_move": 0.020726258212010833,
+      "max_world_move": 0.05223949495668257,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 17,
+          "axis": "Y",
+          "max_local_move": 0.0014084875353486345
+        },
+        {
+          "type": "circle",
+          "component": 32,
+          "axis": "Y",
+          "max_local_move": 0.0041432064301921215
+        },
+        {
+          "type": "circle",
+          "component": 37,
+          "axis": "Y",
+          "max_local_move": 0.02071602951678408
+        },
+        {
+          "type": "circle",
+          "component": 40,
+          "axis": "Y",
+          "max_local_move": 0.0048337403961947285
+        },
+        {
+          "type": "circle",
+          "component": 41,
+          "axis": "Y",
+          "max_local_move": 0.0014034719055714617
+        },
+        {
+          "type": "equalize",
+          "component": 34,
+          "axis": "Z",
+          "max_local_move": 0.0006441639833608157
+        },
+        {
+          "type": "equalize",
+          "component": 35,
+          "axis": "Z",
+          "max_local_move": 0.0006461312957772408
+        },
+        {
+          "type": "planarize",
+          "component": 4,
+          "axes": [
+            "X",
+            "Z"
+          ],
+          "max_local_move": 4.470348358154297e-08
+        },
+        {
+          "type": "planarize",
+          "component": 5,
+          "axes": [
+            "X",
+            "Z"
+          ],
+          "max_local_move": 2.9802322387695312e-08
+        },
+        {
+          "type": "planarize",
+          "component": 34,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 1.4901161193847656e-08
+        },
+        {
+          "type": "planarize",
+          "component": 35,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 1.4901161193847656e-08
+        }
+      ]
+    },
+    "workbench": {
+      "vertices": 3384,
+      "faces": 4015,
+      "moved_vertices": 1080,
+      "max_local_move": 0.005249142935113966,
+      "max_world_move": 0.010939410941902764,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 0,
+          "axis": "Y",
+          "max_local_move": 0.0025475162515551206
+        },
+        {
+          "type": "circle",
+          "component": 27,
+          "axis": "Y",
+          "max_local_move": 0.004456341199266434
+        },
+        {
+          "type": "circle",
+          "component": 30,
+          "axis": "Y",
+          "max_local_move": 0.0035197753727951825
+        },
+        {
+          "type": "circle",
+          "component": 37,
+          "axis": "Y",
+          "max_local_move": 0.0015617729088205502
+        },
+        {
+          "type": "circle",
+          "component": 38,
+          "axis": "Y",
+          "max_local_move": 0.0016863423797232112
+        },
+        {
+          "type": "planarize",
+          "component": 8,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 5.960464477539063e-08
+        },
+        {
+          "type": "planarize",
+          "component": 9,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 5.960464477539063e-08
+        },
+        {
+          "type": "planarize",
+          "component": 22,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 0.002734363052435727
+        },
+        {
+          "type": "planarize",
+          "component": 40,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 2.9802322387695312e-08
+        },
+        {
+          "type": "planarize",
+          "component": 41,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 0.0016741156397681765
+        },
+        {
+          "type": "planarize",
+          "component": 42,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 0.0016741156397681765
+        },
+        {
+          "type": "planarize",
+          "component": 44,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 5.960464477539063e-08
+        },
+        {
+          "type": "planarize",
+          "component": 46,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 0.0024038553444824294
+        },
+        {
+          "type": "planarize",
+          "component": 50,
+          "axes": [
+            "X",
+            "Y",
+            "Z"
+          ],
+          "max_local_move": 0.0029948055244445665
+        }
+      ]
+    },
+    "windmill": {
+      "vertices": 853,
+      "faces": 920,
+      "moved_vertices": 692,
+      "max_local_move": 0.005351948210815129,
+      "max_world_move": 0.02007690547618872,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 1,
+          "axis": "Z",
+          "max_local_move": 0.003589861736733247
+        },
+        {
+          "type": "circle",
+          "component": 3,
+          "axis": "Z",
+          "max_local_move": 0.002181654142276526
+        },
+        {
+          "type": "circle",
+          "component": 4,
+          "axis": "Z",
+          "max_local_move": 0.0022715818060331685
+        },
+        {
+          "type": "equalize",
+          "component": 0,
+          "axis": "Z",
+          "max_local_move": 0.005351948210815129
+        },
+        {
+          "type": "equalize",
+          "component": 6,
+          "axis": "Z",
+          "max_local_move": 0.0037636462988213945
+        },
+        {
+          "type": "equalize",
+          "component": 7,
+          "axis": "Y",
+          "max_local_move": 0.0027998456801955995
+        }
+      ]
+    },
+    "jamStation": {
+      "vertices": 493,
+      "faces": 839,
+      "moved_vertices": 372,
+      "max_local_move": 0.013302325510135151,
+      "max_world_move": 0.03545074454988993,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 2,
+          "axis": "Z",
+          "max_local_move": 0.00903097240751255
+        },
+        {
+          "type": "circle",
+          "component": 3,
+          "axis": "Z",
+          "max_local_move": 0.0033523386900882078
+        },
+        {
+          "type": "circle",
+          "component": 4,
+          "axis": "Z",
+          "max_local_move": 0.006508133033792089
+        },
+        {
+          "type": "circle",
+          "component": 5,
+          "axis": "Z",
+          "max_local_move": 0.012422451678890027
+        },
+        {
+          "type": "circle",
+          "component": 6,
+          "axis": "Z",
+          "max_local_move": 0.004204368331993364
+        },
+        {
+          "type": "circle",
+          "component": 9,
+          "axis": "Z",
+          "max_local_move": 0.002733333711565567
+        },
+        {
+          "type": "circle",
+          "component": 10,
+          "axis": "Z",
+          "max_local_move": 0.001953125
+        },
+        {
+          "type": "circle",
+          "component": 11,
+          "axis": "Z",
+          "max_local_move": 0.0010268986289996682
+        },
+        {
+          "type": "circle",
+          "component": 12,
+          "axis": "Z",
+          "max_local_move": 0.000501981422109504
+        },
+        {
+          "type": "circle",
+          "component": 13,
+          "axis": "Z",
+          "max_local_move": 0.0007125842051940623
+        },
+        {
+          "type": "circle",
+          "component": 14,
+          "axis": "X",
+          "max_local_move": 0.005469988322580782
+        },
+        {
+          "type": "circle",
+          "component": 15,
+          "axis": "X",
+          "max_local_move": 0.005005088698699767
+        }
+      ]
+    },
+    "pickleStation": {
+      "vertices": 697,
+      "faces": 1278,
+      "moved_vertices": 448,
+      "max_local_move": 0.021297877383005457,
+      "max_world_move": 0.05222038245875628,
+      "operations": [
+        {
+          "type": "circle",
+          "component": 0,
+          "axis": "Z",
+          "max_local_move": 0.008743236618168084
+        },
+        {
+          "type": "circle",
+          "component": 1,
+          "axis": "Z",
+          "max_local_move": 0.011206169604406182
+        },
+        {
+          "type": "circle",
+          "component": 3,
+          "axis": "Z",
+          "max_local_move": 0.014578778568854055
+        },
+        {
+          "type": "circle",
+          "component": 5,
+          "axis": "Z",
+          "max_local_move": 0.0035095350897566746
+        }
+      ]
+    }
+  },
+  "renders": {
+    "sawmill": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\Sawmill_cleaned.png",
+    "stoneCutter": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\stoneCutter_cleaned.png",
+    "workbench": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\workbench_cleaned.png",
+    "windmill": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\windmill_cleaned.png",
+    "jamStation": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\jamStation_cleaned.png",
+    "pickleStation": "C:\\Users\\user\\FarmSimulator_HyperCasual\\BlenderSource\\Renders\\Cleanup\\pickleStation_cleaned.png"
+  }
+}

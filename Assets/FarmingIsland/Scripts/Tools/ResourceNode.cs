@@ -27,6 +27,14 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0.05f)] private float respawnGrowSeconds = 0.45f;
         [SerializeField] private Vector3 popupOffset = new Vector3(0f, 1.5f, 0f);
 
+        [Header("Optional Segmented Visual")]
+        [SerializeField, Tooltip("Parts disappear in this order as durability is lost. Leave empty for the legacy whole-object scaling behavior.")]
+        private Transform[] durabilitySections;
+        [SerializeField, Tooltip("Visual that remains while the node is depleted, for example a tree stump.")]
+        private Transform persistentVisual;
+        [SerializeField, Min(0.01f), Tooltip("How long a segmented part takes to shrink after a hit.")]
+        private float sectionHideSeconds = 0.12f;
+
         private PlayerController currentPlayer;
         private Transform runtimeVisualRoot;
         private Renderer sourceRenderer;
@@ -36,6 +44,8 @@ namespace CryingSnow.FarmingIsland
         private bool isGathering;
         private bool isPointerHeld;
         private float nextInventoryFullMessageTime;
+
+        private bool HasSegmentedVisual => durabilitySections != null && durabilitySections.Length > 0;
 
         public ItemData ResourceItem => resourceItem;
         public ToolType RequiredTool => requiredTool;
@@ -58,6 +68,31 @@ namespace CryingSnow.FarmingIsland
         {
             if (sourceRenderer != null)
                 sourceRenderer.enabled = true;
+        }
+
+        private void OnValidate()
+        {
+            maxDurability = Mathf.Max(1, maxDurability);
+            respawnSeconds = Mathf.Max(0.1f, respawnSeconds);
+            respawnGrowSeconds = Mathf.Max(0.05f, respawnGrowSeconds);
+            sectionHideSeconds = Mathf.Max(0.01f, sectionHideSeconds);
+
+            if (durabilitySections == null) return;
+
+            for (int i = 0; i < durabilitySections.Length; i++)
+            {
+                Transform section = durabilitySections[i];
+                if (section == null) continue;
+
+                if (section == persistentVisual)
+                    Debug.LogWarning($"{name}: persistentVisual must not also be a durability section.", this);
+
+                for (int j = i + 1; j < durabilitySections.Length; j++)
+                {
+                    if (section == durabilitySections[j])
+                        Debug.LogWarning($"{name}: durabilitySections contains duplicate '{section.name}'.", this);
+                }
+            }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -158,8 +193,9 @@ namespace CryingSnow.FarmingIsland
 
         private void ApplyHit(PlayerController player, int damage, int rewardAmount)
         {
+            int durabilityBeforeHit = CurrentDurability;
             currentDurability = Mathf.Max(0, currentDurability - Mathf.Max(1, damage));
-            ApplyDurabilityVisual();
+            ApplyDurabilityVisual(true, durabilityBeforeHit);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Pop);
@@ -194,7 +230,7 @@ namespace CryingSnow.FarmingIsland
         {
             state = NodeState.Depleted;
 
-            if (runtimeVisualRoot != null)
+            if (!HasSegmentedVisual && runtimeVisualRoot != null)
                 runtimeVisualRoot.gameObject.SetActive(false);
 
             yield return new WaitForSeconds(Mathf.Max(0.1f, respawnSeconds));
@@ -202,7 +238,25 @@ namespace CryingSnow.FarmingIsland
             state = NodeState.Respawning;
             currentDurability = MaxDurability;
 
-            if (runtimeVisualRoot != null)
+            if (HasSegmentedVisual)
+            {
+                if (persistentVisual != null)
+                {
+                    persistentVisual.gameObject.SetActive(true);
+                    persistentVisual.localScale = Vector3.one;
+                }
+
+                float sectionDuration = Mathf.Max(0.05f, respawnGrowSeconds);
+                for (int i = durabilitySections.Length - 1; i >= 0; i--)
+                {
+                    Transform section = durabilitySections[i];
+                    if (section == null) continue;
+
+                    section.gameObject.SetActive(true);
+                    yield return ScaleSection(section, Vector3.zero, Vector3.one, sectionDuration);
+                }
+            }
+            else if (runtimeVisualRoot != null)
             {
                 runtimeVisualRoot.gameObject.SetActive(true);
                 Vector3 startScale = originalVisualScale * minimumHitScale;
@@ -227,8 +281,60 @@ namespace CryingSnow.FarmingIsland
             state = NodeState.Active;
         }
 
-        private void ApplyDurabilityVisual()
+        private void ApplyDurabilityVisual(
+            bool animateHiddenSections = false,
+            int durabilityBeforeHit = -1)
         {
+            if (HasSegmentedVisual)
+            {
+                int visibleSections = Mathf.CeilToInt(
+                    Durability01 * durabilitySections.Length);
+                visibleSections = Mathf.Clamp(visibleSections, 0, durabilitySections.Length);
+
+                int sectionToAnimate = -1;
+                if (animateHiddenSections && durabilityBeforeHit > CurrentDurability)
+                {
+                    int hitIndex = Mathf.Clamp(
+                        durabilitySections.Length - durabilityBeforeHit,
+                        0,
+                        durabilitySections.Length - 1);
+                    sectionToAnimate = hitIndex;
+                }
+
+                for (int i = 0; i < durabilitySections.Length; i++)
+                {
+                    Transform section = durabilitySections[i];
+                    if (section == null) continue;
+
+                    bool shouldBeVisible = i >= durabilitySections.Length - visibleSections;
+                    if (shouldBeVisible)
+                    {
+                        section.gameObject.SetActive(true);
+                        section.localScale = Vector3.one;
+                    }
+                    else if (i == sectionToAnimate && section.gameObject.activeSelf)
+                    {
+                        StartCoroutine(ScaleSectionAndDisable(
+                            section,
+                            section.localScale,
+                            Mathf.Max(0.01f, sectionHideSeconds)));
+                    }
+                    else
+                    {
+                        section.localScale = Vector3.zero;
+                        section.gameObject.SetActive(false);
+                    }
+                }
+
+                if (persistentVisual != null)
+                {
+                    persistentVisual.gameObject.SetActive(true);
+                    persistentVisual.localScale = Vector3.one;
+                }
+
+                return;
+            }
+
             if (runtimeVisualRoot == null) return;
 
             float scaleFactor = Mathf.Lerp(minimumHitScale, 1f, Durability01);
@@ -237,6 +343,12 @@ namespace CryingSnow.FarmingIsland
 
         private void PrepareVisualRoot()
         {
+            if (HasSegmentedVisual)
+            {
+                runtimeVisualRoot = visualRoot;
+                return;
+            }
+
             runtimeVisualRoot = visualRoot;
 
             if (runtimeVisualRoot == null)
@@ -255,6 +367,39 @@ namespace CryingSnow.FarmingIsland
 
             if (runtimeVisualRoot != null)
                 originalVisualScale = runtimeVisualRoot.localScale;
+        }
+
+        private static IEnumerator ScaleSection(
+            Transform section,
+            Vector3 from,
+            Vector3 to,
+            float duration)
+        {
+            section.localScale = from;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                section.localScale = Vector3.LerpUnclamped(
+                    from,
+                    to,
+                    Mathf.SmoothStep(0f, 1f, progress));
+                yield return null;
+            }
+
+            section.localScale = to;
+        }
+
+        private static IEnumerator ScaleSectionAndDisable(
+            Transform section,
+            Vector3 from,
+            float duration)
+        {
+            yield return ScaleSection(section, from, Vector3.zero, duration);
+            if (section != null)
+                section.gameObject.SetActive(false);
         }
 
         private Transform CreateRuntimeMeshVisual()
