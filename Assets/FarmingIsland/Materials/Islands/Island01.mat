@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Island01
-  m_Shader: {fileID: 4800000, guid: a3e34effdbf6abe41bd75cbd2ab27232, type: 3}
+  m_Shader: {fileID: 4800000, guid: f8a14ae6eaa547a5b1632c72dc8c83cb, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -136,6 +136,7 @@ Material:
     - _SrcBlendAlpha: 1
     - _StudMaxUp: 0.9
     - _StudMinUp: 0.65
+    - _StudPatternSize: 2
     - _StudStrength: 1
     - _StudWorldSize: 2
     - _Surface: 0

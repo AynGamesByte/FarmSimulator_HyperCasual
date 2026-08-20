@@ -1,0 +1,8 @@
+Segmented ProBuilder Rocks version 1
+Generated 2026-08-19T14:39:14.0488820+03:00
+SegmentedRock_01_BalancedStack: 6 cubes
+SegmentedRock_02_TwinSpire: 9 cubes
+SegmentedRock_03_LeaningMonolith: 6 cubes
+SegmentedRock_04_SteppedFormation: 7 cubes
+SegmentedRock_05_Cairn: 6 cubes
+SegmentedRock_06_SplitPeak: 6 cubes

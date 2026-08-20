@@ -1,13 +1,19 @@
 using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 namespace CryingSnow.FarmingIsland
 {
     [RequireComponent(typeof(Collider))]
     public class ResourceNode : MonoBehaviour, IQuestContentSource
     {
+        private static readonly HashSet<ResourceNode> ActiveNodes = new HashSet<ResourceNode>();
+        private static readonly HashSet<PlayerController> GatheringPlayers = new HashSet<PlayerController>();
+
         private enum NodeState
         {
             Active,
@@ -20,6 +26,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private ToolType requiredTool;
         [SerializeField, Min(1)] private int maxDurability = 5;
         [SerializeField, Min(0.1f)] private float respawnSeconds = 3f;
+
+        [Header("Multi Hit")]
+        [SerializeField, Min(0.1f), Tooltip("Minimum radius around the player affected by one axe or pickaxe swing.")]
+        private float minimumMultiHitRadius = 2f;
+        [SerializeField, Min(0f), Tooltip("Prevents resource nodes on a different height level from being hit.")]
+        private float multiHitHeightTolerance = 2f;
 
         [Header("Temporary Visual")]
         [SerializeField] private Transform visualRoot;
@@ -35,15 +47,29 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0.01f), Tooltip("How long a segmented part takes to shrink after a hit.")]
         private float sectionHideSeconds = 0.12f;
 
+        [Header("Recovery")]
+        [FormerlySerializedAs("treeRecoveryDelay")]
+        [SerializeField, Min(0.1f), Tooltip("How long a damaged tree or rock waits without another attack before it starts recovering.")]
+        private float resourceRecoveryDelay = 1f;
+
+        [Header("Tree Feedback")]
+        [SerializeField, Min(0.01f)] private float hitShakeDuration = 0.18f;
+        [SerializeField, Min(0f)] private float hitShakeStrength = 4f;
+        [SerializeField, Min(1)] private int hitShakeVibrato = 8;
+        [SerializeField, Range(0f, 180f)] private float hitShakeRandomness = 30f;
+
         private PlayerController currentPlayer;
         private Transform runtimeVisualRoot;
         private Renderer sourceRenderer;
         private Vector3 originalVisualScale = Vector3.one;
+        private Quaternion originalVisualRotation = Quaternion.identity;
         private NodeState state = NodeState.Active;
         private int currentDurability;
         private bool isGathering;
         private bool isPointerHeld;
         private float nextInventoryFullMessageTime;
+        private Coroutine partialRecoveryCoroutine;
+        private PlayerController gatheringPlayerClaim;
 
         private bool HasSegmentedVisual => durabilitySections != null && durabilitySections.Length > 0;
 
@@ -53,6 +79,20 @@ namespace CryingSnow.FarmingIsland
         public int CurrentDurability => Mathf.Clamp(currentDurability, 0, MaxDurability);
         public float Durability01 => MaxDurability > 0 ? (float)CurrentDurability / MaxDurability : 0f;
         public bool IsDepleted => state != NodeState.Active;
+
+        private bool SupportsMultiHit => requiredTool == ToolType.Axe || requiredTool == ToolType.Pickaxe;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            ActiveNodes.Clear();
+            GatheringPlayers.Clear();
+        }
+
+        private void OnEnable()
+        {
+            ActiveNodes.Add(this);
+        }
 
         private void Awake()
         {
@@ -66,16 +106,32 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDestroy()
         {
+            ResetHitShake();
+
             if (sourceRenderer != null)
                 sourceRenderer.enabled = true;
+        }
+
+        private void OnDisable()
+        {
+            ActiveNodes.Remove(this);
+            ReleaseGatheringClaim();
+            partialRecoveryCoroutine = null;
+            ResetHitShake();
         }
 
         private void OnValidate()
         {
             maxDurability = Mathf.Max(1, maxDurability);
             respawnSeconds = Mathf.Max(0.1f, respawnSeconds);
+            minimumMultiHitRadius = Mathf.Max(0.1f, minimumMultiHitRadius);
+            multiHitHeightTolerance = Mathf.Max(0f, multiHitHeightTolerance);
             respawnGrowSeconds = Mathf.Max(0.05f, respawnGrowSeconds);
             sectionHideSeconds = Mathf.Max(0.01f, sectionHideSeconds);
+            resourceRecoveryDelay = Mathf.Max(0.1f, resourceRecoveryDelay);
+            hitShakeDuration = Mathf.Max(0.01f, hitShakeDuration);
+            hitShakeStrength = Mathf.Max(0f, hitShakeStrength);
+            hitShakeVibrato = Mathf.Max(1, hitShakeVibrato);
 
             if (durabilitySections == null) return;
 
@@ -116,14 +172,14 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (!Input.GetMouseButton(0))
+                isPointerHeld = false;
+
             if (currentPlayer == null || !currentPlayer.IsControllable || state != NodeState.Active)
                 return;
 
             if (IsPointerOverUI())
             {
-                if (!Input.GetMouseButton(0))
-                    isPointerHeld = false;
-
                 return;
             }
 
@@ -133,16 +189,14 @@ namespace CryingSnow.FarmingIsland
                 TryStartGathering();
             }
 
-            if (Input.GetMouseButtonUp(0))
-                isPointerHeld = false;
-
             if (isPointerHeld && !isGathering)
                 TryStartGathering();
         }
 
         private void TryStartGathering()
         {
-            if (currentPlayer == null || isGathering || currentPlayer.IsWorking || state != NodeState.Active)
+            if (currentPlayer == null || isGathering || currentPlayer.IsWorking || state != NodeState.Active ||
+                GatheringPlayers.Contains(currentPlayer))
                 return;
 
             if (resourceItem == null)
@@ -151,56 +205,100 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            PlayerController player = currentPlayer;
             ToolStats stats = ToolProgression.GetStats(requiredTool);
-            int damage = stats.SafeDamage;
-            int appliedDamage = Mathf.Min(damage, currentDurability);
-            int rewardAmount = RollHitReward(stats, appliedDamage);
+            List<ResourceNode> targets = CollectMultiHitTargets(player, stats);
+            bool hasInventorySpace = false;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                ResourceNode target = targets[i];
+                if (target.resourceItem != null &&
+                    player.Inventory.GetAddableAmount(target.resourceItem.ItemId, 1) > 0)
+                {
+                    hasInventorySpace = true;
+                    break;
+                }
+            }
 
+            if (!hasInventorySpace)
+            {
+                ShowInventoryFullMessage();
+                return;
+            }
+
+            for (int i = 0; i < targets.Count; i++)
+                targets[i].CancelPartialRecovery();
+
+            float hitDuration = 1f / stats.SafeSpeed;
+            isGathering = true;
+            gatheringPlayerClaim = player;
+            GatheringPlayers.Add(player);
+            StartCoroutine(GatherRoutine(player, targets, stats, hitDuration));
+        }
+
+        private IEnumerator GatherRoutine(
+            PlayerController player,
+            List<ResourceNode> targets,
+            ToolStats stats,
+            float hitDuration)
+        {
+            yield return player.PlayResourceGatherAction(requiredTool, hitDuration);
+
+            bool playedSharedFeedback = false;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                ResourceNode target = targets[i];
+                if (target == null) continue;
+
+                if (target.TryApplyHit(player, stats, !playedSharedFeedback))
+                    playedSharedFeedback = true;
+            }
+
+            if (!playedSharedFeedback)
+                ShowInventoryFullMessage();
+
+            ReleaseGatheringClaim();
+        }
+
+        private bool TryApplyHit(PlayerController player, ToolStats stats, bool playSharedFeedback)
+        {
+            if (player == null || state != NodeState.Active || resourceItem == null)
+                return false;
+
+            int appliedDamage = Mathf.Min(stats.SafeDamage, currentDurability);
+            int rewardAmount = RollHitReward(stats, appliedDamage);
             if (rewardAmount > 0)
             {
-                int addableAmount = currentPlayer.Inventory.GetAddableAmount(resourceItem.ItemId, rewardAmount);
+                int addableAmount = player.Inventory.GetAddableAmount(resourceItem.ItemId, rewardAmount);
                 if (addableAmount <= 0)
-                {
-                    if (UIManager.Instance != null && Time.unscaledTime >= nextInventoryFullMessageTime)
-                    {
-                        UIManager.Instance.ShowInventoryFullMessage();
-                        nextInventoryFullMessageTime = Time.unscaledTime + 0.5f;
-                    }
-
-                    return;
-                }
+                    return false;
 
                 rewardAmount = addableAmount;
             }
 
-            float hitDuration = 1f / stats.SafeSpeed;
-            StartCoroutine(GatherRoutine(appliedDamage, rewardAmount, hitDuration));
+            CancelPartialRecovery();
+            ApplyHit(player, appliedDamage, rewardAmount, playSharedFeedback);
+            return true;
         }
 
-        private IEnumerator GatherRoutine(int damage, int rewardAmount, float hitDuration)
-        {
-            PlayerController player = currentPlayer;
-            if (player == null) yield break;
-
-            isGathering = true;
-            yield return player.PlayResourceGatherAction(requiredTool, hitDuration);
-
-            if (state == NodeState.Active)
-                ApplyHit(player, damage, rewardAmount);
-
-            isGathering = false;
-        }
-
-        private void ApplyHit(PlayerController player, int damage, int rewardAmount)
+        private void ApplyHit(
+            PlayerController player,
+            int damage,
+            int rewardAmount,
+            bool playSharedFeedback)
         {
             int durabilityBeforeHit = CurrentDurability;
             currentDurability = Mathf.Max(0, currentDurability - Mathf.Max(1, damage));
             ApplyDurabilityVisual(true, durabilityBeforeHit);
+            PlayHitShake();
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Pop);
+            if (playSharedFeedback)
+            {
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(AudioID.Pop);
 
-            Vibration.Vibrate();
+                Vibration.Vibrate();
+            }
 
             if (rewardAmount > 0)
             {
@@ -210,9 +308,60 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (currentDurability > 0)
+            {
+                StartPartialRecovery();
+                return;
+            }
+
+            CancelPartialRecovery();
+            StartCoroutine(RespawnRoutine());
+        }
+
+        private List<ResourceNode> CollectMultiHitTargets(PlayerController player, ToolStats stats)
+        {
+            List<ResourceNode> targets = new List<ResourceNode> { this };
+            if (!SupportsMultiHit || player == null)
+                return targets;
+
+            float radius = Mathf.Max(minimumMultiHitRadius, stats.SafeRadius);
+            float radiusSqr = radius * radius;
+            Vector3 playerPosition = player.transform.position;
+
+            foreach (ResourceNode node in ActiveNodes)
+            {
+                if (node == null || node == this || !node.isActiveAndEnabled ||
+                    node.state != NodeState.Active || node.requiredTool != requiredTool ||
+                    node.resourceItem == null)
+                    continue;
+
+                Vector3 offset = node.transform.position - playerPosition;
+                if (Mathf.Abs(offset.y) > multiHitHeightTolerance)
+                    continue;
+
+                offset.y = 0f;
+                if (offset.sqrMagnitude <= radiusSqr)
+                    targets.Add(node);
+            }
+
+            return targets;
+        }
+
+        private void ShowInventoryFullMessage()
+        {
+            if (UIManager.Instance == null || Time.unscaledTime < nextInventoryFullMessageTime)
                 return;
 
-            StartCoroutine(RespawnRoutine());
+            UIManager.Instance.ShowInventoryFullMessage();
+            nextInventoryFullMessageTime = Time.unscaledTime + 0.5f;
+        }
+
+        private void ReleaseGatheringClaim()
+        {
+            if (gatheringPlayerClaim != null)
+                GatheringPlayers.Remove(gatheringPlayerClaim);
+
+            gatheringPlayerClaim = null;
+            isGathering = false;
         }
 
         private static int RollHitReward(ToolStats stats, int appliedDamage)
@@ -233,7 +382,8 @@ namespace CryingSnow.FarmingIsland
             if (!HasSegmentedVisual && runtimeVisualRoot != null)
                 runtimeVisualRoot.gameObject.SetActive(false);
 
-            yield return new WaitForSeconds(Mathf.Max(0.1f, respawnSeconds));
+            float delay = SupportsMultiHit ? resourceRecoveryDelay : respawnSeconds;
+            yield return new WaitForSeconds(Mathf.Max(0.1f, delay));
 
             state = NodeState.Respawning;
             currentDurability = MaxDurability;
@@ -279,6 +429,62 @@ namespace CryingSnow.FarmingIsland
             }
 
             state = NodeState.Active;
+        }
+
+        private void StartPartialRecovery()
+        {
+            if (!SupportsMultiHit || currentDurability <= 0 || currentDurability >= MaxDurability)
+                return;
+
+            CancelPartialRecovery();
+            partialRecoveryCoroutine = StartCoroutine(PartialRecoveryRoutine());
+        }
+
+        private void CancelPartialRecovery()
+        {
+            if (partialRecoveryCoroutine == null) return;
+
+            StopCoroutine(partialRecoveryCoroutine);
+            partialRecoveryCoroutine = null;
+        }
+
+        private IEnumerator PartialRecoveryRoutine()
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.1f, resourceRecoveryDelay));
+
+            if (state != NodeState.Active || currentDurability <= 0 || currentDurability >= MaxDurability)
+            {
+                partialRecoveryCoroutine = null;
+                yield break;
+            }
+
+            state = NodeState.Respawning;
+            currentDurability = MaxDurability;
+
+            if (HasSegmentedVisual)
+            {
+                float sectionDuration = Mathf.Max(0.05f, respawnGrowSeconds);
+                for (int i = durabilitySections.Length - 1; i >= 0; i--)
+                {
+                    Transform section = durabilitySections[i];
+                    if (section == null || section.gameObject.activeSelf) continue;
+
+                    section.gameObject.SetActive(true);
+                    yield return ScaleSection(section, Vector3.zero, Vector3.one, sectionDuration);
+                }
+            }
+            else if (runtimeVisualRoot != null)
+            {
+                Vector3 startScale = runtimeVisualRoot.localScale;
+                yield return ScaleSection(
+                    runtimeVisualRoot,
+                    startScale,
+                    originalVisualScale,
+                    Mathf.Max(0.05f, respawnGrowSeconds));
+            }
+
+            state = NodeState.Active;
+            partialRecoveryCoroutine = null;
         }
 
         private void ApplyDurabilityVisual(
@@ -346,6 +552,7 @@ namespace CryingSnow.FarmingIsland
             if (HasSegmentedVisual)
             {
                 runtimeVisualRoot = visualRoot;
+                RememberVisualTransform();
                 return;
             }
 
@@ -365,8 +572,47 @@ namespace CryingSnow.FarmingIsland
             if (runtimeVisualRoot == null)
                 runtimeVisualRoot = CreateRuntimeMeshVisual();
 
+            RememberVisualTransform();
+        }
+
+        private void RememberVisualTransform()
+        {
+            if (runtimeVisualRoot == null) return;
+
+            originalVisualScale = runtimeVisualRoot.localScale;
+            originalVisualRotation = runtimeVisualRoot.localRotation;
+        }
+
+        private void PlayHitShake()
+        {
+            if (requiredTool != ToolType.Axe || runtimeVisualRoot == null || hitShakeStrength <= 0f)
+                return;
+
+            runtimeVisualRoot.DOKill();
+            runtimeVisualRoot.localRotation = originalVisualRotation;
+            runtimeVisualRoot
+                .DOShakeRotation(
+                    Mathf.Max(0.01f, hitShakeDuration),
+                    hitShakeStrength,
+                    Mathf.Max(1, hitShakeVibrato),
+                    hitShakeRandomness,
+                    true)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(ResetVisualRotation);
+        }
+
+        private void ResetHitShake()
+        {
+            if (runtimeVisualRoot == null) return;
+
+            runtimeVisualRoot.DOKill();
+            ResetVisualRotation();
+        }
+
+        private void ResetVisualRotation()
+        {
             if (runtimeVisualRoot != null)
-                originalVisualScale = runtimeVisualRoot.localScale;
+                runtimeVisualRoot.localRotation = originalVisualRotation;
         }
 
         private static IEnumerator ScaleSection(

@@ -1,0 +1,4 @@
+Bush scene decoration
+Applied 2026-08-19T16:41:55.3514171+03:00
+Legacy bushes replaced: 0
+Accidentally generated flowers removed: 42

@@ -16,10 +16,14 @@ namespace CryingSnow.FarmingIsland.EditorTools
         private const string OutputRoot = "Assets/FarmingIsland/Generated/SegmentedTrees";
         private const string PrefabFolder = OutputRoot + "/Prefabs";
         private const string PreviewFolder = OutputRoot + "/Previews";
+        private const string MaterialFolder = OutputRoot + "/Materials";
+        private const string TreeMaterialPath = MaterialFolder + "/SegmentedTree_Studs.mat";
         private const string PalettePath = "Assets/FarmingIsland/Materials/Palette.mat";
+        private const string StudNormalPath = "Assets/FarmingIsland/Textures/Islands/Stud.png";
+        private const string StudShaderPath = "Assets/FarmingIsland/Shaders/Palette Tree Studs Lit.shader";
         private const string WoodPath = "Assets/FarmingIsland/Resources/Items/Wood.asset";
         private const string VersionPath = OutputRoot + "/GeneratedVersion.txt";
-        private const int Version = 3;
+        private const int Version = 4;
 
         private const int GreenLightX = 53;
         private const int GreenLightY = 13;
@@ -57,10 +61,16 @@ namespace CryingSnow.FarmingIsland.EditorTools
         [MenuItem("Tools/Farming Island/Build Segmented ProBuilder Trees")]
         public static void Build()
         {
-            Material palette = AssetDatabase.LoadAssetAtPath<Material>(PalettePath);
+            Material paletteSource = AssetDatabase.LoadAssetAtPath<Material>(PalettePath);
+            Texture2D studNormal = AssetDatabase.LoadAssetAtPath<Texture2D>(StudNormalPath);
+            Shader studShader = AssetDatabase.LoadAssetAtPath<Shader>(StudShaderPath);
             ItemData wood = AssetDatabase.LoadAssetAtPath<ItemData>(WoodPath);
-            if (palette == null)
+            if (paletteSource == null)
                 throw new InvalidOperationException($"Palette material was not found at {PalettePath}");
+            if (studNormal == null)
+                throw new InvalidOperationException($"Stud normal map was not found at {StudNormalPath}");
+            if (studShader == null)
+                throw new InvalidOperationException($"Tree stud shader was not found at {StudShaderPath}");
             if (wood == null)
                 throw new InvalidOperationException($"Wood item was not found at {WoodPath}");
 
@@ -68,15 +78,18 @@ namespace CryingSnow.FarmingIsland.EditorTools
             EnsureFolder(OutputRoot);
             EnsureFolder(PrefabFolder);
             EnsureFolder(PreviewFolder);
+            EnsureFolder(MaterialFolder);
+
+            Material treeMaterial = CreateOrUpdateTreeMaterial(paletteSource, studNormal, studShader);
 
             var builds = new List<TreeBuild>
             {
-                BuildPyramidPine(palette),
-                BuildClassicBlock(palette),
-                BuildTieredCedar(palette),
-                BuildCrossOak(palette),
-                BuildColumnPoplar(palette),
-                BuildWideCanopy(palette)
+                BuildPyramidPine(treeMaterial),
+                BuildClassicBlock(treeMaterial),
+                BuildTieredCedar(treeMaterial),
+                BuildCrossOak(treeMaterial),
+                BuildColumnPoplar(treeMaterial),
+                BuildWideCanopy(treeMaterial)
             };
 
             string generationSummary = string.Join(
@@ -105,6 +118,38 @@ namespace CryingSnow.FarmingIsland.EditorTools
             Debug.Log(
                 $"Built {builds.Count} segmented ProBuilder tree prefabs in {PrefabFolder}. " +
                 $"Every tree contains Top, Top2, Middle, Middle2, Bottom and persistent Stump parts.");
+        }
+
+        private static Material CreateOrUpdateTreeMaterial(
+            Material paletteSource,
+            Texture2D studNormal,
+            Shader studShader)
+        {
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(TreeMaterialPath);
+            if (material == null)
+            {
+                material = new Material(studShader)
+                {
+                    name = "SegmentedTree_Studs"
+                };
+                AssetDatabase.CreateAsset(material, TreeMaterialPath);
+            }
+            else
+            {
+                material.shader = studShader;
+            }
+
+            Texture paletteTexture = paletteSource.GetTexture("_BaseMap") ?? paletteSource.mainTexture;
+            material.SetTexture("_BaseMap", paletteTexture);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_StudNormalMap", studNormal);
+            material.SetFloat("_StudPatternSize", 2.4f);
+            material.SetFloat("_StudStrength", 1.35f);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Smoothness", 0.16f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         private static TreeBuild BeginTree(string name)

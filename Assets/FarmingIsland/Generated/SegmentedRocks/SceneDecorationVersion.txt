@@ -1,0 +1,5 @@
+Segmented rock scene decoration version 1
+Applied 2026-08-19T15:02:37.0802694+03:00
+Replaced legacy rocks: 13
+Extra rocks beside replacements: 9
+Extra island groups: 6

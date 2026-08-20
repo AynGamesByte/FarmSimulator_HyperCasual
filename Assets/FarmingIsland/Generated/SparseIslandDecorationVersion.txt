@@ -1,0 +1,10 @@
+Sparse island decoration
+Applied 2026-08-19T17:01:24.2356399+03:00
+Target islands found: 36/36
+Decorated islands: 36
+Skipped islands: 0
+Previous generated objects removed: 0
+Trees added: 19
+Rocks added: 21
+Bushes added: 33
+Flowers added: 80

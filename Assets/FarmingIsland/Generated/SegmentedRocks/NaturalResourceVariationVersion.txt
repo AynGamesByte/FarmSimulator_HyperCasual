@@ -1,0 +1,10 @@
+Natural resource variation version 1
+Applied 2026-08-19T15:46:43.9026123+03:00
+Reference island: Island (25)
+Reference objects preserved: 4
+Tilt range: +/-1,88 degrees
+Yaw range: +/-12 degrees
+Scale range: +/-8%
+Resource trees changed: 30
+Fruit trees changed: 6
+Rocks changed: 32

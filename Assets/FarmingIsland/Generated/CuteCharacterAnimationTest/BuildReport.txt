@@ -1,0 +1,6 @@
+Cute Character animation test scene
+Built 2026-08-19T18:01:03.0007113+03:00
+Character: Assets/ithappy/Cute_Characters/Prefabs/Base_Model.prefab
+Animations: 28
+Scene: Assets/FarmingIsland/Scenes/CuteCharacterAnimationTest.unity
+Controller: Assets/FarmingIsland/Generated/CuteCharacterAnimationTest/CuteCharacterAnimationPreview.controller
