@@ -18,10 +18,12 @@ MonoBehaviour:
     key: building.llama_pen.name
     russian: "\u0428\u0435\u0440\u0441\u0442\u044F\u043D\u043E\u0439 \u0434\u0432\u043E\u0440"
     english: Fiber Yard
-  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u0430\u043B\u044C\u043F\u0430\u043A \u0438 \u043B\u0438\u0441."
+  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u0430\u043B\u044C\u043F\u0430\u043A
+    \u0438 \u043B\u0438\u0441."
   localizedDescription:
     key: building.llama_pen.description
-    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u0430\u043B\u044C\u043F\u0430\u043A \u0438 \u043B\u0438\u0441."
+    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u0430\u043B\u044C\u043F\u0430\u043A
+      \u0438 \u043B\u0438\u0441."
     english: A home for alpacas and foxes.
   type: 10
   icon: {fileID: 0}
@@ -34,5 +36,8 @@ MonoBehaviour:
     item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
     amount: 140
   - type: 1
-    item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
     amount: 60
+  - type: 1
+    item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+    amount: 20

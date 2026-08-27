@@ -105,7 +105,7 @@ namespace CryingSnow.FarmingIsland
 
         [Header("House")]
         [SerializeField] private List<int> storageCapacities =
-            new List<int> { 50, 100, 200, 350, 600 };
+            new List<int> { 500, 800, 1200, 1800, 2500 };
         [SerializeField] private List<WorkerHouseUpgradeCost> houseUpgrades =
             new List<WorkerHouseUpgradeCost>();
 
@@ -157,7 +157,7 @@ namespace CryingSnow.FarmingIsland
         public int GetStorageCapacity(int houseLevel)
         {
             if (storageCapacities == null || storageCapacities.Count == 0)
-                return 50;
+                return 500;
 
             int index = Mathf.Clamp(
                 houseLevel - 1,

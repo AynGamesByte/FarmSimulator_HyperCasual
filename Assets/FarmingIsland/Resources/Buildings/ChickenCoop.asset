@@ -18,10 +18,12 @@ MonoBehaviour:
     key: building.chicken_coop.name
     russian: "\u041F\u0442\u0438\u0447\u0438\u0439 \u0434\u0432\u043E\u0440"
     english: Poultry Yard
-  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
+  description: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A
+    \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
   localizedDescription:
     key: building.chicken_coop.description
-    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
+    russian: "\u0414\u043E\u043C \u0434\u043B\u044F \u043A\u0443\u0440, \u0443\u0442\u043E\u043A
+      \u0438 \u0441\u0442\u0440\u0430\u0443\u0441\u043E\u0432."
     english: A home for chickens, ducks, and ostriches.
   type: 8
   icon: {fileID: 0}
@@ -32,7 +34,10 @@ MonoBehaviour:
     amount: 600
   - type: 1
     item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+    amount: 20
+  - type: 1
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
     amount: 80
   - type: 1
     item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
-    amount: 20
+    amount: 10

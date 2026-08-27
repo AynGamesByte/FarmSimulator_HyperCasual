@@ -295,7 +295,14 @@ namespace CryingSnow.FarmingIsland
             if (playSharedFeedback)
             {
                 if (AudioManager.Instance != null)
-                    AudioManager.Instance.PlaySFX(AudioID.Pop);
+                {
+                    if (requiredTool == ToolType.Axe)
+                        AudioManager.Instance.PlayRandomSFX(SFXVariantGroup.AxeHit);
+                    else if (requiredTool == ToolType.Pickaxe)
+                        AudioManager.Instance.PlayRandomSFX(SFXVariantGroup.PickaxeHit);
+                    else
+                        AudioManager.Instance.PlaySFX(AudioID.Pop);
+                }
 
                 Vibration.Vibrate();
             }

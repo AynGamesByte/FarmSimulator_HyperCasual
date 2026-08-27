@@ -19,7 +19,7 @@ MonoBehaviour:
     english: Farmer House
   farmerPrefab: {fileID: 5482747247951546152, guid: 3966b5ce398986a4a8787148f2ec9ebb,
     type: 3}
-  storageCapacities: 3200000064000000c80000005e01000058020000
+  storageCapacities: f401000020030000b004000008070000c4090000
   houseUpgrades:
   - targetLevel: 2
     costs:

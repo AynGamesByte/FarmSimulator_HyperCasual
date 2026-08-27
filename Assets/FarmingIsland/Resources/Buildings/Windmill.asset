@@ -18,10 +18,12 @@ MonoBehaviour:
     key: building.windmill.name
     russian: "\u041C\u0435\u043B\u044C\u043D\u0438\u0446\u0430"
     english: Windmill
-  description: "\u041F\u0435\u0440\u0435\u0440\u0430\u0431\u043E\u0442\u043A\u0430 \u0437\u0435\u0440\u043D\u0430 \u0432 \u043C\u0443\u043A\u0443."
+  description: "\u041F\u0435\u0440\u0435\u0440\u0430\u0431\u043E\u0442\u043A\u0430
+    \u0437\u0435\u0440\u043D\u0430 \u0432 \u043C\u0443\u043A\u0443."
   localizedDescription:
     key: building.windmill.description
-    russian: "\u041F\u0435\u0440\u0435\u0440\u0430\u0431\u043E\u0442\u043A\u0430 \u0437\u0435\u0440\u043D\u0430 \u0432 \u043C\u0443\u043A\u0443."
+    russian: "\u041F\u0435\u0440\u0435\u0440\u0430\u0431\u043E\u0442\u043A\u0430
+      \u0437\u0435\u0440\u043D\u0430 \u0432 \u043C\u0443\u043A\u0443."
     english: Processes grain into flour.
   type: 12
   icon: {fileID: 0}
@@ -36,3 +38,9 @@ MonoBehaviour:
   - type: 1
     item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
     amount: 100
+  - type: 1
+    item: {fileID: 11400000, guid: 3b62e57c98dc4610a706d98ed5587544, type: 2}
+    amount: 150
+  - type: 1
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+    amount: 50

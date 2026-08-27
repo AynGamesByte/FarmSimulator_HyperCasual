@@ -19,6 +19,7 @@ namespace CryingSnow.FarmingIsland
         private ProductionBuildingProgressData progressData;
         private string resolvedProductionId;
         private bool progressLoaded;
+        private AudioSource productionAudioSource;
 
         public ProductionRecipeData Recipe => recipe;
         public int QueuedBatches => progressData != null ? progressData.QueuedBatches : 0;
@@ -38,6 +39,7 @@ namespace CryingSnow.FarmingIsland
         private void Start()
         {
             LoadProgress();
+            UpdateProductionAudio();
 
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnSaveGame += SaveProgress;
@@ -49,11 +51,18 @@ namespace CryingSnow.FarmingIsland
                 IslandManager.Instance.OnSaveGame -= SaveProgress;
         }
 
+        private void OnDisable()
+        {
+            if (productionAudioSource != null)
+                productionAudioSource.Stop();
+        }
+
         private void Update()
         {
-            if (!CanUseProduction() || progressData == null) return;
+            if (CanUseProduction() && progressData != null)
+                TickProduction(Time.deltaTime);
 
-            TickProduction(Time.deltaTime);
+            UpdateProductionAudio();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -170,6 +179,46 @@ namespace CryingSnow.FarmingIsland
             progressData.QueuedBatches--;
             progressData.HasActiveBatch = true;
             progressData.CurrentBatchRemainingSeconds = recipe.SecondsPerBatch;
+        }
+
+        private void UpdateProductionAudio()
+        {
+            bool shouldPlay = CanUseProduction()
+                && progressData != null
+                && progressData.HasActiveBatch;
+
+            if (!shouldPlay)
+            {
+                if (productionAudioSource != null && productionAudioSource.isPlaying)
+                    productionAudioSource.Stop();
+
+                return;
+            }
+
+            if (productionAudioSource == null && AudioManager.Instance != null)
+            {
+                AudioID? audioID = ResolveProductionAudioID();
+                if (audioID.HasValue)
+                {
+                    productionAudioSource = AudioManager.Instance.CreateLoopingSFXSource(
+                        gameObject,
+                        audioID.Value,
+                        0.55f,
+                        spatial: true);
+                }
+            }
+
+            if (productionAudioSource != null && !productionAudioSource.isPlaying)
+                productionAudioSource.Play();
+        }
+
+        private AudioID? ResolveProductionAudioID()
+        {
+            string id = ProductionId.ToLowerInvariant();
+            if (id.Contains("sawmill")) return AudioID.Sawmill;
+            if (id.Contains("stone")) return AudioID.StoneCutter;
+            if (id.Contains("windmill")) return AudioID.Windmill;
+            return null;
         }
 
         private bool CanUseProduction()

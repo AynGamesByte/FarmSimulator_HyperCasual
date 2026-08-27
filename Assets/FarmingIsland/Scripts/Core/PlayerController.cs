@@ -96,6 +96,9 @@ namespace CryingSnow.FarmingIsland
         private Animator animator;
         private CharacterController controller;
         private AudioSource audioSource;
+        private AudioSource swimmingAudioSource;
+        private int lastIslandFootstepIndex = -1;
+        private int lastBridgeFootstepIndex = -1;
         private Renderer[] visualRenderers;
         private Material[][] visibleMaterials;
         private Transform visualRoot;
@@ -162,6 +165,12 @@ namespace CryingSnow.FarmingIsland
             CacheVisualRenderers();
             ResolveWaterCollider();
             SetGatherToolActive(ToolType.Axe, false);
+        }
+
+        private void OnDisable()
+        {
+            if (swimmingAudioSource != null)
+                swimmingAudioSource.Stop();
         }
 
         private void Update()
@@ -241,6 +250,7 @@ namespace CryingSnow.FarmingIsland
 
             // Update animator parameters based on movement status
             UpdateLocomotionAnimator();
+            UpdateSwimmingAudio();
         }
 
         private float CalculateJumpVelocity()
@@ -315,7 +325,13 @@ namespace CryingSnow.FarmingIsland
 
             isSwimming = value;
 
-            if (!isSwimming) return;
+            if (!isSwimming)
+            {
+                if (swimmingAudioSource != null)
+                    swimmingAudioSource.Stop();
+
+                return;
+            }
 
             velocity.y = 0f;
             isFarmActionHeld = false;
@@ -324,6 +340,30 @@ namespace CryingSnow.FarmingIsland
 
             if (hasResourceToolContext)
                 SetGatherToolActive(resourceToolContext, false);
+        }
+
+        private void UpdateSwimmingAudio()
+        {
+            bool shouldPlay = isSwimming && movement.sqrMagnitude > 0.0001f;
+            if (!shouldPlay)
+            {
+                if (swimmingAudioSource != null && swimmingAudioSource.isPlaying)
+                    swimmingAudioSource.Stop();
+
+                return;
+            }
+
+            if (swimmingAudioSource == null && AudioManager.Instance != null)
+            {
+                swimmingAudioSource = AudioManager.Instance.CreateLoopingSFXSource(
+                    gameObject,
+                    AudioID.Swimming,
+                    0.65f,
+                    spatial: false);
+            }
+
+            if (swimmingAudioSource != null && !swimmingAudioSource.isPlaying)
+                swimmingAudioSource.Play();
         }
 
         private void UpdateSwimmingVisual()
@@ -746,8 +786,29 @@ namespace CryingSnow.FarmingIsland
             // Play the appropriate footstep sound based on whether the island is a bridge
             bool isBridge = currentIsland.IsBridge;
             AudioClip[] footstepSounds = isBridge ? bridgeFootsteps : islandFootsteps;
-            int randomIndex = Random.Range(0, footstepSounds.Length);
+            if (footstepSounds == null || footstepSounds.Length == 0) return;
+
+            int previousIndex = isBridge
+                ? lastBridgeFootstepIndex
+                : lastIslandFootstepIndex;
+            int randomIndex = ChooseNonRepeatingIndex(footstepSounds.Length, previousIndex);
+
+            if (isBridge)
+                lastBridgeFootstepIndex = randomIndex;
+            else
+                lastIslandFootstepIndex = randomIndex;
+
             audioSource.PlayOneShot(footstepSounds[randomIndex]);
+        }
+
+        private static int ChooseNonRepeatingIndex(int count, int previousIndex)
+        {
+            if (count <= 1) return 0;
+            if (previousIndex < 0 || previousIndex >= count)
+                return Random.Range(0, count);
+
+            int index = Random.Range(0, count - 1);
+            return index >= previousIndex ? index + 1 : index;
         }
 
         /// <summary>

@@ -21,7 +21,7 @@ namespace CryingSnow.FarmingIsland.Editor
             "FarmingIsland.WorkerHouse.Content.v1";
 
         private static readonly int[] StorageCapacities =
-            { 50, 100, 200, 350, 600 };
+            { 500, 800, 1200, 1800, 2500 };
 
         private static readonly int[,] HouseUpgradeCosts =
         {

@@ -42,6 +42,8 @@ namespace CryingSnow.FarmingIsland
         private AudioSource _SFXPlayer;
 
         private Dictionary<AudioID, AudioData> _SFXLookup;
+        private readonly Dictionary<SFXVariantGroup, int> _lastVariantIndices =
+            new Dictionary<SFXVariantGroup, int>();
         private AudioClip currentBGM;
         private float originalBGMVolume;
         private float cooldown;
@@ -63,7 +65,10 @@ namespace CryingSnow.FarmingIsland
             InitializeAudioSettings();
 
             originalBGMVolume = _BGMPlayer.volume;
-            _SFXLookup = SFXList.ToDictionary(x => x.id);
+            _SFXLookup = SFXList
+                .Where(x => x != null && x.clip != null)
+                .GroupBy(x => x.id)
+                .ToDictionary(x => x.Key, x => x.First());
         }
 
         void Update()
@@ -161,6 +166,103 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
+        /// Plays a random clip from a gameplay group without immediately repeating
+        /// the same variation when the group contains more than one clip.
+        /// </summary>
+        public void PlayRandomSFX(
+            SFXVariantGroup group,
+            float pitch = 1f,
+            bool waitForCooldown = true)
+        {
+            AudioID[] variants = GetVariants(group);
+            if (variants == null || variants.Length == 0) return;
+
+            int previousIndex = _lastVariantIndices.TryGetValue(group, out int lastIndex)
+                ? lastIndex
+                : -1;
+            int nextIndex = ChooseNonRepeatingIndex(variants.Length, previousIndex);
+
+            _lastVariantIndices[group] = nextIndex;
+            PlaySFX(variants[nextIndex], false, pitch, waitForCooldown);
+        }
+
+        public AudioClip GetSFXClip(AudioID audioID)
+        {
+            return _SFXLookup != null
+                && _SFXLookup.TryGetValue(audioID, out AudioData audioData)
+                ? audioData.clip
+                : null;
+        }
+
+        /// <summary>
+        /// Creates a loop source routed through the same SFX mixer as one-shots.
+        /// The caller only needs to decide when the source should play or stop.
+        /// </summary>
+        public AudioSource CreateLoopingSFXSource(
+            GameObject owner,
+            AudioID audioID,
+            float volume = 1f,
+            bool spatial = true)
+        {
+            AudioClip clip = GetSFXClip(audioID);
+            if (owner == null || clip == null) return null;
+
+            AudioSource source = owner.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = _SFXMixerGroup;
+            source.playOnAwake = false;
+            source.loop = true;
+            source.clip = clip;
+            source.volume = Mathf.Clamp01(volume);
+            source.spatialBlend = spatial ? 1f : 0f;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 2f;
+            source.maxDistance = 14f;
+            return source;
+        }
+
+        private static int ChooseNonRepeatingIndex(int count, int previousIndex)
+        {
+            if (count <= 1) return 0;
+            if (previousIndex < 0 || previousIndex >= count)
+                return Random.Range(0, count);
+
+            int index = Random.Range(0, count - 1);
+            if (index >= previousIndex)
+                index++;
+
+            return index;
+        }
+
+        private static AudioID[] GetVariants(SFXVariantGroup group)
+        {
+            switch (group)
+            {
+                case SFXVariantGroup.AxeHit:
+                    return AxeHitVariants;
+                case SFXVariantGroup.PickaxeHit:
+                    return PickaxeHitVariants;
+                default:
+                    return null;
+            }
+        }
+
+        private static readonly AudioID[] AxeHitVariants =
+        {
+            AudioID.AxeHit1,
+            AudioID.AxeHit2,
+            AudioID.AxeHit3
+        };
+
+        private static readonly AudioID[] PickaxeHitVariants =
+        {
+            AudioID.PickaxeHit1,
+            AudioID.PickaxeHit2,
+            AudioID.PickaxeHit3,
+            AudioID.PickaxeHit4
+        };
+
+        /// <summary>
         /// Coroutine for playing the background music (BGM) with optional fading effects.
         /// </summary>
         /// <param name="clip">The audio clip to play.</param>
@@ -192,7 +294,33 @@ namespace CryingSnow.FarmingIsland
         }
     }
 
-    public enum AudioID { Pop, Coin, Cash, UI_Accept, UI_Decline, UI_Select }
+    public enum AudioID
+    {
+        Pop,
+        Coin,
+        Cash,
+        UI_Accept,
+        UI_Decline,
+        UI_Select,
+        AxeHit1,
+        AxeHit2,
+        AxeHit3,
+        PickaxeHit1,
+        PickaxeHit2,
+        PickaxeHit3,
+        PickaxeHit4,
+        OvenFire,
+        Sawmill,
+        StoneCutter,
+        Swimming,
+        Windmill
+    }
+
+    public enum SFXVariantGroup
+    {
+        AxeHit,
+        PickaxeHit
+    }
 
     [System.Serializable]
     public class AudioData

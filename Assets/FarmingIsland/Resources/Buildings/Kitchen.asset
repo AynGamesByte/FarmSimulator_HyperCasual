@@ -33,8 +33,11 @@ MonoBehaviour:
     item: {fileID: 0}
     amount: 2000
   - type: 1
-    item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
-    amount: 140
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+    amount: 40
   - type: 1
     item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
     amount: 80
+  - type: 1
+    item: {fileID: 11400000, guid: 3b62e57c98dc4610a706d98ed5587544, type: 2}
+    amount: 140

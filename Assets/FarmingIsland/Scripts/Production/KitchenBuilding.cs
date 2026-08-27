@@ -39,6 +39,7 @@ namespace CryingSnow.FarmingIsland
         private bool lastAvailability;
         private int lastReadySlotCount = -1;
         private float nextCompletionCheck;
+        private AudioSource ovenAudioSource;
 
         public IReadOnlyList<ProductionRecipeData> Recipes => recipes;
         public string ProductionId => GetProductionId();
@@ -184,6 +185,7 @@ namespace CryingSnow.FarmingIsland
             LoadProgress();
             RefreshAvailability(force: true);
             lastReadySlotCount = ReadySlotCount;
+            UpdateCookingAudio();
 
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnSaveGame += SaveProgress;
@@ -198,11 +200,15 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             CloseWindow();
+
+            if (ovenAudioSource != null)
+                ovenAudioSource.Stop();
         }
 
         private void Update()
         {
             RefreshAvailability(force: false);
+            UpdateCookingAudio();
             if (!CanUseKitchen() || progressData == null)
                 return;
 
@@ -216,6 +222,33 @@ namespace CryingSnow.FarmingIsland
 
             lastReadySlotCount = readyCount;
             NotifyChanged();
+        }
+
+        private void UpdateCookingAudio()
+        {
+            bool shouldPlay = CanUseKitchen()
+                && progressData != null
+                && HasActiveRecipe;
+
+            if (!shouldPlay)
+            {
+                if (ovenAudioSource != null && ovenAudioSource.isPlaying)
+                    ovenAudioSource.Stop();
+
+                return;
+            }
+
+            if (ovenAudioSource == null && AudioManager.Instance != null)
+            {
+                ovenAudioSource = AudioManager.Instance.CreateLoopingSFXSource(
+                    gameObject,
+                    AudioID.OvenFire,
+                    0.45f,
+                    spatial: true);
+            }
+
+            if (ovenAudioSource != null && !ovenAudioSource.isPlaying)
+                ovenAudioSource.Play();
         }
 
         private void OnTriggerEnter(Collider other)

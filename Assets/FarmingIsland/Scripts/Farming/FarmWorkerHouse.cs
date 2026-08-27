@@ -69,7 +69,7 @@ namespace CryingSnow.FarmingIsland
         public int StorageAmount =>
             progressData != null ? Mathf.Max(0, progressData.StoredAmount) : 0;
         public int StorageCapacity =>
-            config != null ? config.GetStorageCapacity(HouseLevel) : 50;
+            config != null ? config.GetStorageCapacity(HouseLevel) : 500;
         public int CarryCapacity =>
             config != null ? config.CarryCapacity : 30;
         public int MaxHouseLevel =>

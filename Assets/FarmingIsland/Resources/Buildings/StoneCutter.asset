@@ -18,10 +18,12 @@ MonoBehaviour:
     key: building.stone_cutter.name
     russian: "\u041A\u0430\u043C\u043D\u0435\u0440\u0435\u0437\u043A\u0430"
     english: Stone Cutter
-  description: "\u0417\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043A\u0438\u0440\u043F\u0438\u0447\u0435\u0439 \u0438\u0437 \u043A\u0430\u043C\u043D\u044F."
+  description: "\u0417\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043A\u0438\u0440\u043F\u0438\u0447\u0435\u0439
+    \u0438\u0437 \u043A\u0430\u043C\u043D\u044F."
   localizedDescription:
     key: building.stone_cutter.description
-    russian: "\u0417\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043A\u0438\u0440\u043F\u0438\u0447\u0435\u0439 \u0438\u0437 \u043A\u0430\u043C\u043D\u044F."
+    russian: "\u0417\u0430\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u043A\u0438\u0440\u043F\u0438\u0447\u0435\u0439
+      \u0438\u0437 \u043A\u0430\u043C\u043D\u044F."
     english: Turns stone into bricks.
   type: 2
   icon: {fileID: 0}
@@ -34,5 +36,8 @@ MonoBehaviour:
     item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
     amount: 60
   - type: 1
-    item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
     amount: 20
+  - type: 1
+    item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+    amount: 5
