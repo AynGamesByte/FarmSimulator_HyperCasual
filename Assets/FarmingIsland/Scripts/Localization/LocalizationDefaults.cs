@@ -272,7 +272,7 @@ namespace CryingSnow.FarmingIsland
             new Entry("ui.reward_choice.title", "\u041d\u0410\u0413\u0420\u0410\u0414\u0410 \u0413\u041e\u0422\u041e\u0412\u0410", "REWARD READY"),
             new Entry("ui.reward_choice.description", "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435, \u043a\u0430\u043a \u0437\u0430\u0431\u0440\u0430\u0442\u044c \u043d\u0430\u0433\u0440\u0430\u0434\u0443", "Choose how to collect your reward"),
             new Entry("ui.reward_choice.collect", "\u0417\u0410\u0411\u0420\u0410\u0422\u042c", "COLLECT"),
-            new Entry("ui.reward_choice.video_x2", "\u0412\u0418\u0414\u0415\u041e \u00d72", "VIDEO x2"),
+            new Entry("ui.reward_choice.video_x2", "\u0411\u041e\u041d\u0423\u0421 \u04252", "BONUS x2"),
             new Entry("building.sawmill.name", "\u041b\u0435\u0441\u043e\u043f\u0438\u043b\u043a\u0430", "Sawmill"),
             new Entry("building.sawmill.description", "\u0417\u0430\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u0434\u043e\u0441\u043e\u043a \u0438\u0437 \u0434\u0435\u0440\u0435\u0432\u0430.", "Turns wood into planks."),
             new Entry("building.stone_cutter.name", "\u041a\u0430\u043c\u043d\u0435\u0440\u0435\u0437\u043a\u0430", "Stone Cutter"),

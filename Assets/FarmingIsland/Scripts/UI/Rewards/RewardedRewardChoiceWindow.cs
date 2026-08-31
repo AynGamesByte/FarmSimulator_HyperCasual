@@ -8,39 +8,49 @@ using UnityEngine.UI;
 namespace CryingSnow.FarmingIsland
 {
     /// <summary>
-    /// A single, reusable choice screen for rewards that may be doubled by a
-    /// rewarded ad. The reward itself is only granted from the ad-reward
-    /// callback, never from the ad-close callback.
+    /// A reusable choice screen for rewards that may be doubled by a rewarded
+    /// ad. The screen is authored as a prefab; the runtime only fills its
+    /// contents and never rebuilds a valid prefab layout.
     /// </summary>
     public sealed class RewardedRewardChoiceWindow : MonoBehaviour
     {
+        private const string PrefabResourcePath =
+            "UI/RewardedRewardChoiceWindow";
+
         private static readonly Color OverlayColor =
             new Color(0.035f, 0.04f, 0.055f, 0.76f);
-        private static readonly Color PanelColor =
-            new Color32(33, 31, 41, 255);
         private static readonly Color CollectColor =
             new Color32(52, 190, 80, 255);
         private static readonly Color VideoColor =
-            new Color32(38, 167, 220, 255);
-        private static readonly Color CloseColor =
-            new Color32(190, 57, 51, 255);
+            new Color32(38, 152, 224, 255);
         private static readonly Color DisabledColor =
             new Color32(86, 81, 95, 255);
 
         private static RewardedRewardChoiceWindow instance;
 
+        [Header("Style")]
+        [SerializeField] private Sprite roundedSprite;
+        [SerializeField] private Sprite videoAdSprite;
+        [SerializeField] private Sprite closeSprite;
+
+        [Header("UI")]
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text descriptionText;
+        [SerializeField] private TMP_Text rewardsText;
+        [SerializeField] private Button normalButton;
+        [SerializeField] private TMP_Text normalButtonText;
+        [SerializeField] private Image normalRewardIcon;
+        [SerializeField] private TMP_Text normalAmountText;
+        [SerializeField] private Button videoButton;
+        [SerializeField] private Image videoButtonImage;
+        [SerializeField] private TMP_Text videoButtonText;
+        [SerializeField] private Image videoRewardIcon;
+        [SerializeField] private TMP_Text videoAmountText;
+        [SerializeField] private Image centerRewardIcon;
+        [SerializeField] private Button closeButton;
+
         private readonly StringBuilder rewardsBuilder =
             new StringBuilder(128);
-
-        private TMP_Text titleText;
-        private TMP_Text descriptionText;
-        private TMP_Text rewardsText;
-        private TMP_Text normalButtonText;
-        private TMP_Text videoButtonText;
-        private Button normalButton;
-        private Button videoButton;
-        private Button closeButton;
-        private Image videoButtonImage;
 
         private string rewardTitle;
         private IReadOnlyList<RewardData> rewards;
@@ -48,6 +58,7 @@ namespace CryingSnow.FarmingIsland
         private Func<bool> normalClaim;
         private Func<bool> doubledClaim;
         private bool rewardedRequestInProgress;
+        private bool listenersAdded;
 
         public static bool Show(
             string title,
@@ -97,15 +108,36 @@ namespace CryingSnow.FarmingIsland
                 return null;
             }
 
+            GameObject prefab = Resources.Load<GameObject>(
+                PrefabResourcePath);
+            GameObject root = prefab != null
+                ? Instantiate(prefab, canvas.transform, false)
+                : CreateFallbackRoot(canvas.transform);
+            root.name = nameof(RewardedRewardChoiceWindow);
+            instance = root.GetComponent<RewardedRewardChoiceWindow>();
+
+            if (instance == null)
+            {
+                Destroy(root);
+                Debug.LogError(
+                    "Rewarded reward choice prefab has no window component.");
+                return null;
+            }
+
+            root.SetActive(false);
+            return instance;
+        }
+
+        private static GameObject CreateFallbackRoot(Transform parent)
+        {
             GameObject root = new GameObject(
                 nameof(RewardedRewardChoiceWindow),
                 typeof(RectTransform),
                 typeof(CanvasRenderer),
                 typeof(Image));
-            root.transform.SetParent(canvas.transform, false);
-            instance = root.AddComponent<RewardedRewardChoiceWindow>();
-            root.SetActive(false);
-            return instance;
+            root.transform.SetParent(parent, false);
+            root.AddComponent<RewardedRewardChoiceWindow>();
+            return root;
         }
 
         private void Awake()
@@ -117,7 +149,17 @@ namespace CryingSnow.FarmingIsland
             }
 
             instance = this;
-            BuildRuntimeUi();
+            CacheUiReferences();
+
+            // A fallback is retained for a missing prefab only. Existing
+            // prefab children are never recreated at runtime.
+            if (transform.Find("Panel") == null)
+            {
+                BuildRuntimeUi();
+                CacheUiReferences();
+            }
+
+            AddListeners();
         }
 
         private void OnEnable()
@@ -132,8 +174,40 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDestroy()
         {
+            RemoveListeners();
+
             if (instance == this)
                 instance = null;
+        }
+
+        private void AddListeners()
+        {
+            if (listenersAdded)
+                return;
+
+            if (normalButton != null)
+                normalButton.onClick.AddListener(HandleNormalClaim);
+            if (videoButton != null)
+                videoButton.onClick.AddListener(HandleDoubledClaim);
+            if (closeButton != null)
+                closeButton.onClick.AddListener(Hide);
+
+            listenersAdded = true;
+        }
+
+        private void RemoveListeners()
+        {
+            if (!listenersAdded)
+                return;
+
+            if (normalButton != null)
+                normalButton.onClick.RemoveListener(HandleNormalClaim);
+            if (videoButton != null)
+                videoButton.onClick.RemoveListener(HandleDoubledClaim);
+            if (closeButton != null)
+                closeButton.onClick.RemoveListener(Hide);
+
+            listenersAdded = false;
         }
 
         private void HandleNormalClaim()
@@ -250,7 +324,7 @@ namespace CryingSnow.FarmingIsland
             {
                 videoButtonText.text = LocalizationManager.Tr(
                     "ui.reward_choice.video_x2",
-                    "ВИДЕО ×2");
+                    "БОНУС Х2");
             }
 
             bool canShowVideo = GamePushService.Instance != null
@@ -269,6 +343,23 @@ namespace CryingSnow.FarmingIsland
                     ? VideoColor
                     : DisabledColor;
             }
+
+            RefreshRewardIcons();
+        }
+
+        private void RefreshRewardIcons()
+        {
+            RewardData primaryReward = GetPrimaryReward();
+            Sprite icon = GetRewardIcon(primaryReward);
+
+            SetRewardIcon(centerRewardIcon, icon);
+            SetRewardIcon(normalRewardIcon, icon);
+            SetRewardIcon(videoRewardIcon, icon);
+
+            if (normalAmountText != null)
+                normalAmountText.text = GetButtonAmount(primaryReward, 1);
+            if (videoAmountText != null)
+                videoAmountText.text = GetButtonAmount(primaryReward, 2);
         }
 
         private string GetRewardsText()
@@ -303,6 +394,119 @@ namespace CryingSnow.FarmingIsland
                     "Нет награды");
         }
 
+        private RewardData GetPrimaryReward()
+        {
+            if (rewards == null)
+                return null;
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardData reward = rewards[i];
+                if (reward != null && reward.IsValid)
+                    return reward;
+            }
+
+            return null;
+        }
+
+        private static Sprite GetRewardIcon(RewardData reward)
+        {
+            if (reward == null)
+                return null;
+
+            RewardPresentationManager presentation =
+                RewardPresentationManager.Instance;
+            if (presentation != null)
+                return presentation.GetConfiguredIconForReward(reward);
+
+            if (reward.Type == RewardType.Item && reward.Item != null)
+                return reward.Item.Icon;
+
+            if (reward.Type == RewardType.CosmeticItem
+                && CustomizationManager.Instance != null)
+            {
+                CustomizationItem item = CustomizationManager.Instance.GetItem(
+                    reward.CosmeticItemId);
+                return item != null ? item.icon : null;
+            }
+
+            return null;
+        }
+
+        private static void SetRewardIcon(Image image, Sprite sprite)
+        {
+            if (image == null)
+                return;
+
+            image.sprite = sprite;
+            image.color = Color.white;
+            image.enabled = true;
+            image.preserveAspect = true;
+        }
+
+        private static string GetButtonAmount(
+            RewardData reward,
+            int multiplier)
+        {
+            if (reward == null)
+                return string.Empty;
+
+            switch (reward.Type)
+            {
+                case RewardType.Coins:
+                case RewardType.Diamonds:
+                case RewardType.Item:
+                case RewardType.Experience:
+                    return GetMultipliedAmount(reward.Amount, multiplier)
+                        .ToAbbreviatedString();
+
+                case RewardType.CosmeticItem:
+                    return multiplier > 1 ? "x2" : string.Empty;
+
+                default:
+                    return string.Empty;
+            }
+        }
+
+        private static int GetMultipliedAmount(int amount, int multiplier)
+        {
+            long total = (long)Mathf.Max(0, amount) * Mathf.Max(1, multiplier);
+            return total >= int.MaxValue ? int.MaxValue : (int)total;
+        }
+
+        private void CacheUiReferences()
+        {
+            Transform panel = transform.Find("Panel");
+            if (panel == null)
+                return;
+
+            titleText = FindComponent<TMP_Text>(panel, "Title");
+            descriptionText = FindComponent<TMP_Text>(panel, "Description");
+            rewardsText = FindComponent<TMP_Text>(panel, "Rewards");
+
+            normalButton = FindComponent<Button>(panel, "CollectButton");
+            normalButtonText = FindComponent<TMP_Text>(
+                panel, "CollectButton/Label");
+            normalRewardIcon = FindComponent<Image>(
+                panel, "CollectButton/RewardIcon");
+            normalAmountText = FindComponent<TMP_Text>(
+                panel, "CollectButton/Amount");
+
+            videoButton = FindComponent<Button>(panel, "VideoX2Button");
+            videoButtonImage = videoButton != null
+                ? videoButton.GetComponent<Image>()
+                : null;
+            videoButtonText = FindComponent<TMP_Text>(
+                panel, "VideoX2Button/Label");
+            videoRewardIcon = FindComponent<Image>(
+                panel, "VideoX2Button/RewardIcon");
+            videoAmountText = FindComponent<TMP_Text>(
+                panel, "VideoX2Button/Amount");
+
+            centerRewardIcon = FindComponent<Image>(panel, "RewardIcon");
+            closeButton = FindComponent<Button>(panel, "CloseButton");
+        }
+
         private void BuildRuntimeUi()
         {
             RectTransform root = transform as RectTransform;
@@ -318,68 +522,138 @@ namespace CryingSnow.FarmingIsland
             RectTransform panel = CreatePanel(
                 "Panel",
                 root,
-                PanelColor,
-                new Vector2(720f, 560f));
-            AddOutline(panel.gameObject, Color.black, new Vector2(2f, -2f));
+                new Color32(25, 29, 40, 255),
+                new Vector2(680f, 740f));
+            AddOutline(panel.gameObject, new Color(0f, 0f, 0f, 0.9f),
+                new Vector2(4f, -4f));
 
-            titleText = CreateText(
+            CreateText(
                 "Title",
                 panel,
-                31f,
+                45f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 210f),
-                new Vector2(560f, 46f));
-            descriptionText = CreateText(
+                new Vector2(-18f, 287f),
+                new Vector2(520f, 58f));
+            TMP_Text description = CreateText(
                 "Description",
                 panel,
                 20f,
-                FontStyles.Normal,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, 158f),
-                new Vector2(600f, 36f));
-            descriptionText.color = new Color(1f, 1f, 1f, 0.74f);
-            rewardsText = CreateText(
-                "Rewards",
-                panel,
-                28f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 52f),
-                new Vector2(600f, 165f));
+                new Vector2(-18f, 232f),
+                new Vector2(570f, 34f));
+            description.color = new Color(1f, 1f, 1f, 0.74f);
 
-            normalButton = CreateButton(
+            CreateImage(
+                "RewardIcon",
+                panel,
+                Vector2.zero,
+                new Vector2(158f, 158f));
+
+            TMP_Text rewardText = CreateText(
+                "Rewards",
+                panel,
+                37f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(0f, -78f),
+                new Vector2(580f, 78f));
+            rewardText.color = new Color32(235, 156, 255, 255);
+
+            RectTransform divider = CreatePanel(
+                "Divider",
+                panel,
+                new Color32(85, 81, 96, 255),
+                new Vector2(568f, 3f));
+            divider.anchoredPosition = new Vector2(0f, -140f);
+
+            RectTransform pageMarker = CreatePanel(
+                "PageMarker",
+                panel,
+                new Color32(170, 168, 180, 255),
+                new Vector2(10f, 10f));
+            pageMarker.anchoredPosition = new Vector2(0f, -161f);
+
+            Button collect = CreateButton(
                 "CollectButton",
                 panel,
-                new Vector2(-178f, -178f),
-                new Vector2(300f, 92f),
+                new Vector2(-152f, -259f),
+                new Vector2(290f, 148f),
                 CollectColor,
-                out normalButtonText);
-            normalButton.onClick.AddListener(HandleNormalClaim);
+                out TMP_Text collectLabel);
+            SetRect(collectLabel.rectTransform, new Vector2(0f, 37f),
+                new Vector2(260f, 44f));
+            collectLabel.fontSize = 28f;
+            CreateImage(
+                "RewardIcon",
+                collect.GetComponent<RectTransform>(),
+                new Vector2(-36f, -36f),
+                new Vector2(52f, 52f));
+            TMP_Text collectAmount = CreateText(
+                "Amount",
+                collect.GetComponent<RectTransform>(),
+                31f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(18f, -36f),
+                new Vector2(150f, 48f));
 
-            videoButton = CreateButton(
+            Button video = CreateButton(
                 "VideoX2Button",
                 panel,
-                new Vector2(178f, -178f),
-                new Vector2(300f, 92f),
+                new Vector2(152f, -259f),
+                new Vector2(290f, 148f),
                 VideoColor,
-                out videoButtonText);
-            videoButtonImage = videoButton.GetComponent<Image>();
-            videoButton.onClick.AddListener(HandleDoubledClaim);
+                out TMP_Text videoLabel);
+            SetRect(videoLabel.rectTransform, new Vector2(37f, 37f),
+                new Vector2(200f, 44f));
+            videoLabel.fontSize = 27f;
+            CreateImage(
+                "VideoIcon",
+                video.GetComponent<RectTransform>(),
+                new Vector2(-104f, 5f),
+                new Vector2(58f, 58f),
+                videoAdSprite);
+            CreateImage(
+                "RewardIcon",
+                video.GetComponent<RectTransform>(),
+                new Vector2(20f, -36f),
+                new Vector2(52f, 52f));
+            TMP_Text videoAmount = CreateText(
+                "Amount",
+                video.GetComponent<RectTransform>(),
+                31f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(74f, -36f),
+                new Vector2(150f, 48f));
 
-            closeButton = CreateButton(
+            Button close = CreateButton(
                 "CloseButton",
                 panel,
-                new Vector2(315f, 218f),
-                new Vector2(54f, 54f),
-                CloseColor,
-                out TMP_Text closeText);
-            closeText.text = "×";
-            closeText.fontSize = 34f;
-            closeButton.onClick.AddListener(Hide);
+                new Vector2(285f, 292f),
+                new Vector2(72f, 72f),
+                new Color32(190, 57, 51, 255),
+                out TMP_Text closeLabel);
+            if (closeSprite != null)
+            {
+                closeLabel.gameObject.SetActive(false);
+                CreateImage(
+                    "Icon",
+                    close.GetComponent<RectTransform>(),
+                    Vector2.zero,
+                    new Vector2(46f, 46f),
+                    closeSprite);
+            }
+            else
+            {
+                closeLabel.text = "\u00d7";
+                closeLabel.fontSize = 52f;
+            }
         }
 
-        private static RectTransform CreatePanel(
+        private RectTransform CreatePanel(
             string objectName,
             RectTransform parent,
             Color color,
@@ -393,16 +667,18 @@ namespace CryingSnow.FarmingIsland
             panelObject.transform.SetParent(parent, false);
 
             RectTransform rect = panelObject.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = rect.pivot =
-                new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = size;
+            SetRect(rect, Vector2.zero, size);
 
             Image image = panelObject.GetComponent<Image>();
             image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
             return rect;
         }
 
-        private static Button CreateButton(
+        private Button CreateButton(
             string objectName,
             RectTransform parent,
             Vector2 position,
@@ -410,13 +686,10 @@ namespace CryingSnow.FarmingIsland
             Color color,
             out TMP_Text label)
         {
-            RectTransform rect = CreatePanel(
-                objectName,
-                parent,
-                color,
-                size);
+            RectTransform rect = CreatePanel(objectName, parent, color, size);
             rect.anchoredPosition = position;
-            AddOutline(rect.gameObject, new Color(0f, 0f, 0f, 0.45f), Vector2.one);
+            AddOutline(rect.gameObject, new Color(0f, 0f, 0f, 0.45f),
+                Vector2.one);
 
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = rect.GetComponent<Image>();
@@ -434,6 +707,29 @@ namespace CryingSnow.FarmingIsland
                 Vector2.zero,
                 size - new Vector2(20f, 12f));
             return button;
+        }
+
+        private static Image CreateImage(
+            string objectName,
+            RectTransform parent,
+            Vector2 position,
+            Vector2 size,
+            Sprite sprite = null)
+        {
+            GameObject imageObject = new GameObject(
+                objectName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            imageObject.transform.SetParent(parent, false);
+
+            Image image = imageObject.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = Color.white;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            SetRect(image.rectTransform, position, size);
+            return image;
         }
 
         private static TMP_Text CreateText(
@@ -461,12 +757,9 @@ namespace CryingSnow.FarmingIsland
             text.color = Color.white;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.raycastTarget = false;
-
-            RectTransform rect = text.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot =
-                new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
+            text.outlineWidth = 0.12f;
+            text.outlineColor = new Color(0f, 0f, 0f, 0.68f);
+            SetRect(text.rectTransform, position, size);
             return text;
         }
 
@@ -488,6 +781,24 @@ namespace CryingSnow.FarmingIsland
                 : TMP_Settings.defaultFontAsset;
         }
 
+        private static T FindComponent<T>(Transform parent, string path)
+            where T : Component
+        {
+            Transform child = parent != null ? parent.Find(path) : null;
+            return child != null ? child.GetComponent<T>() : null;
+        }
+
+        private static void SetRect(
+            RectTransform rect,
+            Vector2 position,
+            Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot =
+                new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
         private static void AddOutline(
             GameObject target,
             Color color,
@@ -498,5 +809,37 @@ namespace CryingSnow.FarmingIsland
             outline.effectDistance = distance;
             outline.useGraphicAlpha = true;
         }
+
+#if UNITY_EDITOR
+        public void SetStyleSprites(
+            Sprite rounded,
+            Sprite videoAd,
+            Sprite close)
+        {
+            roundedSprite = rounded;
+            videoAdSprite = videoAd;
+            closeSprite = close;
+        }
+
+        [ContextMenu("Rebuild Rewarded Reward Choice Layout")]
+        public void RebuildEditorLayout()
+        {
+            ClearChildren(true);
+            BuildRuntimeUi();
+            CacheUiReferences();
+        }
+
+        private void ClearChildren(bool immediate)
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = transform.GetChild(i).gameObject;
+                if (immediate)
+                    DestroyImmediate(child);
+                else
+                    Destroy(child);
+            }
+        }
+#endif
     }
 }

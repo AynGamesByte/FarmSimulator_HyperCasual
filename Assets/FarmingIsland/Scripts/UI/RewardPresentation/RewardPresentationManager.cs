@@ -94,6 +94,38 @@ namespace CryingSnow.FarmingIsland
                 targets.Remove(target.TargetType);
         }
 
+        /// <summary>
+        /// Gets an icon explicitly configured for a reward type. Unlike the
+        /// reward reveal, it deliberately does not substitute a generic icon
+        /// when an icon is absent.
+        /// </summary>
+        public Sprite GetConfiguredIconForReward(RewardData reward)
+        {
+            if (reward == null)
+                return null;
+
+            switch (reward.Type)
+            {
+                case RewardType.Coins:
+                    return coinsIcon;
+
+                case RewardType.Diamonds:
+                    return diamondsIcon;
+
+                case RewardType.Item:
+                    return reward.Item != null ? reward.Item.Icon : null;
+
+                case RewardType.Experience:
+                    return experienceIcon;
+
+                case RewardType.CosmeticItem:
+                    return GetCosmeticIcon(reward) ?? cosmeticFallbackIcon;
+
+                default:
+                    return null;
+            }
+        }
+
         private void EnqueueGrant(RewardData reward, RectTransform source, bool showOverlay)
         {
             if (reward == null || !reward.IsValid) return;
