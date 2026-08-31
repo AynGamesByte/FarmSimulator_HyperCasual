@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,17 +51,16 @@ namespace CryingSnow.FarmingIsland
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
         [SerializeField] private Sprite giftSprite;
+        [SerializeField] private Sprite[] giftVariants;
         [SerializeField] private Sprite lockSprite;
         [SerializeField] private Sprite checkmarkSprite;
         [SerializeField] private Sprite closeSprite;
         [SerializeField] private Sprite coinSprite;
         [SerializeField] private Sprite diamondSprite;
-        [SerializeField] private Sprite boosterSprite;
-        [SerializeField] private Sprite chestSprite;
 
         private RewardHubTab currentTab;
-        private int lastTimerSecond = -1;
         private TMP_FontAsset font;
+        private Sprite[] cachedGiftVariants;
         private bool openRequested;
 
         private void Awake()
@@ -122,16 +120,6 @@ namespace CryingSnow.FarmingIsland
                 questsTabButton != null ? questsTabButton.Button : null,
                 ShowQuests);
             Unsubscribe();
-        }
-
-        private void Update()
-        {
-            int currentSecond = Mathf.FloorToInt(Time.unscaledTime);
-            if (currentSecond == lastTimerSecond)
-                return;
-
-            lastTimerSecond = currentSecond;
-            RefreshTitle();
         }
 
         public void Show()
@@ -196,6 +184,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             RefreshTabSelection();
+            RefreshTitle();
             RefreshSubtitle();
         }
 
@@ -266,10 +255,15 @@ namespace CryingSnow.FarmingIsland
             if (titleText == null)
                 return;
 
-            titleText.text = LocalizationManager.TrFormat(
-                    "ui.rewards_hub.title_format",
-                    FormatTimeUntilDailyReset())
-                .ToUpperInvariant();
+            titleText.text = currentTab == RewardHubTab.Quests
+                ? LocalizedFallback(
+                    "ui.daily_quests.title",
+                    "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f",
+                    "Daily quests").ToUpperInvariant()
+                : LocalizedFallback(
+                    "ui.rewards_hub.title",
+                    "\u041d\u0430\u0433\u0440\u0430\u0434\u044b",
+                    "Rewards").ToUpperInvariant();
         }
 
         private void RefreshSubtitle()
@@ -339,22 +333,6 @@ namespace CryingSnow.FarmingIsland
             RefreshSubtitle();
         }
 
-        private string FormatTimeUntilDailyReset()
-        {
-            DateTime now = DateTime.Now;
-            TimeSpan remaining = now.Date.AddDays(1d) - now;
-
-            if (remaining.TotalSeconds <= 0d)
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "0\u0447 00\u043c"
-                    : "0h 00m";
-
-            int hours = Mathf.FloorToInt((float)remaining.TotalHours);
-            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                ? $"{hours}\u0447 {remaining.Minutes:00}\u043c"
-                : $"{hours}h {remaining.Minutes:00}m";
-        }
-
         private static string LocalizedFallback(
             string key,
             string russian,
@@ -407,7 +385,7 @@ namespace CryingSnow.FarmingIsland
         {
             Transform panel = transform.Find("Panel");
             bool current = panel != null
-                && panel.Find("LayoutV3") != null
+                && panel.Find("LayoutV7") != null
                 && panel.Find("Header/Title") != null
                 && panel.Find("Tabs/PlaytimeTab") != null
                 && transform.childCount == 1;
@@ -446,6 +424,9 @@ namespace CryingSnow.FarmingIsland
             questsTabButton = FindComponent<RewardHubTabButton>(
                 panel,
                 "Tabs/QuestsTab");
+
+            ApplyGiftVariantsToExistingSlots(playtimePanel, 0);
+            ApplyGiftVariantsToExistingSlots(dailyPanel, 2);
         }
 
         private void BuildRuntimeUi()
@@ -477,7 +458,7 @@ namespace CryingSnow.FarmingIsland
             AddOutline(panel.gameObject, OutlineColor, new Vector2(4f, -4f));
 
             RectTransform marker = new GameObject(
-                    "LayoutV3",
+                "LayoutV7",
                     typeof(RectTransform))
                 .GetComponent<RectTransform>();
             marker.SetParent(panel, false);
@@ -604,7 +585,7 @@ namespace CryingSnow.FarmingIsland
             Stretch(panelRect, Vector2.zero);
 
             DailyQuestSlotUI[] slots = new DailyQuestSlotUI[4];
-            float[] yPositions = { 395f, 170f, -55f, -280f };
+            float[] yPositions = { 420f, 230f, 40f, -150f };
             for (int i = 0; i < slots.Length; i++)
                 slots[i] = CreateQuestSlot(panelRect, i, yPositions[i]);
 
@@ -612,36 +593,91 @@ namespace CryingSnow.FarmingIsland
                 "CompletionReward",
                 panelRect,
                 CardColor,
-                new Vector2(1040f, 112f));
-            completion.anchoredPosition = new Vector2(0f, -474f);
+                new Vector2(1040f, 235f));
+            completion.anchoredPosition = new Vector2(0f, -390f);
             AddOutline(completion.gameObject, BorderColor, Vector2.one);
 
-            Button completionButton =
-                completion.gameObject.AddComponent<Button>();
-            completionButton.targetGraphic = completion.GetComponent<Image>();
-            completionButton.transition = Selectable.Transition.None;
-            completionButton.navigation = new Navigation
-            {
-                mode = Navigation.Mode.None
-            };
+            Image completionIcon = CreateImage(
+                "CompletionRewardIcon",
+                completion,
+                new Vector2(-450f, -2f),
+                new Vector2(110f, 110f),
+                giftSprite);
 
             TextMeshProUGUI completionText = CreateText(
-                "Text",
+                "Title",
                 completion,
                 "",
-                30f,
+                29f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                Vector2.zero,
-                new Vector2(980f, 78f));
+                new Vector2(-95f, 52f),
+                new Vector2(520f, 42f));
+
+            Image[] dayIndicators = new Image[3];
+            float[] dayX = { -225f, -125f, -25f };
+            for (int i = 0; i < dayIndicators.Length; i++)
+            {
+                if (i > 0)
+                {
+                    RectTransform connector = CreatePanel(
+                        $"Connector{i}",
+                        completion,
+                        DarkColor,
+                        new Vector2(46f, 8f));
+                    connector.anchoredPosition = new Vector2(dayX[i] - 50f, -34f);
+                }
+
+                RectTransform day = CreatePanel(
+                    $"Day{i + 1}",
+                    completion,
+                    BorderColor,
+                    new Vector2(58f, 58f));
+                day.anchoredPosition = new Vector2(dayX[i], -34f);
+                AddOutline(day.gameObject, DarkColor, Vector2.one);
+                dayIndicators[i] = day.GetComponent<Image>();
+                CreateText(
+                    "Number",
+                    day,
+                    (i + 1).ToString(),
+                    25f,
+                    FontStyles.Bold,
+                    TextAlignmentOptions.Center,
+                    Vector2.zero,
+                    new Vector2(54f, 48f));
+            }
+
+            TextMeshProUGUI completionProgress = CreateText(
+                "Progress",
+                completion,
+                "0/3",
+                27f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(82f, -34f),
+                new Vector2(90f, 48f));
+
+            Button completionButton = CreateTextButton(
+                "ClaimButton",
+                completion,
+                new Vector2(380f, -8f),
+                new Vector2(265f, 116f),
+                new Color32(91, 87, 101, 255),
+                "",
+                22f,
+                out TextMeshProUGUI completionButtonText);
 
             questsPanel = panelRect.GetComponent<DailyQuestWindow>();
             questsPanel.SetUiReferences(
                 dailyQuestManager,
                 slots,
                 completionText,
-                null,
-                completionButton);
+                completionIcon,
+                completionButton,
+                completionProgress,
+                completionButtonText,
+                completionButton.targetGraphic as Image,
+                dayIndicators);
             panelRect.gameObject.SetActive(false);
         }
 
@@ -841,7 +877,7 @@ namespace CryingSnow.FarmingIsland
                 card,
                 new Vector2(0f, 8f),
                 new Vector2(185f, 185f),
-                giftSprite);
+                GetGiftSprite(index));
             Image lockIcon = CreateImage(
                 "Lock",
                 card,
@@ -928,7 +964,7 @@ namespace CryingSnow.FarmingIsland
                 card,
                 new Vector2(0f, 9f),
                 new Vector2(166f, 166f),
-                giftSprite);
+                GetGiftSprite(index + 2));
             Image lockIcon = CreateImage(
                 "Lock",
                 card,
@@ -978,42 +1014,49 @@ namespace CryingSnow.FarmingIsland
                 $"Quest{index + 1}",
                 parent,
                 CardColor,
-                new Vector2(1040f, 205f));
+                new Vector2(1040f, 172f));
             card.anchoredPosition = new Vector2(0f, y);
             AddOutline(card.gameObject, BorderColor, Vector2.one);
+
+            Image actionIcon = CreateImage(
+                "ActionIcon",
+                card,
+                new Vector2(-450f, -4f),
+                new Vector2(92f, 92f),
+                giftSprite);
 
             TextMeshProUGUI title = CreateText(
                 "Title",
                 card,
                 "",
-                34f,
+                30f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(-195f, 58f),
-                new Vector2(610f, 52f));
+                new Vector2(-140f, 42f),
+                new Vector2(450f, 46f));
             TextMeshProUGUI progress = CreateText(
                 "Progress",
                 card,
                 "0/0",
-                27f,
+                24f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineRight,
-                new Vector2(160f, 58f),
-                new Vector2(190f, 44f));
+                new Vector2(175f, 42f),
+                new Vector2(150f, 40f));
 
             Slider slider = CreateProgressSlider(
                 card,
-                new Vector2(-120f, -25f),
-                new Vector2(650f, 25f));
+                new Vector2(-70f, -35f),
+                new Vector2(600f, 23f));
 
             Button claimButton = CreateTextButton(
                 "ClaimButton",
                 card,
-                new Vector2(350f, -40f),
-                new Vector2(280f, 105f),
+                new Vector2(395f, -10f),
+                new Vector2(210f, 104f),
                 GreenColor,
                 "\u0412 \u041f\u0420\u041e\u0426\u0415\u0421\u0421\u0415",
-                26f,
+                24f,
                 out TextMeshProUGUI status);
 
             DailyQuestSlotUI slot =
@@ -1025,12 +1068,11 @@ namespace CryingSnow.FarmingIsland
                 status,
                 slider,
                 claimButton,
+                actionIcon,
                 null,
                 claimButton.targetGraphic as Image,
                 coinSprite,
                 diamondSprite,
-                boosterSprite,
-                chestSprite,
                 giftSprite);
             return slot;
         }
@@ -1351,6 +1393,56 @@ namespace CryingSnow.FarmingIsland
                 button.onClick.RemoveListener(action);
         }
 
+        private Sprite GetGiftSprite(int index)
+        {
+            Sprite[] variants = giftVariants;
+            if (variants == null || variants.Length == 0)
+            {
+                if (cachedGiftVariants == null)
+                {
+                    cachedGiftVariants = Resources.LoadAll<Sprite>(
+                        "UI/RewardGiftIcons");
+                    System.Array.Sort(
+                        cachedGiftVariants,
+                        (left, right) => string.CompareOrdinal(
+                            left.name,
+                            right.name));
+                }
+
+                variants = cachedGiftVariants;
+            }
+
+            if (variants == null || variants.Length == 0)
+                return giftSprite;
+
+            int safeIndex = ((index % variants.Length) + variants.Length)
+                % variants.Length;
+            return variants[safeIndex] != null
+                ? variants[safeIndex]
+                : giftSprite;
+        }
+
+        private void ApplyGiftVariantsToExistingSlots(
+            Component rewardsPanel,
+            int variantOffset)
+        {
+            if (rewardsPanel == null)
+                return;
+
+            Image[] giftImages = rewardsPanel.GetComponentsInChildren<Image>(
+                true);
+            int slotIndex = 0;
+            for (int i = 0; i < giftImages.Length; i++)
+            {
+                Image giftImage = giftImages[i];
+                if (giftImage == null || giftImage.name != "Gift")
+                    continue;
+
+                giftImage.sprite = GetGiftSprite(variantOffset + slotIndex);
+                slotIndex++;
+            }
+        }
+
 #if UNITY_EDITOR
         public void SetStyleAssets(
             Sprite rounded,
@@ -1359,9 +1451,7 @@ namespace CryingSnow.FarmingIsland
             Sprite checkmark,
             Sprite close,
             Sprite coin,
-            Sprite diamond,
-            Sprite booster,
-            Sprite chest)
+            Sprite diamond)
         {
             roundedSprite = rounded;
             giftSprite = gift;
@@ -1370,8 +1460,6 @@ namespace CryingSnow.FarmingIsland
             closeSprite = close;
             coinSprite = coin;
             diamondSprite = diamond;
-            boosterSprite = booster;
-            chestSprite = chest;
         }
 
         [ContextMenu("Rebuild Reward Hub UI Layout")]

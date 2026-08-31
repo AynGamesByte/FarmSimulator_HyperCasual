@@ -106,8 +106,33 @@ namespace CryingSnow.FarmingIsland
 
         private void ClaimReward()
         {
-            if (playtimeRewardManager == null) return;
-            playtimeRewardManager.TryClaimNext(out _);
+            if (playtimeRewardManager == null
+                || !playtimeRewardManager.CanClaimNext)
+            {
+                return;
+            }
+
+            int index = playtimeRewardManager.NextMilestoneIndex;
+            PlaytimeRewardMilestone milestone =
+                playtimeRewardManager.GetMilestone(index);
+            if (milestone == null)
+                return;
+
+            bool shown = RewardedRewardChoiceWindow.Show(
+                milestone.Title,
+                milestone.Rewards,
+                "playtime_reward_x2",
+                () => playtimeRewardManager.TryClaimMilestone(
+                    index,
+                    rewardMultiplier: 1,
+                    out _),
+                () => playtimeRewardManager.TryClaimMilestone(
+                    index,
+                    rewardMultiplier: 2,
+                    out _));
+
+            if (!shown)
+                playtimeRewardManager.TryClaimMilestone(index, out _);
         }
 
         private void HandleRewardClaimed(PlaytimeRewardMilestone milestone)

@@ -20,6 +20,8 @@ namespace CryingSnow.FarmingIsland
             new Color(0.94f, 0.56f, 0.10f, 1f);
         private static readonly Color CollectColor =
             new Color(0.20f, 0.72f, 0.27f, 1f);
+        private static readonly Color RewardedColor =
+            new Color(0.12f, 0.61f, 0.86f, 1f);
         private static readonly Color DisabledColor =
             new Color(0.34f, 0.32f, 0.38f, 1f);
         private static readonly Color MutedTextColor =
@@ -30,6 +32,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
         [SerializeField] private Sprite arrowSprite;
+        [SerializeField] private Sprite videoAdSprite;
 
         [Header("Text")]
         [SerializeField] private TMP_Text titleText;
@@ -41,39 +44,47 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text progressText;
         [SerializeField] private TMP_Text queueHeaderText;
         [SerializeField] private TMP_Text queueInputAmountText;
-        [SerializeField] private TMP_Text queueText;
         [SerializeField] private TMP_Text completedHeaderText;
         [SerializeField] private TMP_Text completedText;
         [SerializeField] private TMP_Text addBatchButtonText;
         [SerializeField] private TMP_Text addBatchCostText;
         [SerializeField] private TMP_Text collectButtonText;
         [SerializeField] private TMP_Text collectAmountText;
+        [SerializeField] private TMP_Text rewardedCollectButtonText;
+        [SerializeField] private TMP_Text rewardedCollectAmountText;
 
         [Header("Visuals")]
         [SerializeField] private Image inputIcon;
         [SerializeField] private Image outputIcon;
         [SerializeField] private Image queueInputIcon;
-        [SerializeField] private Image queueOutputIcon;
         [SerializeField] private Image completedOutputIcon;
         [SerializeField] private Image addBatchCostIcon;
         [SerializeField] private Image collectOutputIcon;
+        [SerializeField] private Image rewardedVideoIcon;
+        [SerializeField] private Image rewardedCollectOutputIcon;
         [SerializeField] private Image statusBackground;
         [SerializeField] private Image addBatchButtonImage;
         [SerializeField] private Image collectButtonImage;
+        [SerializeField] private Image rewardedCollectButtonImage;
         [SerializeField] private Slider progressSlider;
 
         [Header("Buttons")]
         [SerializeField] private Button addBatchButton;
         [SerializeField] private Button collectButton;
+        [SerializeField] private Button rewardedCollectButton;
         [SerializeField] private Button closeButton;
 
         private ProductionBuilding productionBuilding;
         private PlayerController player;
         private TMP_FontAsset font;
         private float refreshTimer;
+        private bool rewardedCollectInProgress;
 
         private void Awake()
         {
+            // The runtime window may have designer-tuned positions. Rebuild
+            // only a completely missing legacy layout; prefab rebuilding is
+            // handled in the editor, before entering play mode.
             if (transform.Find("Panel/ProductionCard") == null)
             {
                 ClearChildren(false);
@@ -112,6 +123,11 @@ namespace CryingSnow.FarmingIsland
                 addBatchButton.onClick.RemoveListener(AddBatch);
             if (collectButton != null)
                 collectButton.onClick.RemoveListener(Collect);
+            if (rewardedCollectButton != null)
+            {
+                rewardedCollectButton.onClick.RemoveListener(
+                    CollectWithRewardedAd);
+            }
             if (closeButton != null)
                 closeButton.onClick.RemoveListener(Hide);
         }
@@ -179,10 +195,11 @@ namespace CryingSnow.FarmingIsland
             SetIcon(inputIcon, input);
             SetIcon(outputIcon, output);
             SetIcon(queueInputIcon, input);
-            SetIcon(queueOutputIcon, output);
             SetIcon(completedOutputIcon, output);
             SetIcon(addBatchCostIcon, input);
             SetIcon(collectOutputIcon, output);
+            SetIcon(rewardedCollectOutputIcon, output);
+            SetVideoAdIcon();
 
             if (inputAmountText != null)
                 inputAmountText.text = input != null
@@ -238,26 +255,23 @@ namespace CryingSnow.FarmingIsland
             ProductionItemStack queuedInput = recipe != null
                 ? recipe.FirstInput
                 : null;
-            ProductionItemStack queuedOutput = recipe != null
-                ? recipe.FirstOutput
-                : null;
             int queuedInputAmount = queuedInput != null
                 ? queuedInput.Amount * queuedBatches
-                : 0;
-            int queuedOutputAmount = queuedOutput != null
-                ? queuedOutput.Amount * queuedBatches
                 : 0;
 
             if (queueInputAmountText != null)
                 queueInputAmountText.text = queuedInputAmount.ToString();
-            if (queueText != null)
-                queueText.text = queuedOutputAmount.ToString();
 
             int completedAmount = GetCompletedOutputAmount(recipe);
             if (completedText != null)
                 completedText.text = completedAmount.ToString();
             if (collectAmountText != null)
                 collectAmountText.text = completedAmount.ToString();
+            if (rewardedCollectAmountText != null)
+            {
+                rewardedCollectAmountText.text =
+                    (completedAmount * 2).ToString();
+            }
         }
 
         private void RefreshButtons(
@@ -273,6 +287,15 @@ namespace CryingSnow.FarmingIsland
                 && availableBatches > 0;
             bool canCollect = productionBuilding != null
                 && productionBuilding.CompletedBatches > 0;
+            bool canCollectDouble = productionBuilding != null
+                && productionBuilding.CanCollect(
+                    inventory,
+                    rewardMultiplier: 2);
+            bool canShowRewarded = GamePushService.Instance != null
+                && GamePushService.Instance.CanShowRewardedAd();
+            bool canCollectWithRewarded = canCollectDouble
+                && canShowRewarded
+                && !rewardedCollectInProgress;
 
             if (addBatchButton != null)
                 addBatchButton.interactable = canAddBatch;
@@ -286,6 +309,18 @@ namespace CryingSnow.FarmingIsland
                 collectButtonImage.color = canCollect
                     ? CollectColor
                     : DisabledColor;
+            if (rewardedCollectButton != null)
+            {
+                rewardedCollectButton.interactable =
+                    canCollectWithRewarded;
+            }
+            if (rewardedCollectButtonImage != null)
+            {
+                rewardedCollectButtonImage.color =
+                    canCollectWithRewarded
+                        ? RewardedColor
+                        : DisabledColor;
+            }
         }
 
         private int GetCompletedOutputAmount(ProductionRecipeData recipe)
@@ -381,6 +416,14 @@ namespace CryingSnow.FarmingIsland
                     "ui.production.collect",
                     "COLLECT");
             }
+
+            if (rewardedCollectButtonText != null)
+            {
+                rewardedCollectButtonText.text =
+                    LocalizationManager.Tr(
+                        "ui.production.video_x2",
+                        "BONUS ×2");
+            }
         }
 
         private void SetIcon(Image image, ProductionItemStack stack)
@@ -392,6 +435,15 @@ namespace CryingSnow.FarmingIsland
                 : null;
             image.sprite = icon;
             image.enabled = icon != null;
+        }
+
+        private void SetVideoAdIcon()
+        {
+            if (rewardedVideoIcon == null)
+                return;
+
+            rewardedVideoIcon.sprite = videoAdSprite;
+            rewardedVideoIcon.enabled = videoAdSprite != null;
         }
 
         private void AddBatch()
@@ -407,6 +459,64 @@ namespace CryingSnow.FarmingIsland
             if (productionBuilding == null || player == null) return;
 
             productionBuilding.TryCollect(player.Inventory);
+            Refresh();
+        }
+
+        private void CollectWithRewardedAd()
+        {
+            if (rewardedCollectInProgress
+                || productionBuilding == null
+                || player == null
+                || !productionBuilding.CanCollect(
+                    player.Inventory,
+                    rewardMultiplier: 2))
+            {
+                return;
+            }
+
+            GamePushService gamePushService = GamePushService.Instance;
+            if (gamePushService == null
+                || !gamePushService.CanShowRewardedAd())
+            {
+                UIManager.Instance?.ShowMessage(
+                    LocalizationManager.Tr(
+                        "ui.toast.rewarded_ad_unavailable",
+                        "Реклама пока недоступна"));
+                Refresh();
+                return;
+            }
+
+            rewardedCollectInProgress = true;
+            Refresh();
+
+            bool rewardReceived = false;
+            bool started = gamePushService.TryShowRewarded(
+                "production_collect_x2",
+                _ =>
+                {
+                    if (rewardReceived)
+                        return;
+
+                    rewardReceived = true;
+                    productionBuilding.TryCollect(
+                        player.Inventory,
+                        rewardMultiplier: 2);
+                    Refresh();
+                },
+                _ =>
+                {
+                    rewardedCollectInProgress = false;
+                    Refresh();
+                });
+
+            if (started)
+                return;
+
+            rewardedCollectInProgress = false;
+            UIManager.Instance?.ShowMessage(
+                LocalizationManager.Tr(
+                    "ui.toast.rewarded_ad_unavailable",
+                    "Реклама пока недоступна"));
             Refresh();
         }
 
@@ -427,6 +537,14 @@ namespace CryingSnow.FarmingIsland
             {
                 collectButton.onClick.RemoveListener(Collect);
                 collectButton.onClick.AddListener(Collect);
+            }
+
+            if (rewardedCollectButton != null)
+            {
+                rewardedCollectButton.onClick.RemoveListener(
+                    CollectWithRewardedAd);
+                rewardedCollectButton.onClick.AddListener(
+                    CollectWithRewardedAd);
             }
 
             if (closeButton != null)
@@ -457,7 +575,7 @@ namespace CryingSnow.FarmingIsland
                 "Panel",
                 root,
                 PanelColor,
-                new Vector2(630f, 680f));
+                new Vector2(630f, 720f));
             panel.localScale = Vector3.one * 2.25f;
             AddOutline(panel.gameObject, OutlineColor, new Vector2(2f, -2f));
 
@@ -623,50 +741,17 @@ namespace CryingSnow.FarmingIsland
             queueInputIcon = CreateImage(
                 "InputIcon",
                 queueCard,
-                new Vector2(-99f, -13f),
-                new Vector2(44f, 44f));
+                new Vector2(-35f, -13f),
+                new Vector2(52f, 52f));
             queueInputAmountText = CreateText(
                 "InputAmount",
                 queueCard,
                 "0",
-                25f,
+                29f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(-61f, -13f),
-                new Vector2(44f, 38f));
-            Image queueArrow = CreateImage(
-                "Arrow",
-                queueCard,
-                new Vector2(-20f, -13f),
-                new Vector2(40f, 32f));
-            queueArrow.sprite = arrowSprite;
-            queueArrow.enabled = arrowSprite != null;
-            if (arrowSprite == null)
-            {
-                CreateText(
-                    "ArrowFallback",
-                    queueCard,
-                    "->",
-                    24f,
-                    FontStyles.Bold,
-                    TextAlignmentOptions.Center,
-                    new Vector2(-20f, -13f),
-                    new Vector2(44f, 34f));
-            }
-            queueOutputIcon = CreateImage(
-                "OutputIcon",
-                queueCard,
-                new Vector2(31f, -13f),
-                new Vector2(44f, 44f));
-            queueText = CreateText(
-                "OutputAmount",
-                queueCard,
-                "0",
-                25f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(94f, -13f),
-                new Vector2(62f, 38f));
+                new Vector2(35f, -13f),
+                new Vector2(70f, 42f));
 
             RectTransform completedCard = CreatePanel(
                 "CompletedCard",
@@ -735,8 +820,8 @@ namespace CryingSnow.FarmingIsland
             collectButton = CreateButton(
                 "CollectButton",
                 panel,
-                new Vector2(146f, -260f),
-                new Vector2(278f, 104f),
+                new Vector2(146f, -208f),
+                new Vector2(278f, 90f),
                 CollectColor,
                 string.Empty,
                 18f);
@@ -763,6 +848,46 @@ namespace CryingSnow.FarmingIsland
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
                 new Vector2(34f, -22f),
+                new Vector2(65f, 34f));
+
+            rewardedCollectButton = CreateButton(
+                "RewardedCollectButton",
+                panel,
+                new Vector2(146f, -312f),
+                new Vector2(278f, 90f),
+                RewardedColor,
+                string.Empty,
+                18f);
+            rewardedCollectButtonImage =
+                rewardedCollectButton.GetComponent<Image>();
+            rewardedCollectButtonText = CreateText(
+                "ActionLabel",
+                rewardedCollectButton.transform as RectTransform,
+                string.Empty,
+                18f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(31f, 18f),
+                new Vector2(188f, 34f));
+            rewardedVideoIcon = CreateImage(
+                "VideoIcon",
+                rewardedCollectButton.transform as RectTransform,
+                new Vector2(-96f, 0f),
+                new Vector2(58f, 58f));
+            SetVideoAdIcon();
+            rewardedCollectOutputIcon = CreateImage(
+                "OutputIcon",
+                rewardedCollectButton.transform as RectTransform,
+                new Vector2(3f, -20f),
+                new Vector2(29f, 29f));
+            rewardedCollectAmountText = CreateText(
+                "OutputAmount",
+                rewardedCollectButton.transform as RectTransform,
+                "0",
+                21f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Left,
+                new Vector2(53f, -20f),
                 new Vector2(65f, 34f));
         }
 
@@ -835,8 +960,6 @@ namespace CryingSnow.FarmingIsland
             queueHeaderText = FindComponent<TMP_Text>(panel, "QueueCard/Header");
             queueInputIcon = FindComponent<Image>(panel, "QueueCard/InputIcon");
             queueInputAmountText = FindComponent<TMP_Text>(panel, "QueueCard/InputAmount");
-            queueOutputIcon = FindComponent<Image>(panel, "QueueCard/OutputIcon");
-            queueText = FindComponent<TMP_Text>(panel, "QueueCard/OutputAmount");
 
             completedHeaderText = FindComponent<TMP_Text>(panel, "CompletedCard/Header");
             completedOutputIcon = FindComponent<Image>(panel, "CompletedCard/OutputIcon");
@@ -853,6 +976,13 @@ namespace CryingSnow.FarmingIsland
             collectButtonText = FindComponent<TMP_Text>(panel, "CollectButton/ActionLabel");
             collectOutputIcon = FindComponent<Image>(panel, "CollectButton/OutputIcon");
             collectAmountText = FindComponent<TMP_Text>(panel, "CollectButton/OutputAmount");
+
+            rewardedCollectButton = FindComponent<Button>(panel, "RewardedCollectButton");
+            rewardedCollectButtonImage = FindComponent<Image>(panel, "RewardedCollectButton");
+            rewardedCollectButtonText = FindComponent<TMP_Text>(panel, "RewardedCollectButton/ActionLabel");
+            rewardedVideoIcon = FindComponent<Image>(panel, "RewardedCollectButton/VideoIcon");
+            rewardedCollectOutputIcon = FindComponent<Image>(panel, "RewardedCollectButton/OutputIcon");
+            rewardedCollectAmountText = FindComponent<TMP_Text>(panel, "RewardedCollectButton/OutputAmount");
         }
 
         private RectTransform CreatePanel(
@@ -1061,6 +1191,11 @@ namespace CryingSnow.FarmingIsland
         public void SetArrowSprite(Sprite sprite)
         {
             arrowSprite = sprite;
+        }
+
+        public void SetVideoAdSprite(Sprite sprite)
+        {
+            videoAdSprite = sprite;
         }
 
         public void RebuildEditorLayout()

@@ -8,20 +8,14 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private RewardType type;
         [SerializeField] private RewardRarity rarity;
         [SerializeField, Min(1)] private int amount = 1;
-        [SerializeField] private BoosterType boosterType;
-        [SerializeField, Min(1f)] private float boosterDurationSeconds = 600f;
-        [SerializeField, Min(1f)] private float boosterMultiplier = 2f;
-        [SerializeField] private ChestData chest;
+        [SerializeField] private ItemData item;
         [SerializeField] private string cosmeticItemId;
         [SerializeField, Min(0)] private int duplicateCompensationDiamonds = 10;
 
         public RewardType Type => type;
         public RewardRarity Rarity => rarity;
         public int Amount => amount;
-        public BoosterType BoosterType => boosterType;
-        public float BoosterDurationSeconds => boosterDurationSeconds;
-        public float BoosterMultiplier => boosterMultiplier;
-        public ChestData Chest => chest;
+        public ItemData Item => item;
         public string CosmeticItemId => cosmeticItemId;
         public int DuplicateCompensationDiamonds => duplicateCompensationDiamonds;
 
@@ -33,16 +27,16 @@ namespace CryingSnow.FarmingIsland
                 {
                     case RewardType.Coins:
                     case RewardType.Diamonds:
+                    case RewardType.Experience:
                         return amount > 0;
 
-                    case RewardType.Booster:
-                        return boosterDurationSeconds > 0f && boosterMultiplier > 1f;
-
-                    case RewardType.Chest:
-                        return chest != null;
+                    case RewardType.Item:
+                        return item != null
+                            && !string.IsNullOrWhiteSpace(item.ItemId)
+                            && amount > 0;
 
                     case RewardType.CosmeticItem:
-                        return !string.IsNullOrWhiteSpace(cosmeticItemId);
+                        return true;
 
                     default:
                         return false;
@@ -57,6 +51,13 @@ namespace CryingSnow.FarmingIsland
         public RewardData(RewardType type, int amount)
         {
             this.type = type;
+            this.amount = Mathf.Max(1, amount);
+        }
+
+        public RewardData(ItemData item, int amount)
+        {
+            type = RewardType.Item;
+            this.item = item;
             this.amount = Mathf.Max(1, amount);
         }
 

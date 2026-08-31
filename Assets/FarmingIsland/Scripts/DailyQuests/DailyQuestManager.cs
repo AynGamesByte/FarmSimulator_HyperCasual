@@ -13,8 +13,11 @@ namespace CryingSnow.FarmingIsland
 
         private DailyQuestProgressData progress;
         private bool initialized;
+        private float nextDateCheckTime;
 
         private readonly List<DailyQuestDefinition> availableDefinitions = new List<DailyQuestDefinition>();
+        private readonly HashSet<string> discoveredItemIds = new HashSet<string>();
+        private readonly HashSet<DailyQuestCategory> selectedCategories = new HashSet<DailyQuestCategory>();
 
         public event Action OnStateChanged;
         public event Action<int> OnQuestRewardClaimed;
@@ -22,15 +25,20 @@ namespace CryingSnow.FarmingIsland
 
         public bool IsInitialized => initialized;
         public int ActiveQuestCount => progress != null && progress.ActiveQuests != null ? progress.ActiveQuests.Count : 0;
-        public bool CanClaimCompletionReward => IsAllQuestRewardsClaimed() && HasCompletionRewards && !progress.CompletionRewardClaimed;
+        public bool CanClaimCompletionReward => initialized && HasCompletionRewards &&
+            progress != null && progress.CompletedSetsInCycle >= CompletionCycleLength;
         public bool HasCompletionRewards => questConfig != null && questConfig.HasCompletionRewards;
         public bool IsCompletionRewardClaimed => progress != null && progress.CompletionRewardClaimed;
+        public int CompletionCycleLength => questConfig != null ? questConfig.CompletionCycleLength : 3;
+        public int CompletionCycleProgress => progress != null
+            ? Mathf.Clamp(progress.CompletedSetsInCycle, 0, CompletionCycleLength)
+            : 0;
         public IReadOnlyList<RewardData> CompletionRewards => questConfig != null ? questConfig.CompletionRewards : null;
 
         private void OnEnable()
         {
-            QuestEvents.OnProgress += HandleProgress;
-            QuestEvents.OnItemCollected += HandleItemCollected;
+            QuestEvents.OnPlayerProgress += HandleProgress;
+            QuestEvents.OnPlayerItemProgress += HandlePlayerItemProgress;
         }
 
         private void Start()
@@ -44,16 +52,33 @@ namespace CryingSnow.FarmingIsland
             progress = IslandManager.Instance.LoadDailyQuestProgressData();
             EnsureProgressData();
             ResetIfNewDay();
+            EnsureActiveDefinitionsAndTargets();
+            EnsureAssignedRewards();
+            RecordCompletedDailySetIfNeeded();
 
             IslandManager.Instance.OnSaveGame += SaveProgress;
             initialized = true;
             OnStateChanged?.Invoke();
         }
 
+        private void Update()
+        {
+            if (!initialized || Time.unscaledTime < nextDateCheckTime) return;
+
+            nextDateCheckTime = Time.unscaledTime + 30f;
+            string previousDate = progress != null ? progress.CurrentDate : string.Empty;
+            ResetIfNewDay();
+            if (progress != null && progress.CurrentDate != previousDate)
+            {
+                EnsureAssignedRewards();
+                OnStateChanged?.Invoke();
+            }
+        }
+
         private void OnDisable()
         {
-            QuestEvents.OnProgress -= HandleProgress;
-            QuestEvents.OnItemCollected -= HandleItemCollected;
+            QuestEvents.OnPlayerProgress -= HandleProgress;
+            QuestEvents.OnPlayerItemProgress -= HandlePlayerItemProgress;
 
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnSaveGame -= SaveProgress;
@@ -75,12 +100,28 @@ namespace CryingSnow.FarmingIsland
             return progress.ActiveQuests[index];
         }
 
+        public int GetTargetAmount(int index)
+        {
+            DailyQuestSaveData questData = GetQuestData(index);
+            if (questData != null && questData.TargetAmount > 0)
+                return questData.TargetAmount;
+
+            DailyQuestDefinition definition = GetDefinition(index);
+            return definition != null ? definition.TargetAmount : 1;
+        }
+
+        public string GetQuestTitle(int index)
+        {
+            DailyQuestDefinition definition = GetDefinition(index);
+            return definition != null ? definition.GetTitle(GetTargetAmount(index)) : string.Empty;
+        }
+
         public bool IsQuestComplete(int index)
         {
             DailyQuestDefinition definition = GetDefinition(index);
             DailyQuestSaveData questData = GetQuestData(index);
 
-            return definition != null && questData != null && questData.CurrentProgress >= definition.TargetAmount;
+            return definition != null && questData != null && questData.CurrentProgress >= GetTargetAmount(index);
         }
 
         public bool CanClaimQuestReward(int index)
@@ -89,26 +130,38 @@ namespace CryingSnow.FarmingIsland
             DailyQuestSaveData questData = GetQuestData(index);
 
             return definition != null &&
-                   definition.HasRewards &&
                    questData != null &&
+                   questData.HasAssignedReward &&
+                   questData.AssignedRewardAmount > 0 &&
                    !questData.RewardClaimed &&
-                   questData.CurrentProgress >= definition.TargetAmount;
+                   questData.CurrentProgress >= GetTargetAmount(index);
+        }
+
+        public RewardData GetAssignedReward(int index)
+        {
+            DailyQuestSaveData questData = GetQuestData(index);
+            if (questData == null || !questData.HasAssignedReward || questData.AssignedRewardAmount <= 0)
+                return null;
+
+            return new RewardData(questData.AssignedRewardType, questData.AssignedRewardAmount);
         }
 
         public bool TryClaimQuestReward(int index)
         {
             if (!CanClaimQuestReward(index)) return false;
 
-            DailyQuestDefinition definition = GetDefinition(index);
             DailyQuestSaveData questData = GetQuestData(index);
+            RewardData reward = GetAssignedReward(index);
+            if (reward == null || !reward.IsValid) return false;
 
-            RewardPresentationManager.GrantAndPresent(definition.Rewards);
+            RewardPresentationManager.GrantAndPresent(reward);
             questData.RewardClaimed = true;
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
 
             OnQuestRewardClaimed?.Invoke(index);
+            RecordCompletedDailySetIfNeeded();
             OnStateChanged?.Invoke();
             return true;
         }
@@ -118,7 +171,7 @@ namespace CryingSnow.FarmingIsland
             if (!CanClaimCompletionReward) return false;
 
             RewardPresentationManager.GrantAndPresent(questConfig.CompletionRewards);
-            progress.CompletionRewardClaimed = true;
+            progress.CompletedSetsInCycle = 0;
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -146,7 +199,7 @@ namespace CryingSnow.FarmingIsland
                 OnStateChanged?.Invoke();
         }
 
-        private void HandleItemCollected(string itemId, int amount)
+        private void HandlePlayerItemProgress(QuestType type, string itemId, int amount)
         {
             if (!initialized || amount <= 0) return;
 
@@ -155,7 +208,7 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < ActiveQuestCount; i++)
             {
                 DailyQuestDefinition definition = GetDefinition(i);
-                if (definition == null || !definition.MatchesCollectedItem(itemId)) continue;
+                if (definition == null || !definition.MatchesPlayerItemProgress(type, itemId)) continue;
 
                 changed |= AddProgress(i, amount);
             }
@@ -169,15 +222,16 @@ namespace CryingSnow.FarmingIsland
             DailyQuestDefinition definition = GetDefinition(index);
             DailyQuestSaveData questData = GetQuestData(index);
             if (definition == null || questData == null) return false;
-            if (questData.CurrentProgress >= definition.TargetAmount) return false;
+            int targetAmount = GetTargetAmount(index);
+            if (questData.CurrentProgress >= targetAmount) return false;
 
-            questData.CurrentProgress = Mathf.Min(definition.TargetAmount, questData.CurrentProgress + amount);
+            questData.CurrentProgress = Mathf.Min(targetAmount, questData.CurrentProgress + amount);
             return true;
         }
 
         private bool IsAllQuestRewardsClaimed()
         {
-            if (!initialized || progress == null || ActiveQuestCount == 0) return false;
+            if (progress == null || ActiveQuestCount == 0) return false;
 
             for (int i = 0; i < ActiveQuestCount; i++)
             {
@@ -204,17 +258,170 @@ namespace CryingSnow.FarmingIsland
         {
             if (questConfig == null) return;
 
-            questConfig.GetValidDefinitions(availableDefinitions);
+            int playerLevel = GetPlayerLevel();
+            LoadDiscoveredItemIds();
+            questConfig.GetValidDefinitions(availableDefinitions, playerLevel, discoveredItemIds);
             int count = Mathf.Min(questConfig.ActiveQuestCount, availableDefinitions.Count);
+            selectedCategories.Clear();
 
             for (int i = 0; i < count; i++)
             {
-                int randomIndex = UnityEngine.Random.Range(0, availableDefinitions.Count);
+                int randomIndex = ChooseDefinitionIndexWithNewCategory();
                 DailyQuestDefinition definition = availableDefinitions[randomIndex];
 
-                progress.ActiveQuests.Add(new DailyQuestSaveData(definition.Id));
+                progress.ActiveQuests.Add(new DailyQuestSaveData(
+                    definition.Id,
+                    definition.RollTargetAmount(playerLevel)));
+                selectedCategories.Add(definition.Category);
                 availableDefinitions.RemoveAt(randomIndex);
             }
+
+            AssignGeneratedRewards();
+        }
+
+        private int ChooseDefinitionIndexWithNewCategory()
+        {
+            int unseenCategoryCount = 0;
+            for (int i = 0; i < availableDefinitions.Count; i++)
+            {
+                if (!selectedCategories.Contains(availableDefinitions[i].Category))
+                    unseenCategoryCount++;
+            }
+
+            if (unseenCategoryCount <= 0)
+                return UnityEngine.Random.Range(0, availableDefinitions.Count);
+
+            int chosen = UnityEngine.Random.Range(0, unseenCategoryCount);
+            for (int i = 0; i < availableDefinitions.Count; i++)
+            {
+                if (selectedCategories.Contains(availableDefinitions[i].Category))
+                    continue;
+
+                if (chosen-- == 0)
+                    return i;
+            }
+
+            return 0;
+        }
+
+        private void LoadDiscoveredItemIds()
+        {
+            discoveredItemIds.Clear();
+            if (IslandManager.Instance == null) return;
+
+            List<string> savedIds = IslandManager.Instance.LoadDiscoveredItemIds();
+            if (savedIds == null) return;
+
+            for (int i = 0; i < savedIds.Count; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(savedIds[i]))
+                    discoveredItemIds.Add(savedIds[i]);
+            }
+        }
+
+        private void EnsureActiveDefinitionsAndTargets()
+        {
+            if (questConfig == null || progress == null || progress.ActiveQuests == null)
+                return;
+
+            bool containsMissingDefinition = false;
+            for (int i = 0; i < progress.ActiveQuests.Count; i++)
+            {
+                DailyQuestSaveData questData = progress.ActiveQuests[i];
+                DailyQuestDefinition definition = questData != null
+                    ? questConfig.FindDefinition(questData.DefinitionId)
+                    : null;
+
+                if (definition == null)
+                {
+                    containsMissingDefinition = true;
+                    break;
+                }
+
+                if (questData.TargetAmount <= 0)
+                    questData.TargetAmount = definition.RollTargetAmount(GetPlayerLevel());
+            }
+
+            if (!containsMissingDefinition) return;
+
+            progress.ActiveQuests.Clear();
+            GenerateDailyQuests();
+        }
+
+        private int GetPlayerLevel()
+        {
+            return ExperienceManager.Instance != null
+                ? Mathf.Max(1, ExperienceManager.Instance.Level)
+                : 1;
+        }
+
+        private void EnsureAssignedRewards()
+        {
+            if (progress == null || progress.ActiveQuests == null || progress.ActiveQuests.Count == 0)
+                return;
+
+            bool needsAssignment = false;
+            for (int i = 0; i < progress.ActiveQuests.Count; i++)
+            {
+                DailyQuestSaveData questData = progress.ActiveQuests[i];
+                if (questData != null && !questData.HasAssignedReward)
+                {
+                    needsAssignment = true;
+                    break;
+                }
+            }
+
+            if (needsAssignment)
+                AssignGeneratedRewards();
+        }
+
+        private void AssignGeneratedRewards()
+        {
+            if (questConfig == null || progress == null || progress.ActiveQuests == null || progress.ActiveQuests.Count == 0)
+                return;
+
+            int diamondIndex = UnityEngine.Random.Range(0, progress.ActiveQuests.Count);
+            for (int i = 0; i < progress.ActiveQuests.Count; i++)
+            {
+                DailyQuestSaveData questData = progress.ActiveQuests[i];
+                if (questData == null) continue;
+
+                if (i == diamondIndex)
+                {
+                    int diamonds = UnityEngine.Random.Range(
+                        questConfig.DiamondRewardMin,
+                        questConfig.DiamondRewardMax + 1);
+                    questData.AssignReward(RewardType.Diamonds, diamonds);
+                    continue;
+                }
+
+                DailyQuestDefinition definition = GetDefinition(i);
+                questData.AssignReward(RewardType.Coins, CalculateCoinReward(definition));
+            }
+        }
+
+        private int CalculateCoinReward(DailyQuestDefinition definition)
+        {
+            int level = GetPlayerLevel();
+            float levelScale = Mathf.Pow(questConfig.CoinRewardLevelMultiplier, level - 1);
+            float definitionScale = definition != null ? definition.CoinRewardMultiplier : 1f;
+            float variance = UnityEngine.Random.Range(
+                questConfig.CoinRewardVarianceMin,
+                questConfig.CoinRewardVarianceMax);
+            float rawReward = questConfig.BaseCoinReward * levelScale * definitionScale * variance;
+            int rounded = Mathf.RoundToInt(rawReward / questConfig.CoinRewardRounding) * questConfig.CoinRewardRounding;
+            return Mathf.Clamp(rounded, questConfig.BaseCoinReward, questConfig.MaximumCoinReward);
+        }
+
+        private void RecordCompletedDailySetIfNeeded()
+        {
+            if (progress == null || progress.CompletionRewardClaimed || !IsAllQuestRewardsClaimed())
+                return;
+
+            progress.CompletionRewardClaimed = true;
+            progress.CompletedSetsInCycle = Mathf.Min(
+                CompletionCycleLength,
+                progress.CompletedSetsInCycle + 1);
         }
 
         private void EnsureProgressData()

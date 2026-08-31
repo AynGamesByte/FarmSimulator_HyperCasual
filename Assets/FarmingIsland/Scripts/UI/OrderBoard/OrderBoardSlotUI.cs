@@ -204,11 +204,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (rewardText == null || order == null) return;
 
-            int reward = BoosterManager.Instance != null
-                ? BoosterManager.Instance.ApplyOrderRewardMultiplier(order.Reward)
-                : order.Reward;
-
-            rewardText.text = reward.ToAbbreviatedString();
+            rewardText.text = order.Reward.ToAbbreviatedString();
         }
 
         private void OnLanguageChanged(GameLanguage _)

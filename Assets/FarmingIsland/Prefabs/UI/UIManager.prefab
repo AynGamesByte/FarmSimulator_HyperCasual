@@ -335,7 +335,8 @@ MonoBehaviour:
   m_text: RewardText
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -472,7 +473,8 @@ MonoBehaviour:
   m_text: TitleText
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -611,7 +613,8 @@ MonoBehaviour:
     <size=32>coins'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -748,7 +751,8 @@ MonoBehaviour:
   m_text: ProgressText
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -960,7 +964,8 @@ MonoBehaviour:
   m_text: You
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2024,7 +2029,8 @@ MonoBehaviour:
   m_text: <mspace=0.8em>FPS:60
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2175,7 +2181,8 @@ MonoBehaviour:
   m_text: 123.45k
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2324,7 +2331,8 @@ MonoBehaviour:
   m_text: Silo (Lv. 1)
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2497,7 +2505,8 @@ MonoBehaviour:
   m_text: Progress Bar Title
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2634,7 +2643,8 @@ MonoBehaviour:
   m_text: Select destination dock...
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3170,7 +3180,8 @@ MonoBehaviour:
   m_text: Upgrade
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3548,6 +3559,7 @@ MonoBehaviour:
   bridgeColor: {r: 0.754717, g: 0.6030459, b: 0.36667857, a: 1}
   minimapContent: {fileID: 5189283809903822745}
   playerIcon: {fileID: 5189283811119017035}
+  playerLabelText: {fileID: 0}
   travelMessage: {fileID: 5189283809942107377}
   propSprites:
   - {fileID: 0}
@@ -3623,6 +3635,18 @@ MonoBehaviour:
   itemInfoPrefab: {fileID: 2893327533972509658, guid: a6282f14860b42048865d5f76043858e,
     type: 3}
   itemInfoContainer: {fileID: 5189283810039991239}
+  showHudItemInfos: 0
+  inventoryButton: {fileID: 0}
+  inventoryButtonText: {fileID: 0}
+  inventoryWindow: {fileID: 0}
+  inventoryFullMessageUI: {fileID: 0}
+  inventoryFullMessage: "\u0418\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C \u043F\u043E\u043B\u043E\u043D"
+  notEnoughCoinsMessage: "\u041C\u0430\u043B\u043E \u043C\u043E\u043D\u0435\u0442"
+  notEnoughResourcesMessage: "\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442
+    \u0440\u0435\u0441\u0443\u0440\u0441\u043E\u0432"
+  harvestPopupPrefab: {fileID: 0}
+  harvestPopupContainer: {fileID: 0}
+  maxHarvestPopups: 8
   farmingButton: {fileID: 5189283810654021524}
   farmingIcons:
   - {fileID: 21300000, guid: 02a2ad6df24096a49b454b50cf24358f, type: 3}
@@ -3636,8 +3660,7 @@ MonoBehaviour:
     type: 3}
   merchantInfoPrefab: {fileID: 4644021443245132311, guid: 8a3f68791ec96744099dcd249a93f72c,
     type: 3}
-  orderBoardWindowPrefab: {fileID: 2301793717801290751, guid: 3982d741d2f932f4598e66a9fa82ab10,
-    type: 3}
+  orderBoardWindow: {fileID: 0}
 --- !u!114 &608994068562561826
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3651,65 +3674,111 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.QuestManager
   questHUD: {fileID: 1653074339056175285}
-  useDynamicProgression: 1
+  useDynamicProgression: 0
   maxUnlockQuestTarget: 5
   baseDynamicReward: 50
   dynamicRewardMultiplier: 1.25
   quests:
-  - id: 
+  - id: tutorial_plant_tomatoes
     type: 0
-    title: Plant crops
+    title: Plant tomatoes
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
     itemId: 
-    targetAmount: 5
+    targetAmount: 6
     rewardCoins: 50
-  - id: 
+  - id: tutorial_water_tomatoes
     type: 1
-    title: Water crops
+    title: Water tomatoes
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
     itemId: 
-    targetAmount: 5
+    targetAmount: 6
     rewardCoins: 50
-  - id: 
-    type: 2
-    title: Harvest crops
-    itemId: 
-    targetAmount: 5
-    rewardCoins: 75
-  - id: 
-    type: 3
-    title: Sell items
-    itemId: 
-    targetAmount: 5
+  - id: tutorial_collect_tomatoes
+    type: 9
+    title: Collect tomatoes
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: Tomato
+    targetAmount: 6
     rewardCoins: 100
-  - id: 
+  - id: tutorial_sell_tomatoes
+    type: 3
+    title: Sell tomatoes
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: Tomato
+    targetAmount: 6
+    rewardCoins: 100
+  - id: tutorial_unlock_island
     type: 4
     title: Unlock a new island
-    itemId: 
-    targetAmount: 1
-    rewardCoins: 150
-  - id: 
-    type: 5
-    title: Upgrade the silo
-    itemId: 
-    targetAmount: 1
-    rewardCoins: 100
-  - id: 
-    type: 6
-    title: Hire a farmer
-    itemId: 
-    targetAmount: 1
-    rewardCoins: 150
-  - id: 
-    type: 7
-    title: Collect animal product
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
     itemId: 
     targetAmount: 1
     rewardCoins: 100
-  - id: 
-    type: 8
-    title: Catch a fish
-    itemId: 
+  - id: tutorial_gather_wood
+    type: 9
+    title: Gather wood
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: Wood
+    targetAmount: 50
+    rewardCoins: 50
+  - id: tutorial_mine_stone
+    type: 9
+    title: Mine stone
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: Stone
+    targetAmount: 20
+    rewardCoins: 50
+  - id: tutorial_build_sawmill
+    type: 14
+    title: Build the sawmill
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: sawmill_01
     targetAmount: 1
-    rewardCoins: 150
+    rewardCoins: 200
+  - id: tutorial_queue_sawmill
+    type: 15
+    title: Queue wood at the sawmill
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: sawmill_01_production
+    targetAmount: 1
+    rewardCoins: 100
+  - id: tutorial_produce_planks
+    type: 12
+    title: Produce planks
+    localizedTitle:
+      key: 
+      russian: 
+      english: 
+    itemId: Plank
+    targetAmount: 10
+    rewardCoins: 250
 --- !u!1 &5189283810476862039
 GameObject:
   m_ObjectHideFlags: 0
@@ -4745,7 +4814,8 @@ MonoBehaviour:
   m_text: 123.45k
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5340,6 +5410,8 @@ MonoBehaviour:
   titleText: {fileID: 5189283809831734186}
   capacityText: {fileID: 5189283811725006689}
   upgradeButton: {fileID: 5189283810638860347}
+  rewardedUpgradeButton: {fileID: 0}
+  closeButton: {fileID: 0}
   priceText: {fileID: 5189283811055842902}
   farmerUpgradePrefab: {fileID: 5570529632785395452, guid: d25f43a816f2ef14896fa72bfa6139e4,
     type: 3}
@@ -6004,7 +6076,8 @@ MonoBehaviour:
   m_text: 'Capacity: 100 <color=#3FC36D>(+100)'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8a58515fd2701a9429681ee852816403, type: 2}
-  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403, type: 2}
+  m_sharedMaterial: {fileID: 4200809202638879611, guid: 8a58515fd2701a9429681ee852816403,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

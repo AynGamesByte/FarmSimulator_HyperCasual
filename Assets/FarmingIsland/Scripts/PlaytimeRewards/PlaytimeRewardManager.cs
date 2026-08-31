@@ -80,7 +80,10 @@ namespace CryingSnow.FarmingIsland
             if (!CanClaimNext) return false;
 
             int milestoneIndex = GetFirstClaimableMilestoneIndex();
-            return TryClaimMilestone(milestoneIndex, out claimedMilestone);
+            return TryClaimMilestone(
+                milestoneIndex,
+                rewardMultiplier: 1,
+                out claimedMilestone);
         }
 
         public float GetProgress01()
@@ -230,15 +233,33 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryClaimMilestone(int index, out PlaytimeRewardMilestone claimedMilestone)
         {
+            return TryClaimMilestone(
+                index,
+                rewardMultiplier: 1,
+                out claimedMilestone);
+        }
+
+        public bool TryClaimMilestone(
+            int index,
+            int rewardMultiplier,
+            out PlaytimeRewardMilestone claimedMilestone)
+        {
             claimedMilestone = null;
 
             if (!CanClaimMilestone(index)) return false;
 
             PlaytimeRewardMilestone milestone = rewardConfig.GetMilestone(index);
             if (milestone == null) return false;
+            if (!RewardService.CanGrant(
+                    milestone.Rewards,
+                    rewardMultiplier,
+                    showInventoryFullMessage: true))
+            {
+                return false;
+            }
 
-            RewardPresentationManager.GrantAndPresent(milestone.Rewards);
             progress.ClaimedMilestoneIndexes.Add(index);
+            GrantRewards(milestone.Rewards, rewardMultiplier);
 
             claimedMilestone = milestone;
 
@@ -248,6 +269,15 @@ namespace CryingSnow.FarmingIsland
             OnRewardClaimed?.Invoke(claimedMilestone);
             OnStateChanged?.Invoke();
             return true;
+        }
+
+        private static void GrantRewards(
+            System.Collections.Generic.IReadOnlyList<RewardData> rewards,
+            int rewardMultiplier)
+        {
+            int count = Mathf.Max(1, rewardMultiplier);
+            for (int i = 0; i < count; i++)
+                RewardPresentationManager.GrantAndPresent(rewards);
         }
     }
 }

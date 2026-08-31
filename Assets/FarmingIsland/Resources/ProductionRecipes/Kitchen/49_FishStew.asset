@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 49_FishStew
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_fish_stew
+  displayName: "\u0420\u044B\u0431\u043D\u043E\u0435 \u0440\u0430\u0433\u0443"
+  localizedDisplayName:
+    key: production.kitchen_fish_stew.name
+    russian: "\u0420\u044B\u0431\u043D\u043E\u0435 \u0440\u0430\u0433\u0443"
+    english: Fish Stew
+  sortOrder: 490
+  secondsPerBatch: 270
+  inputs:
+  - item: {fileID: 11400000, guid: 81a4c42671717d44e862d6a04eb447e5, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 33f4d76827dda23489c190c568336f51, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: ad4a64fa0899d3e4aa8a08c5e1b29e84, type: 2}
+    amount: 1

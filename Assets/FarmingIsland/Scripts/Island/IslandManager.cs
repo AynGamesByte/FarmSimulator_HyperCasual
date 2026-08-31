@@ -401,12 +401,13 @@ namespace CryingSnow.FarmingIsland
             return data.DailyQuestProgress;
         }
 
-        public List<ActiveBoosterData> LoadActiveBoosters()
+        public OrderBoardProgressData LoadOrderBoardProgressData()
         {
-            if (data.ActiveBoosters == null)
-                data.ActiveBoosters = new List<ActiveBoosterData>();
+            if (data.OrderBoardProgress == null)
+                data.OrderBoardProgress = new OrderBoardProgressData();
 
-            return data.ActiveBoosters;
+            data.OrderBoardProgress.EnsureDefaults();
+            return data.OrderBoardProgress;
         }
 
         public List<string> LoadDiscoveredItemIds()

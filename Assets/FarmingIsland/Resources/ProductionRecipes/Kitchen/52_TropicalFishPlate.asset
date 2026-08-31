@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 52_TropicalFishPlate
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_tropical_fish_plate
+  displayName: "\u0422\u0440\u043E\u043F\u0438\u0447\u0435\u0441\u043A\u0430\u044F
+    \u0440\u044B\u0431\u0430"
+  localizedDisplayName:
+    key: production.kitchen_tropical_fish_plate.name
+    russian: "\u0422\u0440\u043E\u043F\u0438\u0447\u0435\u0441\u043A\u0430\u044F
+      \u0440\u044B\u0431\u0430"
+    english: Tropical Fish Plate
+  sortOrder: 520
+  secondsPerBatch: 300
+  inputs:
+  - item: {fileID: 11400000, guid: 875f90ad754de6b479c2b1171f6908ef, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2902e09aff660c34182ad293812fa36b, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 4d94f5fbae6052446853ddee366c41b4, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 92867ed3874a57b4996d050dbe536492, type: 2}
+    amount: 1

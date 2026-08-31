@@ -168,7 +168,11 @@ namespace CryingSnow.FarmingIsland
                 yield break;
             }
 
-            QuestEvents.Report(QuestType.CollectAnimalProduct);
+            QuestEvents.ReportPlayerAction(QuestType.CollectAnimalProduct);
+            QuestEvents.ReportPlayerItemProgress(
+                QuestType.CollectItem,
+                product.ItemId,
+                amount);
             UIManager.Instance?.ShowHarvestPopup(
                 product,
                 amount,

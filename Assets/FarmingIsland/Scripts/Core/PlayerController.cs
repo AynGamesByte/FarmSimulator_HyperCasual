@@ -207,11 +207,7 @@ namespace CryingSnow.FarmingIsland
 
             // Adjust movement speed factor based on working status
             speedFactor = Mathf.Lerp(speedFactor, IsWorking ? 0.5f : 1f, 0.1f);
-            float boostedMoveSpeed = BoosterManager.Instance != null
-                ? BoosterManager.Instance.ApplyPlayerSpeedMultiplier(moveSpeed)
-                : moveSpeed;
-
-            float currentMoveSpeed = isSwimming ? swimSpeed : boostedMoveSpeed;
+            float currentMoveSpeed = isSwimming ? swimSpeed : moveSpeed;
             controller.Move(movement * currentMoveSpeed * speedFactor * Time.deltaTime); // Move player based on input and speed factor
 
             // Rotate player towards movement direction

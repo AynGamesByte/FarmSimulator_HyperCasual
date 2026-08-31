@@ -310,8 +310,16 @@ namespace CryingSnow.FarmingIsland
             if (rewardAmount > 0)
             {
                 bool added = player.Inventory.AddItem(resourceItem.ItemId, rewardAmount);
-                if (added && UIManager.Instance != null)
-                    UIManager.Instance.ShowHarvestPopup(resourceItem, rewardAmount, transform.TransformPoint(popupOffset));
+                if (added)
+                {
+                    QuestEvents.ReportPlayerItemProgress(
+                        QuestType.CollectItem,
+                        resourceItem.ItemId,
+                        rewardAmount);
+
+                    if (UIManager.Instance != null)
+                        UIManager.Instance.ShowHarvestPopup(resourceItem, rewardAmount, transform.TransformPoint(popupOffset));
+                }
             }
 
             if (currentDurability > 0)

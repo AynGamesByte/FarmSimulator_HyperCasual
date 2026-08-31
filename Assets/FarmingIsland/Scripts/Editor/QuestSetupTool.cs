@@ -98,6 +98,7 @@ namespace CryingSnow.FarmingIsland.Editor
         {
             SerializedObject managerObject = new SerializedObject(questManager);
             managerObject.FindProperty("questHUD").objectReferenceValue = questHUD;
+            managerObject.FindProperty("useDynamicProgression").boolValue = false;
 
             SerializedProperty quests = managerObject.FindProperty("quests");
             if (quests.arraySize == 0)
@@ -109,7 +110,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 {
                     SerializedProperty item = quests.GetArrayElementAtIndex(i);
                     item.FindPropertyRelative("type").enumValueIndex = (int)defaults[i].Type;
+                    item.FindPropertyRelative("id").stringValue = defaults[i].Id;
                     item.FindPropertyRelative("title").stringValue = defaults[i].RawTitle;
+                    item.FindPropertyRelative("itemId").stringValue = defaults[i].ItemId;
                     item.FindPropertyRelative("targetAmount").intValue = defaults[i].TargetAmount;
                     item.FindPropertyRelative("rewardCoins").intValue = defaults[i].RewardCoins;
                 }
@@ -122,15 +125,16 @@ namespace CryingSnow.FarmingIsland.Editor
         {
             return new List<QuestStep>
             {
-                new QuestStep(QuestType.PlantCrop, "Plant crops", 5, 50),
-                new QuestStep(QuestType.WaterCrop, "Water crops", 5, 50),
-                new QuestStep(QuestType.HarvestCrop, "Harvest crops", 5, 75),
-                new QuestStep(QuestType.SellItem, "Sell items", 5, 100),
-                new QuestStep(QuestType.UnlockIsland, "Unlock a new island", 1, 150),
-                new QuestStep(QuestType.UpgradeSilo, "Upgrade the silo", 1, 100),
-                new QuestStep(QuestType.HireFarmer, "Hire a farmer", 1, 150),
-                new QuestStep(QuestType.CollectAnimalProduct, "Collect animal product", 1, 100),
-                new QuestStep(QuestType.CatchFish, "Catch a fish", 1, 150)
+                new QuestStep(QuestType.PlantCrop, "Plant tomatoes", 6, 50, id: "tutorial_plant_tomatoes"),
+                new QuestStep(QuestType.WaterCrop, "Water tomatoes", 6, 50, id: "tutorial_water_tomatoes"),
+                new QuestStep(QuestType.CollectItem, "Collect tomatoes", 6, 100, "Tomato", "tutorial_collect_tomatoes"),
+                new QuestStep(QuestType.SellItem, "Sell tomatoes", 6, 100, "Tomato", "tutorial_sell_tomatoes"),
+                new QuestStep(QuestType.UnlockIsland, "Unlock a new island", 1, 100, id: "tutorial_unlock_island"),
+                new QuestStep(QuestType.CollectItem, "Gather wood", 50, 50, "Wood", "tutorial_gather_wood"),
+                new QuestStep(QuestType.CollectItem, "Mine stone", 20, 50, "Stone", "tutorial_mine_stone"),
+                new QuestStep(QuestType.BuildBuilding, "Build the sawmill", 1, 200, "sawmill_01", "tutorial_build_sawmill"),
+                new QuestStep(QuestType.QueueProduction, "Queue wood at the sawmill", 1, 100, "sawmill_01_production", "tutorial_queue_sawmill"),
+                new QuestStep(QuestType.ProduceItem, "Produce planks", 10, 250, "Plank", "tutorial_produce_planks")
             };
         }
 

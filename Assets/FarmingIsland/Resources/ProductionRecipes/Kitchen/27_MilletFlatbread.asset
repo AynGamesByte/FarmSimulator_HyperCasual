@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 27_MilletFlatbread
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_millet_flatbread
+  displayName: "\u041F\u0448\u0451\u043D\u043D\u0430\u044F \u043B\u0435\u043F\u0451\u0448\u043A\u0430"
+  localizedDisplayName:
+    key: production.kitchen_millet_flatbread.name
+    russian: "\u041F\u0448\u0451\u043D\u043D\u0430\u044F \u043B\u0435\u043F\u0451\u0448\u043A\u0430"
+    english: Millet Flatbread
+  sortOrder: 270
+  secondsPerBatch: 180
+  inputs:
+  - item: {fileID: 11400000, guid: 8643b47223e25b44d9b337217c60cf13, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 66fb9d32382847b7acaeae7e3840eaef, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: 24db9bcd189f7c144879cb4554dc41d5, type: 2}
+    amount: 1

@@ -102,6 +102,9 @@ namespace CryingSnow.FarmingIsland
             SpendCosts(site.BuildingData, inventory);
             MarkSiteBuilt(site.SiteId);
             site.ApplyBuiltState(true);
+            QuestEvents.ReportPlayerItemProgress(
+                QuestType.BuildBuilding,
+                site.SiteId);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);

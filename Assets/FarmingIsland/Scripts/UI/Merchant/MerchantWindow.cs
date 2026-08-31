@@ -267,13 +267,24 @@ namespace CryingSnow.FarmingIsland
                 ? sellButton.transform.position
                 : GetComponent<RectTransform>().position;
 
+            for (int i = 0; i < selectedStacks.Count; i++)
+            {
+                Item stack = selectedStacks[i];
+                if (!CanSell(stack)) continue;
+
+                QuestEvents.ReportPlayerItemProgress(
+                    QuestType.SellItem,
+                    stack.Data.ItemId,
+                    stack.Amount);
+            }
+
             for (int i = selectedStacks.Count - 1; i >= 0; i--)
                 inventory.RemoveStack(selectedStacks[i]);
 
             selectedStacks.Clear();
             IslandManager.Instance.Coin += earnedCoins;
-            QuestEvents.Report(QuestType.SellItem, soldItemCount);
-            QuestEvents.Report(QuestType.EarnCoins, earnedCoins);
+            QuestEvents.ReportPlayerAction(QuestType.SellItem, soldItemCount);
+            QuestEvents.ReportPlayerAction(QuestType.EarnCoins, earnedCoins);
 
             AudioManager.Instance?.PlaySFX(AudioID.Cash);
 

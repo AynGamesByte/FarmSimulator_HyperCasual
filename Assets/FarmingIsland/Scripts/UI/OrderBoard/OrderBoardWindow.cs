@@ -160,15 +160,13 @@ namespace CryingSnow.FarmingIsland
             if (emptyStateText == null || orderBoard == null)
                 return;
 
-            int seconds = Mathf.CeilToInt(
-                orderBoard.SecondsUntilNextOrders);
-            if (seconds == lastDisplayedSeconds)
+            if (lastDisplayedSeconds == 0)
                 return;
 
-            lastDisplayedSeconds = seconds;
-            emptyStateText.text = LocalizationManager.TrFormat(
-                "ui.order_board.next_orders_format",
-                FormatTime(seconds));
+            lastDisplayedSeconds = 0;
+            emptyStateText.text = LocalizationManager.Tr(
+                "ui.order_board.no_orders",
+                "Заказы появятся после открытия первого ресурса");
         }
 
         private void RefreshStaticText()
@@ -191,14 +189,6 @@ namespace CryingSnow.FarmingIsland
         private void OnLanguageChanged(GameLanguage _)
         {
             RefreshStaticText();
-        }
-
-        private static string FormatTime(int totalSeconds)
-        {
-            totalSeconds = Mathf.Max(0, totalSeconds);
-            int minutes = totalSeconds / 60;
-            int seconds = totalSeconds % 60;
-            return $"{minutes:00}:{seconds:00}";
         }
 
         private void EnsureCurrentLayout()

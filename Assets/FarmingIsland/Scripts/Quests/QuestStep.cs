@@ -76,8 +76,10 @@ namespace CryingSnow.FarmingIsland
         {
             if (type != progressType) return false;
 
-            return type != QuestType.CollectItem ||
-                   string.Equals(itemId, progressItemId, System.StringComparison.Ordinal);
+            if (!UsesItemFilter(type) || string.IsNullOrEmpty(itemId))
+                return true;
+
+            return string.Equals(itemId, progressItemId, System.StringComparison.Ordinal);
         }
 
         public static string FormatItemName(string rawItemId)
@@ -111,13 +113,14 @@ namespace CryingSnow.FarmingIsland
             if (localizedTitle.HasValue())
                 return localizedTitle.Get(title);
 
+            string builtinKey = GetBuiltinTitleKey(title);
+            if (!string.IsNullOrEmpty(builtinKey))
+                return LocalizationManager.Tr(builtinKey, title);
+
             if (type == QuestType.CollectItem && !string.IsNullOrEmpty(itemId))
                 return LocalizationManager.TrFormat("quest.collect_item_format", GetItemDisplayName(itemId));
 
-            string builtinKey = GetBuiltinTitleKey(title);
-            return string.IsNullOrEmpty(builtinKey)
-                ? title
-                : LocalizationManager.Tr(builtinKey, title);
+            return title;
         }
 
         private static string GetItemDisplayName(string itemId)
@@ -148,9 +151,37 @@ namespace CryingSnow.FarmingIsland
                     return "quest.collect_animal_product";
                 case "Catch a fish":
                     return "quest.catch_fish";
+                case "Plant tomatoes":
+                    return "quest.tutorial.plant_tomatoes";
+                case "Water tomatoes":
+                    return "quest.tutorial.water_tomatoes";
+                case "Collect tomatoes":
+                    return "quest.tutorial.collect_tomatoes";
+                case "Sell tomatoes":
+                    return "quest.tutorial.sell_tomatoes";
+                case "Gather wood":
+                    return "quest.tutorial.gather_wood";
+                case "Mine stone":
+                    return "quest.tutorial.mine_stone";
+                case "Build the sawmill":
+                    return "quest.tutorial.build_sawmill";
+                case "Queue wood at the sawmill":
+                    return "quest.tutorial.queue_sawmill";
+                case "Produce planks":
+                    return "quest.tutorial.produce_planks";
                 default:
                     return string.Empty;
             }
+        }
+
+        private static bool UsesItemFilter(QuestType questType)
+        {
+            return questType == QuestType.CollectItem ||
+                   questType == QuestType.SellItem ||
+                   questType == QuestType.ProduceItem ||
+                   questType == QuestType.CookRecipe ||
+                   questType == QuestType.BuildBuilding ||
+                   questType == QuestType.QueueProduction;
         }
 
         private string BuildDefaultId()

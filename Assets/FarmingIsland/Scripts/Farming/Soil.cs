@@ -117,7 +117,6 @@ namespace CryingSnow.FarmingIsland
             }
             else if (state == State.Dead)
             {
-                ReportPlayerQuestProgress(QuestType.HarvestCrop);
                 StartCoroutine(HarvestPlant());
             }
         }
@@ -125,7 +124,7 @@ namespace CryingSnow.FarmingIsland
         IEnumerator GrowSprout()
         {
             // Get the time duration for the sprout to grow from the farm data.
-            float growTime = GetBoostedGrowthDuration(farm.SproutGrowTime);
+            float growTime = farm.SproutGrowTime;
 
             // Instantiate a new sprout prefab at the position of this object (the soil).
             var sprout = Instantiate(farm.CropData.SproutPrefab, transform);
@@ -155,7 +154,7 @@ namespace CryingSnow.FarmingIsland
             Destroy(transform.GetChild(0).gameObject);
 
             // Get the time duration for the plant to grow from the farm data.
-            float growTime = GetBoostedGrowthDuration(farm.PlantGrowTime);
+            float growTime = farm.PlantGrowTime;
 
             // Instantiate a new plant prefab at the position of this object (the soil).
             var plant = Instantiate(farm.CropData.PlantPrefab, transform);
@@ -179,7 +178,7 @@ namespace CryingSnow.FarmingIsland
             // Animate each crop's scale from zero to full size over the crop grow time.
             foreach (Transform crop in plant.transform)
             {
-                float time = GetBoostedGrowthDuration(farm.CropGrowTime);
+                float time = farm.CropGrowTime;
                 yield return crop.DOScale(Vector3.one, time).WaitForCompletion();
             }
 
@@ -255,6 +254,11 @@ namespace CryingSnow.FarmingIsland
 
             if (isPlayerHarvester)
             {
+                QuestEvents.ReportPlayerAction(QuestType.HarvestCrop);
+                QuestEvents.ReportPlayerItemProgress(
+                    QuestType.CollectItem,
+                    farm.CropData.ItemId,
+                    harvestAmount);
                 UIManager.Instance.ShowHarvestPopup(farm.CropData, harvestAmount, transform.position + Vector3.up * 1.5f);
 
                 if (AudioManager.Instance != null)
@@ -269,13 +273,6 @@ namespace CryingSnow.FarmingIsland
             return DOVirtual.Color(currentSoilColor, targetColor, duration, ApplySoilColor);
         }
 
-        private float GetBoostedGrowthDuration(float duration)
-        {
-            return BoosterManager.Instance != null
-                ? BoosterManager.Instance.ApplyCropGrowthDuration(duration)
-                : duration;
-        }
-
         private void ApplySoilColor(Color color)
         {
             currentSoilColor = color;
@@ -288,7 +285,7 @@ namespace CryingSnow.FarmingIsland
         private void ReportPlayerQuestProgress(QuestType questType)
         {
             if (farmer != null && farmer.CompareTag("Player"))
-                QuestEvents.Report(questType);
+                QuestEvents.ReportPlayerAction(questType);
         }
     }
 }

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 39_GreenAppleJuice
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_green_apple_juice
+  displayName: "\u0421\u043E\u043A \u0438\u0437 \u0437\u0435\u043B\u0451\u043D\u044B\u0445
+    \u044F\u0431\u043B\u043E\u043A"
+  localizedDisplayName:
+    key: production.kitchen_green_apple_juice.name
+    russian: "\u0421\u043E\u043A \u0438\u0437 \u0437\u0435\u043B\u0451\u043D\u044B\u0445
+      \u044F\u0431\u043B\u043E\u043A"
+    english: Green Apple Juice
+  sortOrder: 390
+  secondsPerBatch: 150
+  inputs:
+  - item: {fileID: 11400000, guid: 90c35feb297a30149b1362ae8c504cab, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 2902e09aff660c34182ad293812fa36b, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 92aa6249d5211614db103590af3f1b96, type: 2}
+    amount: 1

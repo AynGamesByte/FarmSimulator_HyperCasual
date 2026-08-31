@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,6 +25,8 @@ namespace CryingSnow.FarmingIsland
 
         private DailyLoginManager dailyLoginManager;
         private int dayIndex = -1;
+        private readonly StringBuilder rewardBuilder =
+            new StringBuilder(64);
 
         private void Awake()
         {
@@ -126,7 +129,26 @@ namespace CryingSnow.FarmingIsland
             if (dailyLoginManager == null || !dailyLoginManager.CanClaimDay(dayIndex))
                 return;
 
-            dailyLoginManager.TryClaimDay(dayIndex, out _);
+            DailyLoginRewardDay rewardDay =
+                dailyLoginManager.GetDay(dayIndex);
+            if (rewardDay == null)
+                return;
+
+            bool shown = RewardedRewardChoiceWindow.Show(
+                rewardDay.Title,
+                rewardDay.Rewards,
+                "daily_login_reward_x2",
+                () => dailyLoginManager.TryClaimDay(
+                    dayIndex,
+                    rewardMultiplier: 1,
+                    out _),
+                () => dailyLoginManager.TryClaimDay(
+                    dayIndex,
+                    rewardMultiplier: 2,
+                    out _));
+
+            if (!shown)
+                dailyLoginManager.TryClaimDay(dayIndex, out _);
         }
 
         private void OnLanguageChanged(GameLanguage _)
@@ -166,7 +188,27 @@ namespace CryingSnow.FarmingIsland
 
         private string GetRewardText(DailyLoginRewardDay rewardDay)
         {
-            return "";
+            rewardBuilder.Clear();
+
+            if (rewardDay == null || rewardDay.Rewards == null)
+                return string.Empty;
+
+            for (int i = 0; i < rewardDay.Rewards.Count; i++)
+            {
+                RewardData reward = rewardDay.Rewards[i];
+                if (reward == null || !reward.IsValid)
+                    continue;
+
+                string text = RewardText.Format(reward);
+                if (string.IsNullOrWhiteSpace(text))
+                    continue;
+
+                if (rewardBuilder.Length > 0)
+                    rewardBuilder.AppendLine();
+                rewardBuilder.Append(text);
+            }
+
+            return rewardBuilder.ToString();
         }
 
         private string FormatTime(float seconds)

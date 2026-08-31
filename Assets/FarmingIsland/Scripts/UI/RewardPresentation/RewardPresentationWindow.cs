@@ -1,40 +1,19 @@
 using System.Collections;
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
 {
     public class RewardPresentationWindow : MonoBehaviour
     {
         [SerializeField] private CanvasGroup overlayGroup;
-        [SerializeField] private RectTransform chestRoot;
-        [SerializeField] private Image chestImage;
         [SerializeField] private RewardRevealItemUI rewardItem;
-        [SerializeField] private RewardCardView rewardCard;
-        [SerializeField] private Button openButton;
-        [SerializeField] private Button collectButton;
-        [SerializeField] private CanvasGroup flashGroup;
 
         [Header("Timing")]
         [SerializeField, Min(0.01f)] private float overlayFadeSeconds = 0.15f;
         [SerializeField, Min(0.01f)] private float rewardPopSeconds = 0.2f;
         [SerializeField, Min(0.01f)] private float flySeconds = 0.45f;
         [SerializeField, Min(0f)] private float centerHoldSeconds = 0.2f;
-        [SerializeField, Min(0.01f)] private float chestPopSeconds = 0.25f;
-        [SerializeField, Min(0.01f)] private float chestCollapseSeconds = 0.18f;
-        [SerializeField, Min(0f)] private float autoOpenDelaySeconds = 0.2f;
-        [SerializeField, Min(0f)] private float autoCollectDelaySeconds = 0.45f;
-
-        [Header("Chest Reveal")]
-        [SerializeField, Min(0.01f)] private float chestShakeSeconds = 1.1f;
-        [SerializeField, Min(0.1f)] private float chestShakeFrequency = 14f;
-        [SerializeField, Min(0f)] private float chestShakePosition = 18f;
-        [SerializeField, Min(0f)] private float chestShakeRotation = 10f;
-        [SerializeField, Min(0f)] private float chestPunchScale = 0.08f;
-        [SerializeField, Min(0f)] private float flashSeconds = 0.18f;
 
         [Header("Target Punch")]
         [SerializeField, Min(0f)] private float targetPunchSeconds = 0.18f;
@@ -81,135 +60,6 @@ namespace CryingSnow.FarmingIsland
                 yield return HideOverlay();
             else
                 HideWithoutOverlay();
-        }
-
-        public IEnumerator PlayChestRewards(Sprite chestSprite, List<RewardPresentationViewData> visualPool, List<RewardPresentationViewData> rewards, System.Func<RewardPresentationViewData, RectTransform> targetResolver)
-        {
-            if (rewards == null || rewards.Count == 0 || rewardItem == null) yield break;
-
-            yield return ShowOverlay();
-            yield return PlayChestIntro(chestSprite);
-
-            for (int i = 0; i < rewards.Count; i++)
-            {
-                RewardPresentationViewData reward = rewards[i];
-                RectTransform target = targetResolver != null ? targetResolver(reward) : null;
-
-                yield return RevealReward(reward);
-                yield return WaitForButton(collectButton, autoCollectDelaySeconds);
-                yield return CollectRevealedReward(reward, target);
-            }
-
-            yield return HideOverlay();
-        }
-
-        private IEnumerator PlayChestIntro(Sprite chestSprite)
-        {
-            HideReward();
-            HideRewardCard();
-
-            if (chestRoot == null)
-            {
-                Debug.LogWarning("RewardPresentationWindow has no Chest Root assigned.");
-                yield break;
-            }
-
-            if (chestImage != null)
-            {
-                chestImage.sprite = chestSprite;
-                chestImage.enabled = chestSprite != null;
-            }
-
-            chestRoot.gameObject.SetActive(true);
-            chestRoot.localScale = Vector3.zero;
-            chestRoot.localRotation = Quaternion.identity;
-
-            yield return AnimateScale(chestRoot, Vector3.zero, Vector3.one, chestPopSeconds, EaseOutBack);
-            yield return WaitForButton(openButton, autoOpenDelaySeconds);
-            yield return ShakeChest();
-            yield return PlayFlash();
-            yield return CollapseChest();
-        }
-
-        private IEnumerator ShakeChest()
-        {
-            if (chestRoot == null) yield break;
-
-            Vector2 startPosition = chestRoot.anchoredPosition;
-            Quaternion startRotation = chestRoot.localRotation;
-            Vector3 startScale = Vector3.one;
-
-            float elapsed = 0f;
-            while (elapsed < chestShakeSeconds)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float normalized = Mathf.Clamp01(elapsed / chestShakeSeconds);
-                float wave = Mathf.Sin(elapsed * chestShakeFrequency * Mathf.PI * 2f);
-                float secondaryWave = Mathf.Sin(elapsed * chestShakeFrequency * Mathf.PI * 3.1f);
-                float fade = 1f - normalized * 0.25f;
-
-                chestRoot.anchoredPosition = startPosition + new Vector2(wave * chestShakePosition, secondaryWave * chestShakePosition * 0.25f) * fade;
-                chestRoot.localRotation = Quaternion.Euler(0f, 0f, wave * chestShakeRotation * fade);
-                chestRoot.localScale = startScale * (1f + Mathf.Abs(wave) * chestPunchScale);
-
-                yield return null;
-            }
-
-            chestRoot.anchoredPosition = startPosition;
-            chestRoot.localRotation = startRotation;
-            chestRoot.localScale = startScale;
-        }
-
-        private IEnumerator PlayFlash()
-        {
-            if (flashGroup == null || flashSeconds <= 0f) yield break;
-
-            flashGroup.gameObject.SetActive(true);
-            flashGroup.alpha = 0f;
-
-            yield return FadeCanvasGroup(flashGroup, 0f, 1f, flashSeconds * 0.5f);
-            yield return FadeCanvasGroup(flashGroup, 1f, 0f, flashSeconds * 0.5f);
-
-            flashGroup.gameObject.SetActive(false);
-        }
-
-        private IEnumerator CollapseChest()
-        {
-            if (chestRoot == null) yield break;
-
-            yield return AnimateScale(chestRoot, Vector3.one, new Vector3(1.25f, 0.12f, 1f), chestCollapseSeconds, EaseInBack);
-
-            chestRoot.gameObject.SetActive(false);
-            chestRoot.localScale = Vector3.one;
-            chestRoot.localRotation = Quaternion.identity;
-        }
-
-        private IEnumerator RevealReward(RewardPresentationViewData reward)
-        {
-            if (rewardCard != null)
-            {
-                rewardCard.Setup(reward);
-                yield return rewardCard.PlayAppearAnimation();
-                yield break;
-            }
-
-            PrepareReward(reward, null);
-            yield return PopRewardItem();
-
-            if (centerHoldSeconds > 0f)
-                yield return WaitRealtime(centerHoldSeconds);
-        }
-
-        private IEnumerator CollectRevealedReward(RewardPresentationViewData reward, RectTransform target)
-        {
-            if (rewardCard != null)
-            {
-                PrepareReward(reward, rewardCard.FlySource);
-                rewardItem.RectTransform.localScale = Vector3.one;
-                HideRewardCard();
-            }
-
-            yield return FlyRewardToTarget(target);
         }
 
         private IEnumerator PopRewardItem()
@@ -293,9 +143,6 @@ namespace CryingSnow.FarmingIsland
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             HideReward();
-            HideRewardCard();
-            SetButtonVisible(openButton, false);
-            SetButtonVisible(collectButton, false);
 
             if (overlayGroup == null) yield break;
 
@@ -308,9 +155,6 @@ namespace CryingSnow.FarmingIsland
         {
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
-            HideRewardCard();
-            SetButtonVisible(openButton, false);
-            SetButtonVisible(collectButton, false);
 
             if (overlayGroup != null)
             {
@@ -323,12 +167,6 @@ namespace CryingSnow.FarmingIsland
         private IEnumerator HideOverlay()
         {
             HideReward();
-            HideRewardCard();
-            SetButtonVisible(openButton, false);
-            SetButtonVisible(collectButton, false);
-
-            if (chestRoot != null)
-                chestRoot.gameObject.SetActive(false);
 
             if (overlayGroup != null)
             {
@@ -341,12 +179,6 @@ namespace CryingSnow.FarmingIsland
         private void HideWithoutOverlay()
         {
             HideReward();
-            HideRewardCard();
-            SetButtonVisible(openButton, false);
-            SetButtonVisible(collectButton, false);
-
-            if (chestRoot != null)
-                chestRoot.gameObject.SetActive(false);
 
             if (overlayGroup != null)
             {
@@ -354,31 +186,6 @@ namespace CryingSnow.FarmingIsland
                 overlayGroup.blocksRaycasts = false;
                 overlayGroup.interactable = false;
             }
-        }
-
-        private IEnumerator WaitForButton(Button button, float autoDelaySeconds)
-        {
-            if (button == null)
-            {
-                if (autoDelaySeconds > 0f)
-                    yield return WaitRealtime(autoDelaySeconds);
-
-                yield break;
-            }
-
-            bool clicked = false;
-            UnityAction clickHandler = () => clicked = true;
-
-            button.onClick.AddListener(clickHandler);
-            SetButtonVisible(button, true);
-            button.interactable = true;
-
-            while (!clicked)
-                yield return null;
-
-            button.onClick.RemoveListener(clickHandler);
-            button.interactable = false;
-            SetButtonVisible(button, false);
         }
 
         private void PrepareReward(RewardPresentationViewData reward, RectTransform source = null)
@@ -396,12 +203,6 @@ namespace CryingSnow.FarmingIsland
                 rewardItem.SetActive(false);
         }
 
-        private void HideRewardCard()
-        {
-            if (rewardCard != null)
-                rewardCard.HideImmediate();
-        }
-
         private void HideImmediate()
         {
             if (overlayGroup != null)
@@ -411,31 +212,13 @@ namespace CryingSnow.FarmingIsland
                 overlayGroup.blocksRaycasts = false;
             }
 
-            if (chestRoot != null)
-                chestRoot.gameObject.SetActive(false);
-
-            if (flashGroup != null)
-            {
-                flashGroup.alpha = 0f;
-                flashGroup.gameObject.SetActive(false);
-            }
-
-            SetButtonVisible(openButton, false);
-            SetButtonVisible(collectButton, false);
             HideReward();
-            HideRewardCard();
         }
 
         private void CacheRewardCenterPosition()
         {
             if (rewardItem != null)
                 rewardCenterPosition = rewardItem.RectTransform.position;
-        }
-
-        private void SetButtonVisible(Button button, bool visible)
-        {
-            if (button != null)
-                button.gameObject.SetActive(visible);
         }
 
         private IEnumerator FadeCanvasGroup(CanvasGroup canvasGroup, float from, float to, float seconds)

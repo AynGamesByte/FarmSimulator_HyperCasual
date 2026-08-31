@@ -101,12 +101,43 @@ namespace CryingSnow.FarmingIsland
 
             recipe.SpendInputs(inventory, batches);
             progressData.QueuedBatches += batches;
+
+            if (inventory != null && inventory.CompareTag("Player"))
+            {
+                QuestEvents.ReportPlayerItemProgress(
+                    QuestType.QueueProduction,
+                    resolvedProductionId,
+                    batches);
+            }
+
             StartNextBatchIfNeeded();
             RefreshWindow();
             return true;
         }
 
-        public bool TryCollect(Inventory inventory)
+        public bool CanCollect(Inventory inventory, int rewardMultiplier = 1)
+        {
+            LoadProgress();
+
+            if (!CanUseProduction()
+                || recipe == null
+                || !recipe.IsValid
+                || progressData == null
+                || progressData.CompletedBatches <= 0)
+            {
+                return false;
+            }
+
+            int batchesToCollect = progressData.CompletedBatches;
+            int multiplier = Mathf.Max(1, rewardMultiplier);
+            return recipe.CanAddOutputs(
+                inventory,
+                batchesToCollect * multiplier);
+        }
+
+        public bool TryCollect(
+            Inventory inventory,
+            int rewardMultiplier = 1)
         {
             LoadProgress();
 
@@ -114,7 +145,9 @@ namespace CryingSnow.FarmingIsland
                 return false;
 
             int batchesToCollect = progressData.CompletedBatches;
-            if (!recipe.CanAddOutputs(inventory, batchesToCollect))
+            int multiplier = Mathf.Max(1, rewardMultiplier);
+            int rewardedBatches = batchesToCollect * multiplier;
+            if (!recipe.CanAddOutputs(inventory, rewardedBatches))
             {
                 if (UIManager.Instance != null)
                     UIManager.Instance.ShowInventoryFullMessage();
@@ -122,7 +155,22 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            recipe.AddOutputs(inventory, batchesToCollect);
+            recipe.AddOutputs(inventory, rewardedBatches);
+
+            if (inventory != null && inventory.CompareTag("Player"))
+            {
+                for (int i = 0; i < recipe.Outputs.Count; i++)
+                {
+                    ProductionItemStack output = recipe.Outputs[i];
+                    if (output == null || !output.IsValid) continue;
+
+                    QuestEvents.ReportPlayerItemProgress(
+                        QuestType.ProduceItem,
+                        output.Item.ItemId,
+                        output.Amount * rewardedBatches);
+                }
+            }
+
             progressData.CompletedBatches = 0;
             RefreshWindow();
             return true;

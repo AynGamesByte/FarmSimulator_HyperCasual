@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 46_OstrichOmelet
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_ostrich_omelet
+  displayName: "\u041E\u043C\u043B\u0435\u0442 \u0438\u0437 \u0441\u0442\u0440\u0430\u0443\u0441\u0438\u043D\u043E\u0433\u043E
+    \u044F\u0439\u0446\u0430"
+  localizedDisplayName:
+    key: production.kitchen_ostrich_omelet.name
+    russian: "\u041E\u043C\u043B\u0435\u0442 \u0438\u0437 \u0441\u0442\u0440\u0430\u0443\u0441\u0438\u043D\u043E\u0433\u043E
+      \u044F\u0439\u0446\u0430"
+    english: Ostrich Omelet
+  sortOrder: 460
+  secondsPerBatch: 240
+  inputs:
+  - item: {fileID: 11400000, guid: 7235d94f481f14a44a3655218ec612f7, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 27b589b35aea9ad43b41d4398d6cae22, type: 2}
+    amount: 3
+  outputs:
+  - item: {fileID: 11400000, guid: 1e097333c96fa5246b75b89e2d225c9d, type: 2}
+    amount: 1

@@ -243,6 +243,11 @@ namespace CryingSnow.FarmingIsland
                 yield break;
             }
 
+            QuestEvents.ReportPlayerItemProgress(
+                QuestType.CollectItem,
+                fruitItem.ItemId,
+                fruitCount);
+
             foreach (Transform fruit in fruits)
             {
                 if (fruit != null)

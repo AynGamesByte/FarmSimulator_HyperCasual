@@ -64,7 +64,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string ConfigPath =
             ConfigFolder + "/DefaultKitchen.asset";
         private const string BuildSessionKey =
-            "FarmingIsland.KitchenContent.Built.v2";
+            "FarmingIsland.KitchenContent.Built.v3";
 
         private static readonly int[] KitchenSlots =
             { 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
@@ -100,7 +100,16 @@ namespace CryingSnow.FarmingIsland.Editor
                 { "Lemon", "2902e09aff660c34182ad293812fa36b" },
                 { "Sunfish", "33f4d76827dda23489c190c568336f51" },
                 { "Catfish", "a011c0b6b02c1e84a8347d108e8b0f2b" },
-                { "Grouper", "d283bc40b06c56f4b9043c583229303a" }
+                { "Grouper", "d283bc40b06c56f4b9043c583229303a" },
+                { "Cactus", "3f4ea9fab51366044b416f4531397c28" },
+                { "Eggplant", "19739e13a4026494a97ff781db10cdff" },
+                { "GreenApple", "90c35feb297a30149b1362ae8c504cab" },
+                { "Plum", "014ed7370acf4da489f4e4dd4fd2e736" },
+                { "Egg_Duck", "4e17eae3478ab2d45aec137638a5ca08" },
+                { "Egg_Ostrich", "7235d94f481f14a44a3655218ec612f7" },
+                { "Goldfish", "81a4c42671717d44e862d6a04eb447e5" },
+                { "Butterflyfish", "875f90ad754de6b479c2b1171f6908ef" },
+                { "Clownfish", "661956a1e4eaf6d469e13323da8be656" }
             };
 
         private static readonly RecipeSpec[] Recipes =
@@ -179,7 +188,232 @@ namespace CryingSnow.FarmingIsland.Editor
                 "BakedGrouper", "kitchen_baked_grouper",
                 "Запечённый групер", "Baked Grouper", "BakedGrouper",
                 2550, 300f, 150,
-                Input("Grouper", 1), Input("Lemon", 2), Input("Corn", 2))
+                Input("Grouper", 1), Input("Lemon", 2), Input("Corn", 2)),
+            new RecipeSpec(
+                "TomatoSoup", "kitchen_tomato_soup",
+                "Томатный суп", "Tomato Soup", "TomatoSoup",
+                70, 150f, 160,
+                Input("Tomato", 3), Input("Carrot", 1)),
+            new RecipeSpec(
+                "CornChowder", "kitchen_corn_chowder",
+                "Кукурузный суп", "Corn Chowder", "CornChowder",
+                700, 180f, 170,
+                Input("Corn", 3), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "StuffedEggplant", "kitchen_stuffed_eggplant",
+                "Фаршированный баклажан", "Stuffed Eggplant", "StuffedEggplant",
+                85, 180f, 180,
+                Input("Eggplant", 2), Input("Tomato", 2), Input("Corn", 1)),
+            new RecipeSpec(
+                "RadishSalad", "kitchen_radish_salad",
+                "Салат с редисом", "Radish Salad", "RadishSalad",
+                130, 120f, 190,
+                Input("Radish", 2), Input("Daikon", 1), Input("Carrot", 1)),
+            new RecipeSpec(
+                "CactusSalad", "kitchen_cactus_salad",
+                "Салат из кактуса", "Cactus Salad", "CactusSalad",
+                100, 120f, 200,
+                Input("Cactus", 2), Input("Aloe", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "GrilledCorn", "kitchen_grilled_corn",
+                "Кукуруза на гриле", "Grilled Corn", "GrilledCorn",
+                220, 150f, 210,
+                Input("Corn", 4), Input("Lemon", 1)),
+            new RecipeSpec(
+                "VegetableStew", "kitchen_vegetable_stew",
+                "Овощное рагу", "Vegetable Stew", "VegetableStew",
+                130, 210f, 220,
+                Input("Tomato", 2), Input("Corn", 2), Input("Eggplant", 2)),
+            new RecipeSpec(
+                "DaikonFritters", "kitchen_daikon_fritters",
+                "Оладьи из дайкона", "Daikon Fritters", "DaikonFritters",
+                420, 210f, 230,
+                Input("Daikon", 2), Input("Flour", 1), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "CarrotSoup", "kitchen_carrot_soup",
+                "Морковный крем-суп", "Carrot Soup", "CarrotSoup",
+                800, 180f, 240,
+                Input("Carrot", 3), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "TomatoOmelet", "kitchen_tomato_omelet",
+                "Омлет с томатами", "Tomato Omelet", "TomatoOmelet",
+                340, 180f, 250,
+                Input("Egg_Chicken", 1), Input("Tomato", 3)),
+            new RecipeSpec(
+                "CornPancakes", "kitchen_corn_pancakes",
+                "Кукурузные оладьи", "Corn Pancakes", "CornPancakes",
+                450, 210f, 260,
+                Input("Flour", 2), Input("Corn", 3), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "MilletFlatbread", "kitchen_millet_flatbread",
+                "Пшённая лепёшка", "Millet Flatbread", "MilletFlatbread",
+                210, 180f, 270,
+                Input("Millet", 3), Input("Flour", 2)),
+            new RecipeSpec(
+                "ApplePancakes", "kitchen_apple_pancakes",
+                "Яблочные блинчики", "Apple Pancakes", "ApplePancakes",
+                1250, 240f, 280,
+                Input("Flour", 2), Input("Egg_Chicken", 1), Input("Apple", 1)),
+            new RecipeSpec(
+                "PearPie", "kitchen_pear_pie",
+                "Грушевый пирог", "Pear Pie", "PearPie",
+                560, 240f, 290,
+                Input("Flour", 2), Input("Pear", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "OrangeCake", "kitchen_orange_cake",
+                "Апельсиновый кекс", "Orange Cake", "OrangeCake",
+                540, 240f, 300,
+                Input("Flour", 2), Input("Orange", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "LemonCake", "kitchen_lemon_cake",
+                "Лимонный кекс", "Lemon Cake", "LemonCake",
+                700, 270f, 310,
+                Input("Flour", 2), Input("Lemon", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "FigTart", "kitchen_fig_tart",
+                "Тарт с инжиром", "Fig Tart", "FigTart",
+                650, 240f, 320,
+                Input("Flour", 2), Input("Fig", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "PlumPie", "kitchen_plum_pie",
+                "Сливовый пирог", "Plum Pie", "PlumPie",
+                700, 240f, 330,
+                Input("Flour", 2), Input("Plum", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "CoconutCookies", "kitchen_coconut_cookies",
+                "Кокосовое печенье", "Coconut Cookies", "CoconutCookies",
+                600, 210f, 340,
+                Input("Flour", 2), Input("Coconut", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "AppleCompote", "kitchen_apple_compote",
+                "Яблочный компот", "Apple Compote", "AppleCompote",
+                270, 150f, 350,
+                Input("Apple", 3), Input("Lemon", 1)),
+            new RecipeSpec(
+                "PearSmoothie", "kitchen_pear_smoothie",
+                "Грушевый смузи", "Pear Smoothie", "PearSmoothie",
+                850, 150f, 360,
+                Input("Pear", 2), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "OrangeSmoothie", "kitchen_orange_smoothie",
+                "Апельсиновый смузи", "Orange Smoothie", "OrangeSmoothie",
+                260, 150f, 370,
+                Input("Orange", 3), Input("Coconut", 1)),
+            new RecipeSpec(
+                "FigSmoothie", "kitchen_fig_smoothie",
+                "Смузи с инжиром", "Fig Smoothie", "FigSmoothie",
+                950, 150f, 380,
+                Input("Fig", 2), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "GreenAppleJuice", "kitchen_green_apple_juice",
+                "Сок из зелёных яблок", "Green Apple Juice", "GreenAppleJuice",
+                500, 150f, 390,
+                Input("GreenApple", 3), Input("Lemon", 1)),
+            new RecipeSpec(
+                "PlumJam", "kitchen_plum_jam",
+                "Сливовый джем", "Plum Jam", "PlumJam",
+                520, 180f, 400,
+                Input("Plum", 3), Input("Dates", 1)),
+            new RecipeSpec(
+                "CitrusMix", "kitchen_citrus_mix",
+                "Цитрусовый коктейль", "Citrus Mix", "CitrusMix",
+                360, 150f, 410,
+                Input("Orange", 2), Input("Lemon", 1), Input("Coconut", 1)),
+            new RecipeSpec(
+                "FruitTart", "kitchen_fruit_tart",
+                "Фруктовый тарт", "Fruit Tart", "FruitTart",
+                380, 240f, 420,
+                Input("Flour", 2), Input("Apple", 1), Input("Fig", 1)),
+            new RecipeSpec(
+                "CoconutPorridge", "kitchen_coconut_porridge",
+                "Кокосовая каша", "Coconut Porridge", "CoconutPorridge",
+                850, 180f, 430,
+                Input("Millet", 3), Input("Coconut", 1), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "CamelMilkPorridge", "kitchen_camel_milk_porridge",
+                "Каша на верблюжьем молоке", "Camel Milk Porridge", "CamelMilkPorridge",
+                1250, 210f, 440,
+                Input("Millet", 3), Input("Milk_Camel", 1), Input("Dates", 1)),
+            new RecipeSpec(
+                "DuckOmelet", "kitchen_duck_omelet",
+                "Омлет из утиного яйца", "Duck Omelet", "DuckOmelet",
+                650, 210f, 450,
+                Input("Egg_Duck", 1), Input("Tomato", 2), Input("Corn", 2)),
+            new RecipeSpec(
+                "OstrichOmelet", "kitchen_ostrich_omelet",
+                "Омлет из страусиного яйца", "Ostrich Omelet", "OstrichOmelet",
+                550, 240f, 460,
+                Input("Egg_Ostrich", 1), Input("Tomato", 3), Input("Corn", 3)),
+            new RecipeSpec(
+                "GrilledGoldfish", "kitchen_grilled_goldfish",
+                "Золотая рыбка на гриле", "Grilled Goldfish", "GrilledGoldfish",
+                900, 240f, 470,
+                Input("Goldfish", 1), Input("Lemon", 1), Input("Tomato", 1)),
+            new RecipeSpec(
+                "SunfishSoup", "kitchen_sunfish_soup",
+                "Суп из солнечника", "Sunfish Soup", "SunfishSoup",
+                1200, 240f, 480,
+                Input("Sunfish", 1), Input("Tomato", 2), Input("Carrot", 2)),
+            new RecipeSpec(
+                "FishStew", "kitchen_fish_stew",
+                "Рыбное рагу", "Fish Stew", "FishStew",
+                1900, 270f, 490,
+                Input("Goldfish", 1), Input("Sunfish", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "CatfishSteak", "kitchen_catfish_steak",
+                "Стейк из сома", "Catfish Steak", "CatfishSteak",
+                1850, 270f, 500,
+                Input("Catfish", 1), Input("Lemon", 1), Input("Corn", 2)),
+            new RecipeSpec(
+                "GrouperSoup", "kitchen_grouper_soup",
+                "Суп из групера", "Grouper Soup", "GrouperSoup",
+                2200, 270f, 510,
+                Input("Grouper", 1), Input("Carrot", 2), Input("Tomato", 2)),
+            new RecipeSpec(
+                "TropicalFishPlate", "kitchen_tropical_fish_plate",
+                "Тропическая рыба", "Tropical Fish Plate", "TropicalFishPlate",
+                2600, 300f, 520,
+                Input("Butterflyfish", 1), Input("Lemon", 1), Input("Coconut", 1)),
+            new RecipeSpec(
+                "ClownfishSkewers", "kitchen_clownfish_skewers",
+                "Шашлычки из рыбы-клоуна", "Clownfish Skewers", "ClownfishSkewers",
+                2950, 300f, 530,
+                Input("Clownfish", 1), Input("Lemon", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "FishPie", "kitchen_fish_pie",
+                "Рыбный пирог", "Fish Pie", "FishPie",
+                1600, 270f, 540,
+                Input("Sunfish", 1), Input("Flour", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "CatfishPie", "kitchen_catfish_pie",
+                "Пирог с сомом", "Catfish Pie", "CatfishPie",
+                2100, 300f, 550,
+                Input("Catfish", 1), Input("Flour", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "GrouperPie", "kitchen_grouper_pie",
+                "Пирог с групером", "Grouper Pie", "GrouperPie",
+                2500, 300f, 560,
+                Input("Grouper", 1), Input("Flour", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "CoconutFishCurry", "kitchen_coconut_fish_curry",
+                "Рыба в кокосовом соусе", "Coconut Fish Curry", "CoconutFishCurry",
+                1250, 270f, 570,
+                Input("Sunfish", 1), Input("Coconut", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "LemonFishSoup", "kitchen_lemon_fish_soup",
+                "Лимонный рыбный суп", "Lemon Fish Soup", "LemonFishSoup",
+                1100, 240f, 580,
+                Input("Goldfish", 1), Input("Lemon", 2), Input("Carrot", 2)),
+            new RecipeSpec(
+                "FishermanStew", "kitchen_fisherman_stew",
+                "Рагу рыбака", "Fisherman Stew", "FishermanStew",
+                2850, 300f, 590,
+                Input("Catfish", 1), Input("Sunfish", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "RoyalFishPlatter", "kitchen_royal_fish_platter",
+                "Королевское рыбное ассорти", "Royal Fish Platter", "RoyalFishPlatter",
+                4800, 300f, 600,
+                Input("Grouper", 1), Input("Butterflyfish", 1), Input("Lemon", 2))
         };
 
         static KitchenContentBuilder()

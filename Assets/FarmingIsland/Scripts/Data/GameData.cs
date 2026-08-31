@@ -18,7 +18,7 @@ namespace CryingSnow.FarmingIsland
         public DailyLoginProgressData DailyLoginProgress;
         public PlaytimeRewardProgressData PlaytimeRewardProgress;
         public DailyQuestProgressData DailyQuestProgress;
-        public List<ActiveBoosterData> ActiveBoosters;
+        public OrderBoardProgressData OrderBoardProgress;
         public List<string> DiscoveredItemIds;
         public ExperienceProgressData ExperienceProgress;
         public CustomizationProgressData CustomizationProgress;
@@ -70,8 +70,9 @@ namespace CryingSnow.FarmingIsland
                 DailyQuestProgress = new DailyQuestProgressData();
             DailyQuestProgress.EnsureDefaults();
 
-            if (ActiveBoosters == null)
-                ActiveBoosters = new List<ActiveBoosterData>();
+            if (OrderBoardProgress == null)
+                OrderBoardProgress = new OrderBoardProgressData();
+            OrderBoardProgress.EnsureDefaults();
 
             if (DiscoveredItemIds == null)
                 DiscoveredItemIds = new List<string>();
@@ -91,6 +92,49 @@ namespace CryingSnow.FarmingIsland
             if (BuildingProgress == null)
                 BuildingProgress = new BuildingProgressData();
             BuildingProgress.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class OrderBoardProgressData
+    {
+        public List<OrderBoardOrderSaveData> ActiveOrders =
+            new List<OrderBoardOrderSaveData>();
+
+        public void EnsureDefaults()
+        {
+            if (ActiveOrders == null)
+                ActiveOrders = new List<OrderBoardOrderSaveData>();
+
+            for (int i = ActiveOrders.Count - 1; i >= 0; i--)
+            {
+                OrderBoardOrderSaveData order = ActiveOrders[i];
+                if (order == null || !order.IsValid)
+                    ActiveOrders.RemoveAt(i);
+            }
+        }
+    }
+
+    [System.Serializable]
+    public class OrderBoardOrderSaveData
+    {
+        public string ItemId = string.Empty;
+        public int Amount;
+        public int Reward;
+
+        public bool IsValid => !string.IsNullOrWhiteSpace(ItemId)
+            && Amount > 0
+            && Reward > 0;
+
+        public OrderBoardOrderSaveData()
+        {
+        }
+
+        public OrderBoardOrderSaveData(string itemId, int amount, int reward)
+        {
+            ItemId = itemId ?? string.Empty;
+            Amount = Mathf.Max(1, amount);
+            Reward = Mathf.Max(1, reward);
         }
     }
 
@@ -148,7 +192,9 @@ namespace CryingSnow.FarmingIsland
     public class DailyQuestProgressData
     {
         public string CurrentDate = string.Empty;
+        // True when today's full set has already been counted towards the completion reward.
         public bool CompletionRewardClaimed;
+        public int CompletedSetsInCycle;
         public List<DailyQuestSaveData> ActiveQuests = new List<DailyQuestSaveData>();
 
         public void EnsureDefaults()
@@ -158,6 +204,8 @@ namespace CryingSnow.FarmingIsland
 
             if (ActiveQuests == null)
                 ActiveQuests = new List<DailyQuestSaveData>();
+
+            CompletedSetsInCycle = Mathf.Max(0, CompletedSetsInCycle);
         }
     }
 
@@ -165,35 +213,28 @@ namespace CryingSnow.FarmingIsland
     public class DailyQuestSaveData
     {
         public string DefinitionId = string.Empty;
+        public int TargetAmount;
         public int CurrentProgress;
         public bool RewardClaimed;
+        public bool HasAssignedReward;
+        public RewardType AssignedRewardType;
+        public int AssignedRewardAmount;
 
         public DailyQuestSaveData()
         {
         }
 
-        public DailyQuestSaveData(string definitionId)
+        public DailyQuestSaveData(string definitionId, int targetAmount = 0)
         {
             DefinitionId = definitionId ?? string.Empty;
-        }
-    }
-
-    [System.Serializable]
-    public class ActiveBoosterData
-    {
-        public BoosterType Type;
-        public float RemainingSeconds;
-        public float Multiplier = 1f;
-
-        public ActiveBoosterData()
-        {
+            TargetAmount = Mathf.Max(0, targetAmount);
         }
 
-        public ActiveBoosterData(BoosterType type, float remainingSeconds, float multiplier)
+        public void AssignReward(RewardType type, int amount)
         {
-            Type = type;
-            RemainingSeconds = remainingSeconds;
-            Multiplier = multiplier;
+            AssignedRewardType = type;
+            AssignedRewardAmount = Mathf.Max(1, amount);
+            HasAssignedReward = true;
         }
     }
 

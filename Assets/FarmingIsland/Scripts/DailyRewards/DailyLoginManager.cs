@@ -61,18 +61,33 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryClaimToday(out DailyLoginRewardDay claimedDay)
         {
+            return TryClaimToday(
+                rewardMultiplier: 1,
+                out claimedDay);
+        }
+
+        public bool TryClaimToday(
+            int rewardMultiplier,
+            out DailyLoginRewardDay claimedDay)
+        {
             claimedDay = null;
 
             if (!CanClaimToday) return false;
 
             DailyLoginRewardDay rewardDay = CurrentRewardDay;
             if (rewardDay == null || !rewardDay.HasRewards) return false;
-
-            RewardPresentationManager.GrantAndPresent(rewardDay.Rewards);
+            if (!RewardService.CanGrant(
+                    rewardDay.Rewards,
+                    rewardMultiplier,
+                    showInventoryFullMessage: true))
+            {
+                return false;
+            }
 
             claimedDay = rewardDay;
             progress.LastClaimDate = GetTodayKey();
             progress.CurrentDayIndex = GetNextDayIndex();
+            GrantRewards(rewardDay.Rewards, rewardMultiplier);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -121,6 +136,18 @@ namespace CryingSnow.FarmingIsland
             if (!CanClaimDay(dayIndex)) return false;
 
             return TryClaimToday(out claimedDay);
+        }
+
+        public bool TryClaimDay(
+            int dayIndex,
+            int rewardMultiplier,
+            out DailyLoginRewardDay claimedDay)
+        {
+            claimedDay = null;
+
+            if (!CanClaimDay(dayIndex)) return false;
+
+            return TryClaimToday(rewardMultiplier, out claimedDay);
         }
 
         public float GetSecondsUntilDailyReset()
@@ -174,6 +201,15 @@ namespace CryingSnow.FarmingIsland
 
             EnsureProgressData();
             gameData.DailyLoginProgress = progress;
+        }
+
+        private static void GrantRewards(
+            System.Collections.Generic.IReadOnlyList<RewardData> rewards,
+            int rewardMultiplier)
+        {
+            int count = Mathf.Max(1, rewardMultiplier);
+            for (int i = 0; i < count; i++)
+                RewardPresentationManager.GrantAndPresent(rewards);
         }
     }
 }

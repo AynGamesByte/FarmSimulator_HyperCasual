@@ -18,6 +18,7 @@ namespace CryingSnow.FarmingIsland
         private readonly HashSet<string> ownedItems = new HashSet<string>();
         private readonly Dictionary<string, string> equippedItemsByGroup = new Dictionary<string, string>();
         private readonly List<CustomizationItem> equippedItemsBuffer = new List<CustomizationItem>();
+        private readonly List<CustomizationItem> rewardCandidates = new List<CustomizationItem>();
 
         private CustomizationWindow activeWindow;
         private CustomizationProgressData progressData;
@@ -143,6 +144,33 @@ namespace CryingSnow.FarmingIsland
 
             OnChanged?.Invoke();
             return true;
+        }
+
+        public bool TryGrantRandomItem(out CustomizationItem grantedItem)
+        {
+            grantedItem = null;
+            LoadProgress();
+            if (database == null || database.items == null) return false;
+
+            rewardCandidates.Clear();
+            for (int i = 0; i < database.items.Count; i++)
+            {
+                CustomizationItem item = database.items[i];
+                if (!CustomizationDatabase.IsValidCategory(item)
+                    || string.IsNullOrWhiteSpace(item.id)
+                    || IsOwned(item))
+                {
+                    continue;
+                }
+
+                rewardCandidates.Add(item);
+            }
+
+            if (rewardCandidates.Count == 0) return false;
+
+            grantedItem = rewardCandidates[
+                Random.Range(0, rewardCandidates.Count)];
+            return GrantItem(grantedItem.id);
         }
 
         public void Preview(CustomizationItem item)

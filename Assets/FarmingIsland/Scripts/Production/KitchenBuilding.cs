@@ -16,7 +16,6 @@ namespace CryingSnow.FarmingIsland
             "UI/KitchenWindow";
         private const string ConfigResourcePath =
             "Kitchen/DefaultKitchen";
-
         [Header("Identity")]
         [SerializeField] private string productionId =
             DefaultProductionId;
@@ -355,6 +354,21 @@ namespace CryingSnow.FarmingIsland
             }
 
             recipe.AddOutputs(inventory, 1);
+
+            if (inventory != null && inventory.CompareTag("Player"))
+            {
+                for (int i = 0; i < recipe.Outputs.Count; i++)
+                {
+                    ProductionItemStack output = recipe.Outputs[i];
+                    if (output == null || !output.IsValid) continue;
+
+                    QuestEvents.ReportPlayerItemProgress(
+                        QuestType.CookRecipe,
+                        output.Item.ItemId,
+                        output.Amount);
+                }
+            }
+
             ClearSlot(slotIndex);
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             NotifyChanged();

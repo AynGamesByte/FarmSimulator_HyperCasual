@@ -14,20 +14,25 @@ namespace CryingSnow.FarmingIsland
                 case RewardType.Diamonds:
                     return LocalizationManager.TrFormat("reward.diamonds_format", reward.Amount.ToAbbreviatedString());
 
-                case RewardType.Booster:
+                case RewardType.Item:
                     return LocalizationManager.TrFormat(
-                        "reward.booster_format",
-                        BoosterText.FormatMultiplier(reward.BoosterMultiplier),
-                        BoosterText.GetName(reward.BoosterType),
-                        BoosterText.FormatDuration(reward.BoosterDurationSeconds)
-                    );
+                        "reward.item_format",
+                        reward.Amount.ToAbbreviatedString(),
+                        reward.Item != null ? reward.Item.DisplayName : "");
 
-                case RewardType.Chest:
-                    return reward.Chest != null
-                        ? reward.Chest.DisplayName
-                        : LocalizationManager.Tr("reward.chest", "\u0421\u0443\u043d\u0434\u0443\u043a");
+                case RewardType.Experience:
+                    return LocalizationManager.TrFormat(
+                        "reward.experience_format",
+                        reward.Amount.ToAbbreviatedString());
 
                 case RewardType.CosmeticItem:
+                    if (string.IsNullOrWhiteSpace(reward.CosmeticItemId))
+                    {
+                        return LocalizationManager.Tr(
+                            "reward.random_cosmetic",
+                            "\u0421\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u043a\u043e\u0441\u043c\u0435\u0442\u0438\u043a\u0430");
+                    }
+
                     return LocalizationManager.TrFormat("reward.new_item_format", GetCosmeticItemName(reward.CosmeticItemId));
 
                 default:

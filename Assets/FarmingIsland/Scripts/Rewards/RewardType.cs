@@ -2,10 +2,10 @@ namespace CryingSnow.FarmingIsland
 {
     public enum RewardType
     {
-        Coins,
-        Diamonds,
-        Booster,
-        Chest,
-        CosmeticItem
+        Coins = 0,
+        Diamonds = 1,
+        CosmeticItem = 4,
+        Item = 5,
+        Experience = 6
     }
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 16_TomatoSoup
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_tomato_soup
+  displayName: "\u0422\u043E\u043C\u0430\u0442\u043D\u044B\u0439 \u0441\u0443\u043F"
+  localizedDisplayName:
+    key: production.kitchen_tomato_soup.name
+    russian: "\u0422\u043E\u043C\u0430\u0442\u043D\u044B\u0439 \u0441\u0443\u043F"
+    english: Tomato Soup
+  sortOrder: 160
+  secondsPerBatch: 150
+  inputs:
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 270aa91f2c5aa5f46be71e84c44bb0d2, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: d151e1398a5dd924da84b8d68ed103c2, type: 2}
+    amount: 1

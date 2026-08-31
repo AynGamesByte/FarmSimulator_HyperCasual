@@ -13,6 +13,10 @@ namespace CryingSnow.FarmingIsland
         CatchFish,
         CollectItem,
         CompleteOrder,
-        EarnCoins
+        EarnCoins,
+        ProduceItem,
+        CookRecipe,
+        BuildBuilding,
+        QueueProduction
     }
 }

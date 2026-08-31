@@ -12,14 +12,13 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private Slider progressSlider;
         [SerializeField] private Button claimButton;
+        [SerializeField] private Image actionIcon;
         [SerializeField] private Image rewardIcon;
         [SerializeField] private Image claimBackground;
 
         [Header("Reward icons")]
         [SerializeField] private Sprite coinIcon;
         [SerializeField] private Sprite diamondIcon;
-        [SerializeField] private Sprite boosterIcon;
-        [SerializeField] private Sprite chestIcon;
         [SerializeField] private Sprite fallbackIcon;
 
         private DailyQuestManager questManager;
@@ -50,12 +49,11 @@ namespace CryingSnow.FarmingIsland
             TextMeshProUGUI targetStatus,
             Slider targetProgressSlider,
             Button targetClaimButton,
+            Image targetActionIcon,
             Image targetRewardIcon,
             Image targetClaimBackground,
             Sprite coins,
             Sprite diamonds,
-            Sprite booster,
-            Sprite chest,
             Sprite fallback)
         {
             if (claimButton != null)
@@ -67,12 +65,11 @@ namespace CryingSnow.FarmingIsland
             statusText = targetStatus;
             progressSlider = targetProgressSlider;
             claimButton = targetClaimButton;
+            actionIcon = targetActionIcon;
             rewardIcon = targetRewardIcon;
             claimBackground = targetClaimBackground;
             coinIcon = coins;
             diamondIcon = diamonds;
-            boosterIcon = booster;
-            chestIcon = chest;
             fallbackIcon = fallback;
 
             BindClaimButton();
@@ -99,12 +96,14 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            SetText(titleText, definition.Title);
-            SetText(progressText, $"{questData.CurrentProgress}/{definition.TargetAmount}");
-            SetText(rewardsText, GetRewardsText(definition));
-            SetRewardIcon(GetRewardIcon(definition));
+            int targetAmount = questManager.GetTargetAmount(questIndex);
+            SetText(titleText, questManager.GetQuestTitle(questIndex));
+            SetText(progressText, $"{questData.CurrentProgress}/{targetAmount}");
+            SetText(rewardsText, "");
+            SetRewardIcon(null);
+            SetActionIcon(GetActionIcon(definition));
             SetText(statusText, GetStatusText(questData));
-            SetProgress(definition.TargetAmount > 0 ? (float)questData.CurrentProgress / definition.TargetAmount : 1f);
+            SetProgress(targetAmount > 0 ? (float)questData.CurrentProgress / targetAmount : 1f);
             SetClaimButton(questManager.CanClaimQuestReward(questIndex));
         }
 
@@ -146,12 +145,10 @@ namespace CryingSnow.FarmingIsland
             {
                 case RewardType.Coins:
                 case RewardType.Diamonds:
+                case RewardType.Item:
+                case RewardType.Experience:
                     return reward.Amount.ToAbbreviatedString();
 
-                case RewardType.Booster:
-                    return $"x{reward.BoosterMultiplier:0.#}";
-
-                case RewardType.Chest:
                 case RewardType.CosmeticItem:
                     return "x1";
 
@@ -174,11 +171,33 @@ namespace CryingSnow.FarmingIsland
                 case RewardType.Diamonds:
                     return diamondIcon != null ? diamondIcon : fallbackIcon;
 
-                case RewardType.Booster:
-                    return boosterIcon != null ? boosterIcon : fallbackIcon;
+                case RewardType.Item:
+                    return reward.Item != null && reward.Item.Icon != null
+                        ? reward.Item.Icon
+                        : fallbackIcon;
 
-                case RewardType.Chest:
-                    return chestIcon != null ? chestIcon : fallbackIcon;
+                default:
+                    return fallbackIcon;
+            }
+        }
+
+        private Sprite GetActionIcon(DailyQuestDefinition definition)
+        {
+            if (definition == null)
+                return fallbackIcon;
+
+            if (!string.IsNullOrWhiteSpace(definition.ItemId))
+            {
+                ItemData item = ItemDatabase.GetItemDataById(definition.ItemId);
+                if (item != null && item.Icon != null)
+                    return item.Icon;
+            }
+
+            switch (definition.ProgressType)
+            {
+                case QuestType.EarnCoins:
+                case QuestType.SellItem:
+                    return coinIcon != null ? coinIcon : fallbackIcon;
 
                 default:
                     return fallbackIcon;
@@ -226,6 +245,15 @@ namespace CryingSnow.FarmingIsland
 
             rewardIcon.sprite = sprite;
             rewardIcon.enabled = sprite != null;
+        }
+
+        private void SetActionIcon(Sprite sprite)
+        {
+            if (actionIcon == null)
+                return;
+
+            actionIcon.sprite = sprite;
+            actionIcon.enabled = sprite != null;
         }
 
         private void BindClaimButton()

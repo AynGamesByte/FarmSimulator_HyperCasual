@@ -13,15 +13,11 @@ namespace CryingSnow.FarmingIsland
         [Header("Icons")]
         [SerializeField] private Sprite coinsIcon;
         [SerializeField] private Sprite diamondsIcon;
-        [SerializeField] private Sprite boosterIcon;
-        [SerializeField] private Sprite chestIcon;
+        [SerializeField] private Sprite experienceIcon;
         [SerializeField] private Sprite cosmeticFallbackIcon;
         [SerializeField] private Sprite fallbackIcon;
 
         private readonly Queue<RewardPresentationStep> steps = new Queue<RewardPresentationStep>();
-        private readonly List<RewardData> chestRollBuffer = new List<RewardData>(8);
-        private readonly List<RewardData> chestResolvedBuffer = new List<RewardData>(8);
-        private readonly List<RewardPresentationViewData> viewDataBuffer = new List<RewardPresentationViewData>(8);
         private readonly Dictionary<RewardFlyTargetType, RewardFlyTarget> targets = new Dictionary<RewardFlyTargetType, RewardFlyTarget>();
 
         private Coroutine playRoutine;
@@ -81,14 +77,6 @@ namespace CryingSnow.FarmingIsland
             RewardService.Grant(rewards);
         }
 
-        public static bool PresentChestAndGrant(ChestData chest, List<RewardData> resolvedRewards = null)
-        {
-            if (Instance == null || Instance.window == null)
-                return false;
-
-            return Instance.EnqueueChest(chest, resolvedRewards);
-        }
-
         public void RegisterTarget(RewardFlyTarget target)
         {
             if (target == null || target.TargetType == RewardFlyTargetType.None)
@@ -110,12 +98,6 @@ namespace CryingSnow.FarmingIsland
         {
             if (reward == null || !reward.IsValid) return;
 
-            if (reward.Type == RewardType.Chest)
-            {
-                EnqueueChest(reward.Chest);
-                return;
-            }
-
             RewardData resolvedReward = RewardService.GrantAndResolve(reward);
             if (resolvedReward != null)
                 steps.Enqueue(RewardPresentationStep.Basic(resolvedReward, source, showOverlay));
@@ -131,27 +113,6 @@ namespace CryingSnow.FarmingIsland
                 EnqueueGrant(rewards[i], null, true);
         }
 
-        private bool EnqueueChest(ChestData chest, List<RewardData> resolvedRewardsOutput = null)
-        {
-            if (chest == null || !chest.HasRewards) return false;
-
-            resolvedRewardsOutput?.Clear();
-
-            chest.RollRewards(chestRollBuffer);
-            if (chestRollBuffer.Count == 0) return false;
-
-            RewardService.GrantNonChestAndResolve(chestRollBuffer, chestResolvedBuffer);
-            if (chestResolvedBuffer.Count == 0) return false;
-
-            List<RewardData> resolvedRewards = new List<RewardData>(chestResolvedBuffer);
-            if (resolvedRewardsOutput != null)
-                resolvedRewardsOutput.AddRange(resolvedRewards);
-
-            steps.Enqueue(RewardPresentationStep.ForChest(resolvedRewards));
-            StartPlaying();
-            return true;
-        }
-
         private void StartPlaying()
         {
             if (playRoutine == null)
@@ -164,10 +125,10 @@ namespace CryingSnow.FarmingIsland
             {
                 RewardPresentationStep step = steps.Dequeue();
 
-                if (step.IsChest)
-                    yield return PlayChest(step);
-                else
-                    yield return PlayBasic(step.Reward, step.Source, step.ShowOverlay);
+                yield return PlayBasic(
+                    step.Reward,
+                    step.Source,
+                    step.ShowOverlay);
             }
 
             playRoutine = null;
@@ -181,25 +142,6 @@ namespace CryingSnow.FarmingIsland
             RectTransform target = GetTarget(viewData.TargetType);
 
             yield return window.PlayBasicReward(viewData, target, source, showOverlay);
-        }
-
-        private IEnumerator PlayChest(RewardPresentationStep step)
-        {
-            viewDataBuffer.Clear();
-
-            for (int i = 0; i < step.Rewards.Count; i++)
-            {
-                RewardPresentationViewData viewData = CreateViewData(step.Rewards[i]);
-                if (viewData != null)
-                    viewDataBuffer.Add(viewData);
-            }
-
-            yield return window.PlayChestRewards(
-                chestIcon,
-                null,
-                viewDataBuffer,
-                reward => GetTarget(reward.TargetType)
-            );
         }
 
         private RewardPresentationViewData CreateViewData(RewardData reward)
@@ -226,13 +168,15 @@ namespace CryingSnow.FarmingIsland
                 case RewardType.Diamonds:
                     return LocalizationManager.Tr("reward.title.diamonds", "\u0410\u043b\u043c\u0430\u0437\u044b");
 
-                case RewardType.Booster:
-                    return BoosterText.GetName(reward.BoosterType);
+                case RewardType.Item:
+                    return reward.Item != null
+                        ? reward.Item.DisplayName
+                        : string.Empty;
 
-                case RewardType.Chest:
-                    return reward.Chest != null
-                        ? reward.Chest.DisplayName
-                        : LocalizationManager.Tr("reward.chest", "\u0421\u0443\u043d\u0434\u0443\u043a");
+                case RewardType.Experience:
+                    return LocalizationManager.Tr(
+                        "reward.title.experience",
+                        "\u041e\u043f\u044b\u0442");
 
                 case RewardType.CosmeticItem:
                     return GetCosmeticItemName(reward.CosmeticItemId);
@@ -252,11 +196,13 @@ namespace CryingSnow.FarmingIsland
                 case RewardType.Diamonds:
                     return diamondsIcon != null ? diamondsIcon : fallbackIcon;
 
-                case RewardType.Booster:
-                    return boosterIcon != null ? boosterIcon : fallbackIcon;
+                case RewardType.Item:
+                    return reward.Item != null && reward.Item.Icon != null
+                        ? reward.Item.Icon
+                        : fallbackIcon;
 
-                case RewardType.Chest:
-                    return chestIcon != null ? chestIcon : fallbackIcon;
+                case RewardType.Experience:
+                    return experienceIcon != null ? experienceIcon : fallbackIcon;
 
                 case RewardType.CosmeticItem:
                     return GetCosmeticIcon(reward) ?? cosmeticFallbackIcon ?? fallbackIcon;
@@ -290,10 +236,9 @@ namespace CryingSnow.FarmingIsland
             {
                 case RewardType.Coins:
                 case RewardType.Diamonds:
+                case RewardType.Item:
+                case RewardType.Experience:
                     return reward.Amount.ToAbbreviatedString();
-
-                case RewardType.Booster:
-                    return $"x{reward.BoosterMultiplier:0.#}";
 
                 default:
                     return string.Empty;
@@ -310,14 +255,14 @@ namespace CryingSnow.FarmingIsland
                 case RewardType.Diamonds:
                     return RewardFlyTargetType.Diamonds;
 
-                case RewardType.Booster:
-                    return RewardFlyTargetType.Booster;
+                case RewardType.Item:
+                    return RewardFlyTargetType.Inventory;
+
+                case RewardType.Experience:
+                    return RewardFlyTargetType.Experience;
 
                 case RewardType.CosmeticItem:
                     return RewardFlyTargetType.Customization;
-
-                case RewardType.Chest:
-                    return RewardFlyTargetType.RewardHub;
 
                 default:
                     return RewardFlyTargetType.None;
@@ -344,11 +289,9 @@ namespace CryingSnow.FarmingIsland
 
         private class RewardPresentationStep
         {
-            public bool IsChest { get; private set; }
             public RewardData Reward { get; private set; }
             public RectTransform Source { get; private set; }
             public bool ShowOverlay { get; private set; } = true;
-            public List<RewardData> Rewards { get; private set; }
 
             public static RewardPresentationStep Basic(RewardData reward, RectTransform source, bool showOverlay)
             {
@@ -356,17 +299,7 @@ namespace CryingSnow.FarmingIsland
                 {
                     Reward = reward,
                     Source = source,
-                    ShowOverlay = showOverlay,
-                    Rewards = new List<RewardData>(0)
-                };
-            }
-
-            public static RewardPresentationStep ForChest(List<RewardData> rewards)
-            {
-                return new RewardPresentationStep
-                {
-                    IsChest = true,
-                    Rewards = rewards ?? new List<RewardData>(0)
+                    ShowOverlay = showOverlay
                 };
             }
         }

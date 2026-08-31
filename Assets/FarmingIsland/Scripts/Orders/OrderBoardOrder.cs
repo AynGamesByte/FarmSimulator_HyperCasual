@@ -14,7 +14,17 @@ namespace CryingSnow.FarmingIsland
         public ItemData Item => item;
         public int Amount => amount;
         public int Reward => reward;
-        public string Key => item != null ? $"{item.ItemId}:{amount}:{reward}" : string.Empty;
+
+        public OrderBoardOrder()
+        {
+        }
+
+        public OrderBoardOrder(ItemData item, int amount, int reward)
+        {
+            this.item = item;
+            this.amount = Mathf.Max(1, amount);
+            this.reward = Mathf.Max(1, reward);
+        }
 
         public string DisplayName
         {
@@ -27,6 +37,9 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        public bool IsValid => item != null && amount > 0;
+        public bool IsValid => item != null
+            && !string.IsNullOrWhiteSpace(item.ItemId)
+            && amount > 0
+            && reward > 0;
     }
 }

@@ -5,6 +5,73 @@ namespace CryingSnow.FarmingIsland
 {
     public static class RewardService
     {
+        public static bool CanGrant(
+            IReadOnlyList<RewardData> rewards,
+            int rewardMultiplier = 1,
+            bool showInventoryFullMessage = false)
+        {
+            if (rewards == null ||
+                rewards.Count == 0 ||
+                IslandManager.Instance == null)
+            {
+                return false;
+            }
+
+            int multiplier = Mathf.Max(1, rewardMultiplier);
+            var itemAmounts = new Dictionary<string, int>();
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardData reward = rewards[i];
+                if (reward == null || !reward.IsValid) return false;
+
+                if (reward.Type == RewardType.Experience &&
+                    ExperienceManager.Instance == null)
+                {
+                    return false;
+                }
+
+                if (reward.Type == RewardType.CosmeticItem &&
+                    CustomizationManager.Instance == null)
+                {
+                    return false;
+                }
+
+                if (reward.Type != RewardType.Item)
+                    continue;
+
+                string itemId = reward.Item != null
+                    ? reward.Item.ItemId
+                    : string.Empty;
+                if (string.IsNullOrEmpty(itemId)) return false;
+
+                long totalAmount = (long)reward.Amount * multiplier;
+                if (itemAmounts.TryGetValue(itemId, out int currentAmount))
+                    totalAmount += currentAmount;
+
+                itemAmounts[itemId] = totalAmount >= int.MaxValue
+                    ? int.MaxValue
+                    : (int)totalAmount;
+            }
+
+            if (itemAmounts.Count == 0) return true;
+
+            PlayerController player =
+                Object.FindFirstObjectByType<PlayerController>();
+            Inventory inventory = player != null ? player.Inventory : null;
+            bool canGrant = inventory != null &&
+                            inventory.CanAddItems(itemAmounts);
+
+            if (!canGrant &&
+                showInventoryFullMessage &&
+                UIManager.Instance != null)
+            {
+                UIManager.Instance.ShowInventoryFullMessage();
+            }
+
+            return canGrant;
+        }
+
         public static void Grant(RewardData reward)
         {
             GrantAndResolve(reward);
@@ -24,16 +91,12 @@ namespace CryingSnow.FarmingIsland
                     IslandManager.Instance.AddDiamonds(reward.Amount);
                     return reward;
 
-                case RewardType.Booster:
-                    BoosterManager.Instance?.ActivateBooster(
-                        reward.BoosterType,
-                        reward.BoosterDurationSeconds,
-                        reward.BoosterMultiplier
-                    );
-                    return reward;
+                case RewardType.Item:
+                    return GrantItem(reward);
 
-                case RewardType.Chest:
-                    ChestManager.Instance?.OpenChest(reward.Chest);
+                case RewardType.Experience:
+                    if (ExperienceManager.Instance == null) return null;
+                    ExperienceManager.Instance.AddExperience(reward.Amount);
                     return reward;
 
                 case RewardType.CosmeticItem:
@@ -44,34 +107,12 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        public static RewardData GrantNonChestAndResolve(RewardData reward)
-        {
-            if (reward == null || reward.Type == RewardType.Chest) return null;
-
-            return GrantAndResolve(reward);
-        }
-
         public static void Grant(IReadOnlyList<RewardData> rewards)
         {
             if (rewards == null) return;
 
             for (int i = 0; i < rewards.Count; i++)
                 Grant(rewards[i]);
-        }
-
-        public static void GrantNonChestAndResolve(IReadOnlyList<RewardData> rewards, List<RewardData> resolvedRewards)
-        {
-            if (resolvedRewards == null) return;
-
-            resolvedRewards.Clear();
-            if (rewards == null) return;
-
-            for (int i = 0; i < rewards.Count; i++)
-            {
-                RewardData resolvedReward = GrantNonChestAndResolve(rewards[i]);
-                if (resolvedReward != null)
-                    resolvedRewards.Add(resolvedReward);
-            }
         }
 
         public static void GrantAndResolve(IReadOnlyList<RewardData> rewards, List<RewardData> resolvedRewards)
@@ -89,24 +130,57 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private static RewardData GrantItem(RewardData reward)
+        {
+            if (reward.Item == null) return null;
+
+            PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+            if (player == null || player.Inventory == null) return null;
+
+            return player.Inventory.TryAddRewardItem(
+                reward.Item.ItemId,
+                reward.Amount)
+                ? reward
+                : null;
+        }
+
         private static RewardData GrantCosmeticItem(RewardData reward)
         {
             CustomizationManager customizationManager = CustomizationManager.Instance;
             if (customizationManager == null) return null;
 
+            if (string.IsNullOrWhiteSpace(reward.CosmeticItemId))
+            {
+                if (customizationManager.TryGrantRandomItem(
+                        out CustomizationItem grantedItem))
+                {
+                    return new RewardData(
+                        grantedItem.id,
+                        reward.DuplicateCompensationDiamonds);
+                }
+
+                return GrantCosmeticCompensation(reward);
+            }
+
             CustomizationItem item = customizationManager.GetItem(reward.CosmeticItemId);
             if (item == null) return null;
 
             if (customizationManager.IsOwned(item))
-            {
-                int compensation = Mathf.Max(0, reward.DuplicateCompensationDiamonds);
-                if (compensation <= 0) return null;
-
-                IslandManager.Instance.AddDiamonds(compensation);
-                return new RewardData(RewardType.Diamonds, compensation);
-            }
+                return GrantCosmeticCompensation(reward);
 
             return customizationManager.GrantItem(item.id) ? reward : null;
+        }
+
+        private static RewardData GrantCosmeticCompensation(
+            RewardData reward)
+        {
+            int compensation = Mathf.Max(
+                0,
+                reward.DuplicateCompensationDiamonds);
+            if (compensation <= 0) return null;
+
+            IslandManager.Instance.AddDiamonds(compensation);
+            return new RewardData(RewardType.Diamonds, compensation);
         }
     }
 }

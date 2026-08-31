@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 35_AppleCompote
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_apple_compote
+  displayName: "\u042F\u0431\u043B\u043E\u0447\u043D\u044B\u0439 \u043A\u043E\u043C\u043F\u043E\u0442"
+  localizedDisplayName:
+    key: production.kitchen_apple_compote.name
+    russian: "\u042F\u0431\u043B\u043E\u0447\u043D\u044B\u0439 \u043A\u043E\u043C\u043F\u043E\u0442"
+    english: Apple Compote
+  sortOrder: 350
+  secondsPerBatch: 150
+  inputs:
+  - item: {fileID: 11400000, guid: ff755a22e57bccc448363336d1afdfed, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 2902e09aff660c34182ad293812fa36b, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 4a0cd54c60a60b5478e7d8c8bfcb8c57, type: 2}
+    amount: 1

@@ -27,8 +27,10 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
+        private const string VideoAdSpritePath =
+            "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v18";
+            "FarmingIsland.GameplayUiPrefabs.Built.v21";
 
         static GameplayUiPrefabBuilder()
         {
@@ -99,7 +101,17 @@ namespace CryingSnow.FarmingIsland.Editor
                     || productionPrefab.transform.Find("Panel") == null
                     || productionPrefab.transform.Find("Panel").localScale.x < 2.2f
                     || productionPrefab.transform.Find(
-                        "Panel/QueueCard/InputAmount") == null);
+                        "Panel/QueueCard/InputAmount") == null
+                    || productionPrefab.transform.Find(
+                        "Panel/RewardedCollectButton") == null);
+            productionOutdated = productionOutdated
+                || (!productionMissing
+                    && productionPrefab.transform.Find(
+                        "Panel/QueueCard/OutputIcon") != null);
+            productionOutdated = productionOutdated
+                || (!productionMissing
+                    && productionPrefab.transform.Find(
+                        "Panel/RewardedCollectButton/VideoIcon") == null);
             GameObject orderBoardPrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     OrderBoardPrefabPath);
@@ -293,6 +305,9 @@ namespace CryingSnow.FarmingIsland.Editor
             window.SetArrowSprite(
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     UpgradeArrowSpritePath));
+            window.SetVideoAdSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    VideoAdSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(

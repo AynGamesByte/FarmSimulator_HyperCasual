@@ -9,9 +9,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private RewardData diamondsReward = new RewardData(RewardType.Diamonds, 10);
 
         [Header("Configured Rewards")]
-        [SerializeField] private RewardData boosterReward = new RewardData();
+        [SerializeField] private RewardData itemReward = new RewardData();
+        [SerializeField] private RewardData experienceReward = new RewardData(RewardType.Experience, 25);
         [SerializeField] private RewardData cosmeticReward = new RewardData();
-        [SerializeField] private ChestData chestReward;
 
         public void TestCoins()
         {
@@ -23,32 +23,19 @@ namespace CryingSnow.FarmingIsland
             PresentReward(diamondsReward, RewardType.Diamonds, nameof(TestDiamonds));
         }
 
-        public void TestBooster()
+        public void TestItem()
         {
-            PresentReward(boosterReward, RewardType.Booster, nameof(TestBooster));
+            PresentReward(itemReward, RewardType.Item, nameof(TestItem));
+        }
+
+        public void TestExperience()
+        {
+            PresentReward(experienceReward, RewardType.Experience, nameof(TestExperience));
         }
 
         public void TestCosmetic()
         {
             PresentReward(cosmeticReward, RewardType.CosmeticItem, nameof(TestCosmetic));
-        }
-
-        public void TestChest()
-        {
-            if (chestReward == null)
-            {
-                Debug.LogWarning("RewardPresentationTester: Chest Reward is not assigned.");
-                return;
-            }
-
-            if (ChestManager.Instance != null)
-            {
-                ChestManager.Instance.OpenChest(chestReward);
-                return;
-            }
-
-            if (!RewardPresentationManager.PresentChestAndGrant(chestReward))
-                Debug.LogWarning("RewardPresentationTester: Chest reward could not be presented.");
         }
 
         private void PresentReward(RewardData reward, RewardType expectedType, string methodName)

@@ -43,6 +43,46 @@ namespace CryingSnow.FarmingIsland
             return GetAddableAmount(itemId, amount) >= amount;
         }
 
+        public bool CanAddItems(
+            IReadOnlyDictionary<string, int> itemAmounts)
+        {
+            if (itemAmounts == null || itemAmounts.Count == 0) return true;
+            if (!HasSlotLimit) return true;
+
+            int freeSlots = Mathf.Max(0, MaxSlots - Items.Count);
+
+            foreach (KeyValuePair<string, int> entry in itemAmounts)
+            {
+                if (string.IsNullOrEmpty(entry.Key) || entry.Value <= 0)
+                    return false;
+
+                int remainingAmount = entry.Value;
+                int maxStackSize = GetMaxStackSize(entry.Key);
+
+                for (int i = 0; i < Items.Count && remainingAmount > 0; i++)
+                {
+                    if (Items[i].ItemId != entry.Key) continue;
+
+                    int freeAmount = maxStackSize == int.MaxValue
+                        ? remainingAmount
+                        : Mathf.Max(0, maxStackSize - Items[i].Amount);
+                    remainingAmount -= Mathf.Min(remainingAmount, freeAmount);
+                }
+
+                if (remainingAmount <= 0) continue;
+
+                int requiredSlots = maxStackSize == int.MaxValue
+                    ? 1
+                    : Mathf.CeilToInt((float)remainingAmount / maxStackSize);
+                freeSlots -= requiredSlots;
+
+                if (freeSlots < 0)
+                    return false;
+            }
+
+            return true;
+        }
+
         public int GetAddableAmount(string itemId, int maxAmount = int.MaxValue)
         {
             if (string.IsNullOrEmpty(itemId) || maxAmount <= 0) return 0;
@@ -139,6 +179,23 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryAddItem(string itemId, int amount = 1)
         {
+            return TryAddItemInternal(itemId, amount, reportCollection: true);
+        }
+
+        /// <summary>
+        /// Adds an item granted by a reward without counting it as gathered
+        /// gameplay progress or granting collection experience.
+        /// </summary>
+        public bool TryAddRewardItem(string itemId, int amount = 1)
+        {
+            return TryAddItemInternal(itemId, amount, reportCollection: false);
+        }
+
+        private bool TryAddItemInternal(
+            string itemId,
+            int amount,
+            bool reportCollection)
+        {
             if (string.IsNullOrEmpty(itemId)) return false;
 
             if (!CanAddItem(itemId, amount))
@@ -152,7 +209,9 @@ namespace CryingSnow.FarmingIsland
                 if (FindItem(itemId) == null)
                     Items.Add(new Item(itemId, 0));
 
-                NotifyPlayerInventoryChanged(itemId, amount);
+                NotifyPlayerInventoryChanged(
+                    itemId,
+                    reportCollection ? amount : 0);
                 return true;
             }
 
@@ -162,7 +221,9 @@ namespace CryingSnow.FarmingIsland
             FillExistingStacks(itemId, maxStackSize, ref remainingAmount);
             CreateNewStacks(itemId, maxStackSize, ref remainingAmount);
 
-            NotifyPlayerInventoryChanged(itemId, amount);
+            NotifyPlayerInventoryChanged(
+                itemId,
+                reportCollection ? amount : 0);
             return true;
         }
 

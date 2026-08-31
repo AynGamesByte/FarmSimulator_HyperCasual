@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 17_CornChowder
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_corn_chowder
+  displayName: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u044B\u0439 \u0441\u0443\u043F"
+  localizedDisplayName:
+    key: production.kitchen_corn_chowder.name
+    russian: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u044B\u0439 \u0441\u0443\u043F"
+    english: Corn Chowder
+  sortOrder: 170
+  secondsPerBatch: 180
+  inputs:
+  - item: {fileID: 11400000, guid: 27b589b35aea9ad43b41d4398d6cae22, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: 3b1d715201a88924396bca48d4941371, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 53e9a65ba62f85b449363a6e67d21801, type: 2}
+    amount: 1

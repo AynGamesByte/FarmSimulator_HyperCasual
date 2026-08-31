@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 18_StuffedEggplant
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_stuffed_eggplant
+  displayName: "\u0424\u0430\u0440\u0448\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439
+    \u0431\u0430\u043A\u043B\u0430\u0436\u0430\u043D"
+  localizedDisplayName:
+    key: production.kitchen_stuffed_eggplant.name
+    russian: "\u0424\u0430\u0440\u0448\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439
+      \u0431\u0430\u043A\u043B\u0430\u0436\u0430\u043D"
+    english: Stuffed Eggplant
+  sortOrder: 180
+  secondsPerBatch: 180
+  inputs:
+  - item: {fileID: 11400000, guid: 19739e13a4026494a97ff781db10cdff, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 27b589b35aea9ad43b41d4398d6cae22, type: 2}
+    amount: 1
+  outputs:
+  - item: {fileID: 11400000, guid: 50251633b2f2b5a4b82129e86564aceb, type: 2}
+    amount: 1

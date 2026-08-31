@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 57_CoconutFishCurry
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_coconut_fish_curry
+  displayName: "\u0420\u044B\u0431\u0430 \u0432 \u043A\u043E\u043A\u043E\u0441\u043E\u0432\u043E\u043C
+    \u0441\u043E\u0443\u0441\u0435"
+  localizedDisplayName:
+    key: production.kitchen_coconut_fish_curry.name
+    russian: "\u0420\u044B\u0431\u0430 \u0432 \u043A\u043E\u043A\u043E\u0441\u043E\u0432\u043E\u043C
+      \u0441\u043E\u0443\u0441\u0435"
+    english: Coconut Fish Curry
+  sortOrder: 570
+  secondsPerBatch: 270
+  inputs:
+  - item: {fileID: 11400000, guid: 33f4d76827dda23489c190c568336f51, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 4d94f5fbae6052446853ddee366c41b4, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: 9b35d358e9007c24f99caa2b361f0b66, type: 2}
+    amount: 1

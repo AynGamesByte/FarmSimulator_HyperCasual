@@ -118,8 +118,33 @@ namespace CryingSnow.FarmingIsland
 
         private void ClaimReward()
         {
-            if (dailyLoginManager == null) return;
-            dailyLoginManager.TryClaimToday(out _);
+            if (dailyLoginManager == null
+                || !dailyLoginManager.CanClaimToday)
+            {
+                return;
+            }
+
+            int index = dailyLoginManager.CurrentDayIndex;
+            DailyLoginRewardDay rewardDay =
+                dailyLoginManager.GetDay(index);
+            if (rewardDay == null)
+                return;
+
+            bool shown = RewardedRewardChoiceWindow.Show(
+                rewardDay.Title,
+                rewardDay.Rewards,
+                "daily_login_reward_x2",
+                () => dailyLoginManager.TryClaimDay(
+                    index,
+                    rewardMultiplier: 1,
+                    out _),
+                () => dailyLoginManager.TryClaimDay(
+                    index,
+                    rewardMultiplier: 2,
+                    out _));
+
+            if (!shown)
+                dailyLoginManager.TryClaimDay(index, out _);
         }
 
         private void HandleRewardClaimed(DailyLoginRewardDay rewardDay)
