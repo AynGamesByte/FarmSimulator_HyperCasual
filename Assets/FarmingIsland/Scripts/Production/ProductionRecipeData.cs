@@ -72,6 +72,14 @@ namespace CryingSnow.FarmingIsland
 
         public bool CanAddOutputs(Inventory inventory, int batches)
         {
+            return CanAddOutputs(inventory, batches, 1f);
+        }
+
+        public bool CanAddOutputs(
+            Inventory inventory,
+            int batches,
+            float outputMultiplier)
+        {
             if (inventory == null || batches <= 0 || !IsValid) return false;
 
             for (int i = 0; i < outputs.Count; i++)
@@ -79,7 +87,11 @@ namespace CryingSnow.FarmingIsland
                 ProductionItemStack output = outputs[i];
                 if (output == null || !output.IsValid) continue;
 
-                if (!inventory.CanAddItem(output.Item.ItemId, output.Amount * batches))
+                int amount = GetOutputAmount(
+                    output,
+                    batches,
+                    outputMultiplier);
+                if (!inventory.CanAddItem(output.Item.ItemId, amount))
                     return false;
             }
 
@@ -88,6 +100,14 @@ namespace CryingSnow.FarmingIsland
 
         public void AddOutputs(Inventory inventory, int batches)
         {
+            AddOutputs(inventory, batches, 1f);
+        }
+
+        public void AddOutputs(
+            Inventory inventory,
+            int batches,
+            float outputMultiplier)
+        {
             if (inventory == null || batches <= 0) return;
 
             for (int i = 0; i < outputs.Count; i++)
@@ -95,8 +115,26 @@ namespace CryingSnow.FarmingIsland
                 ProductionItemStack output = outputs[i];
                 if (output == null || !output.IsValid) continue;
 
-                inventory.AddItem(output.Item.ItemId, output.Amount * batches);
+                inventory.AddItem(
+                    output.Item.ItemId,
+                    GetOutputAmount(output, batches, outputMultiplier));
             }
+        }
+
+        public int GetOutputAmount(
+            ProductionItemStack output,
+            int batches,
+            float outputMultiplier = 1f)
+        {
+            if (output == null || !output.IsValid || batches <= 0)
+                return 0;
+
+            return Mathf.Max(
+                1,
+                Mathf.RoundToInt(
+                    output.Amount
+                    * batches
+                    * Mathf.Max(1f, outputMultiplier)));
         }
 
         public string GetRecipeText()
@@ -106,7 +144,34 @@ namespace CryingSnow.FarmingIsland
 
         public string GetOutputsText(int batches)
         {
-            return GetStacksText(outputs, Mathf.Max(1, batches));
+            return GetOutputsText(batches, 1f);
+        }
+
+        public string GetOutputsText(
+            int batches,
+            float outputMultiplier)
+        {
+            if (outputs == null || outputs.Count == 0)
+                return string.Empty;
+
+            var builder = new StringBuilder(48);
+            for (int i = 0; i < outputs.Count; i++)
+            {
+                ProductionItemStack stack = outputs[i];
+                if (stack == null || !stack.IsValid) continue;
+
+                if (builder.Length > 0)
+                    builder.Append(", ");
+
+                builder.Append(GetOutputAmount(
+                    stack,
+                    Mathf.Max(1, batches),
+                    outputMultiplier));
+                builder.Append(' ');
+                builder.Append(stack.Item.DisplayName);
+            }
+
+            return builder.ToString();
         }
 
         private string GetStacksText(List<ProductionItemStack> stacks, int multiplier = 1)

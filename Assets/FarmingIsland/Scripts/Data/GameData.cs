@@ -570,6 +570,7 @@ namespace CryingSnow.FarmingIsland
         public float CurrentBatchRemainingSeconds;
         public string ActiveRecipeId = string.Empty;
         public string CompletedRecipeId = string.Empty;
+        public int ProductionLevel = 1;
         public int KitchenLevel = 1;
         public List<KitchenCookingSlotProgressData> KitchenSlots =
             new List<KitchenCookingSlotProgressData>();
@@ -597,6 +598,7 @@ namespace CryingSnow.FarmingIsland
             QueuedBatches = Mathf.Max(0, QueuedBatches);
             CompletedBatches = Mathf.Max(0, CompletedBatches);
             CurrentBatchRemainingSeconds = Mathf.Max(0f, CurrentBatchRemainingSeconds);
+            ProductionLevel = Mathf.Max(1, ProductionLevel);
             KitchenLevel = Mathf.Max(1, KitchenLevel);
 
             if (KitchenSlots == null)

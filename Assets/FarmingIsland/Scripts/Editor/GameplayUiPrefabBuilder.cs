@@ -56,6 +56,15 @@ namespace CryingSnow.FarmingIsland.Editor
                 $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}\n{OrderBoardPrefabPath}");
         }
 
+        [MenuItem("Tools/Farming Island/Rebuild Production UI Prefab")]
+        public static void RebuildProductionWindowPrefab()
+        {
+            EnsureFolder();
+            BuildProductionPrefab();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
         private static void EnsurePrefabs()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -98,6 +107,14 @@ namespace CryingSnow.FarmingIsland.Editor
             bool productionOutdated = !productionMissing
                 && (productionPrefab.transform.Find(
                         "Panel/ProductionCard") == null
+                    || productionPrefab.transform.Find(
+                        "Panel/Tab_Production") == null
+                    || productionPrefab.transform.Find(
+                        "Panel/UpgradeContent/SummaryCard/SpeedRow/CurrentValue") == null
+                    || productionPrefab.transform.Find(
+                        "Panel/UpgradeContent/SummaryCard/SpeedRow/Arrow") == null
+                    || productionPrefab.transform.Find(
+                        "Panel/UpgradeContent/SummaryCard/Costs/Cost1") == null
                     || productionPrefab.transform.Find("Panel") == null
                     || productionPrefab.transform.Find("Panel").localScale.x < 2.2f
                     || productionPrefab.transform.Find(
@@ -159,7 +176,17 @@ namespace CryingSnow.FarmingIsland.Editor
                 return;
 
             if (builtThisSession)
+            {
+                if (productionMissing || productionOutdated)
+                {
+                    EnsureFolder();
+                    BuildProductionPrefab();
+                    AssetDatabase.SaveAssets();
+                    AssetDatabase.Refresh();
+                }
+
                 return;
+            }
 
             SessionState.SetBool(BuildSessionKey, true);
             EnsureFolder();

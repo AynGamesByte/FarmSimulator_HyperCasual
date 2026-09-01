@@ -82210,6 +82210,7 @@ MonoBehaviour:
   productionId: sawmill_01_production
   requiredBuildSite: {fileID: 1791560568}
   recipe: {fileID: 11400000, guid: f9b276ca6ea04792b93743e53f571bbe, type: 2}
+  upgradeConfig: {fileID: 0}
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}
@@ -123307,6 +123308,7 @@ MonoBehaviour:
   productionId: windmill_01_production
   requiredBuildSite: {fileID: 1525826581}
   recipe: {fileID: 11400000, guid: 06dfc4ef84014353bcd1b4ffb6ea658e, type: 2}
+  upgradeConfig: {fileID: 0}
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}
@@ -144796,7 +144798,7 @@ PrefabInstance:
     - target: {fileID: 8596836408727056881, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
         type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -207129,6 +207131,7 @@ MonoBehaviour:
   productionId: stone_cutter_01_production
   requiredBuildSite: {fileID: 215464887}
   recipe: {fileID: 11400000, guid: 1bc21cac71e0409db35a425536a561c1, type: 2}
+  upgradeConfig: {fileID: 0}
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}

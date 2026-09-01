@@ -5,10 +5,14 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(Collider))]
     public class ProductionBuilding : MonoBehaviour
     {
+        private const string UpgradeConfigResourcePath =
+            "Production/DefaultProduction";
+
         [Header("Identity")]
         [SerializeField] private string productionId;
         [SerializeField] private BuildSite requiredBuildSite;
         [SerializeField] private ProductionRecipeData recipe;
+        [SerializeField] private ProductionUpgradeConfig upgradeConfig;
 
         [Header("UI")]
         [SerializeField] private ProductionWindow windowPrefab;
@@ -26,7 +30,31 @@ namespace CryingSnow.FarmingIsland
         public int CompletedBatches => progressData != null ? progressData.CompletedBatches : 0;
         public bool HasActiveBatch => progressData != null && progressData.HasActiveBatch;
         public float CurrentBatchRemainingSeconds => progressData != null ? progressData.CurrentBatchRemainingSeconds : 0f;
-        public float CurrentBatchDuration => recipe != null ? recipe.SecondsPerBatch : 0f;
+        public int Level => progressData != null
+            ? Mathf.Clamp(progressData.ProductionLevel, 1, MaxLevel)
+            : 1;
+        public int MaxLevel => upgradeConfig != null
+            ? upgradeConfig.MaxLevel
+            : 1;
+        public ProductionLevelDefinition CurrentLevelDefinition =>
+            upgradeConfig != null
+                ? upgradeConfig.GetLevel(Level)
+                : null;
+        public ProductionLevelDefinition NextLevelDefinition =>
+            upgradeConfig != null
+                ? upgradeConfig.GetNextLevel(Level)
+                : null;
+        public float CurrentBatchDuration => CurrentLevelDefinition != null
+            ? CurrentLevelDefinition.SecondsPerBatch
+            : 60f;
+        public int QueueCapacity => CurrentLevelDefinition != null
+            ? CurrentLevelDefinition.QueueCapacity
+            : 1;
+        public float OutputMultiplier => CurrentLevelDefinition != null
+            ? CurrentLevelDefinition.OutputMultiplier
+            : 1f;
+        public int LoadedBatchCount => QueuedBatches + (HasActiveBatch ? 1 : 0);
+        public int FreeQueueSlots => Mathf.Max(0, QueueCapacity - LoadedBatchCount);
         public float Progress01 => GetProgress01();
         public string ProductionId => GetProductionId();
 
@@ -34,6 +62,13 @@ namespace CryingSnow.FarmingIsland
         {
             Collider trigger = GetComponent<Collider>();
             trigger.isTrigger = true;
+
+            if (upgradeConfig == null)
+            {
+                upgradeConfig =
+                    Resources.Load<ProductionUpgradeConfig>(
+                        UpgradeConfigResourcePath);
+            }
         }
 
         private void Start()
@@ -91,6 +126,15 @@ namespace CryingSnow.FarmingIsland
             batches = Mathf.Max(1, batches);
             if (!CanUseProduction() || recipe == null || !recipe.IsValid) return false;
 
+            if (!CanQueueBatches(batches))
+            {
+                UIManager.Instance?.ShowMessage(
+                    LocalizationManager.Tr(
+                        "ui.production.queue_full",
+                        "Production queue is full"));
+                return false;
+            }
+
             if (!recipe.HasEnoughInputs(inventory, batches))
             {
                 if (UIManager.Instance != null)
@@ -132,7 +176,8 @@ namespace CryingSnow.FarmingIsland
             int multiplier = Mathf.Max(1, rewardMultiplier);
             return recipe.CanAddOutputs(
                 inventory,
-                batchesToCollect * multiplier);
+                batchesToCollect * multiplier,
+                OutputMultiplier);
         }
 
         public bool TryCollect(
@@ -147,7 +192,10 @@ namespace CryingSnow.FarmingIsland
             int batchesToCollect = progressData.CompletedBatches;
             int multiplier = Mathf.Max(1, rewardMultiplier);
             int rewardedBatches = batchesToCollect * multiplier;
-            if (!recipe.CanAddOutputs(inventory, rewardedBatches))
+            if (!recipe.CanAddOutputs(
+                    inventory,
+                    rewardedBatches,
+                    OutputMultiplier))
             {
                 if (UIManager.Instance != null)
                     UIManager.Instance.ShowInventoryFullMessage();
@@ -155,7 +203,10 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            recipe.AddOutputs(inventory, rewardedBatches);
+            recipe.AddOutputs(
+                inventory,
+                rewardedBatches,
+                OutputMultiplier);
 
             if (inventory != null && inventory.CompareTag("Player"))
             {
@@ -167,7 +218,10 @@ namespace CryingSnow.FarmingIsland
                     QuestEvents.ReportPlayerItemProgress(
                         QuestType.ProduceItem,
                         output.Item.ItemId,
-                        output.Amount * rewardedBatches);
+                        recipe.GetOutputAmount(
+                            output,
+                            rewardedBatches,
+                            OutputMultiplier));
                 }
             }
 
@@ -194,6 +248,62 @@ namespace CryingSnow.FarmingIsland
             return batches == int.MaxValue ? 0 : Mathf.Max(0, batches);
         }
 
+        public bool CanQueueBatches(int batches = 1)
+        {
+            batches = Mathf.Max(1, batches);
+            return LoadedBatchCount + batches <= QueueCapacity;
+        }
+
+        public int GetOutputAmount(
+            ProductionItemStack output,
+            int batches,
+            int rewardMultiplier = 1)
+        {
+            if (recipe == null) return 0;
+
+            return recipe.GetOutputAmount(
+                output,
+                Mathf.Max(0, batches) * Mathf.Max(1, rewardMultiplier),
+                OutputMultiplier);
+        }
+
+        public bool TryUpgrade(Inventory inventory)
+        {
+            LoadProgress();
+
+            ProductionLevelDefinition next = NextLevelDefinition;
+            if (next == null)
+                return false;
+
+            if (!next.HasEnough(inventory))
+            {
+                UIManager.Instance?.ShowNotEnoughResourcesMessage();
+                AudioManager.Instance?.PlaySFX(AudioID.UI_Decline);
+                return false;
+            }
+
+            float oldDuration = CurrentBatchDuration;
+            float remainingRatio = oldDuration > 0f
+                ? Mathf.Clamp01(
+                    progressData.CurrentBatchRemainingSeconds
+                    / oldDuration)
+                : 0f;
+
+            next.Spend(inventory);
+            progressData.ProductionLevel =
+                Mathf.Clamp(next.Level, 1, MaxLevel);
+
+            if (progressData.HasActiveBatch)
+            {
+                progressData.CurrentBatchRemainingSeconds =
+                    CurrentBatchDuration * remainingRatio;
+            }
+
+            AudioManager.Instance?.PlaySFX(AudioID.Cash);
+            RefreshWindow();
+            return true;
+        }
+
         private void TickProduction(float deltaTime)
         {
             StartNextBatchIfNeeded();
@@ -209,7 +319,8 @@ namespace CryingSnow.FarmingIsland
                 if (progressData.QueuedBatches > 0)
                 {
                     progressData.QueuedBatches--;
-                    progressData.CurrentBatchRemainingSeconds += recipe.SecondsPerBatch;
+                    progressData.CurrentBatchRemainingSeconds +=
+                        CurrentBatchDuration;
                 }
                 else
                 {
@@ -226,7 +337,8 @@ namespace CryingSnow.FarmingIsland
 
             progressData.QueuedBatches--;
             progressData.HasActiveBatch = true;
-            progressData.CurrentBatchRemainingSeconds = recipe.SecondsPerBatch;
+            progressData.CurrentBatchRemainingSeconds =
+                CurrentBatchDuration;
         }
 
         private void UpdateProductionAudio()
@@ -338,7 +450,7 @@ namespace CryingSnow.FarmingIsland
             if (progressData == null || recipe == null || !progressData.HasActiveBatch)
                 return 0f;
 
-            float duration = recipe.SecondsPerBatch;
+            float duration = CurrentBatchDuration;
             if (duration <= 0f) return 0f;
 
             return Mathf.Clamp01(1f - progressData.CurrentBatchRemainingSeconds / duration);
@@ -362,6 +474,8 @@ namespace CryingSnow.FarmingIsland
                 progressData = new ProductionBuildingProgressData(ProductionId);
                 buildingProgress.ProductionBuildings.Add(progressData);
             }
+
+            progressData.EnsureDefaults();
         }
 
         private ProductionBuildingProgressData FindProgressData(BuildingProgressData buildingProgress)
@@ -397,6 +511,7 @@ namespace CryingSnow.FarmingIsland
             savedData.CompletedBatches = progressData.CompletedBatches;
             savedData.HasActiveBatch = progressData.HasActiveBatch;
             savedData.CurrentBatchRemainingSeconds = progressData.CurrentBatchRemainingSeconds;
+            savedData.ProductionLevel = progressData.ProductionLevel;
         }
 
         private string GetProductionId()

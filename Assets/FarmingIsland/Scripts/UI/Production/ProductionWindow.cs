@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
 {
-    public class ProductionWindow : MonoBehaviour
+    public partial class ProductionWindow : MonoBehaviour
     {
         private static readonly Color OverlayColor =
             new Color(0.04f, 0.04f, 0.06f, 0.78f);
@@ -92,7 +92,10 @@ namespace CryingSnow.FarmingIsland
             }
 
             CacheUiReferences();
+            EnsureUpgradeUi();
+            CacheUpgradeUiReferences();
             BindUiEvents();
+            ShowProductionTab();
         }
 
         private void Start()
@@ -130,6 +133,8 @@ namespace CryingSnow.FarmingIsland
             }
             if (closeButton != null)
                 closeButton.onClick.RemoveListener(Hide);
+
+            UnbindUpgradeUiEvents();
         }
 
         private void Update()
@@ -152,6 +157,7 @@ namespace CryingSnow.FarmingIsland
             refreshTimer = 0f;
 
             gameObject.SetActive(true);
+            ShowProductionTab();
             Refresh();
         }
 
@@ -172,6 +178,7 @@ namespace CryingSnow.FarmingIsland
             RefreshIcons(recipe);
             RefreshProgress(recipe);
             RefreshButtons(recipe, inventory);
+            RefreshUpgradeUi(inventory);
         }
 
         private void RefreshTitles(ProductionRecipeData recipe)
@@ -207,7 +214,9 @@ namespace CryingSnow.FarmingIsland
                     : "0";
             if (outputAmountText != null)
                 outputAmountText.text = output != null
-                    ? output.Amount.ToString()
+                    && productionBuilding != null
+                    ? productionBuilding.GetOutputAmount(output, 1)
+                        .ToString()
                     : "0";
             if (addBatchCostText != null)
                 addBatchCostText.text = input != null
@@ -251,16 +260,22 @@ namespace CryingSnow.FarmingIsland
                         "No active production");
             }
 
-            int queuedBatches = productionBuilding.QueuedBatches;
+            int loadedBatches = productionBuilding.LoadedBatchCount;
             ProductionItemStack queuedInput = recipe != null
                 ? recipe.FirstInput
                 : null;
             int queuedInputAmount = queuedInput != null
-                ? queuedInput.Amount * queuedBatches
+                ? queuedInput.Amount * loadedBatches
+                : 0;
+            int queueInputCapacity = queuedInput != null
+                ? queuedInput.Amount * productionBuilding.QueueCapacity
                 : 0;
 
             if (queueInputAmountText != null)
-                queueInputAmountText.text = queuedInputAmount.ToString();
+            {
+                queueInputAmountText.text =
+                    $"{queuedInputAmount}/{queueInputCapacity}";
+            }
 
             int completedAmount = GetCompletedOutputAmount(recipe);
             if (completedText != null)
@@ -269,8 +284,14 @@ namespace CryingSnow.FarmingIsland
                 collectAmountText.text = completedAmount.ToString();
             if (rewardedCollectAmountText != null)
             {
+                ProductionItemStack output = recipe != null
+                    ? recipe.FirstOutput
+                    : null;
                 rewardedCollectAmountText.text =
-                    (completedAmount * 2).ToString();
+                    productionBuilding.GetOutputAmount(
+                        output,
+                        productionBuilding.CompletedBatches,
+                        rewardMultiplier: 2).ToString();
             }
         }
 
@@ -284,9 +305,11 @@ namespace CryingSnow.FarmingIsland
 
             bool canAddBatch = recipe != null
                 && recipe.IsValid
-                && availableBatches > 0;
+                && availableBatches > 0
+                && productionBuilding != null
+                && productionBuilding.CanQueueBatches();
             bool canCollect = productionBuilding != null
-                && productionBuilding.CompletedBatches > 0;
+                && productionBuilding.CanCollect(inventory);
             bool canCollectDouble = productionBuilding != null
                 && productionBuilding.CanCollect(
                     inventory,
@@ -329,9 +352,9 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             ProductionItemStack output = recipe.FirstOutput;
-            return output != null
-                ? output.Amount * productionBuilding.CompletedBatches
-                : 0;
+            return productionBuilding.GetOutputAmount(
+                output,
+                productionBuilding.CompletedBatches);
         }
 
         private string GetBuildingTitle(ProductionRecipeData recipe)
@@ -424,6 +447,8 @@ namespace CryingSnow.FarmingIsland
                         "ui.production.video_x2",
                         "BONUS ×2");
             }
+
+            RefreshUpgradeLocalizedText();
         }
 
         private void SetIcon(Image image, ProductionItemStack stack)
@@ -552,6 +577,8 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.RemoveListener(Hide);
                 closeButton.onClick.AddListener(Hide);
             }
+
+            BindUpgradeUiEvents();
         }
 
         private void BuildRuntimeUi()
@@ -1203,6 +1230,9 @@ namespace CryingSnow.FarmingIsland
             ClearChildren(true);
             BuildRuntimeUi();
             CacheUiReferences();
+            EnsureUpgradeUi();
+            CacheUpgradeUiReferences();
+            ShowProductionTab();
         }
 #endif
     }
