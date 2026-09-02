@@ -1,0 +1,305 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1beea41410cd41f4a244954e9e9d9980, type: 3}
+  m_Name: PerkDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkDatabase
+  perks:
+  - id: 0
+    displayName:
+      key: perk.with_the_wind.name
+      russian: "С ВЕТЕРКОМ"
+      english: WITH THE WIND
+    description:
+      key: perk.with_the_wind.description
+      russian: "Повышает скорость передвижения."
+      english: Increases movement speed.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 0
+        value: 1.15
+    - cost: 2
+      effects:
+      - effect: 0
+        value: 1.3
+    - cost: 4
+      effects:
+      - effect: 0
+        value: 1.5
+  - id: 1
+    displayName:
+      key: perk.big_garden_bed.name
+      russian: "БОЛЬШАЯ ГРЯДКА"
+      english: BIG GARDEN BED
+    description:
+      key: perk.big_garden_bed.description
+      russian: "Увеличивает радиус посадки растений."
+      english: Increases the player's planting radius.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 1
+        value: 1.1
+    - cost: 2
+      effects:
+      - effect: 1
+        value: 1.2
+    - cost: 4
+      effects:
+      - effect: 1
+        value: 1.35
+  - id: 2
+    displayName:
+      key: perk.full_pressure.name
+      russian: "ПОЛНЫЙ НАПОР"
+      english: FULL PRESSURE
+    description:
+      key: perk.full_pressure.description
+      russian: "Повышает скорость полива растений."
+      english: Increases plant watering speed.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 2
+        value: 1.1
+    - cost: 2
+      effects:
+      - effect: 2
+        value: 1.2
+    - cost: 4
+      effects:
+      - effect: 2
+        value: 1.35
+  - id: 3
+    displayName:
+      key: perk.apple_of_the_tree.name
+      russian: "ЯБЛОЧКО ОТ ЯБЛОНИ"
+      english: APPLE OF THE TREE
+    description:
+      key: perk.apple_of_the_tree.description
+      russian: "Ускоряет сбор фруктов с деревьев и восстановление новых фруктов."
+      english: Speeds up fruit gathering and fruit regrowth.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 3
+        value: 1.15
+      - effect: 4
+        value: 1.1
+    - cost: 2
+      effects:
+      - effect: 3
+        value: 1.3
+      - effect: 4
+        value: 1.2
+    - cost: 4
+      effects:
+      - effect: 3
+        value: 1.5
+      - effect: 4
+        value: 1.35
+  - id: 4
+    displayName:
+      key: perk.strong_workers.name
+      russian: "КРЕПКИЕ РАБОТНИКИ"
+      english: STRONG WORKERS
+    description:
+      key: perk.strong_workers.description
+      russian: "Увеличивает количество ресурсов, которое работник может перенести за один раз."
+      english: Increases how many resources a worker can carry at once.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 5
+        value: 1.05
+    - cost: 2
+      effects:
+      - effect: 5
+        value: 1.12
+    - cost: 4
+      effects:
+      - effect: 5
+        value: 1.2
+  - id: 5
+    displayName:
+      key: perk.resourceful.name
+      russian: "ЗАПАСЛИВЫЙ"
+      english: RESOURCEFUL
+    description:
+      key: perk.resourceful.description
+      russian: "Иногда добыча дерева и камня приносит дополнительный ресурс."
+      english: Wood and stone gathering can yield one extra resource.
+    icon: {fileID: 0}
+    levels:
+    - cost: 2
+      effects:
+      - effect: 6
+        value: 0.05
+    - cost: 4
+      effects:
+      - effect: 6
+        value: 0.1
+    - cost: 6
+      effects:
+      - effect: 6
+        value: 0.15
+  - id: 6
+    displayName:
+      key: perk.one_more_wont_hurt.name
+      russian: "ЛИШНИМ НЕ БУДЕТ"
+      english: ONE MORE WON'T HURT
+    description:
+      key: perk.one_more_wont_hurt.description
+      russian: "Иногда животные дают дополнительный продукт."
+      english: Animals can produce one extra product.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 7
+        value: 0.1
+    - cost: 3
+      effects:
+      - effect: 7
+        value: 0.2
+    - cost: 5
+      effects:
+      - effect: 7
+        value: 0.35
+  - id: 7
+    displayName:
+      key: perk.biting_like_crazy.name
+      russian: "КЛЮЁТ КАК НЕ В СЕБЯ"
+      english: BITING LIKE CRAZY
+    description:
+      key: perk.biting_like_crazy.description
+      russian: "Повышает скорость появления рыбы и даёт шанс поймать дополнительную рыбу."
+      english: Fish respawn faster and can be caught in pairs.
+    icon: {fileID: 0}
+    levels:
+    - cost: 2
+      effects:
+      - effect: 8
+        value: 0.05
+      - effect: 9
+        value: 1.1
+    - cost: 4
+      effects:
+      - effect: 8
+        value: 0.1
+      - effect: 9
+        value: 1.2
+    - cost: 6
+      effects:
+      - effect: 8
+        value: 0.15
+      - effect: 9
+        value: 1.35
+  - id: 8
+    displayName:
+      key: perk.extra_serving.name
+      russian: "ДОБАВКА!"
+      english: SECONDS!
+    description:
+      key: perk.extra_serving.description
+      russian: "Иногда приготовление еды приносит дополнительную порцию."
+      english: Cooking can yield one extra serving.
+    icon: {fileID: 0}
+    levels:
+    - cost: 2
+      effects:
+      - effect: 10
+        value: 0.05
+    - cost: 4
+      effects:
+      - effect: 10
+        value: 0.1
+    - cost: 6
+      effects:
+      - effect: 10
+        value: 0.15
+  - id: 9
+    displayName:
+      key: perk.build_smart.name
+      russian: "СТРОИМ С УМОМ"
+      english: BUILD SMART
+    description:
+      key: perk.build_smart.description
+      russian: "Снижает количество ресурсов, необходимых для улучшения сооружений."
+      english: Reduces the cost of upgrading existing structures.
+    icon: {fileID: 0}
+    levels:
+    - cost: 2
+      effects:
+      - effect: 11
+        value: 0.05
+    - cost: 3
+      effects:
+      - effect: 11
+        value: 0.1
+    - cost: 5
+      effects:
+      - effect: 11
+        value: 0.15
+  - id: 10
+    displayName:
+      key: perk.golden_hands.name
+      russian: "ЗОЛОТЫЕ РУКИ"
+      english: GOLDEN HANDS
+    description:
+      key: perk.golden_hands.description
+      russian: "Снижает количество ресурсов, необходимых для улучшения инструментов."
+      english: Reduces tool upgrade costs.
+    icon: {fileID: 0}
+    levels:
+    - cost: 1
+      effects:
+      - effect: 12
+        value: 0.05
+    - cost: 3
+      effects:
+      - effect: 12
+        value: 0.1
+    - cost: 5
+      effects:
+      - effect: 12
+        value: 0.2
+  - id: 11
+    displayName:
+      key: perk.good_deal.name
+      russian: "ВЫГОДНАЯ СДЕЛКА"
+      english: GOOD DEAL
+    description:
+      key: perk.good_deal.description
+      russian: "Увеличивает количество монет, получаемых при продаже товаров."
+      english: Increases coins earned from selling goods.
+    icon: {fileID: 0}
+    levels:
+    - cost: 2
+      effects:
+      - effect: 13
+        value: 1.05
+    - cost: 3
+      effects:
+      - effect: 13
+        value: 1.1
+    - cost: 5
+      effects:
+      - effect: 13
+        value: 1.15
+      - effect: 14
+        value: 1.1

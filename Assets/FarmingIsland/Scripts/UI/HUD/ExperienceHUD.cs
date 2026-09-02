@@ -16,8 +16,16 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0f)] private float popupMoveUpPixels = 48f;
         [SerializeField, Min(0.05f)] private float popupDuration = 0.85f;
 
+        [Header("Perks")]
+        [SerializeField] private Button perkOpenAreaButton;
+        [SerializeField] private GameObject perkPointsIndicator;
+        [SerializeField] private TMP_Text perkPointsText;
+
         private ExperienceManager manager;
         private Coroutine subscribeCoroutine;
+        private PerkManager perkManager;
+        private Coroutine perkSubscribeCoroutine;
+        private PerkWindow perkWindow;
         private Tween popupTween;
         private Vector2 popupStartPosition;
         private bool hasPopupStartPosition;
@@ -27,25 +35,42 @@ namespace CryingSnow.FarmingIsland
             if (gainPopupRoot == null && gainPopupText != null)
                 gainPopupRoot = gainPopupText.GetComponent<RectTransform>();
 
+            ResolvePerkReferences();
+
             CachePopupStartPosition();
             HideGainPopup();
+            RefreshPerkPoints();
         }
 
         private void OnEnable()
         {
             LocalizationManager.LanguageChanged += HandleLanguageChanged;
+            if (perkOpenAreaButton != null)
+                perkOpenAreaButton.onClick.AddListener(OpenPerkWindow);
+
             StartSubscribing();
+            StartPerkSubscribing();
         }
 
         private void OnDisable()
         {
             LocalizationManager.LanguageChanged -= HandleLanguageChanged;
+            if (perkOpenAreaButton != null)
+                perkOpenAreaButton.onClick.RemoveListener(OpenPerkWindow);
+
             Unsubscribe();
+            UnsubscribeFromPerks();
 
             if (subscribeCoroutine != null)
             {
                 StopCoroutine(subscribeCoroutine);
                 subscribeCoroutine = null;
+            }
+
+            if (perkSubscribeCoroutine != null)
+            {
+                StopCoroutine(perkSubscribeCoroutine);
+                perkSubscribeCoroutine = null;
             }
 
             popupTween?.Kill();
@@ -84,6 +109,99 @@ namespace CryingSnow.FarmingIsland
             manager.ProgressChanged -= HandleProgressChanged;
             manager.ExperienceGainReady -= ShowGainPopup;
             manager = null;
+        }
+
+        private void ResolvePerkReferences()
+        {
+            if (perkOpenAreaButton == null)
+            {
+                Transform openArea = transform.Find("PerkClickArea");
+                if (openArea != null)
+                    perkOpenAreaButton = openArea.GetComponent<Button>();
+            }
+
+            if (perkPointsIndicator == null)
+            {
+                Transform indicator = transform.Find("PerkPointsIndicator");
+                if (indicator != null)
+                    perkPointsIndicator = indicator.gameObject;
+            }
+
+            if (perkPointsText == null && perkPointsIndicator != null)
+            {
+                Transform value = perkPointsIndicator.transform.Find("Value");
+                if (value != null)
+                    perkPointsText = value.GetComponent<TMP_Text>();
+            }
+        }
+
+        private void StartPerkSubscribing()
+        {
+            if (perkSubscribeCoroutine != null)
+                return;
+
+            perkSubscribeCoroutine = StartCoroutine(SubscribeToPerksWhenReady());
+        }
+
+        private IEnumerator SubscribeToPerksWhenReady()
+        {
+            while (PerkManager.Instance == null
+                   || !PerkManager.Instance.IsInitialized)
+            {
+                yield return null;
+            }
+
+            perkSubscribeCoroutine = null;
+            SubscribeToPerks(PerkManager.Instance);
+        }
+
+        private void SubscribeToPerks(PerkManager targetManager)
+        {
+            if (targetManager == null || perkManager == targetManager)
+                return;
+
+            UnsubscribeFromPerks();
+            perkManager = targetManager;
+            perkManager.PerkPointsChanged += HandlePerkPointsChanged;
+            RefreshPerkPoints();
+        }
+
+        private void UnsubscribeFromPerks()
+        {
+            if (perkManager != null)
+                perkManager.PerkPointsChanged -= HandlePerkPointsChanged;
+
+            perkManager = null;
+        }
+
+        private void HandlePerkPointsChanged(int _)
+        {
+            RefreshPerkPoints();
+        }
+
+        private void RefreshPerkPoints()
+        {
+            int availablePoints = PerkManager.Instance != null
+                && PerkManager.Instance.IsInitialized
+                    ? PerkManager.Instance.AvailablePoints
+                    : 0;
+
+            if (perkPointsText != null)
+                perkPointsText.text = availablePoints.ToString();
+            if (perkPointsIndicator != null)
+                perkPointsIndicator.SetActive(availablePoints > 0);
+        }
+
+        private void OpenPerkWindow()
+        {
+            if (perkWindow == null)
+            {
+                perkWindow = FindFirstObjectByType<PerkWindow>(
+                    FindObjectsInactive.Include);
+            }
+
+            if (perkWindow != null)
+                perkWindow.Show();
         }
 
         private void HandleProgressChanged(int level, int currentExperience, int experienceToNextLevel)

@@ -232198,6 +232198,31 @@ PrefabInstance:
       propertyPath: dailyQuestManager
       value: 
       objectReference: {fileID: 15137036}
+    - target: {fileID: 910000000000000002, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -850
+      objectReference: {fileID: 0}
+    - target: {fileID: 910000000000000004, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 910000000000000004, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -81.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 910000000000000006, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 910000000000000008, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 940323729100729965, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -232318,6 +232343,21 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -400
       objectReference: {fileID: 0}
+    - target: {fileID: 1242836664163223355, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -850
+      objectReference: {fileID: 0}
+    - target: {fileID: 1292344971687639603, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -856
+      objectReference: {fileID: 0}
+    - target: {fileID: 2525505457559157827, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -915
+      objectReference: {fileID: 0}
     - target: {fileID: 2544269036371067913, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchorMax.x
@@ -232393,6 +232433,46 @@ PrefabInstance:
       propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_PressedColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_PressedColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_PressedColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_DisabledColor.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_DisabledColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_DisabledColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Colors.m_DisabledColor.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7770652009849815653, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: dailyLoginManager
@@ -232408,6 +232488,31 @@ PrefabInstance:
       propertyPath: playtimeRewardManager
       value: 
       objectReference: {fileID: 1186003754}
+    - target: {fileID: 7829837083479503187, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8591899304120410406, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_fontStyle
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8591899304120410406, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8591899304120410406, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8591899304120410406, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

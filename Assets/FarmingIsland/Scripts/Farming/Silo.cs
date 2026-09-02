@@ -66,7 +66,12 @@ namespace CryingSnow.FarmingIsland
         private float nextInteractionCheckTime;
 
         private int capacity => baseCapacity * data.SiloLevel;
-        private int upgradePrice => data.SiloLevel < maxLevel ? (int)(basePrice * Mathf.Pow(priceFactor, data.SiloLevel - 1)) : -1;
+        private int upgradePrice => data.SiloLevel < maxLevel
+            ? PerkEffects.ApplyDiscount(
+                (int)(basePrice * Mathf.Pow(priceFactor, data.SiloLevel - 1)),
+                PerkEffects.GetDiscount(
+                    PerkEffectType.BuildingUpgradeDiscount))
+            : -1;
 
         public Location Location => Location.Silo;
 

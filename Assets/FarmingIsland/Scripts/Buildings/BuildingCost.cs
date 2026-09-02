@@ -51,30 +51,47 @@ namespace CryingSnow.FarmingIsland
 
         public bool HasEnough(Inventory inventory)
         {
+            return HasEnough(inventory, amount);
+        }
+
+        public bool HasEnough(Inventory inventory, int requiredAmount)
+        {
             if (!IsValid) return true;
-            return GetOwnedAmount(inventory) >= amount;
+            return GetOwnedAmount(inventory) >= Mathf.Max(0, requiredAmount);
         }
 
         public bool Spend(Inventory inventory)
         {
+            return Spend(inventory, amount);
+        }
+
+        public bool Spend(Inventory inventory, int requiredAmount)
+        {
             if (!IsValid) return true;
-            if (!HasEnough(inventory)) return false;
+            int safeAmount = Mathf.Max(0, requiredAmount);
+            if (!HasEnough(inventory, safeAmount)) return false;
 
             if (type == BuildingCostType.Coins)
             {
-                IslandManager.Instance.Coin -= amount;
+                IslandManager.Instance.Coin -= safeAmount;
                 return true;
             }
 
-            inventory.SubtractItem(item.ItemId, amount);
+            inventory.SubtractItem(item.ItemId, safeAmount);
             return true;
         }
 
         public string GetStatusText(Inventory inventory)
         {
+            return GetStatusText(inventory, amount);
+        }
+
+        public string GetStatusText(Inventory inventory, int requiredAmount)
+        {
+            int safeAmount = Mathf.Max(0, requiredAmount);
             int ownedAmount = GetOwnedAmount(inventory);
-            string color = ownedAmount >= amount ? "#3FC36D" : "#D94A4A";
-            return $"{DisplayName}: <color={color}>{ownedAmount}/{amount}</color>";
+            string color = ownedAmount >= safeAmount ? "#3FC36D" : "#D94A4A";
+            return $"{DisplayName}: <color={color}>{ownedAmount}/{safeAmount}</color>";
         }
     }
 }

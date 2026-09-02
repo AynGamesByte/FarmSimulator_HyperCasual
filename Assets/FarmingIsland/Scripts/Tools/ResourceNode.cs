@@ -265,6 +265,14 @@ namespace CryingSnow.FarmingIsland
 
             int appliedDamage = Mathf.Min(stats.SafeDamage, currentDurability);
             int rewardAmount = RollHitReward(stats, appliedDamage);
+            if (rewardAmount > 0
+                && IsWoodOrStone(resourceItem)
+                && PerkEffects.Roll(
+                    PerkEffectType.GatherExtraResourceChance))
+            {
+                rewardAmount++;
+            }
+
             if (rewardAmount > 0)
             {
                 int addableAmount = player.Inventory.GetAddableAmount(resourceItem.ItemId, rewardAmount);
@@ -394,6 +402,13 @@ namespace CryingSnow.FarmingIsland
                 rewardAmount += Random.Range(stats.SafeMinYield, stats.SafeMaxYield + 1);
 
             return rewardAmount;
+        }
+
+        private static bool IsWoodOrStone(ItemData item)
+        {
+            return item != null
+                && (item.ItemId == CoreResourceCatalog.Wood
+                    || item.ItemId == CoreResourceCatalog.Stone);
         }
 
         private IEnumerator RespawnRoutine()

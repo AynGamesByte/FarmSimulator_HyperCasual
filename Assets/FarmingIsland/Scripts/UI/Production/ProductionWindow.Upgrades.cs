@@ -828,8 +828,12 @@ namespace CryingSnow.FarmingIsland
                     view.Root.SetActive(true);
                     view.Icon.sprite = ResolveUpgradeCostIcon(cost);
                     view.Icon.enabled = view.Icon.sprite != null;
-                    view.Amount.text = cost.Amount.ToString();
-                    view.Amount.color = cost.HasEnough(inventory)
+                    int effectiveAmount = UpgradeCostUtility
+                        .GetBuildingUpgradeAmount(cost);
+                    view.Amount.text = effectiveAmount.ToString();
+                    view.Amount.color = cost.HasEnough(
+                        inventory,
+                        effectiveAmount)
                         ? EnoughCostColor
                         : MissingCostColor;
                     viewIndex++;

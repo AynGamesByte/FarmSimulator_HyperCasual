@@ -127,6 +127,7 @@ namespace CryingSnow.FarmingIsland
             ItemDatabase.Initialize();
             saveFileName = SceneManager.GetActiveScene().name;
             LoadGameData();
+            ApplyLoadedIslandVisibility();
             RegisterGamePushSaveCallbacks();
         }
 
@@ -466,6 +467,15 @@ namespace CryingSnow.FarmingIsland
             return data.BuildingProgress;
         }
 
+        public PerkProgressData LoadPerkProgressData()
+        {
+            if (data.PerkProgress == null)
+                data.PerkProgress = new PerkProgressData();
+
+            data.PerkProgress.EnsureDefaults();
+            return data.PerkProgress;
+        }
+
         public void AddDiamonds(int amount)
         {
             if (amount <= 0) return;
@@ -580,6 +590,19 @@ namespace CryingSnow.FarmingIsland
                         }
                     }
                 }
+            }
+        }
+
+        private void ApplyLoadedIslandVisibility()
+        {
+            // Apply the inexpensive saved-state invariant during Awake, before
+            // child Start methods can run. Detailed meshes, roads and purchase
+            // points are configured later in Start.
+            for (int i = 0; i < islands.Count; i++)
+            {
+                Island island = islands[i];
+                if (island != null && !island.IsUnlocked)
+                    island.gameObject.SetActive(false);
             }
         }
 

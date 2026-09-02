@@ -55,8 +55,14 @@ namespace CryingSnow.FarmingIsland
             workerHouse != null
                 ? workerHouse.CarryCapacity
                 : legacyData != null
-                    ? legacyData.Capacity
-                    : 30;
+                    ? PerkEffects.ApplyRoundedMultiplier(
+                        legacyData.Capacity,
+                        PerkEffects.GetMultiplier(
+                            PerkEffectType.WorkerCarryCapacityMultiplier))
+                    : PerkEffects.ApplyRoundedMultiplier(
+                        30,
+                        PerkEffects.GetMultiplier(
+                            PerkEffectType.WorkerCarryCapacityMultiplier));
 
         private FarmWorkerStats CurrentStats =>
             workerHouse != null

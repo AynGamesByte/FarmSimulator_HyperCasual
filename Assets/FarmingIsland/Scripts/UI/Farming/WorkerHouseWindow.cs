@@ -501,10 +501,13 @@ namespace CryingSnow.FarmingIsland
                             ? cost.Item.Icon
                             : null;
                 view.Icon.enabled = view.Icon.sprite != null;
-                view.Amount.text = cost.Amount.ToString();
+                int effectiveAmount = UpgradeCostUtility
+                    .GetBuildingUpgradeAmount(cost);
+                view.Amount.text = effectiveAmount.ToString();
                 view.Amount.color =
                     cost.HasEnough(
-                        player != null ? player.Inventory : null)
+                        player != null ? player.Inventory : null,
+                        effectiveAmount)
                         ? EnoughColor
                         : MissingColor;
                 viewIndex++;
@@ -514,19 +517,11 @@ namespace CryingSnow.FarmingIsland
         private bool HasEnough(
             IReadOnlyList<BuildingCost> costs)
         {
-            if (costs == null) return true;
-
             Inventory inventory =
                 player != null ? player.Inventory : null;
-
-            for (int i = 0; i < costs.Count; i++)
-            {
-                BuildingCost cost = costs[i];
-                if (cost != null && !cost.HasEnough(inventory))
-                    return false;
-            }
-
-            return true;
+            return UpgradeCostUtility.HasEnoughBuildingUpgrade(
+                costs,
+                inventory);
         }
 
         private string BuildStatsText(

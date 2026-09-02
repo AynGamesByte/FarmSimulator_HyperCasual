@@ -16,11 +16,18 @@ namespace CryingSnow.FarmingIsland
 
         public event Action<int, int, int> ProgressChanged;
         public event Action<int> ExperienceGainReady;
+        public event Action<int, int> LevelChanged;
 
         public int Level { get; private set; } = 1;
         public int CurrentExperience { get; private set; }
         public int TotalExperience { get; private set; }
         public int ExperienceToNextLevel => GetExperienceToNextLevel(Level);
+
+        public bool IsBoundTo(IslandManager islandManager)
+        {
+            return islandManager != null
+                && boundIslandManager == islandManager;
+        }
 
         private IslandManager boundIslandManager;
         private Coroutine bindCoroutine;
@@ -100,6 +107,10 @@ namespace CryingSnow.FarmingIsland
             lastGainTime = Time.unscaledTime;
 
             NormalizeLevel();
+
+            if (Level != previousLevel)
+                LevelChanged?.Invoke(previousLevel, Level);
+
             ProgressChanged?.Invoke(Level, CurrentExperience, ExperienceToNextLevel);
 
             if (Level != previousLevel)

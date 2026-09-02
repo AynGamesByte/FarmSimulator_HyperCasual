@@ -251,9 +251,17 @@ namespace CryingSnow.FarmingIsland
 
             player.SetAnimatorInt("FishingIndex", 3);
 
+            int catchAmount = 1;
             if (isCaught)
             {
-                if (!player.Inventory.CanAddItem(hookedFish.FishItem.ItemId))
+                catchAmount = PerkEffects.Roll(
+                    PerkEffectType.FishExtraCatchChance)
+                    ? 2
+                    : 1;
+
+                if (!player.Inventory.CanAddItem(
+                        hookedFish.FishItem.ItemId,
+                        catchAmount))
                 {
                     UIManager.Instance.ShowInventoryFullMessage();
                     isCaught = false;
@@ -274,16 +282,21 @@ namespace CryingSnow.FarmingIsland
 
                 yield return new WaitForSeconds(3f);
 
-                if (player.Inventory.AddItem(hookedFish.FishItem.ItemId))
+                if (player.Inventory.AddItem(
+                        hookedFish.FishItem.ItemId,
+                        catchAmount))
                 {
                     QuestEvents.ReportPlayerAction(QuestType.CatchFish);
                     QuestEvents.ReportPlayerItemProgress(
                         QuestType.CollectItem,
-                        hookedFish.FishItem.ItemId);
+                        hookedFish.FishItem.ItemId,
+                        catchAmount);
                 }
 
                 // Spawn a new fish after a random delay and remove the caught fish from the list
-                float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime);
+                float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime)
+                    / PerkEffects.GetMultiplier(
+                        PerkEffectType.FishRespawnSpeedMultiplier);
                 StartCoroutine(SpawnFish(hookedFish.FishIndex, spawnDelay));
 
                 fishList.Remove(hookedFish);

@@ -321,6 +321,7 @@ namespace CryingSnow.FarmingIsland
                 SafeAddTicks(
                     nowTicks,
                     TimeSpan.FromSeconds(duration).Ticks);
+            slot.CollectionBonusState = 0;
 
             AudioManager.Instance?.PlaySFX(AudioID.UI_Accept);
             NotifyChanged();
@@ -331,6 +332,18 @@ namespace CryingSnow.FarmingIsland
             int slotIndex,
             Inventory inventory)
         {
+            return TryCollect(
+                slotIndex,
+                inventory,
+                out int _);
+        }
+
+        public bool TryCollect(
+            int slotIndex,
+            Inventory inventory,
+            out int collectedAmount)
+        {
+            collectedAmount = 0;
             LoadProgress();
             if (!CanUseKitchen()
                 || !IsSlotUnlocked(slotIndex)
@@ -347,13 +360,27 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            if (!recipe.CanAddOutputs(inventory, 1))
+            KitchenCookingSlotProgressData slot =
+                GetSlotData(slotIndex);
+            if (slot == null)
+                return false;
+
+            if (slot.CollectionBonusState <= 0)
+            {
+                slot.CollectionBonusState = PerkEffects.Roll(
+                    PerkEffectType.KitchenExtraPortionChance)
+                    ? 2
+                    : 1;
+            }
+
+            int bonusPortions = slot.CollectionBonusState == 2 ? 1 : 0;
+            if (!CanAddKitchenOutputs(recipe, inventory, bonusPortions))
             {
                 UIManager.Instance?.ShowInventoryFullMessage();
                 return false;
             }
 
-            recipe.AddOutputs(inventory, 1);
+            AddKitchenOutputs(recipe, inventory, bonusPortions);
 
             if (inventory != null && inventory.CompareTag("Player"))
             {
@@ -365,14 +392,81 @@ namespace CryingSnow.FarmingIsland
                     QuestEvents.ReportPlayerItemProgress(
                         QuestType.CookRecipe,
                         output.Item.ItemId,
-                        output.Amount);
+                        GetKitchenOutputAmount(
+                            recipe,
+                            output,
+                            bonusPortions));
                 }
             }
 
+            collectedAmount = GetKitchenOutputAmount(
+                recipe,
+                recipe.FirstOutput,
+                bonusPortions);
             ClearSlot(slotIndex);
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             NotifyChanged();
             return true;
+        }
+
+        private static bool CanAddKitchenOutputs(
+            ProductionRecipeData recipe,
+            Inventory inventory,
+            int bonusPortions)
+        {
+            if (recipe == null || inventory == null || !recipe.IsValid)
+                return false;
+
+            for (int i = 0; i < recipe.Outputs.Count; i++)
+            {
+                ProductionItemStack output = recipe.Outputs[i];
+                if (output == null || !output.IsValid) continue;
+
+                if (!inventory.CanAddItem(
+                        output.Item.ItemId,
+                        GetKitchenOutputAmount(
+                            recipe,
+                            output,
+                            bonusPortions)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static void AddKitchenOutputs(
+            ProductionRecipeData recipe,
+            Inventory inventory,
+            int bonusPortions)
+        {
+            if (recipe == null || inventory == null) return;
+
+            for (int i = 0; i < recipe.Outputs.Count; i++)
+            {
+                ProductionItemStack output = recipe.Outputs[i];
+                if (output == null || !output.IsValid) continue;
+
+                inventory.AddItem(
+                    output.Item.ItemId,
+                    GetKitchenOutputAmount(
+                        recipe,
+                        output,
+                        bonusPortions));
+            }
+        }
+
+        private static int GetKitchenOutputAmount(
+            ProductionRecipeData recipe,
+            ProductionItemStack output,
+            int bonusPortions)
+        {
+            if (recipe == null || output == null || !output.IsValid)
+                return 0;
+
+            return recipe.GetOutputAmount(output, 1)
+                + Mathf.Max(0, bonusPortions);
         }
 
         public bool TryCollect(Inventory inventory)

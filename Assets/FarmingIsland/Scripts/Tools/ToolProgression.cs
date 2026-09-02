@@ -66,14 +66,21 @@ namespace CryingSnow.FarmingIsland
             if (nextLevel == null || IslandManager.Instance == null)
                 return false;
 
-            if (IslandManager.Instance.Coin < nextLevel.CoinCost)
+            int coinCost = UpgradeCostUtility.GetToolUpgradeCoinCost(
+                toolType,
+                nextLevel);
+            if (IslandManager.Instance.Coin < coinCost)
                 return false;
 
             for (int i = 0; i < nextLevel.ItemCosts.Count; i++)
             {
                 ToolUpgradeItemCost cost = nextLevel.ItemCosts[i];
                 if (cost == null || !cost.IsValid) continue;
-                if (inventory == null || inventory.CountItem(cost.Item.ItemId) < cost.Amount)
+                int itemCost = UpgradeCostUtility.GetToolUpgradeItemCost(
+                    toolType,
+                    cost);
+                if (inventory == null
+                    || inventory.CountItem(cost.Item.ItemId) < itemCost)
                     return false;
             }
 
@@ -87,7 +94,10 @@ namespace CryingSnow.FarmingIsland
             if (nextLevel == null || progress == null || IslandManager.Instance == null)
                 return false;
 
-            if (IslandManager.Instance.Coin < nextLevel.CoinCost)
+            int coinCost = UpgradeCostUtility.GetToolUpgradeCoinCost(
+                toolType,
+                nextLevel);
+            if (IslandManager.Instance.Coin < coinCost)
             {
                 if (UIManager.Instance != null)
                     UIManager.Instance.ShowNotEnoughCoinsMessage();
@@ -101,7 +111,11 @@ namespace CryingSnow.FarmingIsland
                 ToolUpgradeItemCost cost = nextLevel.ItemCosts[i];
                 if (cost == null || !cost.IsValid) continue;
 
-                if (inventory == null || inventory.CountItem(cost.Item.ItemId) < cost.Amount)
+                int itemCost = UpgradeCostUtility.GetToolUpgradeItemCost(
+                    toolType,
+                    cost);
+                if (inventory == null
+                    || inventory.CountItem(cost.Item.ItemId) < itemCost)
                 {
                     if (UIManager.Instance != null)
                         UIManager.Instance.ShowNotEnoughResourcesMessage();
@@ -111,13 +125,19 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
-            IslandManager.Instance.Coin -= nextLevel.CoinCost;
+            IslandManager.Instance.Coin -= coinCost;
 
             for (int i = 0; i < nextLevel.ItemCosts.Count; i++)
             {
                 ToolUpgradeItemCost cost = nextLevel.ItemCosts[i];
                 if (cost != null && cost.IsValid)
-                    inventory.SubtractItem(cost.Item.ItemId, cost.Amount);
+                {
+                    inventory.SubtractItem(
+                        cost.Item.ItemId,
+                        UpgradeCostUtility.GetToolUpgradeItemCost(
+                            toolType,
+                            cost));
+                }
             }
 
             progress.SetLevel(toolType, GetLevel(toolType) + 1);

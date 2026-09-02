@@ -186,7 +186,8 @@ namespace CryingSnow.FarmingIsland
                 // If the shake intensity exceeds the threshold, add it to the total shake amount.
                 if (shakeIntensity > shakeThreshold)
                 {
-                    shakeAmount += shakeIntensity;
+                    shakeAmount += shakeIntensity * PerkEffects.GetMultiplier(
+                        PerkEffectType.FruitShakeSpeedMultiplier);
 
                     // Update the progress bar display based on the current shake progress.
                     if (progressBar != null)
@@ -264,10 +265,20 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator Regrow()
         {
+            if (fruits == null || fruits.Length == 0)
+            {
+                treeTrigger.enabled = true;
+                yield break;
+            }
+
+            float regrowthSpeed = PerkEffects.GetMultiplier(
+                PerkEffectType.FruitRegrowthSpeedMultiplier);
+            float fruitRegrowDelay = regrowTime / fruits.Length / regrowthSpeed;
             foreach (Transform fruit in fruits)
             {
-                yield return new WaitForSeconds(regrowTime / fruits.Length);
-                fruit.gameObject.SetActive(true);
+                yield return new WaitForSeconds(fruitRegrowDelay);
+                if (fruit != null)
+                    fruit.gameObject.SetActive(true);
             }
 
             treeTrigger.enabled = true;

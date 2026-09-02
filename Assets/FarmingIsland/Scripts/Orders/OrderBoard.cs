@@ -75,7 +75,8 @@ namespace CryingSnow.FarmingIsland
             if (inventory == null || inventory.CountItem(itemId) < order.Amount)
                 return false;
 
-            int reward = order.Reward;
+            int reward = EconomyModifiers.GetOrderCoinReward(
+                order.Reward);
 
             inventory.SubtractItem(itemId, order.Amount);
             IslandManager.Instance.Coin += reward;

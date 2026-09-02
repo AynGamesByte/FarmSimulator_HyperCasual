@@ -6,7 +6,9 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        public int SaveVersion = 1;
+        public const int CurrentSaveVersion = 2;
+
+        public int SaveVersion = CurrentSaveVersion;
         public long LastSavedUtcTicks;
         public int Coin;
         public int Diamonds;
@@ -25,6 +27,7 @@ namespace CryingSnow.FarmingIsland
         public CustomizationProgressData CustomizationProgress;
         public ToolProgressData ToolProgress;
         public BuildingProgressData BuildingProgress;
+        public PerkProgressData PerkProgress;
 
         public GameData()
         {
@@ -40,8 +43,8 @@ namespace CryingSnow.FarmingIsland
 
         public void EnsureDefaults()
         {
-            if (SaveVersion <= 0)
-                SaveVersion = 1;
+            if (SaveVersion < CurrentSaveVersion)
+                SaveVersion = CurrentSaveVersion;
 
             if (UnlockedIslands == null)
                 UnlockedIslands = new List<bool>();
@@ -97,6 +100,10 @@ namespace CryingSnow.FarmingIsland
             if (BuildingProgress == null)
                 BuildingProgress = new BuildingProgressData();
             BuildingProgress.EnsureDefaults();
+
+            if (PerkProgress == null)
+                PerkProgress = new PerkProgressData();
+            PerkProgress.EnsureDefaults();
         }
     }
 
@@ -599,6 +606,7 @@ namespace CryingSnow.FarmingIsland
         public string RecipeId = string.Empty;
         public long StartedUtcTicks;
         public long FinishUtcTicks;
+        public int CollectionBonusState;
 
         public bool IsOccupied =>
             !string.IsNullOrWhiteSpace(RecipeId);
@@ -608,6 +616,7 @@ namespace CryingSnow.FarmingIsland
             RecipeId = string.Empty;
             StartedUtcTicks = 0L;
             FinishUtcTicks = 0L;
+            CollectionBonusState = 0;
         }
 
         public void EnsureDefaults()
@@ -617,6 +626,7 @@ namespace CryingSnow.FarmingIsland
 
             StartedUtcTicks = System.Math.Max(0L, StartedUtcTicks);
             FinishUtcTicks = System.Math.Max(0L, FinishUtcTicks);
+            CollectionBonusState = Mathf.Clamp(CollectionBonusState, 0, 2);
 
             if (!IsOccupied)
                 Clear();

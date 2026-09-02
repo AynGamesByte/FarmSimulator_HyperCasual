@@ -247,6 +247,11 @@ namespace CryingSnow.FarmingIsland
                 currentLevel);
 
             bool hasNextLevel = nextLevelData != null;
+            int nextCoinCost = hasNextLevel
+                ? UpgradeCostUtility.GetToolUpgradeCoinCost(
+                    selectedTool,
+                    nextLevelData)
+                : 0;
             bool canAfford = hasNextLevel
                 && ToolProgression.CanAffordNextLevel(selectedTool, player != null ? player.Inventory : null);
 
@@ -269,16 +274,16 @@ namespace CryingSnow.FarmingIsland
             {
                 upgradeCostIcon.sprite = ResolveCoinIcon();
                 upgradeCostIcon.enabled = hasNextLevel
-                    && nextLevelData.CoinCost > 0
+                    && nextCoinCost > 0
                     && upgradeCostIcon.sprite != null;
             }
 
             if (upgradeCostText != null)
             {
                 upgradeCostText.gameObject.SetActive(
-                    hasNextLevel && nextLevelData.CoinCost > 0);
+                    hasNextLevel && nextCoinCost > 0);
                 upgradeCostText.text = hasNextLevel
-                    ? nextLevelData.CoinCost.ToAbbreviatedString()
+                    ? nextCoinCost.ToAbbreviatedString()
                     : string.Empty;
             }
 

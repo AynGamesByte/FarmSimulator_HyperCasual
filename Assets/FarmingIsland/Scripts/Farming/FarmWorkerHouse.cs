@@ -71,7 +71,10 @@ namespace CryingSnow.FarmingIsland
         public int StorageCapacity =>
             config != null ? config.GetStorageCapacity(HouseLevel) : 500;
         public int CarryCapacity =>
-            config != null ? config.CarryCapacity : 30;
+            PerkEffects.ApplyRoundedMultiplier(
+                config != null ? config.CarryCapacity : 30,
+                PerkEffects.GetMultiplier(
+                    PerkEffectType.WorkerCarryCapacityMultiplier));
         public int MaxHouseLevel =>
             config != null ? config.MaxHouseLevel : 1;
         public int MaxWorkerLevel =>
@@ -402,11 +405,13 @@ namespace CryingSnow.FarmingIsland
             }
 
             int soldAmount = StorageAmount;
-            long saleValue = (long)soldAmount * CropData.Price;
+            int saleValue = EconomyModifiers.GetMerchantSaleValue(
+                CropData,
+                soldAmount);
             int currentCoins = IslandManager.Instance.Coin;
             int maxEarnable = Mathf.Max(0, int.MaxValue - currentCoins);
             int earnedCoins =
-                (int)System.Math.Min(saleValue, maxEarnable);
+                Mathf.Min(saleValue, maxEarnable);
             if (earnedCoins <= 0)
                 return false;
 
@@ -726,7 +731,12 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < costs.Count; i++)
             {
                 BuildingCost cost = costs[i];
-                if (cost == null || cost.HasEnough(inventory)) continue;
+                if (UpgradeCostUtility.HasEnoughBuildingUpgrade(
+                        cost,
+                        inventory))
+                {
+                    continue;
+                }
 
                 if (cost.Type == BuildingCostType.Coins)
                 {

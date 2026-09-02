@@ -103,11 +103,22 @@ namespace CryingSnow.FarmingIsland
                 this.roadMesh.mesh = roadMesh;
             }
 
+            if (cardinalColliders == null
+                || cardinalColliders.Length < 4
+                || adjacentIslands == null
+                || adjacentIslands.Length < 4)
+            {
+                return;
+            }
+
             int[] rotatedIndices = GetRotatedIndices();
 
-            for (int i = 0; i < cardinalColliders.Length; i++)
+            for (int i = 0; i < 4; i++)
             {
-                cardinalColliders[rotatedIndices[i]].enabled = !adjacentIslands[i];
+                BoxCollider boundaryCollider =
+                    cardinalColliders[rotatedIndices[i]];
+                if (boundaryCollider != null)
+                    boundaryCollider.enabled = !adjacentIslands[i];
             }
         }
 

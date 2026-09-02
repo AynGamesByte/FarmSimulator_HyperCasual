@@ -56,24 +56,16 @@ namespace CryingSnow.FarmingIsland
 
         public bool HasEnough(Inventory inventory)
         {
-            if (costs == null) return true;
-
-            for (int i = 0; i < costs.Count; i++)
-            {
-                BuildingCost cost = costs[i];
-                if (cost != null && !cost.HasEnough(inventory))
-                    return false;
-            }
-
-            return true;
+            return UpgradeCostUtility.HasEnoughBuildingUpgrade(
+                costs,
+                inventory);
         }
 
         public void Spend(Inventory inventory)
         {
-            if (costs == null) return;
-
-            for (int i = 0; i < costs.Count; i++)
-                costs[i]?.Spend(inventory);
+            UpgradeCostUtility.SpendBuildingUpgrade(
+                costs,
+                inventory);
         }
     }
 

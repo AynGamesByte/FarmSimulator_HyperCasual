@@ -626,7 +626,12 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < costs.Count; i++)
             {
                 BuildingCost item = costs[i];
-                if (item == null || item.HasEnough(inventory)) continue;
+                if (UpgradeCostUtility.HasEnoughBuildingUpgrade(
+                        item,
+                        inventory))
+                {
+                    continue;
+                }
 
                 if (item.Type == BuildingCostType.Coins)
                 {

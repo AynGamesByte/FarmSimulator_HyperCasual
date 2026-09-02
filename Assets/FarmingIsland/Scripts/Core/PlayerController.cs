@@ -212,6 +212,8 @@ namespace CryingSnow.FarmingIsland
             // Adjust movement speed factor based on working status
             speedFactor = Mathf.Lerp(speedFactor, IsWorking ? 0.5f : 1f, 0.1f);
             float currentMoveSpeed = isSwimming ? swimSpeed : moveSpeed;
+            currentMoveSpeed *= PerkEffects.GetMultiplier(
+                PerkEffectType.MovementSpeedMultiplier);
             controller.Move(movement * currentMoveSpeed * speedFactor * Time.deltaTime); // Move player based on input and speed factor
 
             // Rotate player towards movement direction
@@ -869,13 +871,15 @@ namespace CryingSnow.FarmingIsland
             audioSource.Play();
 
             // Continue watering plants while the player is actively holding/clicking.
-            WaitForSeconds wait = new WaitForSeconds(Mathf.Max(0.05f, wateringTickSeconds));
+            float wateringSpeed = PerkEffects.GetMultiplier(
+                PerkEffectType.WateringSpeedMultiplier);
+            WaitForSeconds wait = new WaitForSeconds(
+                Mathf.Max(0.05f, wateringTickSeconds / wateringSpeed));
             while (isFarmActionActive && farm != null && farm.GetState() == Farm.State.Planted)
             {
                 // Call the farm's method to water plants
                 farm.WaterPlants(transform);
 
-                // Wait for half a second before watering again
                 yield return wait;
             }
 

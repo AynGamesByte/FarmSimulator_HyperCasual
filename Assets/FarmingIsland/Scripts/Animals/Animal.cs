@@ -28,6 +28,7 @@ namespace CryingSnow.FarmingIsland
         protected AnimalController controller;  // Controller managing the animal's behavior.
         private ProductInfo productInfo;        // Displays product type and indicates when it's ready for collection.
         private bool hasProduct;                // Flag indicating whether the animal has a product ready for collection.
+        private int readyProductAmount;
         private float productionDuration;
         private float productionRemainingSeconds;
 
@@ -72,7 +73,8 @@ namespace CryingSnow.FarmingIsland
                 // Exit if the player is busy or cannot be controlled (doing other activities).
                 if (player.IsWorking || !player.IsControllable) return;
 
-                if (!player.Inventory.CanAddItem(product.ItemId, amount))
+                int collectionAmount = GetReadyProductAmount();
+                if (!player.Inventory.CanAddItem(product.ItemId, collectionAmount))
                 {
                     UIManager.Instance.ShowInventoryFullMessage();
                     return;
@@ -83,7 +85,7 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.ToggleActivityButton(null, null);
 
                 // Start the collection process.
-                StartCoroutine(Collect());
+                StartCoroutine(Collect(collectionAmount));
             }
         }
 
@@ -106,6 +108,7 @@ namespace CryingSnow.FarmingIsland
 
             // Mark the product as ready for collection.
             hasProduct = true;
+            readyProductAmount = RollProductAmount();
 
             // Display the product info UI or reactivate it if already present.
             EnsureProductInfo();
@@ -145,7 +148,7 @@ namespace CryingSnow.FarmingIsland
                    animalType == AnimalType.Fiber;
         }
 
-        private IEnumerator Collect()
+        private IEnumerator Collect(int collectionAmount)
         {
             // Mark the product as collected.
             hasProduct = false;
@@ -160,7 +163,7 @@ namespace CryingSnow.FarmingIsland
 
             // Play the collection sound (this animal sound).
             audioSource.Play();
-            if (!player.Inventory.AddItem(product.ItemId, amount))
+            if (!player.Inventory.AddItem(product.ItemId, collectionAmount))
             {
                 hasProduct = true;
                 EnsureProductInfo();
@@ -172,14 +175,35 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.ReportPlayerItemProgress(
                 QuestType.CollectItem,
                 product.ItemId,
-                amount);
+                collectionAmount);
             UIManager.Instance?.ShowHarvestPopup(
                 product,
-                amount,
+                collectionAmount,
                 transform.position + Vector3.up * 1.75f);
 
             // Restart the production cycle.
+            readyProductAmount = 0;
             StartCoroutine(Produce());
+        }
+
+        private int GetReadyProductAmount()
+        {
+            if (readyProductAmount <= 0)
+                readyProductAmount = RollProductAmount();
+
+            return readyProductAmount;
+        }
+
+        private int RollProductAmount()
+        {
+            int result = Mathf.Max(1, amount);
+            if (PerkEffects.Roll(
+                    PerkEffectType.AnimalExtraProductChance))
+            {
+                result++;
+            }
+
+            return result;
         }
 
         // Virtual coroutine to handle any additional minigame logic.

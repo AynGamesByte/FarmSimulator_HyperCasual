@@ -204,7 +204,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (rewardText == null || order == null) return;
 
-            rewardText.text = order.Reward.ToAbbreviatedString();
+            rewardText.text = EconomyModifiers
+                .GetOrderCoinReward(order.Reward)
+                .ToAbbreviatedString();
         }
 
         private void OnLanguageChanged(GameLanguage _)

@@ -126,6 +126,9 @@ namespace CryingSnow.FarmingIsland
         {
             LocalizationManager.LanguageChanged += OnLanguageChanged;
 
+            if (PerkManager.Instance != null)
+                PerkManager.Instance.PerkUpgraded += HandlePerkUpgraded;
+
             if (IslandManager.Instance != null)
             {
                 IslandManager.Instance.OnCoinChanged += UpdateCoinBalance;
@@ -140,6 +143,9 @@ namespace CryingSnow.FarmingIsland
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
 
+            if (PerkManager.Instance != null)
+                PerkManager.Instance.PerkUpgraded -= HandlePerkUpgraded;
+
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnCoinChanged -= UpdateCoinBalance;
         }
@@ -147,6 +153,9 @@ namespace CryingSnow.FarmingIsland
         private void OnDestroy()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
+
+            if (PerkManager.Instance != null)
+                PerkManager.Instance.PerkUpgraded -= HandlePerkUpgraded;
 
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnCoinChanged -= UpdateCoinBalance;
@@ -251,7 +260,9 @@ namespace CryingSnow.FarmingIsland
                 if (!CanSell(stack)) continue;
 
                 soldItemCount += Mathf.Max(0, stack.Amount);
-                coinTotal += (long)stack.Amount * stack.Data.Price;
+                coinTotal += EconomyModifiers.GetMerchantSaleValue(
+                    stack.Data,
+                    stack.Amount);
             }
 
             int currentCoins = IslandManager.Instance.Coin;
@@ -354,7 +365,9 @@ namespace CryingSnow.FarmingIsland
                 Item stack = selectedStacks[i];
                 if (!CanSell(stack)) continue;
 
-                totalCoins += (long)stack.Amount * stack.Data.Price;
+                totalCoins += EconomyModifiers.GetMerchantSaleValue(
+                    stack.Data,
+                    stack.Amount);
             }
 
             if (inventoryCountText != null)
@@ -618,8 +631,9 @@ namespace CryingSnow.FarmingIsland
         {
             if (!CanSell(stack)) return 0;
 
-            long value = (long)stack.Amount * stack.Data.Price;
-            return (int)System.Math.Min(value, int.MaxValue);
+            return EconomyModifiers.GetMerchantSaleValue(
+                stack.Data,
+                stack.Amount);
         }
 
         private void BuildRuntimeUi()
@@ -1086,6 +1100,12 @@ namespace CryingSnow.FarmingIsland
 
             RefreshLocalizedText();
             Refresh();
+        }
+
+        private void HandlePerkUpgraded(PerkId perkId, int level)
+        {
+            if (perkId == PerkId.GoodDeal)
+                Refresh();
         }
 
         private void UpdateCoinBalance(int coins)

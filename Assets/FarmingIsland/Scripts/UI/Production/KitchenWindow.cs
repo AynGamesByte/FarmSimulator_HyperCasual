@@ -854,8 +854,12 @@ namespace CryingSnow.FarmingIsland
                             : null;
                 view.Icon.enabled =
                     view.Icon.sprite != null;
-                view.Amount.text = cost.Amount.ToString();
-                view.Amount.color = cost.HasEnough(inventory)
+                int effectiveAmount = UpgradeCostUtility
+                    .GetBuildingUpgradeAmount(cost);
+                view.Amount.text = effectiveAmount.ToString();
+                view.Amount.color = cost.HasEnough(
+                    inventory,
+                    effectiveAmount)
                     ? EnoughColor
                     : MissingColor;
                 viewIndex++;
@@ -988,7 +992,8 @@ namespace CryingSnow.FarmingIsland
 
             if (kitchen.TryCollect(
                     slotIndex,
-                    player.Inventory)
+                    player.Inventory,
+                    out int collectedAmount)
                 && output != null
                 && output.IsValid)
             {
@@ -999,7 +1004,7 @@ namespace CryingSnow.FarmingIsland
                         : GameFeelManager.Instance;
                 gameFeel?.FlyItemToInventory(
                     output.Item,
-                    output.Amount,
+                    collectedAmount,
                     view != null && view.Icon != null
                         ? view.Icon.rectTransform
                         : null);

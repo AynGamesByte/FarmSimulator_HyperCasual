@@ -280,7 +280,11 @@ namespace CryingSnow.FarmingIsland
 
         public void PlantSeeds(Transform farmer)
         {
-            PlantSeeds(farmer, plantingRadius);
+            float workRadius = IsPlayer(farmer)
+                ? plantingRadius * PerkEffects.GetMultiplier(
+                    PerkEffectType.PlayerPlantingRadiusMultiplier)
+                : plantingRadius;
+            PlantSeeds(farmer, workRadius);
         }
 
         public void PlantSeeds(

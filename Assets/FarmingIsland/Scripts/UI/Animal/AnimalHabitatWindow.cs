@@ -452,8 +452,12 @@ namespace CryingSnow.FarmingIsland
 
                 if (entry.AmountText != null)
                 {
-                    entry.AmountText.text = cost.Amount.ToString();
-                    entry.AmountText.color = cost.HasEnough(inventory)
+                    int effectiveAmount = UpgradeCostUtility
+                        .GetBuildingUpgradeAmount(cost);
+                    entry.AmountText.text = effectiveAmount.ToString();
+                    entry.AmountText.color = cost.HasEnough(
+                        inventory,
+                        effectiveAmount)
                         ? EnoughColor
                         : MissingColor;
                 }
