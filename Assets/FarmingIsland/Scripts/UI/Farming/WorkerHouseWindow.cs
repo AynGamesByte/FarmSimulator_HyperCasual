@@ -960,7 +960,36 @@ namespace CryingSnow.FarmingIsland
         {
             if (suppressAutoSellCallback) return;
 
-            house?.SetAutoSellEnabled(enabled);
+            if (house == null)
+                return;
+
+            if (!enabled)
+            {
+                house.SetAutoSellEnabled(false);
+                Refresh();
+                return;
+            }
+
+            if (house.IsAutoSellUnlocked)
+            {
+                house.SetAutoSellEnabled(true);
+                Refresh();
+                return;
+            }
+
+            suppressAutoSellCallback = true;
+            autoSellToggle?.SetIsOnWithoutNotify(false);
+            suppressAutoSellCallback = false;
+            UpdateAutoSellVisual(false);
+
+            if (!AutoSellPurchaseWindow.Show(house))
+            {
+                UIManager.Instance?.ShowMessage(
+                    LocalizationManager.Tr(
+                        "ui.toast.purchase_unavailable",
+                        "\u041f\u043e\u043a\u0443\u043f\u043a\u0438 \u0441\u0435\u0439\u0447\u0430\u0441 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b"));
+            }
+
             Refresh();
         }
 

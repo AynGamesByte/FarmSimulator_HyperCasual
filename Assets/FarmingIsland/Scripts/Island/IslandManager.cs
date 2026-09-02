@@ -15,6 +15,7 @@ namespace CryingSnow.FarmingIsland
         public event System.Action<int> OnCoinChanged;
         public event System.Action<int> OnDiamondsChanged;
         public event System.Action<string, int> OnCoreResourceChanged;
+        public event System.Action OnAutoSellEntitlementChanged;
         public event System.Action<GameData> OnSaveGame;
 
         #region Serialized Fields
@@ -107,6 +108,12 @@ namespace CryingSnow.FarmingIsland
             data != null
             && data.CoreResources != null
             && data.CoreResources.InventoryMigrationCompleted;
+        public bool IsAutoSellUnlocked =>
+            (data != null
+             && data.MonetizationProgress != null
+             && data.MonetizationProgress.AutoSellUnlocked)
+            || (GamePushService.Instance != null
+                && GamePushService.Instance.HasVerifiedAutoSellPurchase);
         #endregion
 
         #region Unity Lifecycle
@@ -127,6 +134,7 @@ namespace CryingSnow.FarmingIsland
             ItemDatabase.Initialize();
             saveFileName = SceneManager.GetActiveScene().name;
             LoadGameData();
+            GamePushService.Instance?.ApplyKnownPurchaseEntitlements();
             ApplyLoadedIslandVisibility();
             RegisterGamePushSaveCallbacks();
         }
@@ -474,6 +482,37 @@ namespace CryingSnow.FarmingIsland
 
             data.PerkProgress.EnsureDefaults();
             return data.PerkProgress;
+        }
+
+        public MonetizationProgressData LoadMonetizationProgressData()
+        {
+            if (data.MonetizationProgress == null)
+                data.MonetizationProgress = new MonetizationProgressData();
+
+            data.MonetizationProgress.EnsureDefaults();
+            return data.MonetizationProgress;
+        }
+
+        /// <summary>
+        /// Persists an entitlement only after GamePush has confirmed it by a
+        /// purchase callback or by the player's permanent purchase list.
+        /// Entitlements are intentionally never revoked because a temporary
+        /// network/catalog failure must not take away a paid feature.
+        /// </summary>
+        public bool GrantAutoSellEntitlement()
+        {
+            if (data == null)
+                return false;
+
+            MonetizationProgressData progress =
+                LoadMonetizationProgressData();
+            if (progress.AutoSellUnlocked)
+                return false;
+
+            progress.AutoSellUnlocked = true;
+            OnAutoSellEntitlementChanged?.Invoke();
+            SaveGameData();
+            return true;
         }
 
         public void AddDiamonds(int amount)

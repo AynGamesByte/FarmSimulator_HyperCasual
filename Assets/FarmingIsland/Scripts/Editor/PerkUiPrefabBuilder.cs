@@ -505,16 +505,6 @@ namespace CryingSnow.FarmingIsland.Editor
                 18f,
                 TextAlignmentOptions.Left,
                 FontStyles.Normal);
-            TMP_Text level = CreateText(
-                "CurrentLevel",
-                button.transform,
-                "—",
-                new Vector2(-151f, -13f),
-                new Vector2(36f, 20f),
-                16f,
-                TextAlignmentOptions.Left,
-                FontStyles.Bold);
-
             Image[] dots = new Image[3];
             for (int i = 0; i < dots.Length; i++)
             {
@@ -555,7 +545,6 @@ namespace CryingSnow.FarmingIsland.Editor
                 outline,
                 icon,
                 name,
-                level,
                 dots,
                 costGroup.gameObject,
                 cost);

@@ -14,21 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   products:
   - id: 123
-    tag: your_tag
-    name: Name
-    description: Desc
+    tag: AUTO_SELL
+    name: Auto Sell
+    description: Permanently unlocks auto sell for all farmer houses.
     icon: 
     iconSmall: 
-    price: 100
+    price: 99
     currency: RUB
-    currencySymbol: ~
+    currencySymbol: RUB
     isSubscription: 0
     period: 0
     trialPeriod: 0
-  purchases:
-  - productId: 123
-    payload: 
-    createdAt: 
-    expiredAt: 
-    gift: 0
-    subscribed: 0
+  purchases: []

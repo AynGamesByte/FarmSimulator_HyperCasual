@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 #if UNITY_WEBGL || UNITY_EDITOR
@@ -13,14 +14,59 @@ namespace CryingSnow.FarmingIsland
     {
         private const float FailedTimerRetryDelay = 5f;
         private const string DefaultCloudSaveFieldKey = "progress";
+        public const string AutoSellProductTag = "AUTO_SELL";
+
+        public readonly struct PaymentProductInfo
+        {
+            public readonly int Id;
+            public readonly string Tag;
+            public readonly string Name;
+            public readonly string Description;
+            public readonly int Price;
+            public readonly string Currency;
+            public readonly string CurrencySymbol;
+
+            public PaymentProductInfo(
+                int id,
+                string tag,
+                string name,
+                string description,
+                int price,
+                string currency,
+                string currencySymbol)
+            {
+                Id = id;
+                Tag = tag ?? string.Empty;
+                Name = name ?? string.Empty;
+                Description = description ?? string.Empty;
+                Price = Mathf.Max(0, price);
+                Currency = currency ?? string.Empty;
+                CurrencySymbol = currencySymbol ?? string.Empty;
+            }
+
+            public string GetDisplayPrice()
+            {
+                string symbol = string.IsNullOrWhiteSpace(CurrencySymbol)
+                    ? Currency
+                    : CurrencySymbol;
+                if (string.IsNullOrWhiteSpace(symbol))
+                    return Price.ToString();
+
+                return $"{Price} {symbol}";
+            }
+        }
 
         public static GamePushService Instance { get; private set; }
 
         public bool IsReady { get; private set; }
         public bool IsPausedByGamePush => pausedByService;
+        public bool IsPaymentCatalogReady { get; private set; }
+        public bool IsPurchaseInProgress { get; private set; }
+        public bool HasVerifiedAutoSellPurchase { get; private set; }
 
         public event Action Ready;
         public event Action InitializationFailed;
+        public event Action PaymentsChanged;
 
         [Header("Interstitial")]
         [SerializeField] private bool autoInterstitialEnabled = true;
@@ -51,6 +97,13 @@ namespace CryingSnow.FarmingIsland
         private float previousTimeScale = 1f;
         private bool previousAudioPause;
         private bool pausedByService;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+        private readonly List<FetchProducts> paymentProducts =
+            new List<FetchProducts>();
+        private readonly List<FetchPlayerPurchases> playerPurchases =
+            new List<FetchPlayerPurchases>();
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -89,6 +142,10 @@ namespace CryingSnow.FarmingIsland
             GP_Ads.OnRewardedStart += PauseGame;
             GP_Ads.OnRewardedClose += HandleAdClose;
 
+            GP_Payments.OnFetchProducts += HandlePaymentProducts;
+            GP_Payments.OnFetchProductsError += HandlePaymentProductsError;
+            GP_Payments.OnFetchPlayerPurchases += HandlePlayerPurchases;
+
             if (GP_Init.isReady)
             {
                 HandleReady();
@@ -111,6 +168,10 @@ namespace CryingSnow.FarmingIsland
             GP_Ads.OnPreloaderClose -= HandleAdClose;
             GP_Ads.OnRewardedStart -= PauseGame;
             GP_Ads.OnRewardedClose -= HandleAdClose;
+
+            GP_Payments.OnFetchProducts -= HandlePaymentProducts;
+            GP_Payments.OnFetchProductsError -= HandlePaymentProductsError;
+            GP_Payments.OnFetchPlayerPurchases -= HandlePlayerPurchases;
 #endif
         }
 
@@ -191,6 +252,110 @@ namespace CryingSnow.FarmingIsland
 #else
             return false;
 #endif
+        }
+
+        public bool ArePaymentsAvailable()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && GP_Payments.IsPaymentsAvailable();
+#else
+            return false;
+#endif
+        }
+
+        public bool TryGetAutoSellProduct(out PaymentProductInfo info)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            for (int i = 0; i < paymentProducts.Count; i++)
+            {
+                FetchProducts product = paymentProducts[i];
+                if (product == null
+                    || !string.Equals(
+                        product.tag,
+                        AutoSellProductTag,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                info = new PaymentProductInfo(
+                    product.id,
+                    product.tag,
+                    product.name,
+                    product.description,
+                    product.price,
+                    product.currency,
+                    product.currencySymbol);
+                return true;
+            }
+#endif
+
+            info = default;
+            return false;
+        }
+
+        public void RefreshPayments()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady)
+                return;
+
+            GP_Payments.Fetch();
+#endif
+        }
+
+        public bool TryPurchaseAutoSell(Action<bool> onCompleted = null)
+        {
+            if (HasVerifiedAutoSellPurchase
+                || (IslandManager.Instance != null
+                    && IslandManager.Instance.IsAutoSellUnlocked))
+            {
+                onCompleted?.Invoke(true);
+                return true;
+            }
+
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!ArePaymentsAvailable()
+                || IsPurchaseInProgress
+                || !TryGetAutoSellProduct(out _))
+            {
+                return false;
+            }
+
+            IsPurchaseInProgress = true;
+            PaymentsChanged?.Invoke();
+
+            GP_Payments.Purchase(
+                AutoSellProductTag,
+                _ =>
+                {
+                    IsPurchaseInProgress = false;
+                    ConfirmAutoSellPurchase();
+                    onCompleted?.Invoke(true);
+                    PaymentsChanged?.Invoke();
+                    RefreshPayments();
+                },
+                () =>
+                {
+                    IsPurchaseInProgress = false;
+                    onCompleted?.Invoke(false);
+                    PaymentsChanged?.Invoke();
+                });
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        public void ApplyKnownPurchaseEntitlements()
+        {
+            if (!HasVerifiedAutoSellPurchase
+                || IslandManager.Instance == null)
+            {
+                return;
+            }
+
+            IslandManager.Instance.GrantAutoSellEntitlement();
         }
 
         public void OpenLeaderboard(
@@ -401,7 +566,94 @@ namespace CryingSnow.FarmingIsland
             IsReady = true;
             EnableCloudAutoSyncIfNeeded();
             ScheduleNextAutoInterstitial();
+            RefreshPayments();
             Ready?.Invoke();
+        }
+
+#if UNITY_WEBGL || UNITY_EDITOR
+        private void HandlePaymentProducts(List<FetchProducts> products)
+        {
+            paymentProducts.Clear();
+            if (products != null)
+            {
+                for (int i = 0; i < products.Count; i++)
+                {
+                    if (products[i] != null)
+                        paymentProducts.Add(products[i]);
+                }
+            }
+
+            IsPaymentCatalogReady = true;
+            RestoreAutoSellFromPurchases();
+            PaymentsChanged?.Invoke();
+        }
+
+        private void HandlePaymentProductsError()
+        {
+            IsPaymentCatalogReady = true;
+            PaymentsChanged?.Invoke();
+        }
+
+        private void HandlePlayerPurchases(
+            List<FetchPlayerPurchases> purchases)
+        {
+            playerPurchases.Clear();
+            if (purchases != null)
+            {
+                for (int i = 0; i < purchases.Count; i++)
+                {
+                    if (purchases[i] != null)
+                        playerPurchases.Add(purchases[i]);
+                }
+            }
+
+            RestoreAutoSellFromPurchases();
+            PaymentsChanged?.Invoke();
+        }
+
+        private void RestoreAutoSellFromPurchases()
+        {
+            if (HasVerifiedAutoSellPurchase)
+                return;
+
+            int productId = 0;
+            for (int i = 0; i < paymentProducts.Count; i++)
+            {
+                FetchProducts product = paymentProducts[i];
+                if (product != null
+                    && string.Equals(
+                        product.tag,
+                        AutoSellProductTag,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    productId = product.id;
+                    break;
+                }
+            }
+
+            for (int i = 0; i < playerPurchases.Count; i++)
+            {
+                FetchPlayerPurchases purchase = playerPurchases[i];
+                bool tagMatches = !string.IsNullOrWhiteSpace(purchase.tag)
+                    && string.Equals(
+                        purchase.tag,
+                        AutoSellProductTag,
+                        StringComparison.OrdinalIgnoreCase);
+                bool idMatches = productId > 0
+                    && purchase.productId == productId;
+                if (!tagMatches && !idMatches)
+                    continue;
+
+                ConfirmAutoSellPurchase();
+                return;
+            }
+        }
+#endif
+
+        private void ConfirmAutoSellPurchase()
+        {
+            HasVerifiedAutoSellPurchase = true;
+            ApplyKnownPurchaseEntitlements();
         }
 
         private void HandleError()

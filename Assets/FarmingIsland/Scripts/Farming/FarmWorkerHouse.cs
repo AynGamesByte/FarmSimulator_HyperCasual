@@ -83,8 +83,13 @@ namespace CryingSnow.FarmingIsland
             config != null ? config.HirePrice : 0;
         public bool IsWorkerHired => WorkerLevel > 0;
         public bool HasStorageSpace => StorageAmount < StorageCapacity;
+        public bool IsAutoSellUnlocked =>
+            IslandManager.Instance != null
+            && IslandManager.Instance.IsAutoSellUnlocked;
         public bool AutoSellEnabled =>
-            progressData != null && progressData.AutoSellEnabled;
+            progressData != null
+            && progressData.AutoSellEnabled
+            && IsAutoSellUnlocked;
         public bool IsAvailable => CanUseHouse();
         public WorkerStatus Status =>
             IsWorkerHired ? workerStatus : WorkerStatus.NotHired;
@@ -114,7 +119,13 @@ namespace CryingSnow.FarmingIsland
                 BuildingManager.Instance.OnChanged += HandleBuildingChanged;
 
             if (IslandManager.Instance != null)
+            {
                 IslandManager.Instance.OnSaveGame += SaveProgress;
+                IslandManager.Instance.OnAutoSellEntitlementChanged +=
+                    HandleAutoSellEntitlementChanged;
+            }
+
+            TryAutoSellFullStorage();
         }
 
         private void Update()
@@ -128,7 +139,11 @@ namespace CryingSnow.FarmingIsland
                 BuildingManager.Instance.OnChanged -= HandleBuildingChanged;
 
             if (IslandManager.Instance != null)
+            {
                 IslandManager.Instance.OnSaveGame -= SaveProgress;
+                IslandManager.Instance.OnAutoSellEntitlementChanged -=
+                    HandleAutoSellEntitlementChanged;
+            }
         }
 
         private void OnDisable()
@@ -378,9 +393,18 @@ namespace CryingSnow.FarmingIsland
         public void SetAutoSellEnabled(bool enabled)
         {
             LoadProgress();
+            if (enabled && !IsAutoSellUnlocked)
+                return;
+
             if (progressData.AutoSellEnabled == enabled) return;
 
             progressData.AutoSellEnabled = enabled;
+            if (!TryAutoSellFullStorage())
+                Changed?.Invoke();
+        }
+
+        private void HandleAutoSellEntitlementChanged()
+        {
             if (!TryAutoSellFullStorage())
                 Changed?.Invoke();
         }

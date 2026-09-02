@@ -327,9 +327,14 @@ namespace CryingSnow.FarmingIsland
             var randomPos = Random.insideUnitSphere.Flatten() * swimRadius;
             var spawnPos = transform.position + randomPos;
 
-            // Instantiate the fish prefab at the calculated position
-            var fish = Instantiate(fishPrefabs[prefabIndex], spawnPos, Quaternion.identity);
-            fish.transform.SetParent(transform);
+            // Keep the prefab's authored local scale. SetParent preserves world
+            // scale by default, which can produce a huge local scale while an
+            // island/bridge hierarchy is being activated or rescaled.
+            FishController fishPrefab = fishPrefabs[prefabIndex];
+            Vector3 targetLocalScale = fishPrefab.transform.localScale;
+            var fish = Instantiate(fishPrefab, spawnPos, Quaternion.identity);
+            fish.transform.SetParent(transform, true);
+            fish.transform.localScale = targetLocalScale;
             fishList.Add(fish);
 
             // Initialize the fish with its specific settings
@@ -340,7 +345,7 @@ namespace CryingSnow.FarmingIsland
             if (spawnDelay > 0f)
             {
                 fish.transform.localScale = Vector3.zero;
-                fish.transform.DOScale(Vector3.one, 1f)
+                fish.transform.DOScale(targetLocalScale, 1f)
                     .SetEase(Ease.OutBounce);
             }
         }

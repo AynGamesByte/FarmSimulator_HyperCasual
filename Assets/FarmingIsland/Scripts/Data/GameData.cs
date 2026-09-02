@@ -6,7 +6,7 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        public const int CurrentSaveVersion = 2;
+        public const int CurrentSaveVersion = 3;
 
         public int SaveVersion = CurrentSaveVersion;
         public long LastSavedUtcTicks;
@@ -28,6 +28,7 @@ namespace CryingSnow.FarmingIsland
         public ToolProgressData ToolProgress;
         public BuildingProgressData BuildingProgress;
         public PerkProgressData PerkProgress;
+        public MonetizationProgressData MonetizationProgress;
 
         public GameData()
         {
@@ -104,6 +105,22 @@ namespace CryingSnow.FarmingIsland
             if (PerkProgress == null)
                 PerkProgress = new PerkProgressData();
             PerkProgress.EnsureDefaults();
+
+            if (MonetizationProgress == null)
+                MonetizationProgress = new MonetizationProgressData();
+            MonetizationProgress.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class MonetizationProgressData
+    {
+        // This is an offline cache of an entitlement confirmed by GamePush.
+        // A legacy per-house AutoSellEnabled flag must never unlock the IAP.
+        public bool AutoSellUnlocked;
+
+        public void EnsureDefaults()
+        {
         }
     }
 

@@ -23,7 +23,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Outline selectionOutline;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text nameText;
-        [SerializeField] private TMP_Text levelText;
         [SerializeField] private Image[] levelDots;
         [SerializeField] private GameObject costGroup;
         [SerializeField] private TMP_Text costText;
@@ -62,9 +61,6 @@ namespace CryingSnow.FarmingIsland
             perkId = definition.Id;
             if (nameText != null)
                 nameText.text = definition.DisplayName;
-            if (levelText != null)
-                levelText.text = PerkUiFormatting.Roman(currentLevel);
-
             if (icon != null)
             {
                 icon.sprite = definition.Icon;
@@ -103,7 +99,6 @@ namespace CryingSnow.FarmingIsland
             Outline configuredOutline,
             Image configuredIcon,
             TMP_Text configuredName,
-            TMP_Text configuredLevel,
             Image[] configuredDots,
             GameObject configuredCostGroup,
             TMP_Text configuredCost)
@@ -113,7 +108,6 @@ namespace CryingSnow.FarmingIsland
             selectionOutline = configuredOutline;
             icon = configuredIcon;
             nameText = configuredName;
-            levelText = configuredLevel;
             levelDots = configuredDots;
             costGroup = configuredCostGroup;
             costText = configuredCost;
