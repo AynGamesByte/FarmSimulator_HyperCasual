@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
@@ -15,13 +16,23 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0.01f)] private float flySeconds = 0.45f;
         [SerializeField, Min(0f)] private float centerHoldSeconds = 0.2f;
 
+        [Header("Batch Layout")]
+        [SerializeField, Range(0.25f, 1f)] private float batchItemScale = 0.72f;
+        [SerializeField, Min(1f)] private float batchHorizontalSpacing = 300f;
+        [SerializeField, Min(1f)] private float batchVerticalSpacing = 270f;
+
         [Header("Target Punch")]
         [SerializeField, Min(0f)] private float targetPunchSeconds = 0.18f;
         [SerializeField, Min(0f)] private float targetPunchScale = 0.12f;
 
+        private readonly List<RewardRevealItemUI> rewardItemPool =
+            new List<RewardRevealItemUI>(4);
         private Vector3 rewardCenterPosition;
+        private Vector2 rewardCenterAnchoredPosition;
+
         private void Awake()
         {
+            EnsureRewardItemCount(1);
             CacheRewardCenterPosition();
             HideImmediate();
         }
@@ -60,6 +71,33 @@ namespace CryingSnow.FarmingIsland
                 yield return HideOverlay();
             else
                 HideWithoutOverlay();
+        }
+
+        public IEnumerator PlayRewardBatch(
+            IReadOnlyList<RewardPresentationViewData> rewards,
+            IReadOnlyList<RectTransform> targets)
+        {
+            if (rewards == null || rewards.Count == 0 || rewardItem == null)
+                yield break;
+
+            if (rewards.Count == 1)
+            {
+                RectTransform target = targets != null && targets.Count > 0
+                    ? targets[0]
+                    : null;
+                yield return PlayBasicReward(rewards[0], target);
+                yield break;
+            }
+
+            yield return ShowOverlay();
+            PrepareRewardBatch(rewards);
+            yield return PopRewardBatch(rewards.Count);
+
+            if (centerHoldSeconds > 0f)
+                yield return WaitRealtime(centerHoldSeconds);
+
+            yield return FlyRewardBatch(targets, rewards.Count);
+            yield return HideOverlay();
         }
 
         private IEnumerator PopRewardItem()
@@ -123,6 +161,136 @@ namespace CryingSnow.FarmingIsland
 
             if (target != null && sharedFlight == null)
                 yield return PunchTarget(target);
+        }
+
+        private IEnumerator PopRewardBatch(int count)
+        {
+            int safeCount = Mathf.Min(count, rewardItemPool.Count);
+            Vector3 targetScale = Vector3.one * Mathf.Clamp(
+                batchItemScale,
+                0.25f,
+                1f);
+
+            for (int i = 0; i < safeCount; i++)
+                rewardItemPool[i].RectTransform.localScale = Vector3.zero;
+
+            float duration = Mathf.Max(0.01f, rewardPopSeconds);
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float eased = EaseOutBack(Mathf.Clamp01(elapsed / duration));
+                Vector3 scale = Vector3.LerpUnclamped(
+                    Vector3.zero,
+                    targetScale,
+                    eased);
+
+                for (int i = 0; i < safeCount; i++)
+                    rewardItemPool[i].RectTransform.localScale = scale;
+
+                yield return null;
+            }
+
+            for (int i = 0; i < safeCount; i++)
+                rewardItemPool[i].RectTransform.localScale = targetScale;
+        }
+
+        private IEnumerator FlyRewardBatch(
+            IReadOnlyList<RectTransform> targets,
+            int count)
+        {
+            int safeCount = Mathf.Min(count, rewardItemPool.Count);
+            if (safeCount <= 0)
+                yield break;
+
+            GameFeelManager gameFeel = GameFeelManager.Instance;
+            if (gameFeel != null)
+            {
+                var flights = new List<Tween>(safeCount);
+                for (int i = 0; i < safeCount; i++)
+                {
+                    RectTransform target = targets != null && i < targets.Count
+                        ? targets[i]
+                        : null;
+                    Tween flight = gameFeel.AnimateExistingIconToTarget(
+                        rewardItemPool[i].RectTransform,
+                        target,
+                        flySeconds,
+                        0.25f);
+                    if (flight != null)
+                        flights.Add(flight);
+                }
+
+                for (int i = 0; i < flights.Count; i++)
+                    yield return flights[i].WaitForCompletion();
+            }
+            else
+            {
+                yield return FlyRewardBatchFallback(targets, safeCount);
+            }
+
+            for (int i = 0; i < safeCount; i++)
+            {
+                RewardRevealItemUI item = rewardItemPool[i];
+                item.SetActive(false);
+                item.RectTransform.anchoredPosition =
+                    rewardCenterAnchoredPosition;
+                item.RectTransform.localScale = Vector3.one;
+            }
+        }
+
+        private IEnumerator FlyRewardBatchFallback(
+            IReadOnlyList<RectTransform> targets,
+            int count)
+        {
+            var startPositions = new Vector3[count];
+            var startScales = new Vector3[count];
+            var targetPositions = new Vector3[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                RectTransform rect = rewardItemPool[i].RectTransform;
+                RectTransform target = targets != null && i < targets.Count
+                    ? targets[i]
+                    : null;
+                startPositions[i] = rect.position;
+                startScales[i] = rect.localScale;
+                targetPositions[i] = target != null
+                    ? target.position
+                    : rect.position + Vector3.up * 150f;
+            }
+
+            float duration = Mathf.Max(0.01f, flySeconds);
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float eased = EaseInBack(Mathf.Clamp01(elapsed / duration));
+
+                for (int i = 0; i < count; i++)
+                {
+                    RectTransform rect = rewardItemPool[i].RectTransform;
+                    rect.position = Vector3.LerpUnclamped(
+                        startPositions[i],
+                        targetPositions[i],
+                        eased);
+                    rect.localScale = Vector3.LerpUnclamped(
+                        startScales[i],
+                        Vector3.one * 0.25f,
+                        eased);
+                }
+
+                yield return null;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                RectTransform target = targets != null && i < targets.Count
+                    ? targets[i]
+                    : null;
+                if (target != null)
+                    yield return PunchTarget(target);
+            }
         }
 
         private IEnumerator PunchTarget(RectTransform target)
@@ -191,16 +359,81 @@ namespace CryingSnow.FarmingIsland
         private void PrepareReward(RewardPresentationViewData reward, RectTransform source = null)
         {
             CacheRewardCenterPosition();
+            EnsureRewardItemCount(1);
 
             rewardItem.Set(reward);
             rewardItem.SetAlpha(1f);
             rewardItem.RectTransform.position = source != null ? source.position : rewardCenterPosition;
         }
 
+        private void PrepareRewardBatch(
+            IReadOnlyList<RewardPresentationViewData> rewards)
+        {
+            CacheRewardCenterPosition();
+            EnsureRewardItemCount(rewards.Count);
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardRevealItemUI item = rewardItemPool[i];
+                item.Set(rewards[i]);
+                item.SetAlpha(1f);
+                item.RectTransform.anchoredPosition =
+                    rewardCenterAnchoredPosition + GetBatchOffset(
+                        i,
+                        rewards.Count);
+            }
+        }
+
+        private void EnsureRewardItemCount(int count)
+        {
+            if (rewardItem == null)
+                return;
+
+            if (rewardItemPool.Count == 0)
+                rewardItemPool.Add(rewardItem);
+
+            while (rewardItemPool.Count < count)
+            {
+                RewardRevealItemUI clone = Instantiate(
+                    rewardItem,
+                    rewardItem.transform.parent);
+                clone.name = $"RewardRevealItem_{rewardItemPool.Count + 1}";
+                rewardItemPool.Add(clone);
+            }
+
+            for (int i = 0; i < rewardItemPool.Count; i++)
+                rewardItemPool[i].SetActive(i < count);
+        }
+
+        private Vector2 GetBatchOffset(int index, int count)
+        {
+            float horizontal = Mathf.Max(1f, batchHorizontalSpacing);
+            float vertical = Mathf.Max(1f, batchVerticalSpacing);
+
+            switch (count)
+            {
+                case 2:
+                    return new Vector2(
+                        (index - 0.5f) * horizontal,
+                        0f);
+
+                case 3:
+                    return new Vector2(
+                        (index - 1f) * horizontal,
+                        0f);
+
+                default:
+                    int column = index % 2;
+                    int row = index / 2;
+                    return new Vector2(
+                        (column - 0.5f) * horizontal,
+                        (0.5f - row) * vertical);
+            }
+        }
+
         private void HideReward()
         {
-            if (rewardItem != null)
-                rewardItem.SetActive(false);
+            EnsureRewardItemCount(0);
         }
 
         private void HideImmediate()
@@ -218,7 +451,11 @@ namespace CryingSnow.FarmingIsland
         private void CacheRewardCenterPosition()
         {
             if (rewardItem != null)
+            {
                 rewardCenterPosition = rewardItem.RectTransform.position;
+                rewardCenterAnchoredPosition =
+                    rewardItem.RectTransform.anchoredPosition;
+            }
         }
 
         private IEnumerator FadeCanvasGroup(CanvasGroup canvasGroup, float from, float to, float seconds)

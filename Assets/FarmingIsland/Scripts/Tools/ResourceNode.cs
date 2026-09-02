@@ -66,7 +66,6 @@ namespace CryingSnow.FarmingIsland
         private NodeState state = NodeState.Active;
         private int currentDurability;
         private bool isGathering;
-        private bool isPointerHeld;
         private float nextInventoryFullMessageTime;
         private Coroutine partialRecoveryCoroutine;
         private PlayerController gatheringPlayerClaim;
@@ -166,36 +165,24 @@ namespace CryingSnow.FarmingIsland
             if (currentPlayer == null) return;
 
             currentPlayer.ClearResourceToolContext(requiredTool);
-            isPointerHeld = false;
             currentPlayer = null;
         }
 
         private void Update()
         {
-            if (!Input.GetMouseButton(0))
-                isPointerHeld = false;
-
-            if (currentPlayer == null || !currentPlayer.IsControllable || state != NodeState.Active)
+            if (currentPlayer == null || !currentPlayer.IsControllable)
                 return;
 
-            if (IsPointerOverUI())
-            {
+            if (!Input.GetMouseButton(0) || IsPointerOverUI())
                 return;
-            }
 
-            if (Input.GetMouseButtonDown(0))
-            {
-                isPointerHeld = true;
-                TryStartGathering();
-            }
-
-            if (isPointerHeld && !isGathering)
+            if (!isGathering)
                 TryStartGathering();
         }
 
         private void TryStartGathering()
         {
-            if (currentPlayer == null || isGathering || currentPlayer.IsWorking || state != NodeState.Active ||
+            if (currentPlayer == null || isGathering || currentPlayer.IsWorking ||
                 GatheringPlayers.Contains(currentPlayer))
                 return;
 
@@ -208,22 +195,25 @@ namespace CryingSnow.FarmingIsland
             PlayerController player = currentPlayer;
             ToolStats stats = ToolProgression.GetStats(requiredTool);
             List<ResourceNode> targets = CollectMultiHitTargets(player, stats);
-            bool hasInventorySpace = false;
-            for (int i = 0; i < targets.Count; i++)
+            if (targets.Count > 0)
             {
-                ResourceNode target = targets[i];
-                if (target.resourceItem != null &&
-                    player.Inventory.GetAddableAmount(target.resourceItem.ItemId, 1) > 0)
+                bool hasInventorySpace = false;
+                for (int i = 0; i < targets.Count; i++)
                 {
-                    hasInventorySpace = true;
-                    break;
+                    ResourceNode target = targets[i];
+                    if (target.resourceItem != null &&
+                        player.Inventory.GetAddableAmount(target.resourceItem.ItemId, 1) > 0)
+                    {
+                        hasInventorySpace = true;
+                        break;
+                    }
                 }
-            }
 
-            if (!hasInventorySpace)
-            {
-                ShowInventoryFullMessage();
-                return;
+                if (!hasInventorySpace)
+                {
+                    ShowInventoryFullMessage();
+                    return;
+                }
             }
 
             for (int i = 0; i < targets.Count; i++)
@@ -233,17 +223,27 @@ namespace CryingSnow.FarmingIsland
             isGathering = true;
             gatheringPlayerClaim = player;
             GatheringPlayers.Add(player);
-            StartCoroutine(GatherRoutine(player, targets, stats, hitDuration));
+            StartCoroutine(GatherRoutine(player, stats, hitDuration));
         }
 
         private IEnumerator GatherRoutine(
             PlayerController player,
-            List<ResourceNode> targets,
             ToolStats stats,
             float hitDuration)
         {
-            yield return player.PlayResourceGatherAction(requiredTool, hitDuration);
+            yield return player.PlayResourceGatherAction(
+                requiredTool,
+                hitDuration,
+                () => ApplyGatherImpact(player, stats));
 
+            ReleaseGatheringClaim();
+        }
+
+        private void ApplyGatherImpact(
+            PlayerController player,
+            ToolStats stats)
+        {
+            List<ResourceNode> targets = CollectMultiHitTargets(player, stats);
             bool playedSharedFeedback = false;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -254,10 +254,8 @@ namespace CryingSnow.FarmingIsland
                     playedSharedFeedback = true;
             }
 
-            if (!playedSharedFeedback)
+            if (targets.Count > 0 && !playedSharedFeedback)
                 ShowInventoryFullMessage();
-
-            ReleaseGatheringClaim();
         }
 
         private bool TryApplyHit(PlayerController player, ToolStats stats, bool playSharedFeedback)
@@ -334,9 +332,17 @@ namespace CryingSnow.FarmingIsland
 
         private List<ResourceNode> CollectMultiHitTargets(PlayerController player, ToolStats stats)
         {
-            List<ResourceNode> targets = new List<ResourceNode> { this };
-            if (!SupportsMultiHit || player == null)
+            List<ResourceNode> targets = new List<ResourceNode>();
+            if (player == null)
                 return targets;
+
+            if (!SupportsMultiHit)
+            {
+                if (state == NodeState.Active && resourceItem != null)
+                    targets.Add(this);
+
+                return targets;
+            }
 
             float radius = Mathf.Max(minimumMultiHitRadius, stats.SafeRadius);
             float radiusSqr = radius * radius;
@@ -344,7 +350,7 @@ namespace CryingSnow.FarmingIsland
 
             foreach (ResourceNode node in ActiveNodes)
             {
-                if (node == null || node == this || !node.isActiveAndEnabled ||
+                if (node == null || !node.isActiveAndEnabled ||
                     node.state != NodeState.Active || node.requiredTool != requiredTool ||
                     node.resourceItem == null)
                     continue;

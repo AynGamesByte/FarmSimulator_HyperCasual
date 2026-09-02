@@ -68,13 +68,22 @@ namespace CryingSnow.FarmingIsland
 
         public static void GrantAndPresent(IReadOnlyList<RewardData> rewards)
         {
+            GrantAndPresent(rewards, 1);
+        }
+
+        public static void GrantAndPresent(
+            IReadOnlyList<RewardData> rewards,
+            int grantCount)
+        {
             if (Instance != null && Instance.window != null)
             {
-                Instance.EnqueueGrant(rewards);
+                Instance.EnqueueGrant(rewards, grantCount);
                 return;
             }
 
-            RewardService.Grant(rewards);
+            int safeGrantCount = Mathf.Max(1, grantCount);
+            for (int i = 0; i < safeGrantCount; i++)
+                RewardService.Grant(rewards);
         }
 
         public void RegisterTarget(RewardFlyTarget target)
@@ -137,12 +146,46 @@ namespace CryingSnow.FarmingIsland
             StartPlaying();
         }
 
-        private void EnqueueGrant(IReadOnlyList<RewardData> rewards)
+        private void EnqueueGrant(
+            IReadOnlyList<RewardData> rewards,
+            int grantCount)
         {
             if (rewards == null) return;
 
-            for (int i = 0; i < rewards.Count; i++)
-                EnqueueGrant(rewards[i], null, true);
+            var resolvedRewards = new List<RewardData>();
+            int safeGrantCount = Mathf.Max(1, grantCount);
+            for (int pass = 0; pass < safeGrantCount; pass++)
+            {
+                for (int i = 0; i < rewards.Count; i++)
+                {
+                    RewardData reward = RewardService.GrantAndResolve(
+                        rewards[i]);
+                    if (reward != null)
+                        resolvedRewards.Add(reward);
+                }
+            }
+
+            if (resolvedRewards.Count == 0)
+                return;
+
+            if (TryCreateCoreResourceBatch(
+                    resolvedRewards,
+                    out List<RewardPresentationViewData> batchRewards))
+            {
+                steps.Enqueue(RewardPresentationStep.Batch(batchRewards));
+            }
+            else
+            {
+                for (int i = 0; i < resolvedRewards.Count; i++)
+                {
+                    steps.Enqueue(RewardPresentationStep.Basic(
+                        resolvedRewards[i],
+                        null,
+                        true));
+                }
+            }
+
+            StartPlaying();
         }
 
         private void StartPlaying()
@@ -157,10 +200,17 @@ namespace CryingSnow.FarmingIsland
             {
                 RewardPresentationStep step = steps.Dequeue();
 
-                yield return PlayBasic(
-                    step.Reward,
-                    step.Source,
-                    step.ShowOverlay);
+                if (step.BatchRewards != null)
+                {
+                    yield return PlayBatch(step.BatchRewards);
+                }
+                else
+                {
+                    yield return PlayBasic(
+                        step.Reward,
+                        step.Source,
+                        step.ShowOverlay);
+                }
             }
 
             playRoutine = null;
@@ -176,18 +226,101 @@ namespace CryingSnow.FarmingIsland
             yield return window.PlayBasicReward(viewData, target, source, showOverlay);
         }
 
+        private IEnumerator PlayBatch(
+            IReadOnlyList<RewardPresentationViewData> rewards)
+        {
+            if (rewards == null || rewards.Count == 0)
+                yield break;
+
+            var rewardTargets = new List<RectTransform>(rewards.Count);
+            for (int i = 0; i < rewards.Count; i++)
+                rewardTargets.Add(GetTarget(rewards[i].TargetType));
+
+            yield return window.PlayRewardBatch(rewards, rewardTargets);
+        }
+
         private RewardPresentationViewData CreateViewData(RewardData reward)
         {
             if (reward == null || !reward.IsValid) return null;
 
+            return CreateViewData(reward, GetAmountText(reward));
+        }
+
+        private RewardPresentationViewData CreateViewData(
+            RewardData reward,
+            string amountText)
+        {
             return new RewardPresentationViewData(
                 reward,
                 GetIcon(reward),
                 GetTitleText(reward),
-                GetAmountText(reward),
+                amountText,
                 reward.Rarity,
                 GetTargetType(reward)
             );
+        }
+
+        private bool TryCreateCoreResourceBatch(
+            IReadOnlyList<RewardData> rewards,
+            out List<RewardPresentationViewData> batchRewards)
+        {
+            batchRewards = null;
+            if (rewards == null || rewards.Count < 2)
+                return false;
+
+            var amountsByItemId = new Dictionary<string, int>();
+            var rewardByItemId = new Dictionary<string, RewardData>();
+
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardData reward = rewards[i];
+                if (reward == null
+                    || reward.Type != RewardType.Item
+                    || reward.Item == null
+                    || !CoreResourceCatalog.Contains(reward.Item.ItemId))
+                {
+                    return false;
+                }
+
+                string itemId = reward.Item.ItemId;
+                long total = reward.Amount;
+                if (amountsByItemId.TryGetValue(
+                        itemId,
+                        out int existingAmount))
+                {
+                    total += existingAmount;
+                }
+
+                amountsByItemId[itemId] = total >= int.MaxValue
+                    ? int.MaxValue
+                    : (int)total;
+                rewardByItemId[itemId] = reward;
+            }
+
+            if (amountsByItemId.Count < 2)
+                return false;
+
+            batchRewards = new List<RewardPresentationViewData>(
+                amountsByItemId.Count);
+
+            IReadOnlyList<string> orderedItemIds =
+                CoreResourceCatalog.OrderedItemIds;
+            for (int i = 0; i < orderedItemIds.Count; i++)
+            {
+                string itemId = orderedItemIds[i];
+                if (!amountsByItemId.TryGetValue(
+                        itemId,
+                        out int amount))
+                {
+                    continue;
+                }
+
+                batchRewards.Add(CreateViewData(
+                    rewardByItemId[itemId],
+                    amount.ToAbbreviatedString()));
+            }
+
+            return batchRewards.Count > 1;
         }
 
         private string GetTitleText(RewardData reward)
@@ -288,7 +421,7 @@ namespace CryingSnow.FarmingIsland
                     return RewardFlyTargetType.Diamonds;
 
                 case RewardType.Item:
-                    return RewardFlyTargetType.Inventory;
+                    return GetItemTargetType(reward.Item);
 
                 case RewardType.Experience:
                     return RewardFlyTargetType.Experience;
@@ -298,6 +431,30 @@ namespace CryingSnow.FarmingIsland
 
                 default:
                     return RewardFlyTargetType.None;
+            }
+        }
+
+        private static RewardFlyTargetType GetItemTargetType(ItemData item)
+        {
+            if (item == null)
+                return RewardFlyTargetType.Inventory;
+
+            switch (item.ItemId)
+            {
+                case CoreResourceCatalog.Wood:
+                    return RewardFlyTargetType.Wood;
+
+                case CoreResourceCatalog.Stone:
+                    return RewardFlyTargetType.Stone;
+
+                case CoreResourceCatalog.Plank:
+                    return RewardFlyTargetType.Plank;
+
+                case CoreResourceCatalog.Brick:
+                    return RewardFlyTargetType.Brick;
+
+                default:
+                    return RewardFlyTargetType.Inventory;
             }
         }
 
@@ -324,6 +481,11 @@ namespace CryingSnow.FarmingIsland
             public RewardData Reward { get; private set; }
             public RectTransform Source { get; private set; }
             public bool ShowOverlay { get; private set; } = true;
+            public IReadOnlyList<RewardPresentationViewData> BatchRewards
+            {
+                get;
+                private set;
+            }
 
             public static RewardPresentationStep Basic(RewardData reward, RectTransform source, bool showOverlay)
             {
@@ -332,6 +494,16 @@ namespace CryingSnow.FarmingIsland
                     Reward = reward,
                     Source = source,
                     ShowOverlay = showOverlay
+                };
+            }
+
+            public static RewardPresentationStep Batch(
+                IReadOnlyList<RewardPresentationViewData> rewards)
+            {
+                return new RewardPresentationStep
+                {
+                    BatchRewards = rewards,
+                    ShowOverlay = true
                 };
             }
         }

@@ -24,6 +24,9 @@ namespace CryingSnow.FarmingIsland
         // Retrieve the amount of a specific item by its ID
         public int CountItem(string itemId)
         {
+            if (UsesCoreResourceWallet(itemId))
+                return IslandManager.Instance.GetCoreResourceAmount(itemId);
+
             int amount = 0;
 
             for (int i = 0; i < Items.Count; i++)
@@ -38,6 +41,7 @@ namespace CryingSnow.FarmingIsland
         public bool CanAddItem(string itemId, int amount = 1)
         {
             if (string.IsNullOrEmpty(itemId)) return false;
+            if (UsesCoreResourceWallet(itemId)) return true;
             if (amount <= 0) return FindItem(itemId) != null || !IsFull;
 
             return GetAddableAmount(itemId, amount) >= amount;
@@ -55,6 +59,9 @@ namespace CryingSnow.FarmingIsland
             {
                 if (string.IsNullOrEmpty(entry.Key) || entry.Value <= 0)
                     return false;
+
+                if (UsesCoreResourceWallet(entry.Key))
+                    continue;
 
                 int remainingAmount = entry.Value;
                 int maxStackSize = GetMaxStackSize(entry.Key);
@@ -86,6 +93,7 @@ namespace CryingSnow.FarmingIsland
         public int GetAddableAmount(string itemId, int maxAmount = int.MaxValue)
         {
             if (string.IsNullOrEmpty(itemId) || maxAmount <= 0) return 0;
+            if (UsesCoreResourceWallet(itemId)) return maxAmount;
 
             int maxStackSize = GetMaxStackSize(itemId);
             int addableAmount = 0;
@@ -137,17 +145,23 @@ namespace CryingSnow.FarmingIsland
 
             ApplyPlayerInventoryCapacity(updateUi: false);
 
+            bool isPlayerInventory = gameObject.CompareTag("Player");
+
             // Load saved inventory data
             var loadedInventoryData = IslandManager.Instance.LoadInventoryData(inventoryId);
             if (loadedInventoryData != null)
             {
                 Items = loadedInventoryData.Items ?? new List<Item>();
-                NormalizeStacks();
-
-                // Update UI if this inventory belongs to a player
-                if (gameObject.CompareTag("Player") && UIManager.Instance != null)
-                    UIManager.Instance.UpdateInventory(this);
             }
+
+            if (isPlayerInventory)
+                MigrateCoreResourcesFromPlayerInventory();
+
+            NormalizeStacks();
+
+            // Update UI if this inventory belongs to a player
+            if (isPlayerInventory && UIManager.Instance != null)
+                UIManager.Instance.UpdateInventory(this);
 
             // Save inventory data when the game is saved
             IslandManager.Instance.OnSaveGame += (gameData) =>
@@ -198,6 +212,20 @@ namespace CryingSnow.FarmingIsland
         {
             if (string.IsNullOrEmpty(itemId)) return false;
 
+            if (UsesCoreResourceWallet(itemId))
+            {
+                if (amount < 0) return false;
+
+                bool added = amount == 0
+                    || IslandManager.Instance.AddCoreResource(itemId, amount);
+                if (!added) return false;
+
+                NotifyPlayerInventoryChanged(
+                    itemId,
+                    reportCollection ? amount : 0);
+                return true;
+            }
+
             if (!CanAddItem(itemId, amount))
             {
                 ShowPlayerInventoryFullMessage();
@@ -237,6 +265,18 @@ namespace CryingSnow.FarmingIsland
         public void SubtractItem(string itemId, int amount = 1, bool removeEmpty = true)
         {
             if (amount <= 0) return;
+
+            if (UsesCoreResourceWallet(itemId))
+            {
+                if (!IslandManager.Instance.SpendCoreResource(itemId, amount))
+                {
+                    Debug.LogWarning(
+                        $"Not enough core resource with ID: {itemId}.");
+                }
+
+                NotifyPlayerInventoryChanged(itemId, 0);
+                return;
+            }
 
             int remainingAmount = amount;
 
@@ -319,6 +359,39 @@ namespace CryingSnow.FarmingIsland
         private int GetDefaultMaxSlots()
         {
             return gameObject.CompareTag("Player") ? DefaultPlayerMaxSlots : 0;
+        }
+
+        private bool UsesCoreResourceWallet(string itemId)
+        {
+            return gameObject.CompareTag("Player")
+                   && CoreResourceCatalog.Contains(itemId)
+                   && IslandManager.Instance != null;
+        }
+
+        private void MigrateCoreResourcesFromPlayerInventory()
+        {
+            IslandManager islandManager = IslandManager.Instance;
+            if (islandManager == null) return;
+
+            bool importAmounts =
+                !islandManager.CoreResourceInventoryMigrationCompleted;
+
+            for (int i = Items.Count - 1; i >= 0; i--)
+            {
+                Item item = Items[i];
+                if (item == null
+                    || !CoreResourceCatalog.Contains(item.ItemId))
+                {
+                    continue;
+                }
+
+                if (importAmounts && item.Amount > 0)
+                    islandManager.AddCoreResource(item.ItemId, item.Amount);
+
+                Items.RemoveAt(i);
+            }
+
+            islandManager.CompleteCoreResourceInventoryMigration();
         }
 
         private int GetMaxStackSize(string itemId)

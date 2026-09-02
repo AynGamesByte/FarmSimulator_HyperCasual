@@ -15,9 +15,9 @@ MonoBehaviour:
   popupSize: {x: 164, y: 64}
   popupIconSize: 50
   popupFontSize: 32
-  popupBaseScale: 1.12
-  popupStartScale: 0.52
-  popupPeakScale: 1.22
+  popupBaseScale: 2.24
+  popupStartScale: 1.04
+  popupPeakScale: 2.44
   popupMoveUpPixels: 92
   popupHorizontalJitter: 18
   popupDuration: 0.9

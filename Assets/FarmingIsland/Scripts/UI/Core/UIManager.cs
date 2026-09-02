@@ -36,15 +36,13 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("List of UI elements representing the HUD (hidden when doing activities).")]
         private List<GameObject> huds;
 
+        [Header("Core Resources")]
+        [SerializeField] private ItemInfo woodHudItem;
+        [SerializeField] private ItemInfo stoneHudItem;
+        [SerializeField] private ItemInfo plankHudItem;
+        [SerializeField] private ItemInfo brickHudItem;
+
         [Header("Inventories")]
-        [SerializeField, Tooltip("Prefab for displaying item information.")]
-        private ItemInfo itemInfoPrefab;
-
-        [SerializeField, Tooltip("Container for holding item information UI elements.")]
-        private Transform itemInfoContainer;
-
-        [SerializeField, Tooltip("Keep the old HUD item list visible.")]
-        private bool showHudItemInfos;
 
         [SerializeField, Tooltip("Button used to open the player inventory window.")]
         private Button inventoryButton;
@@ -142,13 +140,12 @@ namespace CryingSnow.FarmingIsland
         internal int MaxHarvestFeedbackPopups =>
             Mathf.Max(1, maxHarvestPopups);
 
-        // List of item info UI elements currently being used. This list is dynamically updated based on the number of items.
-        private List<ItemInfo> itemInfos = new List<ItemInfo>();
         private readonly List<Item> emptyPlayerItems = new List<Item>(0);
         private List<Item> currentPlayerItems;
         private int currentPlayerSlotCount;
         private readonly List<HarvestPopupUI> harvestPopups = new List<HarvestPopupUI>();
         private RectTransform coinFeedbackTarget;
+        private IslandManager coreResourceEventSource;
 
         // Stores the last recorded position of the joystick to calculate shake intensity in tree mini game.
         private Vector2 lastJoystickPosition;
@@ -169,7 +166,6 @@ namespace CryingSnow.FarmingIsland
             Instance = this;
             currentPlayerItems = emptyPlayerItems;
             currentPlayerSlotCount = 18;
-            SetHudItemInfosVisible(showHudItemInfos);
 
             if (inventoryWindow != null)
                 inventoryWindow.Hide();
@@ -190,6 +186,12 @@ namespace CryingSnow.FarmingIsland
                 });
         }
 
+        private void Start()
+        {
+            SubscribeToCoreResourceEvents();
+            RefreshCoreResourceHud();
+        }
+
         void OnEnable()
         {
             if (minimapButton != null)
@@ -199,6 +201,7 @@ namespace CryingSnow.FarmingIsland
                 inventoryButton.onClick.AddListener(OpenInventory);
 
             LocalizationManager.LanguageChanged += OnLanguageChanged;
+            SubscribeToCoreResourceEvents();
         }
 
         void OnDisable()
@@ -210,6 +213,7 @@ namespace CryingSnow.FarmingIsland
                 inventoryButton.onClick.RemoveListener(OpenInventory);
 
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
+            UnsubscribeFromCoreResourceEvents();
         }
 
         public IEnumerator FadeInScreen()
@@ -285,8 +289,7 @@ namespace CryingSnow.FarmingIsland
             currentPlayerItems = items ?? emptyPlayerItems;
             currentPlayerSlotCount = Mathf.Max(0, slotCount);
 
-            if (showHudItemInfos) RefreshHudItemInfos(currentPlayerItems);
-            else ClearHudItemInfos();
+            RefreshCoreResourceHud();
 
             if (inventoryWindow != null)
                 inventoryWindow.Refresh(currentPlayerItems, currentPlayerSlotCount);
@@ -345,6 +348,8 @@ namespace CryingSnow.FarmingIsland
             if (itemData == null || amount <= 0) return;
 
             GameFeelManager gameFeel = GameFeelManager.Ensure(this);
+            PunchCoreResourceHud(itemData.ItemId, gameFeel);
+
             if (gameFeel != null
                 && gameFeel.ShowWorldItemGain(itemData, amount, worldPosition))
             {
@@ -362,6 +367,40 @@ namespace CryingSnow.FarmingIsland
 
             popup.transform.SetAsLastSibling();
             popup.Show(itemData.Icon, amount, worldPosition, Camera.main);
+        }
+
+        private void PunchCoreResourceHud(
+            string itemId,
+            GameFeelManager gameFeel)
+        {
+            if (gameFeel == null || !CoreResourceCatalog.Contains(itemId))
+                return;
+
+            ItemInfo hudItem;
+            switch (itemId)
+            {
+                case CoreResourceCatalog.Wood:
+                    hudItem = woodHudItem;
+                    break;
+
+                case CoreResourceCatalog.Stone:
+                    hudItem = stoneHudItem;
+                    break;
+
+                case CoreResourceCatalog.Plank:
+                    hudItem = plankHudItem;
+                    break;
+
+                case CoreResourceCatalog.Brick:
+                    hudItem = brickHudItem;
+                    break;
+
+                default:
+                    return;
+            }
+
+            if (hudItem != null)
+                gameFeel.PunchTarget(hudItem.transform as RectTransform);
         }
 
         private HarvestPopupUI GetHarvestPopup()
@@ -409,53 +448,72 @@ namespace CryingSnow.FarmingIsland
                 inventoryButtonText.text = LocalizationManager.Tr("ui.inventory.title", "Inventory");
         }
 
-        private void RefreshHudItemInfos(List<Item> items)
+        private void RefreshCoreResourceHud()
         {
-            SetHudItemInfosVisible(true);
+            IslandManager islandManager = IslandManager.Instance;
+            RefreshCoreResourceHudItem(
+                woodHudItem,
+                CoreResourceCatalog.Wood,
+                islandManager);
+            RefreshCoreResourceHudItem(
+                stoneHudItem,
+                CoreResourceCatalog.Stone,
+                islandManager);
+            RefreshCoreResourceHudItem(
+                plankHudItem,
+                CoreResourceCatalog.Plank,
+                islandManager);
+            RefreshCoreResourceHudItem(
+                brickHudItem,
+                CoreResourceCatalog.Brick,
+                islandManager);
+        }
 
-            if (itemInfoPrefab == null || itemInfoContainer == null)
+        private static void RefreshCoreResourceHudItem(
+            ItemInfo hudItem,
+            string itemId,
+            IslandManager islandManager)
+        {
+            if (hudItem == null) return;
+
+            ItemData itemData = ItemDatabase.GetItemDataById(itemId);
+            if (itemData == null) return;
+
+            int amount = islandManager != null
+                ? islandManager.GetCoreResourceAmount(itemId)
+                : 0;
+
+            hudItem.Init(itemData);
+            hudItem.UpdateInfo(new Item(itemId, amount));
+        }
+
+        private void SubscribeToCoreResourceEvents()
+        {
+            IslandManager islandManager = IslandManager.Instance;
+            if (islandManager == null
+                || coreResourceEventSource == islandManager)
+            {
                 return;
-
-            // Remove excess item infos if there are too many
-            while (itemInfos.Count > items.Count)
-            {
-                var lastInfo = itemInfos[itemInfos.Count - 1];
-                itemInfos.Remove(lastInfo);
-                Destroy(lastInfo.gameObject);
             }
 
-            // Ensure itemInfos matches items count
-            while (itemInfos.Count < items.Count)
-            {
-                var info = Instantiate(itemInfoPrefab, itemInfoContainer);
-                itemInfos.Add(info);
-            }
-
-            // Update each item info
-            for (int i = 0; i < items.Count; i++)
-            {
-                itemInfos[i].Init(items[i].Data);
-                itemInfos[i].UpdateInfo(items[i]);
-            }
+            UnsubscribeFromCoreResourceEvents();
+            coreResourceEventSource = islandManager;
+            coreResourceEventSource.OnCoreResourceChanged +=
+                HandleCoreResourceChanged;
         }
 
-        private void ClearHudItemInfos()
+        private void UnsubscribeFromCoreResourceEvents()
         {
-            SetHudItemInfosVisible(false);
+            if (coreResourceEventSource == null) return;
 
-            for (int i = itemInfos.Count - 1; i >= 0; i--)
-            {
-                if (itemInfos[i] != null)
-                    Destroy(itemInfos[i].gameObject);
-            }
-
-            itemInfos.Clear();
+            coreResourceEventSource.OnCoreResourceChanged -=
+                HandleCoreResourceChanged;
+            coreResourceEventSource = null;
         }
 
-        private void SetHudItemInfosVisible(bool visible)
+        private void HandleCoreResourceChanged(string _, int __)
         {
-            if (itemInfoContainer != null)
-                itemInfoContainer.gameObject.SetActive(visible);
+            RefreshCoreResourceHud();
         }
 
         private void OpenMinimap()
@@ -475,9 +533,21 @@ namespace CryingSnow.FarmingIsland
         {
             // Iterate through each HUD element and set its active state based on the 'active' parameter.
             huds.ForEach(hud => hud.SetActive(active));
+            SetCoreResourceHudActive(active);
+        }
 
-            if (!showHudItemInfos)
-                SetHudItemInfosVisible(false);
+        private void SetCoreResourceHudActive(bool active)
+        {
+            SetHudItemActive(woodHudItem, active);
+            SetHudItemActive(stoneHudItem, active);
+            SetHudItemActive(plankHudItem, active);
+            SetHudItemActive(brickHudItem, active);
+        }
+
+        private static void SetHudItemActive(ItemInfo hudItem, bool active)
+        {
+            if (hudItem != null)
+                hudItem.gameObject.SetActive(active);
         }
 
         /// <summary>

@@ -16,6 +16,17 @@ namespace CryingSnow.FarmingIsland
     {
         private const string PrefabResourcePath =
             "UI/RewardedRewardChoiceWindow";
+        private const string ResourceBundleIconPath =
+            "UI/resource_bundle";
+
+        private static readonly HashSet<string> BasicResourceItemIds =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Wood",
+                "Plank",
+                "Stone",
+                "Brick"
+            };
 
         private static readonly Color OverlayColor =
             new Color(0.035f, 0.04f, 0.055f, 0.76f);
@@ -27,6 +38,7 @@ namespace CryingSnow.FarmingIsland
             new Color32(86, 81, 95, 255);
 
         private static RewardedRewardChoiceWindow instance;
+        private static Sprite resourceBundleIcon;
 
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
@@ -215,6 +227,14 @@ namespace CryingSnow.FarmingIsland
             if (rewardedRequestInProgress)
                 return;
 
+            if (!RewardService.CanGrant(
+                    rewards,
+                    rewardMultiplier: 1,
+                    showInventoryFullMessage: true))
+            {
+                return;
+            }
+
             bool claimed = normalClaim != null && normalClaim();
             if (claimed)
                 Hide();
@@ -311,7 +331,12 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (rewardsText != null)
-                rewardsText.text = GetRewardsText();
+            {
+                rewardsText.text = TryGetUniformBasicResourceBundle(
+                    out int bundleAmount)
+                    ? bundleAmount.ToAbbreviatedString()
+                    : GetRewardsText();
+            }
 
             if (normalButtonText != null)
             {
@@ -349,6 +374,30 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshRewardIcons()
         {
+            if (TryGetUniformBasicResourceBundle(out int bundleAmount))
+            {
+                Sprite bundleIcon = GetResourceBundleIcon();
+                SetRewardIcon(centerRewardIcon, bundleIcon);
+                SetRewardIcon(normalRewardIcon, bundleIcon);
+                SetRewardIcon(videoRewardIcon, bundleIcon);
+
+                if (normalAmountText != null)
+                {
+                    normalAmountText.text = bundleAmount
+                        .ToAbbreviatedString();
+                }
+
+                if (videoAmountText != null)
+                {
+                    videoAmountText.text = GetMultipliedAmount(
+                            bundleAmount,
+                            2)
+                        .ToAbbreviatedString();
+                }
+
+                return;
+            }
+
             RewardData primaryReward = GetPrimaryReward();
             Sprite icon = GetRewardIcon(primaryReward);
 
@@ -360,6 +409,91 @@ namespace CryingSnow.FarmingIsland
                 normalAmountText.text = GetButtonAmount(primaryReward, 1);
             if (videoAmountText != null)
                 videoAmountText.text = GetButtonAmount(primaryReward, 2);
+        }
+
+        private bool TryGetUniformBasicResourceBundle(out int amount)
+        {
+            amount = 0;
+            if (rewards == null || rewards.Count == 0)
+                return false;
+
+            var amountsByItemId =
+                new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < rewards.Count; i++)
+            {
+                RewardData reward = rewards[i];
+                if (reward == null
+                    || !reward.IsValid
+                    || reward.Type != RewardType.Item
+                    || reward.Item == null
+                    || !BasicResourceItemIds.Contains(
+                        reward.Item.ItemId))
+                {
+                    return false;
+                }
+
+                string itemId = reward.Item.ItemId;
+                long total = reward.Amount;
+                if (amountsByItemId.TryGetValue(
+                        itemId,
+                        out int existingAmount))
+                {
+                    total += existingAmount;
+                }
+
+                amountsByItemId[itemId] = total >= int.MaxValue
+                    ? int.MaxValue
+                    : (int)total;
+            }
+
+            if (amountsByItemId.Count != BasicResourceItemIds.Count)
+                return false;
+
+            foreach (string itemId in BasicResourceItemIds)
+            {
+                if (!amountsByItemId.TryGetValue(
+                        itemId,
+                        out int itemAmount)
+                    || itemAmount <= 0)
+                {
+                    return false;
+                }
+
+                if (amount == 0)
+                {
+                    amount = itemAmount;
+                    continue;
+                }
+
+                if (amount != itemAmount)
+                    return false;
+            }
+
+            return amount > 0;
+        }
+
+        private static Sprite GetResourceBundleIcon()
+        {
+            if (resourceBundleIcon != null)
+                return resourceBundleIcon;
+
+            resourceBundleIcon = Resources.Load<Sprite>(
+                ResourceBundleIconPath);
+            if (resourceBundleIcon != null)
+                return resourceBundleIcon;
+
+            Texture2D texture = Resources.Load<Texture2D>(
+                ResourceBundleIconPath);
+            if (texture == null)
+                return null;
+
+            resourceBundleIcon = Sprite.Create(
+                texture,
+                new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            resourceBundleIcon.name = "Resource Bundle Icon";
+            return resourceBundleIcon;
         }
 
         private string GetRewardsText()

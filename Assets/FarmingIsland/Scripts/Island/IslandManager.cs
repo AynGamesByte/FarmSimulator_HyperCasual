@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
 
         public event System.Action<int> OnCoinChanged;
         public event System.Action<int> OnDiamondsChanged;
+        public event System.Action<string, int> OnCoreResourceChanged;
         public event System.Action<GameData> OnSaveGame;
 
         #region Serialized Fields
@@ -101,6 +102,11 @@ namespace CryingSnow.FarmingIsland
                 OnDiamondsChanged?.Invoke(data.Diamonds);
             }
         }
+
+        public bool CoreResourceInventoryMigrationCompleted =>
+            data != null
+            && data.CoreResources != null
+            && data.CoreResources.InventoryMigrationCompleted;
         #endregion
 
         #region Unity Lifecycle
@@ -464,6 +470,63 @@ namespace CryingSnow.FarmingIsland
         {
             if (amount <= 0) return;
             Diamonds += amount;
+        }
+
+        public int GetCoreResourceAmount(string itemId)
+        {
+            if (data == null || data.CoreResources == null)
+                return 0;
+
+            return data.CoreResources.GetAmount(itemId);
+        }
+
+        public bool AddCoreResource(string itemId, int amount)
+        {
+            if (!CoreResourceCatalog.Contains(itemId)
+                || amount <= 0
+                || data == null
+                || data.CoreResources == null)
+            {
+                return false;
+            }
+
+            int currentAmount = data.CoreResources.GetAmount(itemId);
+            long total = (long)currentAmount + amount;
+            int nextAmount = total >= int.MaxValue
+                ? int.MaxValue
+                : (int)total;
+
+            data.CoreResources.SetAmount(itemId, nextAmount);
+            OnCoreResourceChanged?.Invoke(itemId, nextAmount);
+            return true;
+        }
+
+        public bool SpendCoreResource(string itemId, int amount)
+        {
+            if (!CoreResourceCatalog.Contains(itemId)
+                || amount <= 0
+                || data == null
+                || data.CoreResources == null)
+            {
+                return false;
+            }
+
+            int currentAmount = data.CoreResources.GetAmount(itemId);
+            if (currentAmount < amount)
+                return false;
+
+            int nextAmount = currentAmount - amount;
+            data.CoreResources.SetAmount(itemId, nextAmount);
+            OnCoreResourceChanged?.Invoke(itemId, nextAmount);
+            return true;
+        }
+
+        public void CompleteCoreResourceInventoryMigration()
+        {
+            if (data == null || data.CoreResources == null)
+                return;
+
+            data.CoreResources.InventoryMigrationCompleted = true;
         }
 
         public bool CanSpendDiamonds(int amount)

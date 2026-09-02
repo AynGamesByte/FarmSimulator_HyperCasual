@@ -275,9 +275,9 @@ namespace CryingSnow.FarmingIsland
             System.Collections.Generic.IReadOnlyList<RewardData> rewards,
             int rewardMultiplier)
         {
-            int count = Mathf.Max(1, rewardMultiplier);
-            for (int i = 0; i < count; i++)
-                RewardPresentationManager.GrantAndPresent(rewards);
+            RewardPresentationManager.GrantAndPresent(
+                rewards,
+                Mathf.Max(1, rewardMultiplier));
         }
     }
 }

@@ -133,6 +133,8 @@ namespace CryingSnow.FarmingIsland
         private Coroutine wateringRoutine;
         private Tween farmLayerTween;
         private float baseAnimatorSpeed = 1f;
+        private System.Action resourceGatherImpactCallback;
+        private bool resourceGatherImpactTriggered;
 
         const float gravityValue = -9.81f;
         private const float groundedVelocity = -2f;
@@ -145,6 +147,8 @@ namespace CryingSnow.FarmingIsland
         private static readonly int swimmingStateHash = Animator.StringToHash("Base Layer.Swimming");
         private static readonly int idleStateHash = Animator.StringToHash("Base Layer.Idle");
         private static readonly int moveStateHash = Animator.StringToHash("Base Layer.Move");
+        private static readonly int harvestingWorkStateHash =
+            Animator.StringToHash("Work Layer.Harvesting");
 
         private enum LocomotionMode
         {
@@ -482,11 +486,16 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        public IEnumerator PlayResourceGatherAction(ToolType toolType, float duration)
+        public IEnumerator PlayResourceGatherAction(
+            ToolType toolType,
+            float duration,
+            System.Action onImpact)
         {
             if (isResourceActionActive) yield break;
 
             isResourceActionActive = true;
+            resourceGatherImpactCallback = onImpact;
+            resourceGatherImpactTriggered = false;
             isFarmActionHeld = false;
             StopFarmAction();
             ClearFarmTools();
@@ -494,9 +503,18 @@ namespace CryingSnow.FarmingIsland
             SetGatherToolActive(toolType, true);
             animator.SetInteger("FarmState", (int)Farm.State.Grown);
             animator.speed = baseAnimatorSpeed / Mathf.Max(0.05f, duration);
+
+            int workLayerIndex = animator.GetLayerIndex("Work Layer");
+            if (workLayerIndex >= 0)
+                animator.Play(harvestingWorkStateHash, workLayerIndex, 0f);
+
             SetFarmAnimationLayerWeight(1f);
 
             yield return new WaitForSeconds(Mathf.Max(0.05f, duration));
+
+            // Animation events are the source of truth for impact timing. Keep a
+            // fallback so a changed animation clip cannot silently lose rewards.
+            TriggerResourceGatherImpact();
 
             SetFarmAnimationLayerWeight(0f);
             RestoreAnimatorSpeed();
@@ -515,7 +533,17 @@ namespace CryingSnow.FarmingIsland
                 RestoreFarmToolContext();
             }
 
+            resourceGatherImpactCallback = null;
             isResourceActionActive = false;
+        }
+
+        private void TriggerResourceGatherImpact()
+        {
+            if (!isResourceActionActive || resourceGatherImpactTriggered)
+                return;
+
+            resourceGatherImpactTriggered = true;
+            resourceGatherImpactCallback?.Invoke();
         }
 
         private void HandleFarmActionInput()
@@ -892,6 +920,15 @@ namespace CryingSnow.FarmingIsland
         /// <param name="animationEvent">Animation event containing information about the current animation state.</param>
         public void OnHarvest(AnimationEvent animationEvent)
         {
+            // Axe and pickaxe reuse the harvesting clip. Its event is placed on
+            // the exact contact frame, so damage, visuals and sound stay synced
+            // at every upgraded animation speed.
+            if (isResourceActionActive)
+            {
+                TriggerResourceGatherImpact();
+                return;
+            }
+
             // Check if the animation weight is sufficient to trigger harvesting
             if (animationEvent.animatorClipInfo.weight < 0.5f) return;
 

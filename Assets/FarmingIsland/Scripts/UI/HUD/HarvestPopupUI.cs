@@ -147,19 +147,14 @@ namespace CryingSnow.FarmingIsland
             if (profile == null)
                 return;
 
-            rectTransform.sizeDelta = profile.PopupSize;
-
             if (iconImage != null)
             {
-                RectTransform iconRect = iconImage.rectTransform;
-                iconRect.sizeDelta = Vector2.one * profile.PopupIconSize;
                 iconImage.preserveAspect = true;
                 iconImage.raycastTarget = false;
             }
 
             if (amountText != null)
             {
-                amountText.fontSize = profile.PopupFontSize;
                 amountText.fontStyle = FontStyles.Bold;
                 amountText.color = profile.PopupTextColor;
                 amountText.raycastTarget = false;
@@ -251,7 +246,7 @@ namespace CryingSnow.FarmingIsland
         private void RefreshAmountText()
         {
             if (amountText != null)
-                amountText.text = $"+{currentAmount}";
+                amountText.text = currentAmount.ToString();
         }
 
         private static GameFeelProfile GetLegacyFallbackProfile()

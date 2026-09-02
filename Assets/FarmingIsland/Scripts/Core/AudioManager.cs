@@ -32,6 +32,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Minimum time between playing sound effects.")]
         private float minPlayRate = 0.05f;
 
+        [SerializeField, Range(0f, 1f), Tooltip("Volume multiplier used for axe and pickaxe hit variations.")]
+        private float toolHitVolumeScale = 0.2f;
+
         [SerializeField, Tooltip("List of audio data for sound effects.")]
         private List<AudioData> SFXList;
 
@@ -134,7 +137,13 @@ namespace CryingSnow.FarmingIsland
         /// <param name="pauseBGM">Whether to pause the BGM while playing the SFX.</param>
         /// <param name="pitch">The pitch of the SFX playback.</param>
         /// <param name="waitForCooldown">Whether to wait for cooldown before playing another SFX.</param>
-        public void PlaySFX(AudioClip clip, bool pauseBGM = false, float pitch = 1f, bool waitForCooldown = true)
+        /// <param name="volumeScale">Per-play volume multiplier from 0 to 1.</param>
+        public void PlaySFX(
+            AudioClip clip,
+            bool pauseBGM = false,
+            float pitch = 1f,
+            bool waitForCooldown = true,
+            float volumeScale = 1f)
         {
             if (clip == null) return;
             if (waitForCooldown && cooldown > 0f) return;
@@ -146,7 +155,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             _SFXPlayer.pitch = pitch;
-            _SFXPlayer.PlayOneShot(clip);
+            _SFXPlayer.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
             cooldown = minPlayRate;
         }
 
@@ -157,12 +166,18 @@ namespace CryingSnow.FarmingIsland
         /// <param name="pauseBGM">Whether to pause the BGM while playing the SFX.</param>
         /// <param name="pitch">The pitch of the SFX playback.</param>
         /// <param name="waitForCooldown">Whether to wait for cooldown before playing another SFX.</param>
-        public void PlaySFX(AudioID audioID, bool pauseBGM = false, float pitch = 1f, bool waitForCooldown = true)
+        /// <param name="volumeScale">Per-play volume multiplier from 0 to 1.</param>
+        public void PlaySFX(
+            AudioID audioID,
+            bool pauseBGM = false,
+            float pitch = 1f,
+            bool waitForCooldown = true,
+            float volumeScale = 1f)
         {
             if (!_SFXLookup.ContainsKey(audioID)) return;
 
             var audioData = _SFXLookup[audioID];
-            PlaySFX(audioData.clip, pauseBGM, pitch, waitForCooldown);
+            PlaySFX(audioData.clip, pauseBGM, pitch, waitForCooldown, volumeScale);
         }
 
         /// <summary>
@@ -183,7 +198,12 @@ namespace CryingSnow.FarmingIsland
             int nextIndex = ChooseNonRepeatingIndex(variants.Length, previousIndex);
 
             _lastVariantIndices[group] = nextIndex;
-            PlaySFX(variants[nextIndex], false, pitch, waitForCooldown);
+            PlaySFX(
+                variants[nextIndex],
+                false,
+                pitch,
+                waitForCooldown,
+                toolHitVolumeScale);
         }
 
         public AudioClip GetSFXClip(AudioID audioID)

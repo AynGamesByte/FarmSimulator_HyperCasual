@@ -39,7 +39,7 @@ namespace CryingSnow.FarmingIsland
 
 #if UNITY_EDITOR
         [Header("Editor Debug")]
-        [SerializeField] private bool useEditorInterstitialInterval = true;
+        [SerializeField] private bool useEditorInterstitialInterval = false;
         [SerializeField, Min(1f)] private float editorInterstitialInterval = 10f;
         [SerializeField] private bool emulateCountdownOverlayInEditor = true;
         [SerializeField] private bool simulateEditorAdPause = true;

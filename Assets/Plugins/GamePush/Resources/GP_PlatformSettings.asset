@@ -17,7 +17,10 @@ MonoBehaviour:
   IsMobile: 1
   IsPortrait: 0
   HasIntegratedAuth: 1
+  IsLogoutAvailable: 1
   IsExternalLinksAllowed: 1
+  IsSecretCodeAuthAvailable: 1
+  IsSupportsCloudSaves: 1
   IsLoggedIn: 1
   HasAnyCredentials: 1
   IsStub: 1
@@ -33,7 +36,7 @@ MonoBehaviour:
     CanJoinCommunity: 1
     IsPaymentsAvailable: 1
     IsSubscriptionsAvailable: 1
-    IsFullscreenAvailable: 1
+    IsFullscreenAvailable: 0
     IsRewardedAvailable: 1
     IsStickyAvailable: 0
     IsPreloaderAvailable: 1

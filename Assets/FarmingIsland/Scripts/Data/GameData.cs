@@ -10,6 +10,7 @@ namespace CryingSnow.FarmingIsland
         public long LastSavedUtcTicks;
         public int Coin;
         public int Diamonds;
+        public CoreResourceWalletData CoreResources;
         public List<bool> UnlockedIslands;
         public List<PurchaserData> Purchasers;
         public List<InventoryData> InventoryDatabase;
@@ -44,6 +45,10 @@ namespace CryingSnow.FarmingIsland
 
             if (UnlockedIslands == null)
                 UnlockedIslands = new List<bool>();
+
+            if (CoreResources == null)
+                CoreResources = new CoreResourceWalletData();
+            CoreResources.EnsureDefaults();
 
             if (Purchasers == null)
                 Purchasers = new List<PurchaserData>();
@@ -92,6 +97,64 @@ namespace CryingSnow.FarmingIsland
             if (BuildingProgress == null)
                 BuildingProgress = new BuildingProgressData();
             BuildingProgress.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class CoreResourceWalletData
+    {
+        public int Wood;
+        public int Stone;
+        public int Plank;
+        public int Brick;
+        public bool InventoryMigrationCompleted;
+
+        public int GetAmount(string itemId)
+        {
+            switch (itemId)
+            {
+                case CoreResourceCatalog.Wood:
+                    return Wood;
+                case CoreResourceCatalog.Stone:
+                    return Stone;
+                case CoreResourceCatalog.Plank:
+                    return Plank;
+                case CoreResourceCatalog.Brick:
+                    return Brick;
+                default:
+                    return 0;
+            }
+        }
+
+        public bool SetAmount(string itemId, int amount)
+        {
+            int safeAmount = Mathf.Max(0, amount);
+
+            switch (itemId)
+            {
+                case CoreResourceCatalog.Wood:
+                    Wood = safeAmount;
+                    return true;
+                case CoreResourceCatalog.Stone:
+                    Stone = safeAmount;
+                    return true;
+                case CoreResourceCatalog.Plank:
+                    Plank = safeAmount;
+                    return true;
+                case CoreResourceCatalog.Brick:
+                    Brick = safeAmount;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public void EnsureDefaults()
+        {
+            Wood = Mathf.Max(0, Wood);
+            Stone = Mathf.Max(0, Stone);
+            Plank = Mathf.Max(0, Plank);
+            Brick = Mathf.Max(0, Brick);
         }
     }
 
