@@ -24,7 +24,8 @@ namespace CryingSnow.FarmingIsland.Editor
                     return;
                 }
 
-                QuestHUD questHUD = GetOrCreateQuestHUD(canvas.transform);
+                QuestHUD questHUD = GetOrCreateQuestHUD(
+                    LandscapeCanvasAdapter.ResolveContentRoot(canvas));
                 QuestManager questManager = GetOrCreateQuestManager(prefabRoot);
                 AssignQuestManager(questManager, questHUD);
                 AddToHUDList(prefabRoot.GetComponent<UIManager>(), questHUD.gameObject);

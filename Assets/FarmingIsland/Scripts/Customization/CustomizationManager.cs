@@ -266,7 +266,9 @@ namespace CryingSnow.FarmingIsland
                 return null;
             }
 
-            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
+            Transform parent = UIManager.Instance != null
+                ? UIManager.Instance.UiRoot
+                : null;
             activeWindow = Instantiate(windowPrefab, parent);
             return activeWindow;
         }

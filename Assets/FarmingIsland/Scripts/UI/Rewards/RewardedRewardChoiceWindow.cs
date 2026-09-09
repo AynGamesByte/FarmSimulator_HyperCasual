@@ -122,9 +122,11 @@ namespace CryingSnow.FarmingIsland
 
             GameObject prefab = Resources.Load<GameObject>(
                 PrefabResourcePath);
+            Transform parent =
+                LandscapeCanvasAdapter.ResolveContentRoot(canvas);
             GameObject root = prefab != null
-                ? Instantiate(prefab, canvas.transform, false)
-                : CreateFallbackRoot(canvas.transform);
+                ? Instantiate(prefab, parent, false)
+                : CreateFallbackRoot(parent);
             root.name = nameof(RewardedRewardChoiceWindow);
             instance = root.GetComponent<RewardedRewardChoiceWindow>();
 

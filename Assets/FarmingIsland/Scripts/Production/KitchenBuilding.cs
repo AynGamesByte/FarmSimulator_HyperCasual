@@ -695,9 +695,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             Transform parent = UIManager.Instance != null
-                ? UIManager.Instance
-                    .GetComponentInChildren<Canvas>(true)
-                    ?.transform
+                ? UIManager.Instance.UiRoot
                 : null;
 
             activeWindow = Instantiate(prefab, parent);

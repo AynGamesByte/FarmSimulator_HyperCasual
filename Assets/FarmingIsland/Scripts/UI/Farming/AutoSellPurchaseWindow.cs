@@ -75,7 +75,10 @@ namespace CryingSnow.FarmingIsland
                 return null;
             }
 
-            GameObject root = Instantiate(prefab, canvas.transform, false);
+            GameObject root = Instantiate(
+                prefab,
+                LandscapeCanvasAdapter.ResolveContentRoot(canvas),
+                false);
             root.name = nameof(AutoSellPurchaseWindow);
             instance = root.GetComponent<AutoSellPurchaseWindow>();
             if (instance == null)

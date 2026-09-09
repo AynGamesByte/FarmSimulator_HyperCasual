@@ -46,7 +46,9 @@ namespace CryingSnow.FarmingIsland
                     WindowResourcePath);
                 if (prefab != null)
                 {
-                    window = Object.Instantiate(prefab, canvas.transform);
+                    window = Object.Instantiate(
+                        prefab,
+                        LandscapeCanvasAdapter.ResolveContentRoot(canvas));
                     window.name = prefab.name;
                     window.Hide();
                 }

@@ -233288,6 +233288,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.5625
+      objectReference: {fileID: 0}
+    - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5625
+      objectReference: {fileID: 0}
+    - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.5625
+      objectReference: {fileID: 0}
     - target: {fileID: 813145721897116444, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: dailyQuestManager
@@ -233581,12 +233596,12 @@ PrefabInstance:
     - target: {fileID: 5189283811371594322, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_ReferenceResolution.x
-      value: 3413
+      value: 1920
       objectReference: {fileID: 0}
     - target: {fileID: 5189283811371594322, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_ReferenceResolution.y
-      value: 1920
+      value: 1080
       objectReference: {fileID: 0}
     - target: {fileID: 6160200812687112925, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}

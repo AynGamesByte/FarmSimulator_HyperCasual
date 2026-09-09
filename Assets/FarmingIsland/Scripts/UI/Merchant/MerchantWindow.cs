@@ -105,7 +105,9 @@ namespace CryingSnow.FarmingIsland
                 typeof(RectTransform),
                 typeof(CanvasRenderer),
                 typeof(Image));
-            root.transform.SetParent(canvas.transform, false);
+            root.transform.SetParent(
+                LandscapeCanvasAdapter.ResolveContentRoot(canvas),
+                false);
 
             MerchantWindow window = root.AddComponent<MerchantWindow>();
             root.SetActive(false);

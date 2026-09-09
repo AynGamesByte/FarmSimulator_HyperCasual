@@ -430,7 +430,9 @@ namespace CryingSnow.FarmingIsland
             if (existingWindow != null)
                 return existingWindow;
 
-            Transform parent = UIManager.Instance != null ? UIManager.Instance.transform : null;
+            Transform parent = UIManager.Instance != null
+                ? UIManager.Instance.UiRoot
+                : null;
             ProductionWindow prefab = windowPrefab;
             if (prefab == null)
                 prefab = Resources.Load<ProductionWindow>("UI/ProductionWindow");

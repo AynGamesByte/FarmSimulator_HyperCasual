@@ -115,7 +115,9 @@ namespace CryingSnow.FarmingIsland
                 typeof(CanvasRenderer),
                 typeof(Image));
 
-            root.transform.SetParent(canvas.transform, false);
+            root.transform.SetParent(
+                LandscapeCanvasAdapter.ResolveContentRoot(canvas),
+                false);
             WorkbenchWindow window = root.AddComponent<WorkbenchWindow>();
             root.SetActive(false);
             return window;

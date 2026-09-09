@@ -106,14 +106,16 @@ namespace CryingSnow.FarmingIsland
         public ProgressBar ProgressBar => progressBar;
         public LineTension LineTension => lineTension;
         public Minimap Minimap => minimap;
+        public Transform UiRoot =>
+            canvas != null
+                ? LandscapeCanvasAdapter.ResolveContentRoot(canvas)
+                : transform;
         internal Canvas FeedbackCanvas => canvas;
         internal HarvestPopupUI HarvestPopupPrefab => harvestPopupPrefab;
         internal Transform HarvestFeedbackContainer =>
             harvestPopupContainer != null
                 ? harvestPopupContainer
-                : canvas != null
-                    ? canvas.transform
-                    : transform;
+                : UiRoot;
         internal RectTransform InventoryFeedbackTarget =>
             inventoryButton != null
                 ? inventoryButton.transform as RectTransform
@@ -421,7 +423,9 @@ namespace CryingSnow.FarmingIsland
 
             if (harvestPopups.Count < Mathf.Max(1, maxHarvestPopups))
             {
-                Transform parent = harvestPopupContainer != null ? harvestPopupContainer : canvas.transform;
+                Transform parent = harvestPopupContainer != null
+                    ? harvestPopupContainer
+                    : UiRoot;
                 var popup = Instantiate(harvestPopupPrefab, parent);
                 harvestPopups.Add(popup);
                 return popup;
@@ -637,7 +641,7 @@ namespace CryingSnow.FarmingIsland
         public FullMessage DisplayFullMessage(Vector3 displayPosition)
         {
             // Instantiate the FullMessage prefab and set its parent to the canvas.
-            var fullMessage = Instantiate(fullMessagePrefab, canvas.transform);
+            var fullMessage = Instantiate(fullMessagePrefab, UiRoot);
 
             // Set the new FullMessage as the first sibling in the canvas hierarchy.
             fullMessage.transform.SetAsFirstSibling();
@@ -662,7 +666,7 @@ namespace CryingSnow.FarmingIsland
         public ProductInfo DisplayProductInfo(Transform animal, Vector3 offset, Sprite icon)
         {
             // Instantiate the ProductInfo prefab and set its parent to the canvas.
-            var productInfo = Instantiate(productInfoPrefab, canvas.transform);
+            var productInfo = Instantiate(productInfoPrefab, UiRoot);
 
             // Set the new ProductInfo as the first sibling in the canvas hierarchy.
             productInfo.transform.SetAsFirstSibling();
@@ -685,7 +689,7 @@ namespace CryingSnow.FarmingIsland
         public MerchantInfo DisplayMerchantInfo(Merchant merchant)
         {
             // Instantiate the MerchantInfo prefab and set its parent to the canvas.
-            var merchantInfo = Instantiate(merchantInfoPrefab, canvas.transform);
+            var merchantInfo = Instantiate(merchantInfoPrefab, UiRoot);
 
             // Set the new MerchantInfo as the first sibling in the canvas hierarchy.
             merchantInfo.transform.SetAsFirstSibling();

@@ -219,11 +219,7 @@ namespace CryingSnow.FarmingIsland
                 Transform parent = null;
                 if (UIManager.Instance != null)
                 {
-                    Canvas canvas = UIManager.Instance
-                        .GetComponentInChildren<Canvas>(true);
-                    parent = canvas != null
-                        ? canvas.transform
-                        : UIManager.Instance.transform;
+                    parent = UIManager.Instance.UiRoot;
                 }
                 activeBuildWindow = Instantiate(prefab, parent);
                 return activeBuildWindow;
