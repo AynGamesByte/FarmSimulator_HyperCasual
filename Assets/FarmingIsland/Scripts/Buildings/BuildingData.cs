@@ -17,7 +17,10 @@ namespace CryingSnow.FarmingIsland
         CowBarn,
         LlamaPen,
         WaterSource,
-        Windmill
+        Windmill,
+        Apiary,
+        CrabTrap,
+        FishTrap
     }
 
     [CreateAssetMenu(fileName = "BuildingData", menuName = "FarmingIsland/Building Data")]

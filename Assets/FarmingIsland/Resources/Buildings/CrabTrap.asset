@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 082425d960ab4af1a79ccdd943e13cba, type: 3}
+  m_Name: CrabTrap
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BuildingData
+  buildingId: crabtrap
+  displayName: "\u041A\u0440\u0430\u0431\u043E\u0432\u0430\u044F \u043B\u043E\u0432\u0443\u0448\u043A\u0430"
+  localizedDisplayName:
+    key: building.crabtrap.name
+    russian: "\u041A\u0440\u0430\u0431\u043E\u0432\u0430\u044F \u043B\u043E\u0432\u0443\u0448\u043A\u0430"
+    english: Crab trap
+  description: "\u0414\u043B\u044F \u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0438
+    \u043D\u0443\u0436\u043D\u044B \u0440\u0435\u0441\u0443\u0440\u0441\u044B \u0438
+    \u043A\u0440\u0430\u0431\u043E\u0432\u0430\u044F \u043A\u043B\u0435\u0442\u043A\u0430."
+  localizedDescription:
+    key: building.crabtrap.description
+    russian: "\u0414\u043B\u044F \u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0438
+      \u043D\u0443\u0436\u043D\u044B \u0440\u0435\u0441\u0443\u0440\u0441\u044B \u0438
+      \u043A\u0440\u0430\u0431\u043E\u0432\u0430\u044F \u043A\u043B\u0435\u0442\u043A\u0430."
+    english: Requires resources and a crab cage to build.
+  type: 14
+  icon: {fileID: 21300000, guid: ee8395517532f0e448b4a096a91d4332, type: 3}
+  canUpgrade: 0
+  buildCosts:
+  - type: 1
+    item: {fileID: 11400000, guid: 55da94aaec9f07f4cb58014faa088653, type: 2}
+    amount: 40
+  - type: 1
+    item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+    amount: 30
+  - type: 1
+    item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+    amount: 20
+  - type: 1
+    item: {fileID: 11400000, guid: 3b62e57c98dc4610a706d98ed5587544, type: 2}
+    amount: 10
+  - type: 1
+    item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5002, type: 2}
+    amount: 1

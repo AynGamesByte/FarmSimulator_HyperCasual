@@ -207,6 +207,38 @@ namespace CryingSnow.FarmingIsland
                 : null;
             if (layout != null)
                 layout.spacing = visibleCount <= 3 ? 42f : 6f;
+
+            // Five costs (four resources + a construction kit) must fit the
+            // existing window as well. Keep the icon separate from the amount.
+            if (costContainer != null && visibleCount > 0)
+            {
+                float spacing = layout != null ? layout.spacing : 6f;
+                float padding = layout != null ? layout.padding.horizontal : 0f;
+                float width = Mathf.Clamp(
+                    (costContainer.rect.width - padding - spacing * (visibleCount - 1)) / visibleCount, 1f, 132f);
+                for (int i = 0; i < visibleCount; i++)
+                {
+                    CostView view = costViews[i];
+                    ((RectTransform)view.Root.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+                    LayoutElement element = view.Root.GetComponent<LayoutElement>();
+                    if (element != null)
+                    {
+                        element.minWidth = width;
+                        element.preferredWidth = width;
+                    }
+                    if (view.Icon != null)
+                        view.Icon.rectTransform.anchoredPosition = new Vector2(-width / 2f + 24f, 0f);
+                    if (view.Amount != null)
+                    {
+                        RectTransform rect = view.Amount.rectTransform;
+                        rect.sizeDelta = new Vector2(Mathf.Max(1f, width - 50f), 38f);
+                        rect.anchoredPosition = new Vector2(25f, 0f);
+                        view.Amount.enableAutoSizing = true;
+                        view.Amount.fontSizeMin = 14f;
+                        view.Amount.fontSizeMax = 23f;
+                    }
+                }
+            }
         }
 
         private void EnsureCostView(int index)

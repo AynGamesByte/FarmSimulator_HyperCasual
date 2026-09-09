@@ -332,7 +332,7 @@ namespace CryingSnow.FarmingIsland
 
             if (rewardsText != null)
             {
-                rewardsText.text = TryGetUniformBasicResourceBundle(
+                rewardsText.text = TryGetBasicResourceBundle(
                     out int bundleAmount)
                     ? bundleAmount.ToAbbreviatedString()
                     : GetRewardsText();
@@ -374,7 +374,7 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshRewardIcons()
         {
-            if (TryGetUniformBasicResourceBundle(out int bundleAmount))
+            if (TryGetBasicResourceBundle(out int bundleAmount))
             {
                 Sprite bundleIcon = GetResourceBundleIcon();
                 SetRewardIcon(centerRewardIcon, bundleIcon);
@@ -411,7 +411,15 @@ namespace CryingSnow.FarmingIsland
                 videoAmountText.text = GetButtonAmount(primaryReward, 2);
         }
 
-        private bool TryGetUniformBasicResourceBundle(out int amount)
+        /// <summary>
+        /// The choice screen intentionally treats a reward containing all four
+        /// core resources as one resource pack. Their individual amounts do
+        /// not have to match: daily rewards, for example, can include more
+        /// raw resources than processed ones. The largest contained amount is
+        /// a compact, stable label for the pack; the actual list remains
+        /// untouched and is later presented as four fly-to-HUD rewards.
+        /// </summary>
+        private bool TryGetBasicResourceBundle(out int amount)
         {
             amount = 0;
             if (rewards == null || rewards.Count == 0)
@@ -459,14 +467,7 @@ namespace CryingSnow.FarmingIsland
                     return false;
                 }
 
-                if (amount == 0)
-                {
-                    amount = itemAmount;
-                    continue;
-                }
-
-                if (amount != itemAmount)
-                    return false;
+                amount = Mathf.Max(amount, itemAmount);
             }
 
             return amount > 0;
