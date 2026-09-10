@@ -591,6 +591,11 @@ namespace CryingSnow.FarmingIsland
             return true;
         }
 
+        public void SaveGameNow()
+        {
+            SaveGameData();
+        }
+
         private void LoadGameData()
         {
             GameData localData = SaveSystem.LoadData<GameData>(saveFileName);

@@ -21,7 +21,43 @@ MonoBehaviour:
     iconSmall: 
     price: 99
     currency: RUB
-    currencySymbol: RUB
+    currencySymbol: "\u20BD"
+    isSubscription: 0
+    period: 0
+    trialPeriod: 0
+  - id: 124
+    tag: SPECIAL_BEE_KIT
+    name: Bee Kit
+    description: One bee kit for apiary construction.
+    icon:
+    iconSmall:
+    price: 39
+    currency: RUB
+    currencySymbol: "\u20BD"
+    isSubscription: 0
+    period: 0
+    trialPeriod: 0
+  - id: 125
+    tag: SPECIAL_FISHING_NET
+    name: Fishing Net
+    description: One fishing net for fish trap construction.
+    icon:
+    iconSmall:
+    price: 49
+    currency: RUB
+    currencySymbol: "\u20BD"
+    isSubscription: 0
+    period: 0
+    trialPeriod: 0
+  - id: 126
+    tag: SPECIAL_CRAB_CAGE
+    name: Crab Cage
+    description: One crab cage for crab trap construction.
+    icon:
+    iconSmall:
+    price: 49
+    currency: RUB
+    currencySymbol: "\u20BD"
     isSubscription: 0
     period: 0
     trialPeriod: 0

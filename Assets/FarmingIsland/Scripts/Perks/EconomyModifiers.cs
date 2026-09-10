@@ -7,7 +7,10 @@ namespace CryingSnow.FarmingIsland
     {
         public static int GetMerchantSaleValue(ItemData item, int amount)
         {
-            if (item == null || item.Price <= 0 || amount <= 0)
+            if (item == null
+                || !item.CanBeSold
+                || item.Price <= 0
+                || amount <= 0)
                 return 0;
 
             long baseValue = (long)item.Price * amount;

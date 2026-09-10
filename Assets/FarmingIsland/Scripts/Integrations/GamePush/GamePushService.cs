@@ -265,14 +265,27 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryGetAutoSellProduct(out PaymentProductInfo info)
         {
+            return TryGetPaymentProduct(AutoSellProductTag, out info);
+        }
+
+        public bool TryGetPaymentProduct(
+            string productTag,
+            out PaymentProductInfo info)
+        {
 #if UNITY_WEBGL || UNITY_EDITOR
+            if (string.IsNullOrWhiteSpace(productTag))
+            {
+                info = default;
+                return false;
+            }
+
             for (int i = 0; i < paymentProducts.Count; i++)
             {
                 FetchProducts product = paymentProducts[i];
                 if (product == null
                     || !string.Equals(
                         product.tag,
-                        AutoSellProductTag,
+                        productTag,
                         StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
@@ -292,6 +305,50 @@ namespace CryingSnow.FarmingIsland
 
             info = default;
             return false;
+        }
+
+        /// <summary>
+        /// Purchases and consumes a repeatable GamePush product. The success
+        /// callback runs only after GamePush confirms consumption, so callers
+        /// grant the inventory item only for a completed transaction. An
+        /// unconsumed purchase from an interrupted previous attempt is
+        /// consumed before opening a second checkout.
+        /// </summary>
+        public bool TryPurchaseConsumable(
+            string productTag,
+            Action<bool> onCompleted = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (string.IsNullOrWhiteSpace(productTag)
+                || !ArePaymentsAvailable()
+                || IsPurchaseInProgress
+                || !TryGetPaymentProduct(productTag, out _))
+            {
+                return false;
+            }
+
+            IsPurchaseInProgress = true;
+            PaymentsChanged?.Invoke();
+
+            Action consume = () => GP_Payments.Consume(
+                productTag,
+                _ => CompleteConsumablePurchase(true, onCompleted),
+                () => CompleteConsumablePurchase(false, onCompleted));
+
+            if (HasPlayerPurchase(productTag))
+            {
+                consume();
+                return true;
+            }
+
+            GP_Payments.Purchase(
+                productTag,
+                _ => consume(),
+                () => CompleteConsumablePurchase(false, onCompleted));
+            return true;
+#else
+            return false;
+#endif
         }
 
         public void RefreshPayments()
@@ -345,6 +402,16 @@ namespace CryingSnow.FarmingIsland
 #else
             return false;
 #endif
+        }
+
+        private void CompleteConsumablePurchase(
+            bool success,
+            Action<bool> onCompleted)
+        {
+            IsPurchaseInProgress = false;
+            onCompleted?.Invoke(success);
+            PaymentsChanged?.Invoke();
+            RefreshPayments();
         }
 
         public void ApplyKnownPurchaseEntitlements()
@@ -571,6 +638,43 @@ namespace CryingSnow.FarmingIsland
         }
 
 #if UNITY_WEBGL || UNITY_EDITOR
+        private bool HasPlayerPurchase(string productTag)
+        {
+            int productId = 0;
+            for (int i = 0; i < paymentProducts.Count; i++)
+            {
+                FetchProducts product = paymentProducts[i];
+                if (product != null
+                    && string.Equals(
+                        product.tag,
+                        productTag,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    productId = product.id;
+                    break;
+                }
+            }
+
+            for (int i = 0; i < playerPurchases.Count; i++)
+            {
+                FetchPlayerPurchases purchase = playerPurchases[i];
+                if (purchase == null)
+                    continue;
+
+                bool tagMatches = !string.IsNullOrWhiteSpace(purchase.tag)
+                    && string.Equals(
+                        purchase.tag,
+                        productTag,
+                        StringComparison.OrdinalIgnoreCase);
+                bool idMatches = productId > 0
+                    && purchase.productId == productId;
+                if (tagMatches || idMatches)
+                    return true;
+            }
+
+            return false;
+        }
+
         private void HandlePaymentProducts(List<FetchProducts> products)
         {
             paymentProducts.Clear();

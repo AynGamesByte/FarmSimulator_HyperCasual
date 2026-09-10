@@ -469,6 +469,7 @@ namespace CryingSnow.FarmingIsland
         {
             return item != null
                 && !string.IsNullOrWhiteSpace(item.ItemId)
+                && item.CanBeSold
                 && item.Price > 0
                 && !ExcludedItemIds.Contains(item.ItemId)
                 && !productionOutputItemIds.Contains(item.ItemId);

@@ -49,6 +49,8 @@ namespace CryingSnow.FarmingIsland
         private BuildSite site;
         private PlayerController player;
         private TMP_FontAsset font;
+        private RectTransform topDivider;
+        private RectTransform bottomDivider;
 
         private void Awake()
         {
@@ -202,41 +204,133 @@ namespace CryingSnow.FarmingIsland
                 freeText.color = EnoughColor;
             }
 
-            HorizontalLayoutGroup layout = costContainer != null
-                ? costContainer.GetComponent<HorizontalLayoutGroup>()
-                : null;
-            if (layout != null)
-                layout.spacing = visibleCount <= 3 ? 42f : 6f;
+            LayoutCostViews(visibleCount);
+        }
 
-            // Five costs (four resources + a construction kit) must fit the
-            // existing window as well. Keep the icon separate from the amount.
-            if (costContainer != null && visibleCount > 0)
+        private void LayoutCostViews(int visibleCount)
+        {
+            if (costContainer == null)
+                return;
+
+            HorizontalLayoutGroup oldLayout =
+                costContainer.GetComponent<HorizontalLayoutGroup>();
+            if (oldLayout != null)
+                oldLayout.enabled = false;
+
+            bool useTwoRows = visibleCount > 3;
+            if (visibleCount <= 0)
+                return;
+
+            int firstRowCount = useTwoRows
+                ? Mathf.CeilToInt(visibleCount * 0.5f)
+                : visibleCount;
+            int secondRowCount = visibleCount - firstRowCount;
+            int largestRowCount = Mathf.Max(firstRowCount, secondRowCount);
+
+            float containerWidth = costContainer.rect.width;
+            if (containerWidth <= 0f)
+                containerWidth = Mathf.Abs(costContainer.sizeDelta.x);
+
+            float horizontalSpacing = useTwoRows ? 14f : 22f;
+            float maximumItemWidth = useTwoRows
+                ? (visibleCount == 4 ? 220f : 164f)
+                : 176f;
+            float itemWidth = Mathf.Min(
+                maximumItemWidth,
+                (containerWidth
+                    - horizontalSpacing * (largestRowCount - 1))
+                / largestRowCount);
+            const float itemHeight = 58f;
+            const float iconSize = 52f;
+            float twoRowCenter = 0f;
+            float twoRowOffset = 32f;
+            if (useTwoRows
+                && topDivider != null
+                && bottomDivider != null)
             {
-                float spacing = layout != null ? layout.spacing : 6f;
-                float padding = layout != null ? layout.padding.horizontal : 0f;
-                float width = Mathf.Clamp(
-                    (costContainer.rect.width - padding - spacing * (visibleCount - 1)) / visibleCount, 1f, 132f);
-                for (int i = 0; i < visibleCount; i++)
+                float top = topDivider.anchoredPosition.y
+                    - costContainer.anchoredPosition.y;
+                float bottom = bottomDivider.anchoredPosition.y
+                    - costContainer.anchoredPosition.y;
+                float availableHeight = Mathf.Abs(top - bottom);
+                twoRowCenter = (top + bottom) * 0.5f;
+                twoRowOffset = Mathf.Clamp(
+                    (availableHeight - itemHeight - 8f) * 0.5f,
+                    28f,
+                    38f);
+            }
+
+            for (int i = 0; i < visibleCount; i++)
+            {
+                bool secondRow = useTwoRows && i >= firstRowCount;
+                int rowItemCount = secondRow
+                    ? secondRowCount
+                    : firstRowCount;
+                int indexInRow = secondRow
+                    ? i - firstRowCount
+                    : i;
+
+                float rowWidth = rowItemCount * itemWidth
+                    + (rowItemCount - 1) * horizontalSpacing;
+                float x = -rowWidth * 0.5f + itemWidth * 0.5f
+                    + indexInRow * (itemWidth + horizontalSpacing);
+                float y = useTwoRows
+                    ? twoRowCenter
+                        + (secondRow ? -twoRowOffset : twoRowOffset)
+                    : 0f;
+
+                CostView view = costViews[i];
+                RectTransform rootRect =
+                    view.Root.transform as RectTransform;
+                if (rootRect != null)
                 {
-                    CostView view = costViews[i];
-                    ((RectTransform)view.Root.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-                    LayoutElement element = view.Root.GetComponent<LayoutElement>();
-                    if (element != null)
-                    {
-                        element.minWidth = width;
-                        element.preferredWidth = width;
-                    }
-                    if (view.Icon != null)
-                        view.Icon.rectTransform.anchoredPosition = new Vector2(-width / 2f + 24f, 0f);
-                    if (view.Amount != null)
-                    {
-                        RectTransform rect = view.Amount.rectTransform;
-                        rect.sizeDelta = new Vector2(Mathf.Max(1f, width - 50f), 38f);
-                        rect.anchoredPosition = new Vector2(25f, 0f);
-                        view.Amount.enableAutoSizing = true;
-                        view.Amount.fontSizeMin = 14f;
-                        view.Amount.fontSizeMax = 23f;
-                    }
+                    rootRect.anchorMin = rootRect.anchorMax =
+                        new Vector2(0.5f, 0.5f);
+                    rootRect.pivot = new Vector2(0.5f, 0.5f);
+                    rootRect.anchoredPosition = new Vector2(x, y);
+                    rootRect.sizeDelta =
+                        new Vector2(itemWidth, itemHeight);
+                }
+
+                LayoutElement element =
+                    view.Root.GetComponent<LayoutElement>();
+                if (element != null)
+                {
+                    element.minWidth = itemWidth;
+                    element.preferredWidth = itemWidth;
+                    element.minHeight = itemHeight;
+                    element.preferredHeight = itemHeight;
+                }
+
+                if (view.Icon != null)
+                {
+                    RectTransform iconRect = view.Icon.rectTransform;
+                    iconRect.sizeDelta = Vector2.one * iconSize;
+                    iconRect.anchoredPosition = new Vector2(
+                        -itemWidth * 0.5f + iconSize * 0.5f + 4f,
+                        0f);
+                    view.Icon.preserveAspect = true;
+                }
+
+                if (view.Amount != null)
+                {
+                    float left = -itemWidth * 0.5f
+                        + iconSize + 12f;
+                    float right = itemWidth * 0.5f - 2f;
+                    RectTransform amountRect = view.Amount.rectTransform;
+                    amountRect.sizeDelta = new Vector2(
+                        Mathf.Max(1f, right - left),
+                        itemHeight);
+                    amountRect.anchoredPosition = new Vector2(
+                        (left + right) * 0.5f,
+                        0f);
+                    view.Amount.alignment =
+                        TextAlignmentOptions.MidlineLeft;
+                    view.Amount.enableAutoSizing = true;
+                    view.Amount.fontSizeMin = 20f;
+                    view.Amount.fontSizeMax = 30f;
+                    view.Amount.textWrappingMode =
+                        TextWrappingModes.NoWrap;
                 }
             }
         }
@@ -303,6 +397,10 @@ namespace CryingSnow.FarmingIsland
 
             costContainer =
                 panel.Find("Costs") as RectTransform;
+            topDivider =
+                panel.Find("TopDivider") as RectTransform;
+            bottomDivider =
+                panel.Find("BottomDivider") as RectTransform;
             freeText = FindComponent<TextMeshProUGUI>(panel, "FreeText");
             buildButton = FindComponent<Button>(panel, "BuildButton");
             buildButtonText = buildButton != null
@@ -438,7 +536,7 @@ namespace CryingSnow.FarmingIsland
             costs.anchorMin = costs.anchorMax = costs.pivot =
                 new Vector2(0.5f, 0.5f);
             costs.anchoredPosition = new Vector2(0f, -154f);
-            costs.sizeDelta = new Vector2(530f, 54f);
+            costs.sizeDelta = new Vector2(530f, 68f);
 
             HorizontalLayoutGroup costsLayout =
                 costsObject.GetComponent<HorizontalLayoutGroup>();
@@ -493,27 +591,27 @@ namespace CryingSnow.FarmingIsland
 
             RectTransform rect =
                 rootObject.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(132f, 48f);
+            rect.sizeDelta = new Vector2(176f, 58f);
 
             LayoutElement layout =
                 rootObject.GetComponent<LayoutElement>();
-            layout.preferredWidth = 132f;
-            layout.preferredHeight = 48f;
+            layout.preferredWidth = 176f;
+            layout.preferredHeight = 58f;
 
             Image icon = CreateImage(
                 "Icon",
                 rect,
-                new Vector2(-42f, 0f),
-                new Vector2(38f, 38f));
+                new Vector2(-58f, 0f),
+                new Vector2(52f, 52f));
             TMP_Text amount = CreateText(
                 "Amount",
                 rect,
                 string.Empty,
-                23f,
+                30f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(25f, 0f),
-                new Vector2(86f, 38f));
+                new Vector2(32f, 0f),
+                new Vector2(100f, 58f));
 
             return new CostView
             {

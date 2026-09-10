@@ -12,12 +12,15 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Sprite icon;
         [SerializeField, Tooltip("Maximum amount in one inventory slot. 0 means unlimited.")]
         private int maxStackSize = 64;
+        [SerializeField, Tooltip("Prevents this item from being sold even if a price is assigned later.")]
+        private bool notSellable;
 
         public string ItemId => itemId;
         public string DisplayName => GetDisplayName();
         public int Price => price;
         public Sprite Icon => icon;
         public int MaxStackSize => maxStackSize > 0 ? maxStackSize : int.MaxValue;
+        public bool CanBeSold => !notSellable;
 
         private string GetFallbackDisplayName()
         {

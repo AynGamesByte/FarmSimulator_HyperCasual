@@ -473,7 +473,9 @@ namespace CryingSnow.FarmingIsland
             if (stack == null || stack.Amount <= 0 || stack.Data == null)
                 return false;
 
-            return stack.Data.Price > 0 && stack.ItemId != "Coin";
+            return stack.Data.CanBeSold
+                && stack.Data.Price > 0
+                && stack.ItemId != "Coin";
         }
 
         private void AnimateTransfer(

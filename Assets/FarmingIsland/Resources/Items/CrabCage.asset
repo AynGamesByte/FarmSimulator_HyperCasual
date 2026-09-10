@@ -21,3 +21,4 @@ MonoBehaviour:
   price: 0
   icon: {fileID: 21300000, guid: ee8395517532f0e448b4a096a91d4332, type: 3}
   maxStackSize: 0
+  notSellable: 1
