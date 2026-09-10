@@ -24,7 +24,7 @@ MonoBehaviour:
     russian: "\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u044B\u0439 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u0432\u043E\u0434\u044B \u0434\u043B\u044F \u0444\u0435\u0440\u043C\u044B."
     english: A steady water source for the farm.
   type: 11
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 543a87d9d062410697e30810a70d2d3c, type: 3}
   canUpgrade: 0
   buildCosts:
   - type: 0

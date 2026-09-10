@@ -103,7 +103,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8949682b87e4c75a9d883e88b3b5e04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.BuildSite
-  siteId: 
+  siteId: worker_house_island_3
   buildingData: {fileID: 11400000, guid: 9f505297cc58eba42b84cb706a549ee8, type: 2}
   previewRoot: {fileID: 436063685340593501}
   builtRoot: {fileID: 4583669988469145823}
@@ -296,7 +296,8 @@ MonoBehaviour:
   route: {fileID: 0}
   workerSpawnPoint: {fileID: 2196450706512525170}
   workerHomePoint: {fileID: 6545193479951292530}
-  windowPrefab: {fileID: 0}
+  windowPrefab: {fileID: 4751684111817678320, guid: 4ecd7a982f25227469a47ab6231a364e,
+    type: 3}
   existingWindow: {fileID: 0}
 --- !u!1001 &218795767997832993
 PrefabInstance:
@@ -329,32 +330,32 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.11
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.35
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071067
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
-        type: 3}
-      propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
+        type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
@@ -364,13 +365,19 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: 4bb9444e028dac74f86d63844602efd6,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -1954518153588813062, guid: 64179e9a1caee894f94848341bfea6d9,
+        type: 3}
     - target: {fileID: 919132149155446097, guid: 4bb9444e028dac74f86d63844602efd6,
         type: 3}
       propertyPath: m_Name

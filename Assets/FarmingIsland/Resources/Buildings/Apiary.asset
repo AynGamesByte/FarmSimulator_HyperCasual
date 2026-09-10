@@ -28,7 +28,7 @@ MonoBehaviour:
       \u043D\u0430\u0431\u043E\u0440\u044B."
     english: Requires planks and bee kits to build.
   type: 13
-  icon: {fileID: 21300000, guid: 7dd738ef897a96b4da8184980d2f674c, type: 3}
+  icon: {fileID: 21300000, guid: 21fc03f6ede9400b92490b02be12456f, type: 3}
   canUpgrade: 0
   buildCosts:
   - type: 1

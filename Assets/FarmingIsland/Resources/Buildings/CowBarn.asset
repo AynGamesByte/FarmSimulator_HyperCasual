@@ -26,7 +26,7 @@ MonoBehaviour:
       \u043E\u0441\u043B\u043E\u0432 \u0438 \u0432\u0435\u0440\u0431\u043B\u044E\u0434\u043E\u0432."
     english: A home for cows, donkeys, and camels.
   type: 9
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 52a3089b9e7148b1a421b6f4f80cef27, type: 3}
   canUpgrade: 1
   buildCosts:
   - type: 0

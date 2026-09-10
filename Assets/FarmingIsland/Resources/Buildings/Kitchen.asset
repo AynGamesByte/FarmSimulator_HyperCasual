@@ -26,7 +26,7 @@ MonoBehaviour:
       \u0438\u0437 \u0444\u0435\u0440\u043C\u0435\u0440\u0441\u043A\u0438\u0445 \u043F\u0440\u043E\u0434\u0443\u043A\u0442\u043E\u0432."
     english: Cooks meals from farm products.
   type: 3
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d8fb5e03e8bb47b9b24a3597a6bee67f, type: 3}
   canUpgrade: 1
   buildCosts:
   - type: 0

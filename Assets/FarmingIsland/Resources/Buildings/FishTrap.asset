@@ -28,7 +28,7 @@ MonoBehaviour:
       \u0440\u044B\u0431\u043E\u043B\u043E\u0432\u043D\u0430\u044F \u0441\u0435\u0442\u044C."
     english: Requires resources and a fishing net to build.
   type: 15
-  icon: {fileID: 21300000, guid: bac7080a309e36e4a8cc7c40b2b768fe, type: 3}
+  icon: {fileID: 21300000, guid: a474e71540d246f6935741c530180fa3, type: 3}
   canUpgrade: 0
   buildCosts:
   - type: 1

@@ -30,7 +30,7 @@ MonoBehaviour:
       \u0443\u0440\u043E\u0436\u0430\u0439."
     english: The worker tends the nearby field and stores its crops.
   type: 4
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: eaa091d40de340c8b3cd3dccf3a95e1d, type: 3}
   canUpgrade: 1
   buildCosts:
   - type: 0

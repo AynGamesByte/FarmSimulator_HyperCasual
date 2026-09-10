@@ -68881,52 +68881,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 477450972}
     m_Modifications:
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.11
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 325359689877682378, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
-      objectReference: {fileID: 0}
-    - target: {fileID: 436063685340593501, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3687378816628225903, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: -1954518153588813062, guid: 64179e9a1caee894f94848341bfea6d9,
-        type: 3}
     - target: {fileID: 4288760104496143398, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_Name
@@ -68982,22 +68936,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7734825341358573392, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: siteId
-      value: worker_house_island_3
-      objectReference: {fileID: 0}
     - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: farm
       value: 
       objectReference: {fileID: 1960235759}
-    - target: {fileID: 9222789547021243193, guid: 514f9bb845fef6e42a8426d3c316a58e,
-        type: 3}
-      propertyPath: windowPrefab
-      value: 
-      objectReference: {fileID: 4751684111817678320, guid: 4ecd7a982f25227469a47ab6231a364e,
-        type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -231745,7 +231688,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b8f7f93d2a14ea1a6f4b60ee19b11a2, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.SpecialGoodsShop
   catalog: {fileID: 11400000, guid: 2b8f7f93d2a14ea1a6f4b60ee19b11a7, type: 2}
 --- !u!1001 &2135047787
@@ -233470,6 +233413,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 3413.333
+      objectReference: {fileID: 0}
     - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_LocalScale.x
