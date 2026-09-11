@@ -24,8 +24,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Vector3 infoOffset;
 
         private AudioSource audioSource;        // The audio source used to play sounds related to the animal.
-        protected PlayerController player;      // Reference to the player interacting with the animal.
-        protected AnimalController controller;  // Controller managing the animal's behavior.
         private ProductInfo productInfo;        // Displays product type and indicates when it's ready for collection.
         private bool hasProduct;                // Flag indicating whether the animal has a product ready for collection.
         private int readyProductAmount;
@@ -43,7 +41,6 @@ namespace CryingSnow.FarmingIsland
         protected virtual void Awake()
         {
             // Cache the required components.
-            controller = GetComponent<AnimalController>();
             audioSource = GetComponent<AudioSource>();
 
             // Ensure the trigger is set correctly.
@@ -66,12 +63,10 @@ namespace CryingSnow.FarmingIsland
 
             if (other.CompareTag("Player"))
             {
-                // Cache the player reference if it hasn't been set.
-                if (player == null)
-                    player = other.GetComponent<PlayerController>();
+                var player = other.GetComponent<PlayerController>();
 
                 // Exit if the player is busy or cannot be controlled (doing other activities).
-                if (player.IsWorking || !player.IsControllable) return;
+                if (player == null || player.IsWorking || !player.IsControllable) return;
 
                 int collectionAmount = GetReadyProductAmount();
                 if (!player.Inventory.CanAddItem(product.ItemId, collectionAmount))
@@ -80,12 +75,7 @@ namespace CryingSnow.FarmingIsland
                     return;
                 }
 
-                // Disable farming and activity buttons during the collection process.
-                UIManager.Instance.DisableFarmingButton();
-                UIManager.Instance.ToggleActivityButton(null, null);
-
-                // Start the collection process.
-                StartCoroutine(Collect(collectionAmount));
+                Collect(player, collectionAmount);
             }
         }
 
@@ -105,6 +95,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             productionRemainingSeconds = 0f;
+            OnProductReady();
 
             // Mark the product as ready for collection.
             hasProduct = true;
@@ -148,28 +139,23 @@ namespace CryingSnow.FarmingIsland
                    animalType == AnimalType.Fiber;
         }
 
-        private IEnumerator Collect(int collectionAmount)
+        private void Collect(PlayerController player, int collectionAmount)
         {
-            // Mark the product as collected.
+            // Reserve the ready batch before inventory notifications can trigger
+            // another interaction. A failed transfer leaves the batch available.
+            if (!hasProduct) return;
             hasProduct = false;
-
-            // Hide the product info UI.
-            if (productInfo != null) productInfo.gameObject.SetActive(false);
-
-            // Start any additional minigame interaction.
-            yield return MiniGame();
-
-            Vibration.Vibrate();
-
-            // Play the collection sound (this animal sound).
-            audioSource.Play();
             if (!player.Inventory.AddItem(product.ItemId, collectionAmount))
             {
                 hasProduct = true;
-                EnsureProductInfo();
-                productInfo?.SetReady();
-                yield break;
+                UIManager.Instance?.ShowInventoryFullMessage();
+                return;
             }
+
+            if (productInfo != null) productInfo.gameObject.SetActive(false);
+            OnProductCollected();
+            Vibration.Vibrate();
+            audioSource.Play();
 
             QuestEvents.ReportPlayerAction(QuestType.CollectAnimalProduct);
             QuestEvents.ReportPlayerItemProgress(
@@ -206,11 +192,9 @@ namespace CryingSnow.FarmingIsland
             return result;
         }
 
-        // Virtual coroutine to handle any additional minigame logic.
-        protected virtual IEnumerator MiniGame()
-        {
-            yield return null;
-        }
+        // Optional visual changes run synchronously with the production state.
+        protected virtual void OnProductReady() { }
+        protected virtual void OnProductCollected() { }
 
         public bool TryCreateQuestStep(out QuestStep questStep)
         {

@@ -52,11 +52,22 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0.1f), Tooltip("How long a damaged tree or rock waits without another attack before it starts recovering.")]
         private float resourceRecoveryDelay = 1f;
 
-        [Header("Tree Feedback")]
+        [Header("Tree Spring Feedback")]
+        [SerializeField, Range(0f, 12f)] private float treeSwayDegrees = 6f;
+        [SerializeField, Range(0.25f, 1f)] private float treeSwayPeriod = 0.48f;
+        [SerializeField, Range(0.2f, 0.8f)] private float treeSwayDamping = 0.42f;
+        [SerializeField, Range(0f, 0.1f)] private float treeSquash = 0.035f;
+
+        [Header("Rock Hit Feedback")]
         [SerializeField, Min(0.01f)] private float hitShakeDuration = 0.18f;
         [SerializeField, Min(0f)] private float hitShakeStrength = 4f;
         [SerializeField, Min(1)] private int hitShakeVibrato = 8;
         [SerializeField, Range(0f, 180f)] private float hitShakeRandomness = 30f;
+        [SerializeField, Range(0f, 0.3f)] private float hitScalePunch = 0.08f;
+
+        [Header("Section Disappearance")]
+        [SerializeField, Range(0f, 0.5f)] private float sectionPopScale = 0.16f;
+        [SerializeField, Min(0.01f)] private float sectionPopSeconds = 0.075f;
 
         private PlayerController currentPlayer;
         private Transform runtimeVisualRoot;
@@ -69,6 +80,16 @@ namespace CryingSnow.FarmingIsland
         private float nextInventoryFullMessageTime;
         private Coroutine partialRecoveryCoroutine;
         private PlayerController gatheringPlayerClaim;
+        private Tween hitRotationTween;
+        private Tween hitScaleTween;
+        private Vector3 hitRestScale;
+        private Vector3 treeBend;
+        private Vector3 treeBendVelocity;
+        private Vector3 treeScaleOffset;
+        private Vector3 treeScaleVelocity;
+        private bool treeSpringActive;
+        private bool treeScaleApplied;
+        private readonly Dictionary<Transform, Tween> hidingSections = new Dictionary<Transform, Tween>();
 
         private bool HasSegmentedVisual => durabilitySections != null && durabilitySections.Length > 0;
 
@@ -80,6 +101,9 @@ namespace CryingSnow.FarmingIsland
         public bool IsDepleted => state != NodeState.Active;
 
         private bool SupportsMultiHit => requiredTool == ToolType.Axe || requiredTool == ToolType.Pickaxe;
+        private bool UsesTreeSpring => requiredTool == ToolType.Axe;
+        private float PopDuration => UsesTreeSpring ? Mathf.Max(0.1f, sectionPopSeconds) : sectionPopSeconds;
+        private float HideDuration => Mathf.Max(UsesTreeSpring ? 0.22f : 0.01f, sectionHideSeconds);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -106,6 +130,7 @@ namespace CryingSnow.FarmingIsland
         private void OnDestroy()
         {
             ResetHitShake();
+            StopSectionFeedback();
 
             if (sourceRenderer != null)
                 sourceRenderer.enabled = true;
@@ -117,6 +142,7 @@ namespace CryingSnow.FarmingIsland
             ReleaseGatheringClaim();
             partialRecoveryCoroutine = null;
             ResetHitShake();
+            StopSectionFeedback();
         }
 
         private void OnValidate()
@@ -131,6 +157,7 @@ namespace CryingSnow.FarmingIsland
             hitShakeDuration = Mathf.Max(0.01f, hitShakeDuration);
             hitShakeStrength = Mathf.Max(0f, hitShakeStrength);
             hitShakeVibrato = Mathf.Max(1, hitShakeVibrato);
+            sectionPopSeconds = Mathf.Max(0.01f, sectionPopSeconds);
 
             if (durabilitySections == null) return;
 
@@ -294,6 +321,7 @@ namespace CryingSnow.FarmingIsland
             bool playSharedFeedback)
         {
             int durabilityBeforeHit = CurrentDurability;
+            if (!UsesTreeSpring) ResetHitShake();
             currentDurability = Mathf.Max(0, currentDurability - Mathf.Max(1, damage));
             ApplyDurabilityVisual(true, durabilityBeforeHit);
             PlayHitShake();
@@ -416,10 +444,12 @@ namespace CryingSnow.FarmingIsland
             state = NodeState.Depleted;
 
             if (!HasSegmentedVisual && runtimeVisualRoot != null)
-                runtimeVisualRoot.gameObject.SetActive(false);
+                yield return PopAndHide(runtimeVisualRoot).WaitForCompletion();
 
             float delay = SupportsMultiHit ? resourceRecoveryDelay : respawnSeconds;
-            yield return new WaitForSeconds(Mathf.Max(0.1f, delay));
+            yield return new WaitForSeconds(Mathf.Max(delay, PopDuration + HideDuration));
+            ResetHitShake();
+            StopSectionFeedback();
 
             state = NodeState.Respawning;
             currentDurability = MaxDurability;
@@ -486,7 +516,7 @@ namespace CryingSnow.FarmingIsland
 
         private IEnumerator PartialRecoveryRoutine()
         {
-            yield return new WaitForSeconds(Mathf.Max(0.1f, resourceRecoveryDelay));
+            yield return new WaitForSeconds(Mathf.Max(resourceRecoveryDelay, PopDuration + HideDuration));
 
             if (state != NodeState.Active || currentDurability <= 0 || currentDurability >= MaxDurability)
             {
@@ -495,6 +525,8 @@ namespace CryingSnow.FarmingIsland
             }
 
             state = NodeState.Respawning;
+            ResetHitShake();
+            StopSectionFeedback();
             currentDurability = MaxDurability;
 
             if (HasSegmentedVisual)
@@ -533,15 +565,10 @@ namespace CryingSnow.FarmingIsland
                     Durability01 * durabilitySections.Length);
                 visibleSections = Mathf.Clamp(visibleSections, 0, durabilitySections.Length);
 
-                int sectionToAnimate = -1;
-                if (animateHiddenSections && durabilityBeforeHit > CurrentDurability)
-                {
-                    int hitIndex = Mathf.Clamp(
-                        durabilitySections.Length - durabilityBeforeHit,
-                        0,
-                        durabilitySections.Length - 1);
-                    sectionToAnimate = hitIndex;
-                }
+                int previousVisibleSections = animateHiddenSections
+                    ? Mathf.Clamp(Mathf.CeilToInt((float)durabilityBeforeHit / MaxDurability
+                        * durabilitySections.Length), 0, durabilitySections.Length)
+                    : visibleSections;
 
                 for (int i = 0; i < durabilitySections.Length; i++)
                 {
@@ -554,14 +581,13 @@ namespace CryingSnow.FarmingIsland
                         section.gameObject.SetActive(true);
                         section.localScale = Vector3.one;
                     }
-                    else if (i == sectionToAnimate && section.gameObject.activeSelf)
+                    else if (animateHiddenSections
+                        && i >= durabilitySections.Length - previousVisibleSections
+                        && section.gameObject.activeSelf && !hidingSections.ContainsKey(section))
                     {
-                        StartCoroutine(ScaleSectionAndDisable(
-                            section,
-                            section.localScale,
-                            Mathf.Max(0.01f, sectionHideSeconds)));
+                        PopAndHide(section);
                     }
-                    else
+                    else if (!hidingSections.ContainsKey(section))
                     {
                         section.localScale = Vector3.zero;
                         section.gameObject.SetActive(false);
@@ -578,6 +604,8 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (runtimeVisualRoot == null) return;
+            // Let the final hit swell from the current size before disappearing.
+            if (animateHiddenSections && currentDurability <= 0) return;
 
             float scaleFactor = Mathf.Lerp(minimumHitScale, 1f, Durability01);
             runtimeVisualRoot.localScale = originalVisualScale * scaleFactor;
@@ -621,27 +649,118 @@ namespace CryingSnow.FarmingIsland
 
         private void PlayHitShake()
         {
-            if (requiredTool != ToolType.Axe || runtimeVisualRoot == null || hitShakeStrength <= 0f)
+            if (!SupportsMultiHit || runtimeVisualRoot == null)
                 return;
 
-            runtimeVisualRoot.DOKill();
+            if (UsesTreeSpring)
+            {
+                AddTreeImpulse();
+                return;
+            }
+
             runtimeVisualRoot.localRotation = originalVisualRotation;
-            runtimeVisualRoot
-                .DOShakeRotation(
+            if (hitShakeStrength > 0f)
+            {
+                hitRotationTween = runtimeVisualRoot.DOShakeRotation(
                     Mathf.Max(0.01f, hitShakeDuration),
                     hitShakeStrength,
                     Mathf.Max(1, hitShakeVibrato),
                     hitShakeRandomness,
                     true)
-                .SetEase(Ease.OutQuad)
-                .OnComplete(ResetVisualRotation);
+                    .SetEase(Ease.OutQuad)
+                    .OnComplete(() =>
+                    {
+                        hitRotationTween = null;
+                        ResetVisualRotation();
+                    });
+            }
+
+            // Whole-object depletion owns its own pop-to-zero animation.
+            if (hitScalePunch <= 0f || (!HasSegmentedVisual && currentDurability <= 0)) return;
+            hitRestScale = runtimeVisualRoot.localScale;
+            Vector3 squashed = Vector3.Scale(hitRestScale,
+                new Vector3(1f + hitScalePunch, 1f - hitScalePunch, 1f + hitScalePunch));
+            hitScaleTween = DOTween.Sequence()
+                .Append(runtimeVisualRoot.DOScale(squashed, 0.055f).SetEase(Ease.OutQuad))
+                .Append(runtimeVisualRoot.DOScale(hitRestScale, 0.22f).SetEase(Ease.OutBack))
+                .OnComplete(() => hitScaleTween = null);
+        }
+
+        private void AddTreeImpulse()
+        {
+            // Pick one of eight horizontal directions for each hit, spaced 45 degrees apart.
+            float angle = Random.Range(0, 8) * 45f;
+            Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.forward;
+            Vector3 bendAxis = Vector3.Cross(Vector3.up, direction);
+            if (runtimeVisualRoot.parent != null)
+                bendAxis = runtimeVisualRoot.parent.InverseTransformDirection(bendAxis);
+
+            // An impulse changes velocity, preserving the pose and momentum of earlier hits.
+            float frequency = 2f * Mathf.PI / treeSwayPeriod;
+            float peakTime = Mathf.Acos(treeSwayDamping)
+                / (frequency * Mathf.Sqrt(1f - treeSwayDamping * treeSwayDamping));
+            float impulse = frequency * Mathf.Exp(treeSwayDamping * frequency * peakTime);
+            treeBendVelocity = Vector3.ClampMagnitude(
+                treeBendVelocity + bendAxis * (treeSwayDegrees * impulse),
+                treeSwayDegrees * impulse * 1.6f);
+            treeScaleVelocity = Vector3.ClampMagnitude(
+                treeScaleVelocity + new Vector3(0.5f, -1f, 0.5f) * (treeSquash * impulse),
+                treeSquash * impulse * 1.8f);
+            treeSpringActive = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!treeSpringActive || runtimeVisualRoot == null) return;
+
+            StepTreeSpring(ref treeBend, ref treeBendVelocity, Time.deltaTime);
+            StepTreeSpring(ref treeScaleOffset, ref treeScaleVelocity, Time.deltaTime);
+            runtimeVisualRoot.localRotation = Quaternion.Euler(treeBend) * originalVisualRotation;
+
+            // Depletion and regrowth own the scale of non-segmented trees.
+            treeScaleApplied = HasSegmentedVisual || state == NodeState.Active;
+            if (treeScaleApplied)
+                runtimeVisualRoot.localScale = Vector3.Scale(TreeRestScale, Vector3.one + treeScaleOffset);
+
+            if (treeBend.sqrMagnitude < 0.000001f && treeBendVelocity.sqrMagnitude < 0.0001f
+                && treeScaleOffset.sqrMagnitude < 0.00000001f && treeScaleVelocity.sqrMagnitude < 0.000001f)
+                ResetHitShake();
+        }
+
+        private Vector3 TreeRestScale => originalVisualScale
+            * (HasSegmentedVisual ? 1f : Mathf.Lerp(minimumHitScale, 1f, Durability01));
+
+        private void StepTreeSpring(ref Vector3 offset, ref Vector3 velocity, float deltaTime)
+        {
+            // Exact damped-spring integration keeps the motion consistent at different frame rates.
+            float frequency = 2f * Mathf.PI / treeSwayPeriod;
+            float decay = treeSwayDamping * frequency;
+            float dampedFrequency = frequency * Mathf.Sqrt(1f - treeSwayDamping * treeSwayDamping);
+            float envelope = Mathf.Exp(-decay * deltaTime);
+            float cosine = Mathf.Cos(dampedFrequency * deltaTime);
+            float sine = Mathf.Sin(dampedFrequency * deltaTime) / dampedFrequency;
+            Vector3 previousOffset = offset;
+            offset = envelope * (previousOffset * cosine + (velocity + decay * previousOffset) * sine);
+            velocity = envelope * (velocity * cosine
+                - (decay * velocity + frequency * frequency * previousOffset) * sine);
         }
 
         private void ResetHitShake()
         {
             if (runtimeVisualRoot == null) return;
 
-            runtimeVisualRoot.DOKill();
+            if (treeScaleApplied) runtimeVisualRoot.localScale = TreeRestScale;
+            treeSpringActive = false;
+            treeScaleApplied = false;
+            treeBend = treeBendVelocity = treeScaleOffset = treeScaleVelocity = Vector3.zero;
+            hitRotationTween?.Kill();
+            hitRotationTween = null;
+            if (hitScaleTween != null)
+            {
+                hitScaleTween.Kill();
+                hitScaleTween = null;
+                runtimeVisualRoot.localScale = hitRestScale;
+            }
             ResetVisualRotation();
         }
 
@@ -674,14 +793,34 @@ namespace CryingSnow.FarmingIsland
             section.localScale = to;
         }
 
-        private static IEnumerator ScaleSectionAndDisable(
-            Transform section,
-            Vector3 from,
-            float duration)
+        private Tween PopAndHide(Transform section)
         {
-            yield return ScaleSection(section, from, Vector3.zero, duration);
-            if (section != null)
-                section.gameObject.SetActive(false);
+            Vector3 from = section.localScale;
+            float popScale = UsesTreeSpring ? sectionPopScale * 0.65f : sectionPopScale;
+            Tween tween = DOTween.Sequence()
+                .Append(section.DOScale(from * (1f + popScale), PopDuration)
+                    .SetEase(UsesTreeSpring ? Ease.OutSine : Ease.OutQuad))
+                .Append(section.DOScale(Vector3.zero, HideDuration)
+                    .SetEase(UsesTreeSpring ? Ease.InOutSine : Ease.InCubic))
+                .OnComplete(() =>
+                {
+                    hidingSections.Remove(section);
+                    if (section != null) section.gameObject.SetActive(false);
+                });
+            hidingSections[section] = tween;
+            return tween;
+        }
+
+        private void StopSectionFeedback()
+        {
+            foreach (var entry in hidingSections)
+            {
+                entry.Value.Kill();
+                if (entry.Key == null) continue;
+                entry.Key.localScale = Vector3.zero;
+                entry.Key.gameObject.SetActive(false);
+            }
+            hidingSections.Clear();
         }
 
         private Transform CreateRuntimeMeshVisual()

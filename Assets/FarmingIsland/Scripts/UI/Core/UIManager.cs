@@ -105,6 +105,10 @@ namespace CryingSnow.FarmingIsland
         public SiloUpgrade SiloUpgrade => siloUpgrade;
         public ProgressBar ProgressBar => progressBar;
         public LineTension LineTension => lineTension;
+        private FishingMinigameUI fishingMinigame;
+        public FishingMinigameUI FishingMinigame => fishingMinigame != null
+            ? fishingMinigame
+            : fishingMinigame = FishingMinigameUI.Create(UiRoot);
         public Minimap Minimap => minimap;
         public Transform UiRoot =>
             canvas != null

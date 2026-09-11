@@ -49,6 +49,7 @@ GameObject:
   - component: {fileID: 1380816983510755735}
   - component: {fileID: 1380816983510755722}
   - component: {fileID: 1380816983510755721}
+  - component: {fileID: 1380816983510755740}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -56,6 +57,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1380816983510755740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2299312369493519148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7fb0f9815e64a289610ee36b48c072a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  particleMaterial: {fileID: 2100000, guid: 1489a218d64d4e5a8d4bc73d19221f37, type: 2}
+  runAnimation: {fileID: 7400000, guid: 8501f2d0ae6877e4c8de24cd8acf8393, type: 2}
+  minimumSpeed: 1.2
+  particlesPerStep: 5
+  particleSize: {x: 0.08, y: 0.14}
+  grassChance: 0.2
+  grassColor: {r: 0.36, g: 0.76, b: 0.12, a: 1}
+  earthColor: {r: 0.48, g: 0.28, b: 0.1, a: 1}
 --- !u!4 &1487063940467978646
 Transform:
   m_ObjectHideFlags: 0

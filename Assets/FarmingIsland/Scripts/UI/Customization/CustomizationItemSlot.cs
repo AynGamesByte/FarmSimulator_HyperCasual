@@ -6,16 +6,24 @@ namespace CryingSnow.FarmingIsland
 {
     public class CustomizationItemSlot : MonoBehaviour
     {
-        [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI priceText;
         [SerializeField] private Image iconImage;
         [SerializeField] private Button actionButton;
         [SerializeField] private TextMeshProUGUI actionText;
         [SerializeField] private Button previewButton;
+        [SerializeField] private Image borderImage;
+        [SerializeField] private Image actionBackground;
+        [SerializeField] private GameObject priceContainer;
+
+        [Header("Appearance")]
+        [SerializeField] private Color normalBorderColor = new Color(0.3f, 0.28f, 0.33f);
+        [SerializeField] private Color equippedBorderColor = new Color32(130, 244, 37, 255);
+        [SerializeField] private Color purchaseColor = new Color(0.24f, 0.7f, 0.31f);
+        [SerializeField] private Color ownedColor = new Color32(255, 194, 24, 255);
+        [SerializeField] private Color equippedColor = new Color(0.18f, 0.52f, 0.22f);
 
         private CustomizationItem item;
         private CustomizationManager manager;
-        private CustomizationWindow window;
 
         public void Setup(CustomizationItem item, CustomizationManager manager, CustomizationWindow window)
         {
@@ -27,9 +35,7 @@ namespace CryingSnow.FarmingIsland
 
             this.item = item;
             this.manager = manager;
-            this.window = window;
 
-            if (nameText != null) nameText.text = item.DisplayName;
             if (priceText != null) priceText.text = item.price.ToString();
 
             if (iconImage != null)
@@ -65,28 +71,32 @@ namespace CryingSnow.FarmingIsland
             previewButton.onClick.AddListener(HandlePreview);
         }
 
-        private void UpdateState()
+        public void UpdateState()
         {
+            if (item == null || manager == null) return;
             bool owned = manager.IsOwned(item);
             bool equipped = manager.IsEquipped(item);
             bool canAfford = manager.CanAfford(item);
 
             if (priceText != null)
                 priceText.gameObject.SetActive(!owned);
+            if (priceContainer != null) priceContainer.SetActive(!owned);
+            if (borderImage != null) borderImage.color = equipped
+                ? equippedBorderColor : normalBorderColor;
+            if (actionBackground != null) actionBackground.color = equipped
+                ? equippedColor : owned ? ownedColor : purchaseColor;
 
             if (actionButton != null)
                 actionButton.interactable = !equipped && (owned || canAfford);
 
             if (actionText == null) return;
+            actionText.gameObject.SetActive(owned);
+            actionText.color = Color.white;
 
             if (equipped)
-                actionText.text = LocalizationManager.Tr("ui.button.selected", "\u0412\u044b\u0431\u0440\u0430\u043d\u043e");
+                actionText.text = LocalizationManager.Tr("ui.customization.equipped", "НАДЕТО");
             else if (owned)
-                actionText.text = LocalizationManager.Tr("ui.button.select", "\u0412\u044b\u0431\u0440\u0430\u0442\u044c");
-            else if (canAfford)
-                actionText.text = LocalizationManager.Tr("ui.button.buy", "\u041a\u0443\u043f\u0438\u0442\u044c");
-            else
-                actionText.text = LocalizationManager.Tr("ui.toast.not_enough_coins", "\u041c\u0430\u043b\u043e \u043c\u043e\u043d\u0435\u0442");
+                actionText.text = LocalizationManager.Tr("ui.customization.equip", "НАДЕТЬ");
         }
 
         private void HandlePreview()
@@ -100,8 +110,6 @@ namespace CryingSnow.FarmingIsland
                 manager.Equip(item);
             else
                 manager.TryPurchaseAndEquip(item);
-
-            window.RefreshItems();
         }
     }
 }

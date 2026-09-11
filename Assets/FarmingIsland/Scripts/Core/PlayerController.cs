@@ -110,6 +110,7 @@ namespace CryingSnow.FarmingIsland
         private float ik_weight;
         private Transform leftHandTarget;
         private Transform rightHandTarget;
+        private Tween handIKTween;
 
         // Movement Variables
         private float speedFactor;
@@ -173,6 +174,10 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            handIKTween?.Kill();
+            ik_weight = 0f;
+            leftHandTarget = null;
+            rightHandTarget = null;
             if (swimmingAudioSource != null)
                 swimmingAudioSource.Stop();
         }
@@ -766,7 +771,7 @@ namespace CryingSnow.FarmingIsland
         /// </summary>
         /// <param name="destination">The target position to move towards.</param>
         /// <returns>IEnumerator for coroutine handling.</returns>
-        public IEnumerator SetDestination(Vector3 destination)
+        public IEnumerator SetDestination(Vector3 destination, float stoppingDistance = 0.1f)
         {
             // Mark that the player currently has a destination to reach
             hasDestination = true;
@@ -775,10 +780,13 @@ namespace CryingSnow.FarmingIsland
             float timeout = 5f;
 
             // Continue moving until the player is close enough to the destination
-            while (Vector3.Distance(transform.position, destination) > 0.1f)
+            while (Vector3.ProjectOnPlane(destination - transform.position, Vector3.up).magnitude > stoppingDistance)
             {
                 // Calculate the movement direction towards the destination
-                movement = (destination - transform.position).normalized;
+                Vector3 remaining = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
+                float step = (isSwimming ? swimSpeed : moveSpeed) * speedFactor
+                    * PerkEffects.GetMultiplier(PerkEffectType.MovementSpeedMultiplier) * Time.deltaTime;
+                movement = remaining.normalized * Mathf.Min(1f, remaining.magnitude / Mathf.Max(step, 0.001f));
 
                 // Decrease the timeout as time passes
                 timeout -= Time.deltaTime;
@@ -790,6 +798,7 @@ namespace CryingSnow.FarmingIsland
 
             // Mark that the destination has been reached
             hasDestination = false;
+            movement = Vector3.zero;
         }
 
         /// <summary>
@@ -981,6 +990,15 @@ namespace CryingSnow.FarmingIsland
             animator.SetInteger(parameter, value);
         }
 
+        public void StopFishing()
+        {
+            animator.SetInteger("FishingIndex", 0);
+            if (fishingRod != null) fishingRod.SetActive(false);
+            // The reeling state only exits through the landing animation. Cancel
+            // directly to locomotion so an interrupted catch cannot leave it stuck.
+            animator.CrossFade(isSwimming ? swimmingStateHash : idleStateHash, 0.15f, 0);
+        }
+
         /// <summary>
         /// Sets the targets for inverse kinematics (IK) and adjusts the weight of the IK effect.
         /// </summary>
@@ -989,12 +1007,24 @@ namespace CryingSnow.FarmingIsland
         /// <param name="weight">The weight of the IK effect, controlling the influence of the IK targets.</param>
         public void SetIK(Transform leftHandTarget, Transform rightHandTarget, float weight)
         {
-            // Assign the target transforms for the left and right hands.
-            this.leftHandTarget = leftHandTarget;
-            this.rightHandTarget = rightHandTarget;
+            handIKTween?.Kill();
+            // Retain the current targets until the release blend has finished.
+            if (weight > 0f)
+            {
+                this.leftHandTarget = leftHandTarget;
+                this.rightHandTarget = rightHandTarget;
+            }
 
             // Smoothly interpolate the IK weight over 0.5 seconds.
-            DOVirtual.Float(ik_weight, weight, 0.5f, x => ik_weight = x);
+            handIKTween = DOVirtual.Float(ik_weight, Mathf.Clamp01(weight), 0.5f, x => ik_weight = x)
+                .OnComplete(() =>
+                {
+                    if (weight <= 0f)
+                    {
+                        this.leftHandTarget = null;
+                        this.rightHandTarget = null;
+                    }
+                });
         }
 
         /// <summary>
@@ -1003,11 +1033,13 @@ namespace CryingSnow.FarmingIsland
         /// </summary>
         void OnAnimatorIK()
         {
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, leftHandTarget != null ? ik_weight : 0f);
+            animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, leftHandTarget != null ? ik_weight : 0f);
+            animator.SetIKPositionWeight(AvatarIKGoal.RightHand, rightHandTarget != null ? ik_weight : 0f);
+            animator.SetIKRotationWeight(AvatarIKGoal.RightHand, rightHandTarget != null ? ik_weight : 0f);
             // If a target is assigned for the left hand, set its IK position and rotation weights.
             if (leftHandTarget != null)
             {
-                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, ik_weight);
-                animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, ik_weight);
                 animator.SetIKPosition(AvatarIKGoal.LeftHand, leftHandTarget.position);
                 animator.SetIKRotation(AvatarIKGoal.LeftHand, leftHandTarget.rotation);
             }
@@ -1015,8 +1047,6 @@ namespace CryingSnow.FarmingIsland
             // If a target is assigned for the right hand, set its IK position and rotation weights.
             if (rightHandTarget != null)
             {
-                animator.SetIKPositionWeight(AvatarIKGoal.RightHand, ik_weight);
-                animator.SetIKRotationWeight(AvatarIKGoal.RightHand, ik_weight);
                 animator.SetIKPosition(AvatarIKGoal.RightHand, rightHandTarget.position);
                 animator.SetIKRotation(AvatarIKGoal.RightHand, rightHandTarget.rotation);
             }

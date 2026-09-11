@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
@@ -18,10 +18,10 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Prefab for the fishing bobber that appears on the water.")]
         [SerializeField] private GameObject bobberPrefab;
 
-        [Tooltip("Minimum time required to catch a fish.")]
+        [Tooltip("Minimum wait for a bite after casting.")]
         [SerializeField] private float minCatchTime = 3f;
 
-        [Tooltip("Maximum time required to catch a fish.")]
+        [Tooltip("Maximum wait for a bite after casting.")]
         [SerializeField] private float maxCatchTime = 7f;
 
         [Tooltip("Minimum time interval to spawn a fish.")]
@@ -59,22 +59,18 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Sound effect played when a fish is successfully caught.")]
         [SerializeField] private AudioClip fishCaughtSound;
 
-        [Header("Advanced Fishing Settings")]
+        [Header("Timing Fishing")]
+        [SerializeField, Min(1f), Tooltip("Passive catch duration after the bite, in seconds.")]
+        private float passiveCatchSeconds = 120f;
 
-        [Tooltip("Base rate at which progress increases during the fishing minigame.")]
-        [SerializeField] private float baseProgressIncreaseRate = 0.25f;
+        [SerializeField, Min(1f), Tooltip("Time for the cursor to cross the timing bar.")]
+        private float sweepSeconds = 3.2f;
 
-        [Tooltip("Base rate at which progress decreases during the fishing minigame.")]
-        [SerializeField] private float baseProgressDecreaseRate = 0.15f;
+        [SerializeField, Range(0.01f, 1f), Tooltip("Progress awarded for a successful strike before rod upgrades.")]
+        private float successfulStrikeGain = 0.12f;
 
-        [Tooltip("Minimum amount by which tension increases when reeling in a fish.")]
-        [SerializeField] private float minTensionIncrease = 0.01f;
-
-        [Tooltip("Maximum amount by which tension increases when reeling in a fish.")]
-        [SerializeField] private float maxTensionIncrease = 0.7f;
-
-        [Tooltip("Base rate at which tension decreases when not reeling in a fish.")]
-        [SerializeField] private float baseTensionDecreaseRate = 0.3f;
+        [SerializeField, Range(0f, 1f), Tooltip("Progress lost on a miss before line-strength upgrades.")]
+        private float missedStrikeLoss = 0.08f;
 
         public Location Location => Location.Fish;
 
@@ -82,6 +78,14 @@ namespace CryingSnow.FarmingIsland
 
         private List<FishController> fishList = new List<FishController>();
         private bool isPlayerFishing;
+        private PlayerController nearbyPlayer;
+        private PlayerController activePlayer;
+        private FishingMinigameUI fishingUI;
+        private Transform activeBobber;
+        private FishController landedFish;
+        private Tween playerTurn;
+        private float reelFeedbackUntil;
+        private readonly Dictionary<FishController, float> originalDepths = new Dictionary<FishController, float>();
 
         void Awake()
         {
@@ -99,221 +103,230 @@ namespace CryingSnow.FarmingIsland
 
         void OnTriggerEnter(Collider other)
         {
-            if (fishList.Count > 0 && other.CompareTag("Player"))
-            {
-                var player = other.GetComponent<PlayerController>();
-                UIManager.Instance.ToggleActivityButton(fishingRodIcon, () => StartCoroutine(Fishing(player)));
-            }
+            if (!other.CompareTag("Player")) return;
+            nearbyPlayer = other.GetComponent<PlayerController>();
+            RefreshActivityButton();
         }
 
         void OnTriggerExit(Collider other)
         {
-            if (other.CompareTag("Player"))
-            {
-                UIManager.Instance.ToggleActivityButton(null, null);
-            }
+            if (!other.CompareTag("Player")) return;
+            nearbyPlayer = null;
+            if (!isPlayerFishing) UIManager.Instance?.ToggleActivityButton(null, null);
+        }
+
+        private void RefreshActivityButton()
+        {
+            if (isPlayerFishing || nearbyPlayer == null || UIManager.Instance == null) return;
+            UIManager.Instance.ToggleActivityButton(fishList.Count > 0 ? fishingRodIcon : null,
+                fishList.Count > 0 ? (System.Action)StartFishing : null);
+        }
+
+        private void StartFishing()
+        {
+            if (!isPlayerFishing && nearbyPlayer != null && fishList.Count > 0)
+                StartCoroutine(Fishing(nearbyPlayer));
         }
 
         IEnumerator Fishing(PlayerController player)
         {
+            if (isPlayerFishing || player == null || fishList.Count == 0) yield break;
             isPlayerFishing = true;
-            ToolStats fishingRodStats = ToolProgression.GetStats(ToolType.FishingRod);
-
-            // Disable UI activity button and the virtual joystick during fishing
-            UIManager.Instance.ToggleActivityButton(null, null);
-            UIManager.Instance.SetActiveJoystick(false);
-            UIManager.Instance.ToggleHUD(false);
-
-            // Activate the virtual camera to focus on the fishing spot
-            virtualCamera.gameObject.SetActive(true);
-
-            // Temporarily disable player control to focus on fishing
-            player.IsControllable = false;
-
-            // Rotate the player to face the fishing spot
-            Vector3 direction = (transform.position.Flatten() - player.transform.position.Flatten()).normalized;
-            Quaternion look = Quaternion.LookRotation(direction);
-            yield return player.transform.DORotateQuaternion(look, 0.3f)
-                .WaitForCompletion();
-
-            // Cast the fishing line and show the fishing rod
-            player.SetAnimatorInt("FishingIndex", 1);
-            player.FishingRod.SetActive(true);
-            AudioManager.Instance.PlaySFX(fishingRodSound);
-
-            // Spawn the fishing bobber at the specified position and animate it
-            yield return new WaitForSeconds(0.5f);
-            var bobberSpawnPosition = player.transform.TransformPoint(new Vector3(0.5f, 2.5f, -0.5f));
-            var bobber = Instantiate(bobberPrefab, bobberSpawnPosition, Quaternion.identity).transform;
-            float bobberOscillationHeight = transform.position.y + 0.1f;
-            bobber.DOJump(transform.position, 5f, 1, 1f)
-                .SetEase(Ease.OutQuint)
-                .OnComplete(() => bobber.DOMoveY(bobberOscillationHeight, 1f).SetLoops(-1, LoopType.Yoyo));
-
-            // Wait for a random amount of time before catching a fish
-            float catchTime = Random.Range(minCatchTime, maxCatchTime) / fishingRodStats.SafeBiteSpeed;
-            yield return new WaitForSeconds(catchTime);
-
-            // Stop the bobber animation and destroy it
-            DOTween.Kill(bobber);
-            Destroy(bobber.gameObject);
-
-            // Select a random fish and set its swim depth to simulate hooking
-            var hookedFish = fishList[Random.Range(0, fishList.Count)];
-            hookedFish.SwimDepth -= 1f;
-
-            // Play the effects for hooking a fish
-            AudioManager.Instance.PlaySFX(fishHookedSound);
-            Vibration.Vibrate();
-
-            // Start reeling sound effect using reeling out clip initially
-            audioSource.loop = true;
-            audioSource.clip = reelingOutSound;
-            audioSource.Play();
-
-            // Make all fish panic and swim deeper except the hooked one
-            fishList.ForEach(fish =>
+            activePlayer = player;
+            ToolStats rod = ToolProgression.GetStats(ToolType.FishingRod);
+            var ui = UIManager.Instance;
+            try
             {
-                fish.IsPanic = true;
-                if (fish != hookedFish) fish.SwimDepth -= 3f;
-            });
+                fishingUI = ui.FishingMinigame;
+                fishingUI.Struck += OnStrike;
+                fishingUI.ShowWaiting();
+                ui.ToggleActivityButton(null, null);
+                ui.ReleaseJoystick();
+                ui.SetActiveJoystick(false);
+                ui.ToggleHUD(false);
+                // Hide the legacy tension widget on scenes authored with the old fishing UI.
+                if (ui.LineTension != null) ui.LineTension.Toggle(false);
+                player.StopFarmAction();
+                player.IsControllable = false;
+                virtualCamera.gameObject.SetActive(true);
 
-            // Update UI for fishing progress and line tension
-            player.SetAnimatorInt("FishingIndex", 2);
-            UIManager.Instance.ProgressBar.Toggle("Catch the fish!");
-            UIManager.Instance.LineTension.Toggle(true);
+                Vector3 direction = (transform.position.Flatten() - player.transform.position.Flatten()).normalized;
+                if (direction.sqrMagnitude < 0.001f) direction = player.transform.forward;
+                playerTurn = player.transform.DORotateQuaternion(Quaternion.LookRotation(direction), 0.3f);
+                yield return WaitForFishing(0.3f);
+                if (ShouldCancel()) yield break;
 
-            float progress = 0.3f;
-            float tension = 0.5f;
-            bool isCaught = true;
+                player.SetAnimatorInt("FishingIndex", 1);
+                player.FishingRod.SetActive(true);
+                AudioManager.Instance.PlaySFX(fishingRodSound);
+                yield return WaitForFishing(0.5f);
+                if (ShouldCancel()) yield break;
 
-            // Continue updating progress and tension while fishing
-            while (progress < 1f && isCaught)
-            {
-                bool isReeling = Input.GetMouseButton(0);
+                Vector3 bobberSpawn = player.transform.TransformPoint(new Vector3(0.5f, 2.5f, -0.5f));
+                activeBobber = Instantiate(bobberPrefab, bobberSpawn, Quaternion.identity).transform;
+                Transform bobber = activeBobber;
+                bobber.DOJump(transform.position, 5f, 1, 1f)
+                    .SetEase(Ease.OutQuint)
+                    .OnComplete(() =>
+                    {
+                        if (bobber != null)
+                            bobber.DOMoveY(transform.position.y + 0.1f, 1f).SetLoops(-1, LoopType.Yoyo);
+                    });
+                yield return WaitForFishing(Random.Range(minCatchTime, maxCatchTime) / rod.SafeBiteSpeed);
+                if (ShouldCancel() || fishList.Count == 0) yield break;
+                DestroyBobber();
 
-                float tensionIncreaseRate = Random.Range(minTensionIncrease, maxTensionIncrease);
-
-                // Increase or decrease progress and tension based on reeling status
-                if (isReeling)
+                FishController hookedFish = fishList[Random.Range(0, fishList.Count)];
+                if (!player.Inventory.CanAddItem(hookedFish.FishItem.ItemId, 1))
                 {
-                    progress += Time.deltaTime * baseProgressIncreaseRate * fishingRodStats.SafeReelSpeed;
-                    tension += Time.deltaTime * tensionIncreaseRate / fishingRodStats.SafeLineStrength;
+                    ui.ShowInventoryFullMessage();
+                    yield break;
                 }
-                else
+                foreach (var fish in fishList)
                 {
-                    progress -= Time.deltaTime * baseProgressDecreaseRate;
-                    tension -= Time.deltaTime * baseTensionDecreaseRate;
+                    originalDepths[fish] = fish.SwimDepth;
+                    fish.IsPanic = true;
+                    fish.SwimDepth -= fish == hookedFish ? 1f : 3f;
                 }
+                AudioManager.Instance.PlaySFX(fishHookedSound);
+                Vibration.Vibrate();
+                player.SetAnimatorInt("FishingIndex", 2);
+                var game = new FishingTimingGame(Random.Range(0, int.MaxValue),
+                    passiveCatchSeconds, sweepSeconds,
+                    successfulStrikeGain * rod.SafeReelSpeed,
+                    missedStrikeLoss / rod.SafeLineStrength);
+                fishingUI.BeginCatch(game);
+                audioSource.loop = true;
+                reelFeedbackUntil = 0f;
 
-                // Clamp values to ensure they stay within the valid range
-                progress = Mathf.Clamp01(progress);
-                tension = Mathf.Clamp01(tension);
-
-                // Update UI with the current progress and tension values
-                UIManager.Instance.ProgressBar.UpdateDisplay(progress);
-                UIManager.Instance.LineTension.UpdateDisplay(tension);
-
-                // Check if the fish has escaped or progress is zero
-                if (progress <= 0f || tension >= 1f)
+                while (!game.IsCaught && !ShouldCancel())
                 {
-                    isCaught = false;
-                    AudioManager.Instance.PlaySFX(fishEscapedSound);
+                    AudioClip clip = Time.time < reelFeedbackUntil ? reelingInSound : reelingOutSound;
+                    if (audioSource.clip != clip)
+                    {
+                        audioSource.clip = clip;
+                        if (clip != null) audioSource.Play();
+                    }
+                    yield return null;
+                }
+                if (ShouldCancel()) yield break;
+                RestoreFish();
+                audioSource.Stop();
+                player.SetAnimatorInt("FishingIndex", 3);
+
+                int catchAmount = PerkEffects.Roll(PerkEffectType.FishExtraCatchChance) ? 2 : 1;
+                if (!player.Inventory.AddItem(hookedFish.FishItem.ItemId, catchAmount))
+                {
+                    ui.ShowInventoryFullMessage();
+                    yield break;
                 }
 
-                // Update reeling sound effect based on reeling status
-                var reelingSound = isReeling ? reelingInSound : reelingOutSound;
-                if (audioSource.clip != reelingSound)
-                {
-                    audioSource.clip = reelingSound;
-                    audioSource.Play();
-                }
-
-                yield return null;
-            }
-
-            // Restore swim depth for all fish after the fishing attempt
-            hookedFish.SwimDepth += 1f;
-            fishList.ForEach(fish =>
-            {
-                fish.IsPanic = false;
-                if (fish != hookedFish) fish.SwimDepth += 3f;
-            });
-
-            // Hide progress and tension UI elements
-            UIManager.Instance.ProgressBar.Toggle("");
-            UIManager.Instance.LineTension.Toggle(false);
-
-            // Stop reeling sound and cleanup
-            audioSource.Stop();
-            audioSource.clip = null;
-            audioSource.loop = false;
-
-            player.SetAnimatorInt("FishingIndex", 3);
-
-            int catchAmount = 1;
-            if (isCaught)
-            {
-                catchAmount = PerkEffects.Roll(
-                    PerkEffectType.FishExtraCatchChance)
-                    ? 2
-                    : 1;
-
-                if (!player.Inventory.CanAddItem(
-                        hookedFish.FishItem.ItemId,
-                        catchAmount))
-                {
-                    UIManager.Instance.ShowInventoryFullMessage();
-                    isCaught = false;
-                }
-            }
-
-            if (isCaught)
-            {
-                // Catch the fish and play the corresponding sound effect
+                // Commit the reward once, before cosmetic animations that can be interrupted.
+                QuestEvents.ReportPlayerAction(QuestType.CatchFish);
+                QuestEvents.ReportPlayerItemProgress(QuestType.CollectItem, hookedFish.FishItem.ItemId, catchAmount);
+                ui.ShowHarvestPopup(hookedFish.FishItem, catchAmount, player.transform.position + Vector3.up * 2f);
+                fishList.Remove(hookedFish);
+                float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime)
+                    / PerkEffects.GetMultiplier(PerkEffectType.FishRespawnSpeedMultiplier);
+                StartCoroutine(SpawnFish(hookedFish.FishIndex, spawnDelay));
+                landedFish = hookedFish;
                 hookedFish.Catch();
                 AudioManager.Instance.PlaySFX(fishCaughtSound);
-
-                // Move the caught fish near the player and add it to the inventory
-                Vector3 catchPoint = player.transform.TransformPoint(Vector3.right);
-                yield return hookedFish.transform.DOJump(catchPoint, 5f, 1, 1f)
-                    .SetEase(Ease.InOutFlash)
-                    .WaitForCompletion();
-
-                yield return new WaitForSeconds(3f);
-
-                if (player.Inventory.AddItem(
-                        hookedFish.FishItem.ItemId,
-                        catchAmount))
-                {
-                    QuestEvents.ReportPlayerAction(QuestType.CatchFish);
-                    QuestEvents.ReportPlayerItemProgress(
-                        QuestType.CollectItem,
-                        hookedFish.FishItem.ItemId,
-                        catchAmount);
-                }
-
-                // Spawn a new fish after a random delay and remove the caught fish from the list
-                float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime)
-                    / PerkEffects.GetMultiplier(
-                        PerkEffectType.FishRespawnSpeedMultiplier);
-                StartCoroutine(SpawnFish(hookedFish.FishIndex, spawnDelay));
-
-                fishList.Remove(hookedFish);
-                Destroy(hookedFish.gameObject);
+                hookedFish.transform.DOJump(player.transform.TransformPoint(Vector3.right), 5f, 1, 1f)
+                    .SetEase(Ease.InOutFlash);
+                yield return WaitForFishing(1.3f);
             }
+            finally
+            {
+                CleanupFishing();
+            }
+        }
 
-            // Deactivate the virtual camera and restore UI and player control
-            virtualCamera.gameObject.SetActive(false);
+        private bool ShouldCancel()
+        {
+            return activePlayer == null || fishingUI == null || fishingUI.CancelRequested;
+        }
 
-            yield return new WaitForSeconds(1f);
+        private IEnumerator WaitForFishing(float seconds)
+        {
+            while (seconds > 0f && !ShouldCancel())
+            {
+                seconds -= Time.deltaTime;
+                yield return null;
+            }
+        }
 
-            player.FishingRod.SetActive(false);
-            player.IsControllable = true;
-            UIManager.Instance.SetActiveJoystick(true);
-            UIManager.Instance.ToggleHUD(true);
+        private void OnStrike(FishingTimingGame.StrikeResult result)
+        {
+            bool hit = result == FishingTimingGame.StrikeResult.Hit;
+            if (hit) reelFeedbackUntil = Time.time + 0.45f;
+            AudioManager.Instance.PlaySFX(hit ? fishHookedSound : fishEscapedSound);
+            if (hit) Vibration.Vibrate();
+        }
 
+        private void DestroyBobber()
+        {
+            if (activeBobber == null) return;
+            activeBobber.DOKill();
+            Destroy(activeBobber.gameObject);
+            activeBobber = null;
+        }
+
+        private void RestoreFish()
+        {
+            foreach (var entry in originalDepths)
+            {
+                if (entry.Key == null) continue;
+                entry.Key.SwimDepth = entry.Value;
+                entry.Key.IsPanic = false;
+            }
+            originalDepths.Clear();
+        }
+
+        private void CleanupFishing()
+        {
+            if (!isPlayerFishing) return;
+            playerTurn?.Kill();
+            playerTurn = null;
+            DestroyBobber();
+            RestoreFish();
+            if (landedFish != null)
+            {
+                landedFish.transform.DOKill();
+                Destroy(landedFish.gameObject);
+                landedFish = null;
+            }
+            if (fishingUI != null)
+            {
+                fishingUI.Struck -= OnStrike;
+                fishingUI.Hide();
+            }
+            if (audioSource != null)
+            {
+                audioSource.Stop();
+                audioSource.clip = null;
+                audioSource.loop = false;
+            }
+            if (virtualCamera != null) virtualCamera.gameObject.SetActive(false);
+            if (activePlayer != null)
+            {
+                activePlayer.StopFishing();
+                activePlayer.IsControllable = true;
+            }
+            activePlayer = null;
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.SetActiveJoystick(true);
+                UIManager.Instance.ToggleHUD(true);
+            }
             isPlayerFishing = false;
+            if (isActiveAndEnabled) RefreshActivityButton();
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            CleanupFishing();
         }
 
         IEnumerator SpawnFish(int prefabIndex, float spawnDelay)
@@ -339,6 +352,7 @@ namespace CryingSnow.FarmingIsland
 
             // Initialize the fish with its specific settings
             fish.Initialize(prefabIndex, transform.position, swimRadius, swimSpeed);
+            RefreshActivityButton();
 
             // If there was a delay before spawning (which occurs when a fishing spot is activated for the first time after a bridge purchase),
             // animate the fish's scale from zero to its normal size.

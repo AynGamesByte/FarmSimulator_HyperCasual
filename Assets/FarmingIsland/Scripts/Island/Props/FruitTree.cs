@@ -53,6 +53,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private AudioClip bouncingSound;
 
         [Header("IK Targets")]
+        [Tooltip("Distance from the player to the hand grip plane while shaking, in player-local units.")]
+        [SerializeField, Min(0.1f)] private float gripReach = 0.35f;
+
         [Tooltip("Parent transform for hand targets, used for player IK when shaking the tree.")]
         [SerializeField] private Transform handTargetsParent;
 
@@ -147,6 +150,31 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator ShakeTree(PlayerController player)
         {
+            // The activity trigger is much wider than the trunk. Always approach
+            // from the player's side before enabling the shaking pose or hand IK.
+            Vector3 trunkCenter = transform.TransformPoint(treeCollider.center);
+            trunkCenter.y = player.transform.position.y;
+            Vector3 direction = Vector3.ProjectOnPlane(
+                trunkCenter - player.transform.position, Vector3.up);
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up);
+            direction.Normalize();
+            Quaternion lookRotation = Quaternion.LookRotation(direction);
+            Vector3 treeScale = transform.lossyScale;
+            float trunkRadius = treeCollider.radius
+                * Mathf.Max(Mathf.Abs(treeScale.x), Mathf.Abs(treeScale.z));
+            var playerCollider = player.GetComponent<CharacterController>();
+            Vector3 playerScale = player.transform.lossyScale;
+            float playerRadius = playerCollider.radius
+                * Mathf.Max(Mathf.Abs(playerScale.x), Mathf.Abs(playerScale.z));
+            Vector3 releasePosition = trunkCenter - direction
+                * (trunkRadius + playerRadius + playerCollider.skinWidth + 0.02f);
+            // The movement capsule is wider than the character's torso. The tree
+            // collider is disabled during the grip, so stand at actual hand reach.
+            float gripDepth = GetGripOffset(trunkRadius);
+            Vector3 destination = trunkCenter - direction
+                * (gripDepth + gripReach * Mathf.Abs(playerScale.z));
+
             // Disable the tree's colliders to prevent interactions during the shaking process.
             treeTrigger.enabled = false;
             treeCollider.enabled = false;
@@ -156,21 +184,32 @@ namespace CryingSnow.FarmingIsland
             UIManager.Instance.ReleaseJoystick();
             UIManager.Instance.ToggleHUD(false);
 
-            // Temporarily disable player controls and initiate the shaking animation.
+            // Walk into reach, retaining collision with the rest of the island.
             player.IsControllable = false;
-            player.SetAnimatorBool("IsShaking", true);
-
-            // Calculate the direction for the player to face the tree and smoothly rotate the player.
-            Vector3 direction = (transform.position - player.transform.position).normalized;
-            Quaternion lookRotation = Quaternion.LookRotation(direction);
-
-            // Position and orient the hand targets for proper IK alignment during the animation.
-            handTargetsParent.position = player.transform.position;
-            handTargetsParent.rotation = lookRotation;
-            player.SetIK(leftHandTarget, rightHandTarget, 1f);
+            yield return player.SetDestination(destination, 0.02f);
+            if (Vector3.ProjectOnPlane(player.transform.position - destination, Vector3.up).sqrMagnitude > 0.01f)
+            {
+                // A blocked approach must not start a remote grab.
+                player.IsControllable = true;
+                UIManager.Instance.ToggleHUD(true);
+                virtualCamera.gameObject.SetActive(false);
+                treeCollider.enabled = true;
+                treeTrigger.enabled = true;
+                yield break;
+            }
 
             // Smoothly rotate the player towards the tree.
             yield return player.transform.DORotateQuaternion(lookRotation, 0.3f).WaitForCompletion();
+
+            // Keep the grip attached to the trunk, including while it shakes.
+            // Retain the authored hand heights and rotations, but place the wrists
+            // around the near side of the trunk instead of relative to the player.
+            trunkCenter.y = player.transform.position.y;
+            handTargetsParent.SetPositionAndRotation(trunkCenter, lookRotation);
+            PositionHandOnTrunk(leftHandTarget, -1f, trunkRadius);
+            PositionHandOnTrunk(rightHandTarget, 1f, trunkRadius);
+            player.SetAnimatorBool("IsShaking", true);
+            player.SetIK(leftHandTarget, rightHandTarget, 1f);
 
             // Display the progress bar UI for shaking the tree.
             ProgressBar progressBar = UIManager.Instance.ProgressBar;
@@ -221,6 +260,9 @@ namespace CryingSnow.FarmingIsland
             // Collect the fruits directly without spawning physical drop prefabs.
             yield return CollectFruits(player);
 
+            // Leave room for the movement capsule before restoring trunk collision.
+            yield return player.SetDestination(releasePosition, 0.02f);
+
             // Re-enable player control and deactivate the virtual camera.
             player.IsControllable = true;
             virtualCamera.gameObject.SetActive(false);
@@ -230,6 +272,23 @@ namespace CryingSnow.FarmingIsland
 
             // Start the regrow coroutine to regenerate the fruits over time.
             StartCoroutine(Regrow());
+        }
+
+        private void PositionHandOnTrunk(Transform target, float side, float trunkRadius)
+        {
+            // Wrists sit on the near quarters of the trunk, with room for the palm.
+            float offset = GetGripOffset(trunkRadius);
+            Vector3 position = handTargetsParent.position
+                + handTargetsParent.right * (side * offset)
+                - handTargetsParent.forward * offset;
+            position.y = target.position.y;
+            target.position = position;
+        }
+
+        private static float GetGripOffset(float trunkRadius)
+        {
+            const float palmOffset = 0.03f;
+            return (trunkRadius + palmOffset) * Mathf.Sqrt(0.5f);
         }
 
         IEnumerator CollectFruits(PlayerController player)
