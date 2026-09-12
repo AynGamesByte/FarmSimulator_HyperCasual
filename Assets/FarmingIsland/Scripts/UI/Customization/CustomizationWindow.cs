@@ -22,6 +22,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private ScrollRect itemScroll;
         [SerializeField] private RectTransform panel;
 
+        [Header("Preview Rotation")]
+        [SerializeField, Min(0f)] private float previewRotationSensitivity = 0.25f;
+        [SerializeField, Range(0f, 0.5f)] private float previewAreaBottom = 0.08f;
+        [SerializeField, Range(0.5f, 1f)] private float previewAreaTop = 0.88f;
+        [SerializeField, Min(0f)] private float previewAreaPadding = 12f;
+
         [System.Serializable]
         private class CategoryIcon
         {
@@ -35,6 +41,9 @@ namespace CryingSnow.FarmingIsland
         private CustomizationManager manager;
         private string currentCategory;
         private bool initialized;
+        private bool isDraggingPreview;
+        private Vector2 previousPointerPosition;
+        private readonly Vector3[] panelWorldCorners = new Vector3[4];
         private readonly List<CategoryButton> categoryButtons = new List<CategoryButton>();
         private readonly List<CustomizationItemSlot> itemSlots = new List<CustomizationItemSlot>();
 
@@ -45,12 +54,59 @@ namespace CryingSnow.FarmingIsland
         }
         private void OnRectTransformDimensionsChange() => FitPanel();
 
+        private void Update()
+        {
+            if (Input.GetMouseButtonUp(0))
+                isDraggingPreview = false;
+
+            Vector2 pointerPosition = Input.mousePosition;
+            if (Input.GetMouseButtonDown(0))
+            {
+                isDraggingPreview = manager != null && IsInsidePreviewArea(pointerPosition);
+                previousPointerPosition = pointerPosition;
+            }
+
+            if (!isDraggingPreview || !Input.GetMouseButton(0)) return;
+
+            float deltaX = pointerPosition.x - previousPointerPosition.x;
+            previousPointerPosition = pointerPosition;
+            if (Mathf.Abs(deltaX) > 0.01f)
+                manager.RotatePreviewCamera(deltaX * previewRotationSensitivity);
+        }
+
+        private void OnDisable()
+        {
+            isDraggingPreview = false;
+        }
+
         private void FitPanel()
         {
             if (panel == null || !(transform is RectTransform root)) return;
             float scale = Mathf.Min(root.rect.width * 0.46f / 860f, root.rect.height * 0.76f / 750f);
             if (scale <= 0f) return;
             panel.localScale = Vector3.one * scale;
+        }
+
+        private bool IsInsidePreviewArea(Vector2 screenPosition)
+        {
+            float leftEdge = Screen.width * 0.46f;
+            if (panel != null)
+            {
+                Canvas canvas = panel.GetComponentInParent<Canvas>();
+                Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                    ? canvas.worldCamera
+                    : null;
+                panel.GetWorldCorners(panelWorldCorners);
+                for (int i = 0; i < panelWorldCorners.Length; i++)
+                    leftEdge = Mathf.Max(leftEdge, RectTransformUtility.WorldToScreenPoint(uiCamera, panelWorldCorners[i]).x);
+            }
+
+            float bottomEdge = Screen.height * previewAreaBottom;
+            float topEdge = Screen.height * Mathf.Max(previewAreaBottom, previewAreaTop);
+            return screenPosition.x >= leftEdge + previewAreaPadding
+                && screenPosition.x <= Screen.width - previewAreaPadding
+                && screenPosition.y >= bottomEdge
+                && screenPosition.y <= topEdge;
         }
 
         public void Initialize(CustomizationManager manager)

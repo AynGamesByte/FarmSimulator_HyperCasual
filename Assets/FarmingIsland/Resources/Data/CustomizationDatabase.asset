@@ -23,7 +23,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 6884628723073317159, guid: 3dd6594325cfe5e42b644bf0f573acc4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 606cabb02aa833d41ab9ab06105dae63, type: 3}
     unlockedByDefault: 0
   - id: Beard_02
     name: Beard_02
@@ -35,7 +35,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 1127170106133711195, guid: ff5c9d7e85bd34a4e98f4c17c528991d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 09ee65ca4fd93e345b6477083fe609fa, type: 3}
     unlockedByDefault: 0
   - id: Beard_03
     name: Beard_03
@@ -47,7 +47,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 7367028114349518534, guid: 41c45a15169f56a4f9916de41ae6e57b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 66578104d9e884948b5e61787259d6ae, type: 3}
     unlockedByDefault: 0
   - id: Clown_nose_01
     name: Clown_nose_01
@@ -58,7 +58,7 @@ MonoBehaviour:
     price: 100
     category: Face Accessories
     prefab: {fileID: 140525988573028071, guid: 1c133530fd23ec14cb7ec0fae257e5ec, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0ff57346bb9dd1043b0d7dd2508cefc2, type: 3}
     unlockedByDefault: 0
   - id: Earrings_01
     name: Earrings_01
@@ -70,7 +70,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 5248347165934577676, guid: 53461001498e10b40850730de5615c55,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0eb325d519d667349975b8dee1c6c4e1, type: 3}
     unlockedByDefault: 0
   - id: Headphones_02
     name: Headphones_02
@@ -82,7 +82,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 4248614669131461089, guid: db873367384dc0640b088bde0ccb1607,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d69a900da5643b34387b2fb557d15fc8, type: 3}
     unlockedByDefault: 0
   - id: Mask_01
     name: Mask_01
@@ -94,7 +94,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 5872566949418884389, guid: c9efd71c0f76f6044ae60817fb1fceb0,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a3d661953f031a0498292e7859da253a, type: 3}
     unlockedByDefault: 0
   - id: Mask_02
     name: Mask_02
@@ -106,7 +106,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 3631361033420768947, guid: 19c1263f2e957734989f2985e1ada251,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b01facb4d856d5346b0110e20843e68f, type: 3}
     unlockedByDefault: 0
   - id: Mustache_01
     name: Mustache_01
@@ -117,7 +117,7 @@ MonoBehaviour:
     price: 100
     category: Face Accessories
     prefab: {fileID: 811026548692405774, guid: 5e0d05af65ca81741bd4bd557364a2c8, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9b1277ca32236a54d8e2c13978de4bfe, type: 3}
     unlockedByDefault: 0
   - id: Mustache_02
     name: Mustache_02
@@ -129,7 +129,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 5475063918881956861, guid: 770b1a6878d369a4197b6e202ca93ca6,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: cece600110e7ac44aa7be00277a94508, type: 3}
     unlockedByDefault: 0
   - id: Mustache_03
     name: Mustache_03
@@ -141,7 +141,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 1453900558054982001, guid: 5cc81307520436944a39f3eb3ea4c240,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3ded02e6efc50df48aac286d4ad28916, type: 3}
     unlockedByDefault: 0
   - id: Mustache_04
     name: Mustache_04
@@ -153,7 +153,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 3897779257493204942, guid: 2167a2396b1995f4097c6dfc8cec54c7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c0638d4375b4246429b6484327cd1f50, type: 3}
     unlockedByDefault: 0
   - id: Mustache_05
     name: Mustache_05
@@ -165,7 +165,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 5420045179213478161, guid: bd45296ffd6f94b46bb5d2ee3c8e5ec8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6a124d7ebb4d1174fb398660fd3e6348, type: 3}
     unlockedByDefault: 0
   - id: Mustache_06
     name: Mustache_06
@@ -177,7 +177,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 7597045779065743467, guid: a5a17f5dd20205848a154b7919636d3e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 312f4966ee9488d48bcb32856be3c87b, type: 3}
     unlockedByDefault: 0
   - id: Mustache_07
     name: Mustache_07
@@ -189,7 +189,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 3690525789191015224, guid: 934647b0ba6ba2446a17df8723411545,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 05f9322e7f337264e96377394fdb38dd, type: 3}
     unlockedByDefault: 0
   - id: Mustache_08
     name: Mustache_08
@@ -201,7 +201,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 2960180861306595914, guid: 7f8a692c6d83d3b4fb7baa3d18caff48,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 601149b54d112c84a80c7f9ca87256e1, type: 3}
     unlockedByDefault: 0
   - id: Mustache_09
     name: Mustache_09
@@ -213,7 +213,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 4881176762744549102, guid: b09c5b4f7461ee14fb6f44b44c79f64a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 49a1fa65f96441948a67aaa1487526c9, type: 3}
     unlockedByDefault: 0
   - id: Mustache_10
     name: Mustache_10
@@ -225,7 +225,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 3447879308607845532, guid: 25cd793fd6249754ab07dc36bfebfe69,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0f64cfbc5bbf09a47b0e93c2c43df2f8, type: 3}
     unlockedByDefault: 0
   - id: Mustache_11
     name: Mustache_11
@@ -237,7 +237,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 9135804262015180393, guid: d8937ff029dbdd04ab327b8c5bfb2f5e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d9381584fe3574846942dc8b4e58cf27, type: 3}
     unlockedByDefault: 0
   - id: Mustache_12
     name: Mustache_12
@@ -249,7 +249,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 7052110129386960858, guid: 1800d40802d7b9a47add798ca2d288fa,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e53c548f811ef7c498fa6ef89c3fe116, type: 3}
     unlockedByDefault: 0
   - id: Mustache_13
     name: Mustache_13
@@ -261,7 +261,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 1795331795384980096, guid: 0dbac5c69edc5e846a8ffbe74606b635,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 32e29f0e4f70ea041a33cf412b108133, type: 3}
     unlockedByDefault: 0
   - id: Mustache_14
     name: Mustache_14
@@ -273,7 +273,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 2214555598658697540, guid: bd3b73134866f81449936bcf56acdad8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 193178a702b61d547a2376d67c92a100, type: 3}
     unlockedByDefault: 0
   - id: Mustache_15
     name: Mustache_15
@@ -285,7 +285,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 5789962363842171869, guid: 8137db4f01f612a409284664206cbce8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e98452c3badb2b34593804c82f92e6cd, type: 3}
     unlockedByDefault: 0
   - id: Pacifier_001
     name: Pacifier_001
@@ -297,7 +297,7 @@ MonoBehaviour:
     category: Face Accessories
     prefab: {fileID: 6616134383351877932, guid: 037a9e98456dfd44080bd5ff8f2fed1d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ac5234d9b246ca24d9319ee4ff3beb80, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Anger_01
     name: Male_Emotion_Anger_01
@@ -309,7 +309,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 4629448278665161033, guid: 489aadf1f47778742bdf76a846eef0a5,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 05e1b533ed8163e408096df99e3800ad, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Angry_01
     name: Male_Emotion_Angry_01
@@ -321,7 +321,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 1114716686347371782, guid: be1e18c90bbba9c4c9e3ce6000453cb8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7560ad65abe8d194dabab8a07c5fc8af, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Angry_02
     name: Male_Emotion_Angry_02
@@ -333,7 +333,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 5792433096186000892, guid: 75ece9736cc0e19438b5f72f80a48def,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a5adc32371abc3f449cb0ecc20fd3f34, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Confuse_01
     name: Male_Emotion_Confuse_01
@@ -345,7 +345,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 1134690700359089641, guid: 7660b64fcede8814bb48fa4cf65faa71,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 13b33823b0d57a14ca91cd2a90a74e42, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Cry_01
     name: Male_Emotion_Cry_01
@@ -357,7 +357,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 1903849035218833748, guid: 384667baae0e5c1469de84f4d82c15e3,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6c8d3ac03c4d52443a0fd510319fb09e, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Evil_01
     name: Male_Emotion_Evil_01
@@ -369,7 +369,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 5972026958555584879, guid: 196cd0e0910d7e043a7518ee8262aa51,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e0f12971956c60b4aba3c9b244f5eeb0, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Evil_02
     name: Male_Emotion_Evil_02
@@ -381,7 +381,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 1116108639582705078, guid: d06b8c81bbecc2a44a26d55aeb60aedb,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d9aaae26b561eed479f63a1469a61b5d, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Happy_01
     name: Male_Emotion_Happy_01
@@ -393,7 +393,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 5132615689102876821, guid: cfb1fa55506a5d74c8324de63dcde534,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e274e8bc5ffdb704f88504224639f40e, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Happy_02
     name: Male_Emotion_Happy_02
@@ -405,7 +405,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 2228224758018835319, guid: b1610e5085a471c419d21fbd94348297,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: df283fc9fba0d25499b30f008b19504c, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Love_01
     name: Male_Emotion_Love_01
@@ -417,7 +417,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 6212124433462716946, guid: b7393a9786e9d1e47a0a592177f0ac29,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 79e311d761c46ff4b8f8a6f51fb9cc70, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Neutral_01
     name: Male_Emotion_Neutral_01
@@ -429,7 +429,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 7739859333965309791, guid: c6baff3a3f7dd4948ba71a98802ade5b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ecee4a2542a34f0439dace09b32c6633, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Neutral_02
     name: Male_Emotion_Neutral_02
@@ -441,7 +441,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 8545950657948132323, guid: a5d49e8d8e929f84b82cef915598c205,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 66a7ebba5ae4fed42bda4a6a21724881, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Sad_01
     name: Male_Emotion_Sad_01
@@ -453,7 +453,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 7706246517563302198, guid: fdf296f3fa1ecb44b88ef58f7349fc94,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e881c3d272afbb24996c76bf4b7a588c, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Sad_02
     name: Male_Emotion_Sad_02
@@ -465,7 +465,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 8886317269857027086, guid: cf37520e871e2784ea4f030fe4d570d7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0512ea66e31be814b8da7f7bc03e8511, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Shout_01
     name: Male_Emotion_Shout_01
@@ -477,7 +477,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 8038367198001865731, guid: fd87a4232a8091a4389bfeb42c908081,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a768b13ddb1fc154e9af4e8e42a97fde, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Surpriced_01
     name: Male_Emotion_Surpriced_01
@@ -489,7 +489,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 8293140150402882355, guid: 5dce4faa2b4b7284799fd67fded98ce9,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c4cf6326c060d414ab16f2363e5e2e6e, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Surpriced_02
     name: Male_Emotion_Surpriced_02
@@ -501,7 +501,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 6330600269472546818, guid: 037445d11b1ca1140a70b2f4a794389c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 79df2e7954caebb4b9401c5bf32ba563, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Tongue_01
     name: Male_Emotion_Tongue_01
@@ -513,7 +513,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 7661611820218698353, guid: adae02fb3c781ef4bbb51276477d117e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: cee67dbc220e9d142a532a8c62f55adc, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Usual_01
     name: Male_Emotion_Usual_01
@@ -524,7 +524,7 @@ MonoBehaviour:
     price: 100
     category: Faces
     prefab: {fileID: 876723037940323437, guid: 3d3f332133636104ab0cba60380c0794, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: de1a635bd604e294d8340b4f871a26a9, type: 3}
     unlockedByDefault: 0
   - id: Male_Emotion_Usual_02
     name: Male_Emotion_Usual_02
@@ -536,7 +536,7 @@ MonoBehaviour:
     category: Faces
     prefab: {fileID: 7644356183442594618, guid: 8b2ad99a2a5c3a344bfaed7e39fa5890,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e334e62f120d26e47b07c15e1a53a4e7, type: 3}
     unlockedByDefault: 0
   - id: Bandage_01
     name: Bandage_01
@@ -548,7 +548,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 1152678687978654395, guid: e667d21f931e8634cb7db7f86dfb54d2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9fcb9b6ab14cd8c4fa3ba93b531a7db7, type: 3}
     unlockedByDefault: 0
   - id: Glasses_01
     name: Glasses_01
@@ -560,7 +560,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 7937072165544512111, guid: cddc176f9f5317f43ad5409bde3cef3c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f42267f2277dc3f449a4a7abf492aca0, type: 3}
     unlockedByDefault: 0
   - id: Glasses_02
     name: Glasses_02
@@ -572,7 +572,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 2280973654790853041, guid: 696af73fd49b55a42ac5c3cbe6aa3d01,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e60decc8349630e4ea3ba3545ac1e047, type: 3}
     unlockedByDefault: 0
   - id: Glasses_03
     name: Glasses_03
@@ -584,7 +584,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 8668586342555275465, guid: 56f069a710bcf91409ee8d54d981b99b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1215f4ce7f436a34b87d53cfe94f9d83, type: 3}
     unlockedByDefault: 0
   - id: Glasses_04
     name: Glasses_04
@@ -596,7 +596,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 9059540071628948532, guid: 9ae2c5ab8e9a4f04e8d0aedc1aa6d10b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 366b61507b32c59418c307bd52f79482, type: 3}
     unlockedByDefault: 0
   - id: Glasses_05
     name: Glasses_05
@@ -608,7 +608,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 7434008739969652529, guid: 1e753f00c42c26149b008123c041cd4c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e55353f502ece6147965c931b5704377, type: 3}
     unlockedByDefault: 0
   - id: Glasses_06
     name: Glasses_06
@@ -620,7 +620,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 4389440582475742415, guid: ca3a66844d1e4e74ca473585c088e3b8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a1807410c45feaf44998a2e72f114e00, type: 3}
     unlockedByDefault: 0
   - id: Glasses_07
     name: Glasses_07
@@ -632,7 +632,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 7223567617528197815, guid: 89d65080b981e184cb09a348c0abbff2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fa4720267e05e764084f6ab0f71b98d0, type: 3}
     unlockedByDefault: 0
   - id: Glasses_08
     name: Glasses_08
@@ -644,7 +644,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 3484240782337861818, guid: a19c85aba90e16848bd2ed89a25be712,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d1042929861b5eb4cbefd768dee8e1ce, type: 3}
     unlockedByDefault: 0
   - id: Glasses_09
     name: Glasses_09
@@ -656,7 +656,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 7293681172434508446, guid: 8fef68259a2889b42a6cb570d6628bea,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4d679cc6588bfe445bd6918ac2e33c57, type: 3}
     unlockedByDefault: 0
   - id: Glasses_10
     name: Glasses_10
@@ -668,7 +668,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 8917643288050070319, guid: b461f2cbcb487594caf6cae0f319ec92,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a67238630b05d5944bbf481588de486a, type: 3}
     unlockedByDefault: 0
   - id: Glasses_11
     name: Glasses_11
@@ -680,7 +680,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 1503589875717614391, guid: 3ae6d14fd99e1b14886c97938aa98774,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d2fc3de16f9653947bc2376e9c9822dc, type: 3}
     unlockedByDefault: 0
   - id: Glasses_12
     name: Glasses_12
@@ -692,7 +692,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 8045647214640629861, guid: 12f8a4e454f19dd4082b5bc3bf453ccb,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e9321eab82db87e4b91f9750cb6ca311, type: 3}
     unlockedByDefault: 0
   - id: Glasses_13
     name: Glasses_13
@@ -704,7 +704,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 6135746378475333296, guid: 291cbcc6ce2444e4f8373ceb3103cd55,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 176090675d801d84686f8714c20ae915, type: 3}
     unlockedByDefault: 0
   - id: Glasses_14
     name: Glasses_14
@@ -716,7 +716,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 1188229715670779501, guid: 9d7fd0e2e7cbd584699857fff70c9470,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3158deb264a649846b07a1c70213a6f9, type: 3}
     unlockedByDefault: 0
   - id: Glasses_15
     name: Glasses_15
@@ -728,7 +728,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 5668649327063120772, guid: 1ee005d869f6f0740ab6a5c42e447851,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0fbafa177fb30dc4d841fa8acb0a415c, type: 3}
     unlockedByDefault: 0
   - id: Glasses_16
     name: Glasses_16
@@ -740,7 +740,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 4170828550106072431, guid: fdc9ed0809d44e7488abdc91e8a6f6f7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5e10edcadfff54d4f82a18e1268a348a, type: 3}
     unlockedByDefault: 0
   - id: Glasses_17
     name: Glasses_17
@@ -752,7 +752,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 8969579662053727035, guid: 91fe50c23ebe1d94a8cb358a422f228a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 711ccb51ef9d26841b687062eedb0c9b, type: 3}
     unlockedByDefault: 0
   - id: Glasses_18
     name: Glasses_18
@@ -763,7 +763,7 @@ MonoBehaviour:
     price: 100
     category: Glasses
     prefab: {fileID: 794118019071319571, guid: 26addf4490bdfbc4aa36a2d0797e3ac9, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c3ce4119c83cdcd4f927004b34d31c58, type: 3}
     unlockedByDefault: 0
   - id: Glasses_19
     name: Glasses_19
@@ -775,7 +775,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 5012200400803777539, guid: 07a593dbd5c1c9a48981335be872b47d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 90fe693c146814348b81f56893c5da9a, type: 3}
     unlockedByDefault: 0
   - id: Glasses_20
     name: Glasses_20
@@ -787,7 +787,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 4305272055245848702, guid: a48e612bc9ae4dd4f9ba56cf4a781740,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 80a342bdc9d29484ea3f28fca8b904ce, type: 3}
     unlockedByDefault: 0
   - id: Glasses_21
     name: Glasses_21
@@ -799,7 +799,7 @@ MonoBehaviour:
     category: Glasses
     prefab: {fileID: 6145283230014580130, guid: b151e57ee697f1546960350f3b7fd294,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4dbe61a7b53962449bb0c0eb32a6375b, type: 3}
     unlockedByDefault: 0
   - id: Gloves_01
     name: Gloves_01
@@ -811,7 +811,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 8919226803332034988, guid: ff8f86164e356334790908902665b503,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fba56f7566e06f142ad225a9ebc5c002, type: 3}
     unlockedByDefault: 0
   - id: Gloves_02
     name: Gloves_02
@@ -823,7 +823,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 3683101429074026598, guid: 31a43b24e850fdb4b98c9166c5ee166c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7c1ba87b231b5f946b14dd5adfb7eb34, type: 3}
     unlockedByDefault: 0
   - id: Gloves_03
     name: Gloves_03
@@ -835,7 +835,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 6611607918451708101, guid: 453b8cfd02513b5439bccd24fd28b26f,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6507a0d44d093164589c77da6e0a6bce, type: 3}
     unlockedByDefault: 0
   - id: Gloves_04
     name: Gloves_04
@@ -847,7 +847,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 2638704885452706458, guid: a0c3eb34103ba9441b61cc2a42c00f0b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2941e8d00912be84687a47d99f9a999c, type: 3}
     unlockedByDefault: 0
   - id: Gloves_05
     name: Gloves_05
@@ -859,7 +859,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 7942522560434025922, guid: 0f4fe3b6315e14742959831c193131f5,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b2eae35b516f15b4ca2f5b8bdc41300f, type: 3}
     unlockedByDefault: 0
   - id: Gloves_06
     name: Gloves_06
@@ -871,7 +871,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 2732890669452771076, guid: e83c8b8238124db48aa412674dba6e41,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ad492fa4cea34904d936d51bbc78c7f9, type: 3}
     unlockedByDefault: 0
   - id: Gloves_07
     name: Gloves_07
@@ -883,7 +883,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 8310694700534503336, guid: 1e8e2cd9debecdc409c5b02b7a518e29,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4c77d92197719054385e3260c73cb37a, type: 3}
     unlockedByDefault: 0
   - id: Gloves_08
     name: Gloves_08
@@ -895,7 +895,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 8960181666908190792, guid: d3711757414fe434fbc20d0e23a0a5a2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 60dd620e38510e2468a0a83a5e66f0a5, type: 3}
     unlockedByDefault: 0
   - id: Gloves_09
     name: Gloves_09
@@ -906,7 +906,7 @@ MonoBehaviour:
     price: 100
     category: Gloves
     prefab: {fileID: 461436733494766339, guid: 38447b028569deb4f99868ace9293092, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e71a2b229e9471c40acdcecc251576b7, type: 3}
     unlockedByDefault: 0
   - id: Gloves_10
     name: Gloves_10
@@ -918,7 +918,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 5849979796812770185, guid: a3ebf29e34f31624381c5ee69a772de6,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 227323c3679cf014e89bd03a0271fc8e, type: 3}
     unlockedByDefault: 0
   - id: Gloves_11
     name: Gloves_11
@@ -930,7 +930,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 2926439273910955552, guid: cbd3e713e2b6bf34a9911fa1153e7931,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3bd3258e6c1c655479af51ed9e245c39, type: 3}
     unlockedByDefault: 0
   - id: Gloves_12
     name: Gloves_12
@@ -942,7 +942,7 @@ MonoBehaviour:
     category: Gloves
     prefab: {fileID: 5366255448255128314, guid: f2e68a5dbf48bed4abc9c7f2999b9356,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 45f6a8c4e15f3aa4a8234aa476e9690e, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_01
     name: Hairstyle_Male_01
@@ -954,7 +954,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 3389560089328809162, guid: 4f2226393a20c0447a54bdeba93b692e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: aea5d7e3bce6ab0498e3a51bbcd94e87, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_02
     name: Hairstyle_Male_02
@@ -966,7 +966,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 1795766224357911511, guid: 8e78fb62d54bae4459965e755d2ee19d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 987845f52f58fb84cb23b24d654f5163, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_03
     name: Hairstyle_Male_03
@@ -978,7 +978,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 5997147976911039083, guid: fdc721b808e9ad542aece2fb606fd4c2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4ec9a77dcc349404cb3c5d8fdff25e85, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_04
     name: Hairstyle_Male_04
@@ -990,7 +990,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 4508540046042454539, guid: 58e1f393a29a6b048b57385f7e393a15,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 383fa38a43eeaf9449063eaff530f4be, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_05
     name: Hairstyle_Male_05
@@ -1002,7 +1002,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 5293189440670812674, guid: 793ce4dd53afc8a4d9778631ee6a4d02,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ffa45aa677a4eb343b91fd5eba0af37f, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_06
     name: Hairstyle_Male_06
@@ -1014,7 +1014,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 9178633731416819821, guid: 01729f2b1fa14fe4eaf786fb6862315d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d9d1dd5aa55512b4aacb0e72a0eeeea0, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_07
     name: Hairstyle_Male_07
@@ -1026,7 +1026,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 3988937785567890843, guid: 7e43ac70f7658cf4db34b26f6037ed89,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: bdf6c4bc47903924191a9c52cec933c8, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_08
     name: Hairstyle_Male_08
@@ -1038,7 +1038,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 8703443788428168030, guid: b675a19ddfc800c498e6ca35213aa059,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e8f1d625ccecbe0499430a66a9f0363b, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_09
     name: Hairstyle_Male_09
@@ -1050,7 +1050,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 2004857181934021333, guid: f3cfdfb997eebf04da1be4bea99f8a31,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: aba89d8d2236be9458ec6d5f6a534ee8, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_10
     name: Hairstyle_Male_10
@@ -1061,7 +1061,7 @@ MonoBehaviour:
     price: 100
     category: Hairstyle
     prefab: {fileID: 978039321486294924, guid: cf66366cbd312d0419f5a618b6e1bcb0, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 17b95d0ee3325114abbd3ac700e4d8cf, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_11
     name: Hairstyle_Male_11
@@ -1073,7 +1073,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 7431731744265562932, guid: a11d2dc6e4e5bd140aed14246729c96a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 542d412492df8dd40aad43b95722b6ab, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_12
     name: Hairstyle_Male_12
@@ -1085,7 +1085,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 5181684812532932145, guid: f8f1289792b0bcf478492bd198458293,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 08c7457056472b8458dbab2eb381f258, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_13
     name: Hairstyle_Male_13
@@ -1097,7 +1097,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 7866383973143180424, guid: 78323fdf821536048a166a8998825350,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 577d2c7855fe4ed47a3f6bf49c633d5e, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_14
     name: Hairstyle_Male_14
@@ -1109,7 +1109,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 1487851734735976847, guid: a9a2f0eefdb8eb5449a99268b4e19710,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 22d2d2d04abf1f946b78d8f8a2c8e1aa, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_15
     name: Hairstyle_Male_15
@@ -1121,7 +1121,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 2901363374881789187, guid: c5dc42148f2496a4db42022a139d5abe,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 96dfd9ccd78349d498edea3ffb29c4e6, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_16
     name: Hairstyle_Male_16
@@ -1133,7 +1133,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 7449438008288666130, guid: f7402a05402b7e344977830c90606305,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2e9d79e783827f546bc1efbe7acaef61, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_17
     name: Hairstyle_Male_17
@@ -1145,7 +1145,7 @@ MonoBehaviour:
     category: Hairstyle
     prefab: {fileID: 4551071983926180868, guid: 26dffbb74d496b243ab4e11734febdc0,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 93c166b594e45dc48a95a5990e8b1a3f, type: 3}
     unlockedByDefault: 0
   - id: Hairstyle_Male_18
     name: Hairstyle_Male_18
@@ -1156,7 +1156,7 @@ MonoBehaviour:
     price: 100
     category: Hairstyle
     prefab: {fileID: 843450062207208807, guid: d2fc472c6ea52a44fb8eac85c6f902cc, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c27b66f4d5e7487459b83fc831370c70, type: 3}
     unlockedByDefault: 0
   - id: Hat_01
     name: Hat_01
@@ -1168,7 +1168,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3767492524597118341, guid: 3d98e0a8a5a5df6438345e27ba161fa4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5a74b2e2045f8e14da450f3736f59750, type: 3}
     unlockedByDefault: 0
   - id: Hat_02
     name: Hat_02
@@ -1180,7 +1180,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 9215541588140958904, guid: 6e9dfde7ba47f6549a617f670efe046f,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8da98ca03e2bb64488d98ea070828b44, type: 3}
     unlockedByDefault: 0
   - id: Hat_03
     name: Hat_03
@@ -1192,7 +1192,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2821485917679521593, guid: 1afcd11932541ec4da7343824b95be8a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 87b7c297be364ef4fbc125d1f5498dd7, type: 3}
     unlockedByDefault: 0
   - id: Hat_04
     name: Hat_04
@@ -1204,7 +1204,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1704836612525863344, guid: a4b08e9ccf1f07746877ff9f525f78e4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 04448b9f67bd61c41ab503fb8968cf1c, type: 3}
     unlockedByDefault: 0
   - id: Hat_05
     name: Hat_05
@@ -1216,7 +1216,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4387892212741689547, guid: d3452f3d4b6ec82449376afc730a6b2a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c644cf733f801a44ab786d8848f335aa, type: 3}
     unlockedByDefault: 0
   - id: Hat_06
     name: Hat_06
@@ -1228,7 +1228,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3149104561490883199, guid: 2c3b52b6d19b3104a942ad475c7cf835,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a7cf54b16ddae1946b08cdcaf303ff12, type: 3}
     unlockedByDefault: 0
   - id: Hat_07
     name: Hat_07
@@ -1240,7 +1240,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1869261216103054244, guid: 3f4c9cf37925bb74fa294fa59db4a61c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e9582e7d8c2a2244689e437cf960b3f0, type: 3}
     unlockedByDefault: 0
   - id: Hat_08
     name: Hat_08
@@ -1252,7 +1252,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7774212933928035551, guid: 61391cf79edd1f645a8ce8f9e7cd6ef6,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 21df564c6b960fb4a878e3ecce0abaa7, type: 3}
     unlockedByDefault: 0
   - id: Hat_09
     name: Hat_09
@@ -1264,7 +1264,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1686891350334241420, guid: f057a21daf4090e4282e8f8c38ca6853,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4791194979ca3414b9c5bcdec7f817fc, type: 3}
     unlockedByDefault: 0
   - id: Hat_10
     name: Hat_10
@@ -1275,7 +1275,7 @@ MonoBehaviour:
     price: 100
     category: Hat
     prefab: {fileID: 683727126009181709, guid: 3736f7d521264ff489092e7e2f17263a, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 598ffbcb4d2a2f84eab4a3e0be55ef26, type: 3}
     unlockedByDefault: 0
   - id: Hat_11
     name: Hat_11
@@ -1287,7 +1287,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 6839432167731468305, guid: 82641003471d0f44f9e49ebc751ff4aa,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8688807dadebed74fac01498b8bbd68d, type: 3}
     unlockedByDefault: 0
   - id: Hat_12
     name: Hat_12
@@ -1299,7 +1299,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3843530257734269343, guid: db77803fbb8b35c40a1a2527c1791994,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 90247d534eccbd4469552daec69b15a9, type: 3}
     unlockedByDefault: 0
   - id: Hat_13
     name: Hat_13
@@ -1311,7 +1311,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3650798452788404277, guid: add6ab7962322ac4492debce281972d7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fd1776a79fb883745911a7803e73b76f, type: 3}
     unlockedByDefault: 0
   - id: Hat_14
     name: Hat_14
@@ -1323,7 +1323,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7950735663867437097, guid: 7fcee0ea5b4cc5d4b8d4fe8fde5f4d3b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a5554864f2b6f404692f1a8774ec44d3, type: 3}
     unlockedByDefault: 0
   - id: Hat_15
     name: Hat_15
@@ -1335,7 +1335,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7808131761581626776, guid: 14c2a265a8dedc946a592b7993c0889a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 320a0478df5c7da4d96202ea55013394, type: 3}
     unlockedByDefault: 0
   - id: Hat_16
     name: Hat_16
@@ -1347,7 +1347,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 8005365622763312989, guid: 3eec7e968fc49964ba626e3c8c032291,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e6d903c567af888429f1ae61479fad33, type: 3}
     unlockedByDefault: 0
   - id: Hat_17
     name: Hat_17
@@ -1359,7 +1359,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1535210845374420962, guid: 35b038c8eac0ea34c80554ccf30b94ba,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 07056c5d39b9dcd47a6fb8c8a3ea1af0, type: 3}
     unlockedByDefault: 0
   - id: Hat_18
     name: Hat_18
@@ -1371,7 +1371,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 9120874164694542075, guid: 26e275f9f70f5ea49b87f08040eadf51,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b3680e6acae8a36418002815122f8542, type: 3}
     unlockedByDefault: 0
   - id: Hat_19
     name: Hat_19
@@ -1383,7 +1383,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 5603648535663669425, guid: 5f7fa0fc59a548345b6703cc61e7cb60,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: be5504c6ff1f52a4195408fe8e009cff, type: 3}
     unlockedByDefault: 0
   - id: Hat_20
     name: Hat_20
@@ -1395,7 +1395,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3475399674546374302, guid: a9e8836c52815074f8e399d4c2659332,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0a39c9e1250bc70408fc552cb89d2eff, type: 3}
     unlockedByDefault: 0
   - id: Hat_21
     name: Hat_21
@@ -1407,7 +1407,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2332508520242745912, guid: d0a640009bc6b7e419301685048ca42d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d86e02f18d7805b4a842f34fdaa7566c, type: 3}
     unlockedByDefault: 0
   - id: Hat_22
     name: Hat_22
@@ -1419,7 +1419,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 5125168557877954622, guid: aa79493ce1a983a41b06a981a8adba6e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e6f35a440ece46b49945431ab6cff4ec, type: 3}
     unlockedByDefault: 0
   - id: Hat_23
     name: Hat_23
@@ -1431,7 +1431,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2436877013386829120, guid: 342ea6385525cc04e94bebc905e5cf26,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: cffd8c04b30f18f42a7fccfe6087162d, type: 3}
     unlockedByDefault: 0
   - id: Hat_24
     name: Hat_24
@@ -1443,7 +1443,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1316730761360467930, guid: 79bf11fe0faab3b4e8581e0ebac03fb3,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6a0d2a36509b4a644a1e9719da08d90f, type: 3}
     unlockedByDefault: 0
   - id: Hat_25
     name: Hat_25
@@ -1455,7 +1455,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2167948848022355725, guid: c8f82e78b1d351d49b70d964cc07150c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1209d348d2307da4db1f3e50f7e6817d, type: 3}
     unlockedByDefault: 0
   - id: Hat_26
     name: Hat_26
@@ -1467,7 +1467,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 6381692043604129766, guid: 6356e1000172ccf439e9506841f844d7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d23248aae4cb8ec4a8591b91bff3450e, type: 3}
     unlockedByDefault: 0
   - id: Hat_27
     name: Hat_27
@@ -1479,7 +1479,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 6424128678731177695, guid: 13e3779a452e5e54fb3e6dcb3a062e7d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b4121d6c1f12c6345b03cd0405d49e82, type: 3}
     unlockedByDefault: 0
   - id: Hat_28
     name: Hat_28
@@ -1491,7 +1491,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3608672289638392267, guid: 9228798767ffa1140b9d4ab25f91e926,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0962dc46b1a2a2c46af1f2d195ae8ac6, type: 3}
     unlockedByDefault: 0
   - id: Hat_29
     name: Hat_29
@@ -1503,7 +1503,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2996214242595071153, guid: b8f627e9299489c43855ab2e22e881c2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 057e1a18b26a7f3498b391919ae3d4ba, type: 3}
     unlockedByDefault: 0
   - id: Hat_30
     name: Hat_30
@@ -1515,7 +1515,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4162926702974423939, guid: 3808906f5d8279745b5dbd93d6b9052b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9df2df7ced9e00947b336878d1466a0e, type: 3}
     unlockedByDefault: 0
   - id: Hat_31
     name: Hat_31
@@ -1527,7 +1527,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 8235937644409859384, guid: 6044775e5fe7f964db10271afe6a046d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1896d91c0551bb942be34b74e445cc85, type: 3}
     unlockedByDefault: 0
   - id: Hat_32
     name: Hat_32
@@ -1539,7 +1539,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 3768934506419906563, guid: 3b24ff7f593fcd348926bec996092c8a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 411f77cbc49f0944a9a695d6ec7aafdf, type: 3}
     unlockedByDefault: 0
   - id: Hat_33
     name: Hat_33
@@ -1551,7 +1551,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7203847059425432816, guid: 39cf5dc93243b5348962ef34bc624095,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 29d474d2e1966cc4983301d09a264616, type: 3}
     unlockedByDefault: 0
   - id: Hat_34
     name: Hat_34
@@ -1563,7 +1563,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 6696520245165751464, guid: eef5ab1981efb1b4a907b56c54d0386b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 44552998f83fd204cbdeeaac537727d6, type: 3}
     unlockedByDefault: 0
   - id: Hat_35
     name: Hat_35
@@ -1575,7 +1575,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1905392874640821494, guid: 07fc369b2a2916540aaf60c1e86b4215,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e412fd10d0b734f4d8633200a17477da, type: 3}
     unlockedByDefault: 0
   - id: Hat_36
     name: Hat_36
@@ -1587,7 +1587,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1362850804646363704, guid: 0351ee04268913144b661b5a21eef155,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a10eeedcc601a7149a0635272554ab35, type: 3}
     unlockedByDefault: 0
   - id: Hat_37
     name: Hat_37
@@ -1599,7 +1599,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2573911848907994093, guid: 81fc4fdadf3a61445ba6beeb94cfdf95,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b800fc2894d7c474d809bf6f8de2b240, type: 3}
     unlockedByDefault: 0
   - id: Hat_38
     name: Hat_38
@@ -1611,7 +1611,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4311940448624832558, guid: 9721e74941836b04bad8858497894696,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3130e1c390087284da9d86426a09635c, type: 3}
     unlockedByDefault: 0
   - id: Hat_39
     name: Hat_39
@@ -1623,7 +1623,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1088238525461224406, guid: b97a613e421d2e146815ba33cbf93e33,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3d44fd41365005e42b284c08b2697e5e, type: 3}
     unlockedByDefault: 0
   - id: Hat_40
     name: Hat_40
@@ -1635,7 +1635,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4722847085318398864, guid: 4b6a5df343824244b9c68a899b65c165,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5b901e92893d91f48a307dcd94ef6f6b, type: 3}
     unlockedByDefault: 0
   - id: Hat_41
     name: Hat_41
@@ -1647,7 +1647,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 1946765341879210997, guid: 94c6656cbbe4e8a4e8c5ce811e8b587d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: df056a0da2a3d524db9b65c3cd2cba4b, type: 3}
     unlockedByDefault: 0
   - id: Hat_42
     name: Hat_42
@@ -1659,7 +1659,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2294386148688359451, guid: 54a475661aba0d641b4dacdff4320bd2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5c4c20a255c53e64395609ca277fc9b5, type: 3}
     unlockedByDefault: 0
   - id: Hat_43
     name: Hat_43
@@ -1671,7 +1671,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 6847747685720735572, guid: 96c175d902e3877479796498bd2e867a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: acb8c586d9f08ed469986f908064a983, type: 3}
     unlockedByDefault: 0
   - id: Hat_44
     name: Hat_44
@@ -1683,7 +1683,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4356831038717237905, guid: 66f79c40b55ea0b4c86ee29e3f5d0f77,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 27a7a9eb60973be4486ba5ecc013851c, type: 3}
     unlockedByDefault: 0
   - id: Hat_45
     name: Hat_45
@@ -1695,7 +1695,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 8928937342963522917, guid: c0c0548755c63b94398823e56f75ec83,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d8290a70ae9662c41844d4887728683c, type: 3}
     unlockedByDefault: 0
   - id: Hat_46
     name: Hat_46
@@ -1706,7 +1706,7 @@ MonoBehaviour:
     price: 100
     category: Hat
     prefab: {fileID: 890760955039584431, guid: 0f5cb095f72cb184d93d75179541ca78, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6c353a30f9187224e9184a661063a47f, type: 3}
     unlockedByDefault: 0
   - id: Hat_47
     name: Hat_47
@@ -1717,7 +1717,7 @@ MonoBehaviour:
     price: 100
     category: Hat
     prefab: {fileID: 712621071890159349, guid: dc2b0231a884b3841a8be807fe3030ba, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fc4eec8d458e02a43bd54a6bef0f449b, type: 3}
     unlockedByDefault: 0
   - id: Hat_48
     name: Hat_48
@@ -1729,7 +1729,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2241935671328002625, guid: 836d5b3e67d963046836befeba202b58,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 117318cb394103248ad46ef80197769e, type: 3}
     unlockedByDefault: 0
   - id: Hat_49
     name: Hat_49
@@ -1740,7 +1740,7 @@ MonoBehaviour:
     price: 100
     category: Hat
     prefab: {fileID: 425851249569533830, guid: edb22b31503bda34685cb53e4a4fed3f, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a729a01684d50f647a4928ea9ac05523, type: 3}
     unlockedByDefault: 0
   - id: Hat_50
     name: Hat_50
@@ -1752,7 +1752,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4401798373015136139, guid: cf009e8fb7b9eff478586ba26b3cc719,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c9fc6c297e8ffb4428d7aa6d22fa7874, type: 3}
     unlockedByDefault: 0
   - id: Hat_51
     name: Hat_51
@@ -1764,7 +1764,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 4216087017819324133, guid: 498667d0ac166f24189a30520ddf3027,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e1256623614766e4abb020a441b09383, type: 3}
     unlockedByDefault: 0
   - id: Hat_52
     name: Hat_52
@@ -1776,7 +1776,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 9116060279673319761, guid: 205c6be59de542c4d97045731bf45bb6,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8a78988c549244443b4b6e5ba4d5650d, type: 3}
     unlockedByDefault: 0
   - id: Hat_53
     name: Hat_53
@@ -1788,7 +1788,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 5276327649401510709, guid: 5a561fddc9750ee47bcdb95165037a6d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e0492b8caf1ed7c419075f79474113bb, type: 3}
     unlockedByDefault: 0
   - id: Hat_54
     name: Hat_54
@@ -1800,7 +1800,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2388493215809260858, guid: 79b7e2ed4f4b5b4498c786c7a4233080,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1878fd161161723408d2969de7149d51, type: 3}
     unlockedByDefault: 0
   - id: Hat_55
     name: Hat_55
@@ -1812,7 +1812,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7150419454537307365, guid: 4076bf3804236dd4694bf14bc4a0452d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0378f6aa6b3283e4491542555168aacb, type: 3}
     unlockedByDefault: 0
   - id: Hat_56
     name: Hat_56
@@ -1824,7 +1824,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 5225829227694156735, guid: 32f460fa5335a364bbd6d5e6e3bdc943,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e2ba210fe822e9f48a31625dbc6aaad9, type: 3}
     unlockedByDefault: 0
   - id: Hat_57
     name: Hat_57
@@ -1836,7 +1836,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 9098800304572950159, guid: 55a125c4523ae2b48b4c2e664d74d568,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: eaf3d34106d8ce640a9bbc1c41474087, type: 3}
     unlockedByDefault: 0
   - id: Hat_58
     name: Hat_58
@@ -1848,7 +1848,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 7404325850739185653, guid: ec480421d8008fb49b3b23c7aa37f869,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 99fae549eafa60447b12d51051584db9, type: 3}
     unlockedByDefault: 0
   - id: Hat_59
     name: Hat_59
@@ -1860,7 +1860,7 @@ MonoBehaviour:
     category: Hat
     prefab: {fileID: 2458476171349764572, guid: 6043b5813fe583946bf971d8e46d529f,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: dbbf0f2ea08046444b1ae820dfed9299, type: 3}
     unlockedByDefault: 0
   - id: Outwear_01
     name: Outwear_01
@@ -1872,7 +1872,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 4826853127979937939, guid: 346c85f7477b8434cbf16bd8d1982e6f,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3578e339f5ade0942b6f9461c1e80a86, type: 3}
     unlockedByDefault: 0
   - id: Outwear_02
     name: Outwear_02
@@ -1884,7 +1884,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1577854255508256498, guid: c87a6769449fe5a4ebcacb0f00f785f8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f6a50217a707e3240a8960e902addcee, type: 3}
     unlockedByDefault: 0
   - id: Outwear_03
     name: Outwear_03
@@ -1896,7 +1896,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7157244917476718349, guid: aa7323ce9abb50e4bb8a59c99eabb577,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 90b2f4505f717434aafdc7ce28b1b532, type: 3}
     unlockedByDefault: 0
   - id: Outwear_04
     name: Outwear_04
@@ -1908,7 +1908,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 5622789394565089209, guid: 55cf5113ed4ba75429fbcb1ebe978d0a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b95bffe50a3917944b1d9541cdacde8b, type: 3}
     unlockedByDefault: 0
   - id: Outwear_05
     name: Outwear_05
@@ -1920,7 +1920,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 2633703444184618062, guid: 17adfc92d7789b4468fa210285b3ff60,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 67833c944e8d3b948a1cef632ad1059a, type: 3}
     unlockedByDefault: 0
   - id: Outwear_06
     name: Outwear_06
@@ -1931,7 +1931,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 773953106326560162, guid: be6ca261ef287da41a85aa0ab74e6034, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7044765ded7774044b817b093d644741, type: 3}
     unlockedByDefault: 0
   - id: Outwear_07
     name: Outwear_07
@@ -1943,7 +1943,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1732679016781109894, guid: 8428a8d271b2a5243979de98c552f8ed,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 122888a237357e64fac11d5dba6a3417, type: 3}
     unlockedByDefault: 0
   - id: Outwear_08
     name: Outwear_08
@@ -1955,7 +1955,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 2082257129347276871, guid: c974cf5916934bf4886b7cdda8030ce8,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fb50d20e71a8e104fb8b1745f6f40ded, type: 3}
     unlockedByDefault: 0
   - id: Outwear_09
     name: Outwear_09
@@ -1967,7 +1967,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3192478361347370350, guid: 6a718050b16c0eb42af4c0b0ab7c3473,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b83babdabbfac6646976aa9de1a19369, type: 3}
     unlockedByDefault: 0
   - id: Outwear_10
     name: Outwear_10
@@ -1979,7 +1979,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3775226976806853216, guid: e372cff4900eda7479ad84b23b29e6c9,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: acb89720d78c51b4c86805ccd237c0fe, type: 3}
     unlockedByDefault: 0
   - id: Outwear_11
     name: Outwear_11
@@ -1991,7 +1991,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7499176497973551300, guid: f79ee57bfdd10fd49a2eae74487875bf,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4279adf0bcf624842ba01c0d4083d21b, type: 3}
     unlockedByDefault: 0
   - id: Outwear_12
     name: Outwear_12
@@ -2002,7 +2002,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 318270973545428154, guid: c08bcc4bf83e79e4ebf2b3eb433e8c26, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4b11a13cbb39a394d965bf4bd8cfffd6, type: 3}
     unlockedByDefault: 0
   - id: Outwear_13
     name: Outwear_13
@@ -2014,7 +2014,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 4092973785339037406, guid: 2b8752ab27d125b4e9cc23a197a1a36d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d97cdecf720b80142b664151ca45b5e1, type: 3}
     unlockedByDefault: 0
   - id: Outwear_14
     name: Outwear_14
@@ -2026,7 +2026,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7351060560010470500, guid: 12ec6999bc315484fae6e1f4ec4da1b2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b72014d4f59e7b545b78feb9d9ccd2ad, type: 3}
     unlockedByDefault: 0
   - id: Outwear_15
     name: Outwear_15
@@ -2038,7 +2038,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 2625186712100476752, guid: 81afa11753deec24e89d7312ce000b7c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6221b44ec38699845a9ac309d5c87982, type: 3}
     unlockedByDefault: 0
   - id: Outwear_16
     name: Outwear_16
@@ -2049,7 +2049,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 733619066101716053, guid: 2e9334c98434a2044bc6c3af52de187b, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d121ad747774f0b4cb85cfc2185c46f0, type: 3}
     unlockedByDefault: 0
   - id: Outwear_17
     name: Outwear_17
@@ -2061,7 +2061,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1653510652704874729, guid: ff0260cef8f15e04c853c052588a9240,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4d2763e17d6e0444c88fd1c9abdd4ebd, type: 3}
     unlockedByDefault: 0
   - id: Outwear_18
     name: Outwear_18
@@ -2073,7 +2073,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3123913294173850212, guid: b794a8f675c801b4abdaa410480c4c6e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1284b661f46047e43a8c7b235d120ffb, type: 3}
     unlockedByDefault: 0
   - id: Outwear_19
     name: Outwear_19
@@ -2085,7 +2085,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7437536895180044861, guid: 00c981666e2d46345b15944410cf4fe6,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d86dcdf5cd8b5314e99f4a1cc05e3871, type: 3}
     unlockedByDefault: 0
   - id: Outwear_20
     name: Outwear_20
@@ -2097,7 +2097,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 4925437561950914990, guid: 8a9251e3fe482a74b9ef8144af86b01a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 25c9cc461bb1fed419dccacd3081a3c9, type: 3}
     unlockedByDefault: 0
   - id: Outwear_21
     name: Outwear_21
@@ -2109,7 +2109,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1312910052198782652, guid: 1316c0afeab02de408cac5e5b13078ca,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f057ad7ff374dab4f9e04af86ac5139e, type: 3}
     unlockedByDefault: 0
   - id: Outwear_22
     name: Outwear_22
@@ -2121,7 +2121,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8365651228106176874, guid: 7e55c70ae56d80b43a19ef2dc4cfb96a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 005cb6be61d6b314287f7b5e01c4e765, type: 3}
     unlockedByDefault: 0
   - id: Outwear_23
     name: Outwear_23
@@ -2132,7 +2132,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 396779165772167646, guid: 393815182de136c46bdf5ad7830a89a3, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b2b066d70abc1d04b8a2ab085804cc99, type: 3}
     unlockedByDefault: 0
   - id: Outwear_24
     name: Outwear_24
@@ -2144,7 +2144,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 6084915834887112433, guid: 60f41ac2594d55446a8649880016ed01,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d314900b41389e843a2d0c9514765020, type: 3}
     unlockedByDefault: 0
   - id: Outwear_25
     name: Outwear_25
@@ -2156,7 +2156,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 5479305840633014627, guid: b6fc507b4556e1e46a43669b653563fe,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: dffc322d298a157439c78ff0d15a5b0f, type: 3}
     unlockedByDefault: 0
   - id: Outwear_26
     name: Outwear_26
@@ -2168,7 +2168,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1851199056685567059, guid: 495e1f188abfc1b469eda72f1bbbbf95,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 178d437cfcc64054f9fb8aad84ea33c0, type: 3}
     unlockedByDefault: 0
   - id: Outwear_27
     name: Outwear_27
@@ -2180,7 +2180,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 6889564885037966753, guid: 7d3d7a146271cc24095b697a0c8a05a5,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9d722c641ba21d64ebbfac69f327361e, type: 3}
     unlockedByDefault: 0
   - id: Outwear_28
     name: Outwear_28
@@ -2192,7 +2192,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 4728893658078976813, guid: 57e888d4512c83e4aaebaad675822b36,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8ae30817146e39346b9a2ae56edaa819, type: 3}
     unlockedByDefault: 0
   - id: Outwear_29
     name: Outwear_29
@@ -2204,7 +2204,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3645756078057821818, guid: be505da8870be204499ec22dc702c37f,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f46964e234e62664c8967869879cc5f9, type: 3}
     unlockedByDefault: 0
   - id: Outwear_30
     name: Outwear_30
@@ -2216,7 +2216,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7151782030453023358, guid: 0793e26d55f848d4eb70d62aaed90be4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d0874fdf7042b8f4593050424d5e1aa5, type: 3}
     unlockedByDefault: 0
   - id: Outwear_31
     name: Outwear_31
@@ -2228,7 +2228,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 2036094273125598139, guid: 024ec26994265914181e50d6b67c4b0c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6020898acffb3674d92ef77e083b53ce, type: 3}
     unlockedByDefault: 0
   - id: Outwear_32
     name: Outwear_32
@@ -2240,7 +2240,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1235246425700280097, guid: 685feeff801366744892e7de4e5019d4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5149111b95d569a439b56f6dbf21c158, type: 3}
     unlockedByDefault: 0
   - id: Outwear_33
     name: Outwear_33
@@ -2252,7 +2252,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8987011832696288314, guid: d895b0aaa372f4341a0a034d08173e5e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0a53285a4c131844ebc9b4f0af4571a5, type: 3}
     unlockedByDefault: 0
   - id: Outwear_34
     name: Outwear_34
@@ -2263,7 +2263,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 308897977412246425, guid: dbfd22da56956b046abb6c6058a41a89, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 78db17f321e932a4981d6f5e2f0dce0a, type: 3}
     unlockedByDefault: 0
   - id: Outwear_35
     name: Outwear_35
@@ -2275,7 +2275,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3654997580806880237, guid: f565ad5ff2b39934da1e91a134fd1c88,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 1b00172d43a439048830da599ced5f31, type: 3}
     unlockedByDefault: 0
   - id: Outwear_36
     name: Outwear_36
@@ -2287,7 +2287,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1402448693128375870, guid: 11d02d4eb35a8a149afb4af5d1fa91a2,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fd59fca790b4e7347a84b2bfd4139623, type: 3}
     unlockedByDefault: 0
   - id: Outwear_37
     name: Outwear_37
@@ -2299,7 +2299,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 6748572578259924306, guid: eabce3b926c3331448e70432213c80d3,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 76ad54a838360124d8184dbe08e74ca9, type: 3}
     unlockedByDefault: 0
   - id: Outwear_38
     name: Outwear_38
@@ -2311,7 +2311,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3659618815818949114, guid: 53e91cbf600e09a44b65d9dcb127a156,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e669e06e158b68747b5cd408f2656b4e, type: 3}
     unlockedByDefault: 0
   - id: Outwear_39
     name: Outwear_39
@@ -2323,7 +2323,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3693087989264787362, guid: b4a1feb7a42c8ef4c9c55ff826e0bca0,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9c0ae118838b0604fb84f816adb3152a, type: 3}
     unlockedByDefault: 0
   - id: Outwear_40
     name: Outwear_40
@@ -2335,7 +2335,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8917886230821543837, guid: 8f1c682d099fe1443a02b7ef2bceb3c4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: bce882703357d6a4ea93b3772be7c44b, type: 3}
     unlockedByDefault: 0
   - id: Outwear_41
     name: Outwear_41
@@ -2347,7 +2347,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 5256222798196040445, guid: 574aa59c59d075642bc2419c17c37206,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9257a336e99a33541b29a447169f4fa1, type: 3}
     unlockedByDefault: 0
   - id: Outwear_42
     name: Outwear_42
@@ -2359,7 +2359,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 5618861519388069862, guid: da2082d35bbf38a478d455910f3ed820,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d64c24a7e5a712849884bdc2c94f0871, type: 3}
     unlockedByDefault: 0
   - id: Outwear_43
     name: Outwear_43
@@ -2371,7 +2371,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 3841319848448706605, guid: c0f15152896f0484a809e62a4b8fad82,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 21d2d496c2d4ccb4486aec70e6607ec3, type: 3}
     unlockedByDefault: 0
   - id: Outwear_44
     name: Outwear_44
@@ -2383,7 +2383,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7569212747769718057, guid: c5f09973b11dc09498a477f297793038,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ddbd49a900576d64f901d7a8c9306a0a, type: 3}
     unlockedByDefault: 0
   - id: Outwear_45
     name: Outwear_45
@@ -2395,7 +2395,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8897827988957697501, guid: 670dbbebea878b3439e5720406262558,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8f1dffca96359114da031f78945357d6, type: 3}
     unlockedByDefault: 0
   - id: Outwear_46
     name: Outwear_46
@@ -2407,7 +2407,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 1777525260982181746, guid: d6a021f6279f1884f8938f6eb67cd5bd,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 5e7a76f78d1b26c47b8eec32499eec7b, type: 3}
     unlockedByDefault: 0
   - id: Outwear_47
     name: Outwear_47
@@ -2419,7 +2419,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7023063394953885666, guid: c8e55296b332a0b4186b0ac68d8ab586,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 51697ef9a39a17340b790bafd7397d25, type: 3}
     unlockedByDefault: 0
   - id: Outwear_48
     name: Outwear_48
@@ -2431,7 +2431,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 4208555943868211448, guid: 552eb5fccbb49194fb2f192457a37b8c,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9a7825f4a0bfd5c4e879b63ce65f6df9, type: 3}
     unlockedByDefault: 0
   - id: Outwear_49
     name: Outwear_49
@@ -2443,7 +2443,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 6374342296771597663, guid: 21d254392ca111e47a3463a84252cd0d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9a39579b15e71304c979277dd200484f, type: 3}
     unlockedByDefault: 0
   - id: Outwear_50
     name: Outwear_50
@@ -2455,7 +2455,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7434674566305421765, guid: 14ac0277df27e1e4f8ac0de94adbf5cf,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6999f1b80302d9147915815b1e5227fb, type: 3}
     unlockedByDefault: 0
   - id: Outwear_51
     name: Outwear_51
@@ -2467,7 +2467,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8672047014314430753, guid: 8731647cc7167d648a1950d9bd80ba99,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 94d07c7ea8337d64db72721bdb9c81e4, type: 3}
     unlockedByDefault: 0
   - id: Outwear_52
     name: Outwear_52
@@ -2479,7 +2479,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 7384783509852852699, guid: d8465747d5decc4449962934fec89c40,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c1ac958d04e310741886e4435d698d48, type: 3}
     unlockedByDefault: 0
   - id: Outwear_53
     name: Outwear_53
@@ -2490,7 +2490,7 @@ MonoBehaviour:
     price: 100
     category: Outwear
     prefab: {fileID: 513216493973171917, guid: e213bf8f51f159646acae16fec3e3b4c, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a56e93b74f3e38b4ca8dd9164b3954ed, type: 3}
     unlockedByDefault: 0
   - id: Outwear_54
     name: Outwear_54
@@ -2502,7 +2502,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8686579637939799580, guid: 2e88952b4f754644595bbfd59642f853,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8c7fd48a0d157e149971fca5e1b620be, type: 3}
     unlockedByDefault: 0
   - id: Outwear_55
     name: Outwear_55
@@ -2514,7 +2514,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 6008803294669904647, guid: 964921bd25611834191a53738788b122,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 9cb094dc102978d4e8ff8a0848170d71, type: 3}
     unlockedByDefault: 0
   - id: Outwear_56
     name: Outwear_56
@@ -2526,7 +2526,7 @@ MonoBehaviour:
     category: Outwear
     prefab: {fileID: 8631207670219506873, guid: 8bbd29c5d7cac7444b8d0bf05db4961b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d4eb77bb38128f64684985a9a578982d, type: 3}
     unlockedByDefault: 0
   - id: Pants_01
     name: Pants_01
@@ -2538,7 +2538,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 6043871273008133896, guid: e6775011b1bc4f742aad074533f6e8d0,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: cbf0e9a1d01387043a562307ae376f7d, type: 3}
     unlockedByDefault: 0
   - id: Pants_02
     name: Pants_02
@@ -2550,7 +2550,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 1508316504788582205, guid: 2db46f3f303fb524598a1133ea767fc7,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 3727755bd03b2244198f8ea71056b3cd, type: 3}
     unlockedByDefault: 0
   - id: Pants_03
     name: Pants_03
@@ -2562,7 +2562,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 4047723251199228956, guid: c654b34275dace64eae4347e75f9117e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ec256ff0599125b41a9fc402cdfe30b8, type: 3}
     unlockedByDefault: 0
   - id: Pants_04
     name: Pants_04
@@ -2574,7 +2574,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 2194382990701687090, guid: 1258dd3035a1ed541871974835931b4e,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f1128619058886f43b8f20a72f019109, type: 3}
     unlockedByDefault: 0
   - id: Pants_05
     name: Pants_05
@@ -2586,7 +2586,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 7714927177669517120, guid: cc9225259b043744cb822773774c87aa,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f009192822cc50844b9e34d0fba87297, type: 3}
     unlockedByDefault: 0
   - id: Pants_06
     name: Pants_06
@@ -2598,7 +2598,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 3708534064097650862, guid: 022fe7158d35aaa478a0bb1db3ce67d1,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: baadb6f32a4ae124787cfe1932a1c27a, type: 3}
     unlockedByDefault: 0
   - id: Pants_07
     name: Pants_07
@@ -2610,7 +2610,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 2511493996677638668, guid: ba9dbee4c628a2d49ab1034ab282c720,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ade64244558ccb049960bf2f7e8d60e2, type: 3}
     unlockedByDefault: 0
   - id: Pants_08
     name: Pants_08
@@ -2622,7 +2622,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 8674317827346735477, guid: ff93fc80f0258e4429021cc6be67a364,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0b52365a8b356524395371206ffecdb9, type: 3}
     unlockedByDefault: 0
   - id: Pants_09
     name: Pants_09
@@ -2634,7 +2634,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 2894740811778358513, guid: af7f94d3600964a4dbcc9d7c8bb356c9,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: c52c17e4c182d6349929001cdc51e31a, type: 3}
     unlockedByDefault: 0
   - id: Pants_10
     name: Pants_10
@@ -2646,7 +2646,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 2937553204650775347, guid: b102440a0b4d7944893b3aa88e6b1409,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: b99ea6ee6a3e53642a7cb55b3d0c22a7, type: 3}
     unlockedByDefault: 0
   - id: Pants_11
     name: Pants_11
@@ -2657,7 +2657,7 @@ MonoBehaviour:
     price: 100
     category: Pants
     prefab: {fileID: 602387637671095567, guid: 8df24ab03d9efd940aee1a3f0bd2b515, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 25deaf50e1d2c3c4caa0ae928aa20774, type: 3}
     unlockedByDefault: 0
   - id: Pants_12
     name: Pants_12
@@ -2669,7 +2669,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 3098640386280546120, guid: d7c6a3ac94606534c90380c864385015,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 6655a5b4ad59625469b09d7cfe066aae, type: 3}
     unlockedByDefault: 0
   - id: Pants_13
     name: Pants_13
@@ -2680,7 +2680,7 @@ MonoBehaviour:
     price: 100
     category: Pants
     prefab: {fileID: 498107242174886853, guid: 09ee69632d2ccd3499c9ef5c447bdff8, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7f4d2cc2f02db5449811684b34fbaa22, type: 3}
     unlockedByDefault: 0
   - id: Pants_14
     name: Pants_14
@@ -2692,7 +2692,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 3915983936289091783, guid: 63ec292864d5bf24584580fde8b3a9af,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: a7dfb4f0cf3b98642a81e2a1cae2f41b, type: 3}
     unlockedByDefault: 0
   - id: Pants_15
     name: Pants_15
@@ -2704,7 +2704,7 @@ MonoBehaviour:
     category: Pants
     prefab: {fileID: 7376095727052317098, guid: a5ed5c22a505c9348b4c9fe6a516f1ca,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ceee59d9d58b1a942b2ae6df2000002a, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_01
     name: Shoe_Slippers_01
@@ -2716,7 +2716,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 2121161059351512293, guid: dc7690d1e3b83db4295b4a492761be61,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: bae6427a129836747b5e798176d23827, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_02
     name: Shoe_Slippers_02
@@ -2728,7 +2728,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 4761174961102314539, guid: 03747e89a57665a478ed7f514ea29bd4,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: da7b186a63683fb47b7b89e1f2019034, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_03
     name: Shoe_Slippers_03
@@ -2740,7 +2740,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 1874192248980842920, guid: 8d5bc75ddf0d82849a382d336488b3ff,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e526e64212e0b624f9afa8dc64528ee3, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_04
     name: Shoe_Slippers_04
@@ -2752,7 +2752,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 4678048392390238148, guid: 7a7858f680ee8864db1583813a886034,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f2bc2a7076fc6a34096cebf33f27ba16, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_05
     name: Shoe_Slippers_05
@@ -2764,7 +2764,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 7428011334256712701, guid: 9688de7ab2aad2f4daed2bbb6451a08b,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f8166fe11dbe195489c13b3a37040dce, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_06
     name: Shoe_Slippers_06
@@ -2776,7 +2776,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 3598382942978712834, guid: 10f63624a6f024a408e4a7b38f299fc1,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 36f4b54cd837d404c84ef4018139c6e3, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Slippers_07
     name: Shoe_Slippers_07
@@ -2788,7 +2788,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 5997341953801275403, guid: e16924cf66962374985693eb6df1969d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: fa83419dddccea646817c16211e9161d, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_01
     name: Shoe_Sneakers_01
@@ -2799,7 +2799,7 @@ MonoBehaviour:
     price: 100
     category: Shoes
     prefab: {fileID: 61728104277443305, guid: bc3a245584da34348b0ffac5fdb6a603, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 8f08cd32782a55740aa916fb23eec909, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_02
     name: Shoe_Sneakers_02
@@ -2810,7 +2810,7 @@ MonoBehaviour:
     price: 100
     category: Shoes
     prefab: {fileID: 409153024707453709, guid: bd509e0ca0f18de4cb06d0f8f1218ba7, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7915dd7c0ce217b46af04f2eae541e0a, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_03
     name: Shoe_Sneakers_03
@@ -2822,7 +2822,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 7481617941009135540, guid: 38ef5b3e9e09bc1448d8f2367ad52ebc,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7bee7b5fbdaf78d4090489074fab777a, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_04
     name: Shoe_Sneakers_04
@@ -2834,7 +2834,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 1885242839670207993, guid: 7eae67756a13f814497e2a74c849eb41,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 707334a0b0c21ce40835d1f69fc03ff9, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_05
     name: Shoe_Sneakers_05
@@ -2846,7 +2846,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 3548462392922132659, guid: e29ade31126ed124aaaab110af23d846,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: f000106a23e6f204b9697c5affd13f9b, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_06
     name: Shoe_Sneakers_06
@@ -2857,7 +2857,7 @@ MonoBehaviour:
     price: 100
     category: Shoes
     prefab: {fileID: 733193189216940451, guid: 9d93dc2d9a505e247bd69bb9c53c037b, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4a5d35a5e0efca248a976ed269161649, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_07
     name: Shoe_Sneakers_07
@@ -2869,7 +2869,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 6703406658389831992, guid: ce2b5ad03f895f44289b8783038f6613,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d78e18ab1c991ec4a8f5e136dd38abf4, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_08
     name: Shoe_Sneakers_08
@@ -2881,7 +2881,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 7777636471882497067, guid: f3b06c51602690e4bb8cd89278a2181a,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e19a83ffedfb340488a146c4b919402b, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_09
     name: Shoe_Sneakers_09
@@ -2893,7 +2893,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 9038393308487986240, guid: 9de33d2548c786c4d9ab8f9970a47eee,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 919cd03b8c99e4d47abdc230bc252b38, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_10
     name: Shoe_Sneakers_10
@@ -2905,7 +2905,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 6996691643023095841, guid: 4850d0ac281779d4f91f3dd4d8e6e990,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: e699c147dc5a91342a34bbd07b5e845f, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_11
     name: Shoe_Sneakers_11
@@ -2917,7 +2917,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 4232071531936632545, guid: c40f7e9698b82dc4daf1803810ab054d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 572a4a9d4f3311e42a86133d7e541783, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_12
     name: Shoe_Sneakers_12
@@ -2929,7 +2929,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 4963701312163825589, guid: 0df7720cfcf123f4f8899e8d787c9d00,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4802320580d9eb34a8b2d87e531d5ac0, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_13
     name: Shoe_Sneakers_13
@@ -2941,7 +2941,7 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 2511479147892358651, guid: 7f6e371f9cab03a48b10c6ca3c7e036d,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ad5f97335b0fe5546a3ee4ba98c47af9, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_14
     name: Shoe_Sneakers_14
@@ -2952,7 +2952,7 @@ MonoBehaviour:
     price: 100
     category: Shoes
     prefab: {fileID: 883234778480821931, guid: d7c2ccca1ce8a7648a470d827625028f, type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: ff8b6d8df8fac874e8d20b8d7f55bc2b, type: 3}
     unlockedByDefault: 0
   - id: Shoe_Sneakers_15
     name: Shoe_Sneakers_15
@@ -2964,5 +2964,5 @@ MonoBehaviour:
     category: Shoes
     prefab: {fileID: 3482875589722193564, guid: 5991e3a7b1632cd499f94222da019a24,
       type: 3}
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: d9852166c40c84148b9252efd6d4bb67, type: 3}
     unlockedByDefault: 0

@@ -479,7 +479,7 @@ MeshRenderer:
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
   m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
+  m_SelectedEditorRenderState: 2
   m_MinimumChartSize: 4
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
@@ -617,30 +617,30 @@ MonoBehaviour:
   - m_Vertices: 0b0000000e00000012000000
   m_SharedTextures: []
   m_Positions:
-  - {x: -0.2464, y: -0.16, z: 0.2464}
-  - {x: 0.2464, y: -0.16, z: 0.2464}
+  - {x: -0.2464, y: -0.25810975, z: 0.2464}
+  - {x: 0.2464, y: -0.25810975, z: 0.2464}
   - {x: -0.2464, y: 0.16, z: 0.2464}
   - {x: 0.2464, y: 0.16, z: 0.2464}
-  - {x: 0.2464, y: -0.16, z: 0.2464}
-  - {x: 0.2464, y: -0.16, z: -0.2464}
+  - {x: 0.2464, y: -0.25810975, z: 0.2464}
+  - {x: 0.2464, y: -0.25810975, z: -0.2464}
   - {x: 0.2464, y: 0.16, z: 0.2464}
   - {x: 0.2464, y: 0.16, z: -0.2464}
-  - {x: 0.2464, y: -0.16, z: -0.2464}
-  - {x: -0.2464, y: -0.16, z: -0.2464}
+  - {x: 0.2464, y: -0.25810975, z: -0.2464}
+  - {x: -0.2464, y: -0.25810975, z: -0.2464}
   - {x: 0.2464, y: 0.16, z: -0.2464}
   - {x: -0.2464, y: 0.16, z: -0.2464}
-  - {x: -0.2464, y: -0.16, z: -0.2464}
-  - {x: -0.2464, y: -0.16, z: 0.2464}
+  - {x: -0.2464, y: -0.25810975, z: -0.2464}
+  - {x: -0.2464, y: -0.25810975, z: 0.2464}
   - {x: -0.2464, y: 0.16, z: -0.2464}
   - {x: -0.2464, y: 0.16, z: 0.2464}
   - {x: -0.2464, y: 0.16, z: 0.2464}
   - {x: 0.2464, y: 0.16, z: 0.2464}
   - {x: -0.2464, y: 0.16, z: -0.2464}
   - {x: 0.2464, y: 0.16, z: -0.2464}
-  - {x: -0.2464, y: -0.16, z: -0.2464}
-  - {x: 0.2464, y: -0.16, z: -0.2464}
-  - {x: -0.2464, y: -0.16, z: 0.2464}
-  - {x: 0.2464, y: -0.16, z: 0.2464}
+  - {x: -0.2464, y: -0.25810975, z: -0.2464}
+  - {x: 0.2464, y: -0.25810975, z: -0.2464}
+  - {x: -0.2464, y: -0.25810975, z: 0.2464}
+  - {x: 0.2464, y: -0.25810975, z: 0.2464}
   m_Textures0:
   - {x: 0.4887433, y: 0.67656124}
   - {x: 0.4887433, y: 0.67656124}
@@ -702,7 +702,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 48
+  m_VersionIndex: 118
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1118,6 +1118,8 @@ MonoBehaviour:
   requiredTool: 0
   maxDurability: 5
   respawnSeconds: 3
+  minimumMultiHitRadius: 2
+  multiHitHeightTolerance: 2
   visualRoot: {fileID: 4263047471019045789}
   minimumHitScale: 0.35
   respawnGrowSeconds: 0.18
@@ -1130,6 +1132,18 @@ MonoBehaviour:
   - {fileID: 8595792916957207483}
   persistentVisual: {fileID: 7033339485180092240}
   sectionHideSeconds: 0.12
+  resourceRecoveryDelay: 1
+  treeSwayDegrees: 6
+  treeSwayPeriod: 0.48
+  treeSwayDamping: 0.42
+  treeSquash: 0.035
+  hitShakeDuration: 0.18
+  hitShakeStrength: 4
+  hitShakeVibrato: 8
+  hitShakeRandomness: 30
+  hitScalePunch: 0.08
+  sectionPopScale: 0.16
+  sectionPopSeconds: 0.075
 --- !u!1 &5971485169249357230
 GameObject:
   m_ObjectHideFlags: 0

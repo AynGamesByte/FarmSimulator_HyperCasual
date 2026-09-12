@@ -23,6 +23,7 @@ namespace CryingSnow.FarmingIsland
         private CustomizationWindow activeWindow;
         private CustomizationProgressData progressData;
         private PlayerController currentPlayer;
+        private string previewedItemId;
         private bool progressLoaded;
 
         public CustomizationDatabase Database => database;
@@ -54,6 +55,7 @@ namespace CryingSnow.FarmingIsland
         public void OpenWindow(PlayerController player)
         {
             currentPlayer = player;
+            previewedItemId = null;
             if (currentPlayer != null)
                 currentPlayer.IsControllable = false;
 
@@ -79,6 +81,7 @@ namespace CryingSnow.FarmingIsland
 
         public void CloseWindow()
         {
+            previewedItemId = null;
             ApplyEquippedItems();
 
             if (activeWindow != null)
@@ -118,6 +121,11 @@ namespace CryingSnow.FarmingIsland
             string groupId = CustomizationDatabase.GetEquipGroup(item);
             return equippedItemsByGroup.TryGetValue(groupId, out string equippedItemId)
                 && equippedItemId == item.id;
+        }
+
+        public bool IsPreviewed(CustomizationItem item)
+        {
+            return item != null && !string.IsNullOrEmpty(item.id) && previewedItemId == item.id;
         }
 
         public bool CanAfford(CustomizationItem item)
@@ -175,6 +183,8 @@ namespace CryingSnow.FarmingIsland
 
         public void Preview(CustomizationItem item)
         {
+            if (item == null) return;
+
             FindPlayerView();
 
             if (playerView == null)
@@ -184,6 +194,14 @@ namespace CryingSnow.FarmingIsland
             }
 
             playerView.PreviewItem(item);
+            previewedItemId = item.id;
+            OnChanged?.Invoke();
+        }
+
+        public void RotatePreviewCamera(float yawDegrees)
+        {
+            if (previewController != null)
+                previewController.RotateCamera(yawDegrees);
         }
 
         public bool TryPurchaseAndEquip(CustomizationItem item)

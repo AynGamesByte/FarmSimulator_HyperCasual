@@ -17,7 +17,11 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private bool restorePlayerRotationOnClose = true;
         [SerializeField] private float facingYawOffset;
 
+        [Header("Orbit")]
+        [SerializeField, Min(0f)] private float orbitFocusHeight = 1.25f;
+
         private PlayerController activePlayer;
+        private Transform previewTarget;
         private Vector3 previousCameraPosition;
         private Quaternion previousCameraRotation;
         private Vector3 previousPlayerPosition;
@@ -32,6 +36,9 @@ namespace CryingSnow.FarmingIsland
             End();
 
             activePlayer = player;
+            previewTarget = activePlayer != null
+                ? activePlayer.transform
+                : FindFirstObjectByType<PlayerCustomizationView>(FindObjectsInactive.Include)?.transform;
             StorePlayerState();
             MovePlayerToPreviewPoint();
             ActivatePreviewCamera();
@@ -44,9 +51,28 @@ namespace CryingSnow.FarmingIsland
             RestorePlayerState();
 
             activePlayer = null;
+            previewTarget = null;
             hasCameraState = false;
             hasPreviousPlayerPosition = false;
             hasPreviousPlayerRotation = false;
+        }
+
+        public void RotateCamera(float yawDegrees)
+        {
+            if (virtualCamera == null || previewTarget == null || !virtualCamera.gameObject.activeInHierarchy)
+                return;
+
+            Transform cameraTransform = virtualCamera.transform;
+            Vector3 pivot = previewTarget.position + Vector3.up * orbitFocusHeight;
+            Vector3 offset = cameraTransform.position - pivot;
+            if (offset.sqrMagnitude <= 0.0001f)
+                return;
+
+            Quaternion orbitRotation = Quaternion.AngleAxis(yawDegrees, Vector3.up);
+            offset = orbitRotation * offset;
+            Vector3 cameraPosition = pivot + offset;
+            Quaternion cameraRotation = orbitRotation * cameraTransform.rotation;
+            cameraTransform.SetPositionAndRotation(cameraPosition, cameraRotation);
         }
 
         private void StorePlayerState()

@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Image borderImage;
         [SerializeField] private Image actionBackground;
         [SerializeField] private GameObject priceContainer;
+        [SerializeField] private UIFxSpinPulse previewEffect;
 
         [Header("Appearance")]
         [SerializeField] private Color normalBorderColor = new Color(0.3f, 0.28f, 0.33f);
@@ -43,6 +44,9 @@ namespace CryingSnow.FarmingIsland
                 iconImage.sprite = item.icon;
                 iconImage.enabled = item.icon != null;
             }
+
+            if (previewEffect == null)
+                previewEffect = GetComponentInChildren<UIFxSpinPulse>(true);
 
             SetupPreviewButton();
 
@@ -77,6 +81,9 @@ namespace CryingSnow.FarmingIsland
             bool owned = manager.IsOwned(item);
             bool equipped = manager.IsEquipped(item);
             bool canAfford = manager.CanAfford(item);
+
+            if (previewEffect != null)
+                previewEffect.SetRotationEnabled(manager.IsPreviewed(item));
 
             if (priceText != null)
                 priceText.gameObject.SetActive(!owned);
