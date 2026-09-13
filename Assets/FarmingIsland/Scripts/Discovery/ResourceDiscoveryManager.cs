@@ -19,6 +19,9 @@ namespace CryingSnow.FarmingIsland
         private IslandManager loadedIslandManager;
         private Coroutine waitForGamePushServiceCoroutine;
         private bool subscribedToGamePushReady;
+        private readonly Queue<ItemData> notifications = new Queue<ItemData>();
+        private ResourceDiscoveryToast toast;
+        private Coroutine notificationCoroutine;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -50,6 +53,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            ClearNotifications();
             QuestEvents.OnItemCollected -= HandleItemCollected;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
 
@@ -67,6 +71,7 @@ namespace CryingSnow.FarmingIsland
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            ClearNotifications();
             loadedIslandManager = null;
             discoveredItemIds.Clear();
         }
@@ -75,15 +80,55 @@ namespace CryingSnow.FarmingIsland
         {
             if (amount <= 0 || string.IsNullOrWhiteSpace(itemId)) return;
             if (itemId == CoinItemId) return;
-            if (!EnsureLoaded()) return;
-            if (discoveredItemIds.Contains(itemId)) return;
-
-            if (ItemDatabase.GetItemDataById(itemId) == null) return;
-
-            discoveredItemIds.Add(itemId);
-            loadedIslandManager.LoadDiscoveredItemIds().Add(itemId);
+            ItemData item = ItemDatabase.GetItemDataById(itemId);
+            if (!TryRecordDiscovery(item)) return;
 
             UnlockAchievement(BuildAchievementTag(itemId));
+            notifications.Enqueue(item);
+            if (notificationCoroutine == null)
+                notificationCoroutine = StartCoroutine(PresentNotifications());
+        }
+
+        internal bool TryRecordDiscovery(ItemData item)
+        {
+            if (item == null || string.IsNullOrWhiteSpace(item.ItemId) || item.ItemId == CoinItemId)
+                return false;
+            if (!EnsureLoaded() || !discoveredItemIds.Add(item.ItemId)) return false;
+            loadedIslandManager.LoadDiscoveredItemIds().Add(item.ItemId);
+            return true;
+        }
+
+        private IEnumerator PresentNotifications()
+        {
+            // Let the collecting event finish before presenting anything, including during scene startup.
+            yield return null;
+            while (notifications.Count > 0)
+            {
+                while (UIManager.Instance == null || !UIManager.Instance.UiRoot.gameObject.activeInHierarchy)
+                    yield return null;
+                if (toast == null)
+                {
+                    var prefab = Resources.Load<ResourceDiscoveryToast>(ResourceDiscoveryToast.ResourcePath);
+                    if (prefab == null)
+                    {
+                        Debug.LogWarning("Resource discovery toast prefab is missing.");
+                        notifications.Clear();
+                        break;
+                    }
+                    toast = Instantiate(prefab, UIManager.Instance.UiRoot, false);
+                    toast.name = "ResourceDiscoveryToast";
+                }
+                yield return toast.Present(notifications.Dequeue());
+            }
+            notificationCoroutine = null;
+        }
+
+        private void ClearNotifications()
+        {
+            if (notificationCoroutine != null) StopCoroutine(notificationCoroutine);
+            notificationCoroutine = null;
+            notifications.Clear();
+            if (toast != null) toast.HideImmediate();
         }
 
         private bool EnsureLoaded()

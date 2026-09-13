@@ -25,6 +25,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private List<OrderBoardOrder> orders =
             new List<OrderBoardOrder>();
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private readonly List<OrderBoardOrder> activeOrders =
             new List<OrderBoardOrder>();
         private readonly List<ItemData> catalogItems = new List<ItemData>();
@@ -50,6 +54,12 @@ namespace CryingSnow.FarmingIsland
         private void Awake()
         {
             BuildCatalog();
+        }
+
+        private void OnDisable()
+        {
+            PlayerInteraction.Unregister(this);
+            Close();
         }
 
         public void FillVisibleOrders(List<OrderBoardOrder> results)
@@ -125,23 +135,28 @@ namespace CryingSnow.FarmingIsland
 
         public void Close()
         {
+            bool wasOpen = currentWindow != null
+                && currentWindow.gameObject.activeSelf;
+
             if (currentWindow != null)
             {
                 currentWindow.Hide();
                 currentWindow = null;
             }
 
-            if (currentPlayer != null)
+            if (wasOpen && currentPlayer != null)
             {
                 currentPlayer.IsControllable = true;
-                currentPlayer = null;
             }
+            currentPlayer = null;
 
-            if (UIManager.Instance != null)
+            if (wasOpen && UIManager.Instance != null)
             {
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            PlayerInteraction.Resume(this);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -151,13 +166,32 @@ namespace CryingSnow.FarmingIsland
             currentPlayer = other.GetComponent<PlayerController>();
             if (currentPlayer == null) return;
 
-            Open();
+            RegisterInteraction(currentPlayer);
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
+            PlayerInteraction.Unregister(this);
             Close();
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    LocalizationManager.Tr(
+                        "ui.order_board.title",
+                        "Доска заказов")),
+                () =>
+                {
+                    currentPlayer = player;
+                    Open();
+                });
         }
 
         private void Open()

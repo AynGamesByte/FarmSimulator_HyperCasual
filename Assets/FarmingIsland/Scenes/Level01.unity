@@ -18,7 +18,7 @@ RenderSettings:
   m_FogColor: {r: 0.58, g: 0.86, b: 0.94, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 70
+  m_LinearFogStart: 60
   m_LinearFogEnd: 240
   m_AmbientSkyColor: {r: 0.65, g: 0.78, b: 0.9, a: 1}
   m_AmbientEquatorColor: {r: 0.46, g: 0.62, b: 0.72, a: 1}
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 0.9
+  m_ReflectionIntensity: 0.126
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
   m_UseRadianceAmbientProbe: 0
@@ -1422,6 +1422,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 7078926410232477798, guid: a511fcc8873d5d64388ddc1b5fe1068a,
     type: 3}
   existingWindow: {fileID: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &18622608
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4729,6 +4731,11 @@ MonoBehaviour:
   previewRoot: {fileID: 638091583}
   builtRoot: {fileID: 401698608}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &43996173
 Transform:
   m_ObjectHideFlags: 0
@@ -5517,6 +5524,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 7078926410232477798, guid: a511fcc8873d5d64388ddc1b5fe1068a,
     type: 3}
   existingWindow: {fileID: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &48700647
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -9147,6 +9156,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1264586821}
   builtRoot: {fileID: 1623673071}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &92458213
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -12426,6 +12440,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 7078926410232477798, guid: a511fcc8873d5d64388ddc1b5fe1068a,
     type: 3}
   existingWindow: {fileID: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &117289762
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22160,6 +22176,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1190510524}
   builtRoot: {fileID: 656225856}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &215464888
 Transform:
   m_ObjectHideFlags: 0
@@ -55196,6 +55217,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1666798324}
   builtRoot: {fileID: 20593301}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &489578226
 Transform:
   m_ObjectHideFlags: 0
@@ -55292,6 +55318,11 @@ MonoBehaviour:
   previewRoot: {fileID: 749169517}
   builtRoot: {fileID: 1242085145}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!43 &494022475
 Mesh:
   m_ObjectHideFlags: 0
@@ -63713,6 +63744,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1530611775}
   builtRoot: {fileID: 1927051874}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &576848428
 Transform:
   m_ObjectHideFlags: 0
@@ -77560,6 +77596,8 @@ MonoBehaviour:
       key: 
       russian: 
       english: 
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!23 &690822687
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -79411,6 +79449,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &709389925
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -104394,6 +104434,11 @@ MonoBehaviour:
   previewRoot: {fileID: 2063152408}
   builtRoot: {fileID: 1227135188}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &943292634
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -105106,6 +105151,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 732c7ba7063e3e344a554e11d53c12d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.CustomizationShop
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &946135357 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2695926317881537990, guid: e5d4b780c0e2d1549829f794b84c5b50,
@@ -106212,6 +106259,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1843305475}
   builtRoot: {fileID: 32784011}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &948902358
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -119607,6 +119659,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &1081960786
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -168884,6 +168938,11 @@ MonoBehaviour:
   previewRoot: {fileID: 1173884481}
   builtRoot: {fileID: 823745401}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &1525826582
 Transform:
   m_ObjectHideFlags: 0
@@ -180446,6 +180505,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 9153725950459861592, guid: 812c565fb8f721140b9af9bc392cc5a9,
     type: 3}
   existingWindow: {fileID: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &1632743498
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -196843,6 +196904,11 @@ MonoBehaviour:
   previewRoot: {fileID: 361991553}
   builtRoot: {fileID: 1542594441}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!4 &1791560569
 Transform:
   m_ObjectHideFlags: 0
@@ -201686,6 +201752,8 @@ MonoBehaviour:
   windowPrefab: {fileID: 4812506361455642821, guid: 2c83c6b9ab2f4bd45bfc62e9259b4e21,
     type: 3}
   existingWindow: {fileID: 1249879088}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &1834186249
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -204951,6 +205019,11 @@ MonoBehaviour:
   previewRoot: {fileID: 260104838}
   builtRoot: {fileID: 790660507}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!65 &1864454192
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -231082,6 +231155,7 @@ MonoBehaviour:
   facePlayerToCamera: 1
   restorePlayerRotationOnClose: 0
   facingYawOffset: 0
+  orbitFocusHeight: 1.25
 --- !u!1 &2122461431
 GameObject:
   m_ObjectHideFlags: 0
@@ -232259,6 +232333,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.SpecialGoodsShop
   catalog: {fileID: 11400000, guid: 2b8f7f93d2a14ea1a6f4b60ee19b11a7, type: 2}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!1001 &2135047787
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -233438,6 +233514,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ToolWorkshopTrigger
   requiredBuildSite: {fileID: 576848427}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!1001 &1452278660568943158
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -234122,6 +234200,27 @@ PrefabInstance:
         type: 3}
       propertyPath: m_ReferenceResolution.y
       value: 1080
+      objectReference: {fileID: 0}
+    - target: {fileID: 5301606887971661465, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 59c0525b1928eaa4e83d8a7193bf1628,
+        type: 3}
+    - target: {fileID: 5301606887971661465, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.9150943
+      objectReference: {fileID: 0}
+    - target: {fileID: 5301606887971661465, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.9150943
+      objectReference: {fileID: 0}
+    - target: {fileID: 5301606887971661465, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 0.9150943
       objectReference: {fileID: 0}
     - target: {fileID: 6036838043412551256, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}

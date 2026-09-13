@@ -10,6 +10,10 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField] private BuildSite requiredBuildSite;
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private Collider interactionTrigger;
         private PlayerController currentPlayer;
         private WorkbenchWindow activeWindow;
@@ -63,6 +67,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
             CloseWindow();
         }
 
@@ -73,35 +78,56 @@ namespace CryingSnow.FarmingIsland
             currentPlayer = other.GetComponent<PlayerController>();
             if (currentPlayer == null) return;
 
-            OpenWindow();
+            RegisterInteraction(currentPlayer);
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
 
+            PlayerInteraction.Unregister(this);
             CloseWindow();
         }
 
         public void CloseWindow()
         {
-            bool wasOpen = currentPlayer != null
-                || (activeWindow != null && activeWindow.gameObject.activeSelf);
+            bool wasOpen = activeWindow != null
+                && activeWindow.gameObject.activeSelf;
 
             if (activeWindow != null)
                 activeWindow.Hide();
 
-            if (currentPlayer != null)
+            if (wasOpen && currentPlayer != null)
             {
                 currentPlayer.IsControllable = true;
-                currentPlayer = null;
             }
+            currentPlayer = null;
 
             if (wasOpen && UIManager.Instance != null)
             {
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    LocalizationManager.Tr(
+                        "ui.workbench.title",
+                        "Верстак")),
+                () =>
+                {
+                    currentPlayer = player;
+                    OpenWindow();
+                });
         }
 
         private void OpenWindow()
@@ -169,7 +195,10 @@ namespace CryingSnow.FarmingIsland
                 interactionTrigger.enabled = available;
 
             if (!available)
+            {
+                PlayerInteraction.Unregister(this);
                 CloseWindow();
+            }
         }
 
         private bool CanUseWorkshop()

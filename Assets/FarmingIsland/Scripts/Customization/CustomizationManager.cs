@@ -24,6 +24,7 @@ namespace CryingSnow.FarmingIsland
         private CustomizationProgressData progressData;
         private PlayerController currentPlayer;
         private string previewedItemId;
+        private System.Action windowClosedCallback;
         private bool progressLoaded;
 
         public CustomizationDatabase Database => database;
@@ -54,8 +55,14 @@ namespace CryingSnow.FarmingIsland
 
         public void OpenWindow(PlayerController player)
         {
+            OpenWindow(player, null);
+        }
+
+        public void OpenWindow(PlayerController player, System.Action onClosed)
+        {
             currentPlayer = player;
             previewedItemId = null;
+            windowClosedCallback = onClosed;
             if (currentPlayer != null)
                 currentPlayer.IsControllable = false;
 
@@ -70,7 +77,11 @@ namespace CryingSnow.FarmingIsland
             ApplyEquippedItems();
 
             activeWindow = GetWindow();
-            if (activeWindow == null) return;
+            if (activeWindow == null)
+            {
+                CloseWindow();
+                return;
+            }
 
             if (previewController != null)
                 previewController.Begin(currentPlayer);
@@ -81,6 +92,8 @@ namespace CryingSnow.FarmingIsland
 
         public void CloseWindow()
         {
+            System.Action onClosed = windowClosedCallback;
+            windowClosedCallback = null;
             previewedItemId = null;
             ApplyEquippedItems();
 
@@ -101,6 +114,8 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            onClosed?.Invoke();
         }
 
         public bool IsOwned(string id)

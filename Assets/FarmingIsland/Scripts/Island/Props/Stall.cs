@@ -15,6 +15,10 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("Legacy list used by the old merchant hint UI.")]
         [SerializeField] private List<ItemData> acceptedItems;
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private PlayerController currentPlayer;
         private MerchantWindow activeWindow;
 
@@ -56,6 +60,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
             CloseTradeWindow();
         }
 
@@ -73,7 +78,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             currentPlayer = player;
-            OpenTradeWindow();
+            RegisterInteraction(player);
         }
 
         private void OnTriggerExit(Collider other)
@@ -81,31 +86,51 @@ namespace CryingSnow.FarmingIsland
             if (!other.CompareTag("Player")) return;
 
             PlayerController player = other.GetComponent<PlayerController>();
-            if (player == null || player != currentPlayer) return;
+            if (player == null) return;
 
+            PlayerInteraction.Unregister(this);
             CloseTradeWindow();
         }
 
         public void CloseTradeWindow()
         {
-            bool wasOpen = currentPlayer != null
-                || (activeWindow != null
-                    && activeWindow.gameObject.activeSelf);
+            bool wasOpen = activeWindow != null
+                && activeWindow.gameObject.activeSelf;
 
             if (activeWindow != null)
                 activeWindow.Hide();
 
-            if (currentPlayer != null)
+            if (wasOpen && currentPlayer != null)
             {
                 currentPlayer.IsControllable = true;
-                currentPlayer = null;
             }
+            currentPlayer = null;
 
             if (wasOpen && UIManager.Instance != null)
             {
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    LocalizationManager.Tr(
+                        "ui.merchant.title",
+                        "Торговец")),
+                () =>
+                {
+                    currentPlayer = player;
+                    OpenTradeWindow();
+                });
         }
 
         private void OpenTradeWindow()

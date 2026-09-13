@@ -51,7 +51,12 @@ namespace CryingSnow.FarmingIsland
             activeSite = site;
 
             activeBuildWindow = GetBuildWindow();
-            if (activeBuildWindow == null) return;
+            if (activeBuildWindow == null)
+            {
+                activeSite = null;
+                site.HandleBuildWindowClosed();
+                return;
+            }
 
             activeBuildWindow.transform.SetAsLastSibling();
             activeBuildWindow.Show(this, site, player);
@@ -61,10 +66,14 @@ namespace CryingSnow.FarmingIsland
         {
             if (site != null && activeSite != site) return;
 
+            BuildSite closedSite = activeSite;
+
             if (activeBuildWindow != null)
                 activeBuildWindow.Hide();
 
             activeSite = null;
+            if (closedSite != null)
+                closedSite.HandleBuildWindowClosed();
         }
 
         public bool IsSiteBuilt(string siteId)

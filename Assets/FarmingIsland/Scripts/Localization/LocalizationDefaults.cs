@@ -21,6 +21,7 @@ namespace CryingSnow.FarmingIsland
 
         private static readonly Entry[] Entries =
         {
+            new Entry("ui.discovery.title", "\u0418\u0437\u0443\u0447\u0435\u043d\u043e", "Discovered"),
             new Entry("ui.fishing.waiting", "РЫБАЛКА", "FISHING"),
             new Entry("ui.fishing.waiting_hint", "Ждём поклёвку…", "Waiting for a bite…"),
             new Entry("ui.fishing.waiting_status", "Скоро клюнет…", "Any moment now…"),

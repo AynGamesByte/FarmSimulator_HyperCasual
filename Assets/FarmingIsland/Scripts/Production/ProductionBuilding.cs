@@ -18,6 +18,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private ProductionWindow windowPrefab;
         [SerializeField] private ProductionWindow existingWindow;
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private ProductionWindow activeWindow;
         private PlayerController currentPlayer;
         private ProductionBuildingProgressData progressData;
@@ -88,6 +92,9 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
+            CloseWindow();
+
             if (productionAudioSource != null)
                 productionAudioSource.Stop();
         }
@@ -108,13 +115,14 @@ namespace CryingSnow.FarmingIsland
             currentPlayer = other.GetComponent<PlayerController>();
             if (currentPlayer == null) return;
 
-            OpenWindow();
+            RegisterInteraction(currentPlayer);
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
 
+            PlayerInteraction.Unregister(this);
             CloseWindow();
             currentPlayer = null;
         }
@@ -392,17 +400,40 @@ namespace CryingSnow.FarmingIsland
         private void OpenWindow()
         {
             ProductionWindow window = GetWindow();
-            if (window == null) return;
+            if (window == null)
+            {
+                CloseWindow();
+                return;
+            }
 
             activeWindow = window;
             activeWindow.transform.SetAsLastSibling();
             activeWindow.Show(this, currentPlayer);
         }
 
-        private void CloseWindow()
+        public void CloseWindow()
         {
             if (activeWindow != null)
                 activeWindow.Hide();
+
+            currentPlayer = null;
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    ProductionWindow.GetBuildingTitle(recipe)),
+                () =>
+                {
+                    currentPlayer = player;
+                    OpenWindow();
+                });
         }
 
         private void RefreshWindow()

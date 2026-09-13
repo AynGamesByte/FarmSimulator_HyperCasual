@@ -132,7 +132,7 @@ namespace CryingSnow.FarmingIsland
                     CollectWithRewardedAd);
             }
             if (closeButton != null)
-                closeButton.onClick.RemoveListener(Hide);
+                closeButton.onClick.RemoveListener(HandleClose);
 
             UnbindUpgradeUiEvents();
         }
@@ -357,7 +357,7 @@ namespace CryingSnow.FarmingIsland
                 productionBuilding.CompletedBatches);
         }
 
-        private string GetBuildingTitle(ProductionRecipeData recipe)
+        public static string GetBuildingTitle(ProductionRecipeData recipe)
         {
             switch (recipe != null ? recipe.RecipeId : string.Empty)
             {
@@ -574,11 +574,19 @@ namespace CryingSnow.FarmingIsland
 
             if (closeButton != null)
             {
-                closeButton.onClick.RemoveListener(Hide);
-                closeButton.onClick.AddListener(Hide);
+                closeButton.onClick.RemoveListener(HandleClose);
+                closeButton.onClick.AddListener(HandleClose);
             }
 
             BindUpgradeUiEvents();
+        }
+
+        private void HandleClose()
+        {
+            if (productionBuilding != null)
+                productionBuilding.CloseWindow();
+            else
+                Hide();
         }
 
         private void BuildRuntimeUi()

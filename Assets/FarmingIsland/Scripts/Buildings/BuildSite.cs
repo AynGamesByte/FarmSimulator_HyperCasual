@@ -13,9 +13,21 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private GameObject builtRoot;
         [SerializeField] private ParticleSystem buildCompleteParticlePrefab;
 
+        [Header("Construction marker")]
+        [Tooltip("Optional override. Otherwise uses Resources/VFX/ConstructionSiteMarker.")]
+        [SerializeField] private ConstructionSiteMarker constructionMarkerPrefab;
+        [Tooltip("Zero = fit the future building. Set both dimensions to outline a custom pad.")]
+        [SerializeField] private Vector2 markerFootprintOverride;
+        [SerializeField] private Vector3 markerCenterOffset;
+
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private Collider trigger;
         private PlayerController currentPlayer;
         private bool isBuilt;
+        private ConstructionSiteMarker constructionMarker;
 
         public string SiteId => GetSiteId();
         public BuildingData BuildingData => buildingData;
@@ -40,6 +52,11 @@ namespace CryingSnow.FarmingIsland
             ApplyBuiltState(isBuilt, playFeedback: false);
         }
 
+        private void OnDisable()
+        {
+            PlayerInteraction.Unregister(this);
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             if (isBuilt || !other.CompareTag("Player")) return;
@@ -53,13 +70,14 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            BuildingManager.Instance.OpenBuildWindow(this, currentPlayer);
+            RegisterInteraction(currentPlayer);
         }
 
         private void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
 
+            PlayerInteraction.Unregister(this);
             if (BuildingManager.Instance != null)
                 BuildingManager.Instance.CloseBuildWindow(this);
 
@@ -78,6 +96,36 @@ namespace CryingSnow.FarmingIsland
             ApplyBuiltState(built, playFeedback: true);
         }
 
+        public void HandleBuildWindowClosed()
+        {
+            currentPlayer = null;
+            if (!isBuilt)
+                PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    buildingData != null
+                        ? buildingData.DisplayName
+                        : LocalizationManager.Tr(
+                            "ui.build.title",
+                            "Постройка")),
+                () =>
+                {
+                    currentPlayer = player;
+                    if (BuildingManager.Instance != null)
+                        BuildingManager.Instance.OpenBuildWindow(this, player);
+                    else
+                        PlayerInteraction.Resume(this);
+                });
+        }
+
         private void LoadState()
         {
             isBuilt = BuildingManager.Instance != null && BuildingManager.Instance.IsSiteBuilt(SiteId);
@@ -87,8 +135,32 @@ namespace CryingSnow.FarmingIsland
         {
             isBuilt = built;
 
+            if (built)
+                PlayerInteraction.Unregister(this);
+
+            if (!built && constructionMarker == null)
+            {
+                var prefab = constructionMarkerPrefab != null
+                    ? constructionMarkerPrefab
+                    : Resources.Load<ConstructionSiteMarker>(ConstructionSiteMarker.ResourcePath);
+                if (prefab != null)
+                {
+                    constructionMarker = Instantiate(prefab, transform, false);
+                    constructionMarker.name = "ConstructionSiteMarker";
+                    Bounds footprint = ConstructionSiteMarker.CalculateFootprint(
+                        transform, builtRoot != null ? builtRoot.transform : null);
+                    if (markerFootprintOverride.x > 0f && markerFootprintOverride.y > 0f)
+                        footprint.size = new Vector3(markerFootprintOverride.x, 0f, markerFootprintOverride.y);
+                    footprint.center += markerCenterOffset;
+                    constructionMarker.FitTo(footprint);
+                }
+            }
+
+            if (constructionMarker != null)
+                constructionMarker.gameObject.SetActive(!built);
+
             if (previewRoot != null)
-                previewRoot.SetActive(!built);
+                previewRoot.SetActive(!built && constructionMarker == null);
 
             if (builtRoot != null)
                 builtRoot.SetActive(built);

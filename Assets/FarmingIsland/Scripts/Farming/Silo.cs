@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -31,6 +31,10 @@ namespace CryingSnow.FarmingIsland
 
         [Tooltip("How often the silo checks player distance and opens/closes interaction UI.")]
         [SerializeField, Min(0.02f)] private float interactionCheckInterval = 0.1f;
+
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
 
         [Header("Farmer Settings")]
         [SerializeField, Tooltip(
@@ -80,13 +84,17 @@ namespace CryingSnow.FarmingIsland
 
         private bool isWithdrawing;
         private bool isUpgrading;
-        private bool isUpgradeClosedManually;
         private bool rewardedUpgradeInProgress;
 
         void Awake()
         {
             transform.localScale = Vector3.zero;
             inventory = GetComponent<Inventory>();
+        }
+
+        private void OnDisable()
+        {
+            PlayerInteraction.Unregister(this);
         }
 
         private void OnValidate()
@@ -182,7 +190,6 @@ namespace CryingSnow.FarmingIsland
                 // Retrieve the PlayerController component
                 player = other.GetComponent<PlayerController>();
                 playerTransform = player != null ? player.transform : null;
-                isUpgradeClosedManually = false;
                 nextInteractionCheckTime = 0f;
 
                 // Display the silo information UI (SiloInfo) at the current position of the silo.
@@ -194,7 +201,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (other.CompareTag("Player"))
             {
-                isUpgradeClosedManually = false;
+                PlayerInteraction.Unregister(this);
 
                 if (isUpgrading)
                     HideUpgrade(false);
@@ -222,20 +229,21 @@ namespace CryingSnow.FarmingIsland
                 // If the player is near and there are crops stored in silo (items exist in the inventory),
                 if (HasStoredCrops())
                 {
+                    PlayerInteraction.Unregister(this);
+
                     // If the player is not currently withdrawing crops or upgrading,
                     // start the coroutine to withdraw crops.
                     if (!isWithdrawing && !isUpgrading) StartCoroutine(WithdrawCrop());
                 }
                 else
                 {
-                    // If the inventory is empty and the player is not upgrading,
-                    // display the upgrade option.
-                    if (!isUpgrading && !isUpgradeClosedManually) ShowUpgrade();
+                    if (!isUpgrading)
+                        RegisterUpgradeInteraction();
                 }
             }
             else
             {
-                isUpgradeClosedManually = false;
+                PlayerInteraction.Unregister(this);
 
                 // If the player is not near and the upgrade option is currently shown,
                 // hide the upgrade option.
@@ -270,8 +278,29 @@ namespace CryingSnow.FarmingIsland
         {
             if (!isUpgrading) return;
 
-            isUpgradeClosedManually = true;
             HideUpgrade();
+            RegisterUpgradeInteraction();
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterUpgradeInteraction()
+        {
+            if (player == null) return;
+
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    data != null
+                        ? LocalizationManager.TrFormat(
+                            "ui.silo.title_format",
+                            data.SiloLevel)
+                        : LocalizationManager.Tr(
+                            "ui.silo.title",
+                            "Силос")),
+                ShowUpgrade);
         }
 
         void ShowUpgrade()

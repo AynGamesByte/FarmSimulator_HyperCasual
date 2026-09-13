@@ -28,6 +28,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private KitchenWindow windowPrefab;
         [SerializeField] private KitchenWindow existingWindow;
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         public event Action Changed;
 
         private KitchenWindow activeWindow;
@@ -198,6 +202,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
             CloseWindow();
 
             if (ovenAudioSource != null)
@@ -260,16 +265,17 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             currentPlayer = player;
-            OpenWindow();
+            RegisterInteraction(player);
         }
 
         private void OnTriggerExit(Collider other)
         {
             PlayerController player =
                 other.GetComponentInParent<PlayerController>();
-            if (player == null || player != currentPlayer)
+            if (player == null || !player.CompareTag("Player"))
                 return;
 
+            PlayerInteraction.Unregister(this);
             CloseWindow();
         }
 
@@ -601,24 +607,43 @@ namespace CryingSnow.FarmingIsland
 
         public void CloseWindow()
         {
-            bool wasOpen = currentPlayer != null
-                || (activeWindow != null
-                    && activeWindow.gameObject.activeSelf);
+            bool wasOpen = activeWindow != null
+                && activeWindow.gameObject.activeSelf;
 
             if (activeWindow != null)
                 activeWindow.Hide();
 
-            if (currentPlayer != null)
+            if (wasOpen && currentPlayer != null)
             {
                 currentPlayer.IsControllable = true;
-                currentPlayer = null;
             }
+            currentPlayer = null;
 
             if (wasOpen && UIManager.Instance != null)
             {
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    LocalizationManager.Tr(
+                        "ui.kitchen.title",
+                        "Кухня")),
+                () =>
+                {
+                    currentPlayer = player;
+                    OpenWindow();
+                });
         }
 
         private void OpenWindow()
@@ -727,7 +752,10 @@ namespace CryingSnow.FarmingIsland
                 trigger.enabled = available;
 
             if (!available)
+            {
+                PlayerInteraction.Unregister(this);
                 CloseWindow();
+            }
         }
 
         private bool CanUseKitchen()

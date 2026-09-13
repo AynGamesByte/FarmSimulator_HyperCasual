@@ -15,6 +15,10 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField] private SpecialGoodsCatalog catalog;
 
+        [Header("Interaction")]
+        [SerializeField] private string interactionLabelOverride;
+        [SerializeField] private Transform interactionPoint;
+
         private PlayerController currentPlayer;
         private SpecialGoodsShopWindow activeWindow;
 
@@ -29,6 +33,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
             CloseShopWindow();
         }
 
@@ -51,43 +56,63 @@ namespace CryingSnow.FarmingIsland
             }
 
             currentPlayer = player;
-            OpenShopWindow();
+            RegisterInteraction(player);
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (!other.CompareTag("Player") || currentPlayer == null)
+            if (!other.CompareTag("Player"))
                 return;
 
             PlayerController player = other.GetComponent<PlayerController>();
             if (player == null)
                 player = other.GetComponentInParent<PlayerController>();
-            if (player != currentPlayer)
+            if (player == null)
                 return;
 
+            PlayerInteraction.Unregister(this);
             CloseShopWindow();
         }
 
         public void CloseShopWindow()
         {
-            bool wasOpen = currentPlayer != null
-                || (activeWindow != null
-                    && activeWindow.gameObject.activeSelf);
+            bool wasOpen = activeWindow != null
+                && activeWindow.gameObject.activeSelf;
 
             if (activeWindow != null)
                 activeWindow.Hide();
 
-            if (currentPlayer != null)
+            if (wasOpen && currentPlayer != null)
             {
                 currentPlayer.IsControllable = true;
-                currentPlayer = null;
             }
+            currentPlayer = null;
 
             if (wasOpen && UIManager.Instance != null)
             {
                 UIManager.Instance.ToggleHUD(true);
                 UIManager.Instance.SetActiveJoystick(true);
             }
+
+            PlayerInteraction.Resume(this);
+        }
+
+        private void RegisterInteraction(PlayerController player)
+        {
+            PlayerInteraction.Register(
+                this,
+                player,
+                interactionPoint,
+                () => PlayerInteraction.ResolveLabel(
+                    interactionLabelOverride,
+                    LocalizationManager.Tr(
+                        "ui.special_shop.title",
+                        "Особые товары")),
+                () =>
+                {
+                    currentPlayer = player;
+                    OpenShopWindow();
+                });
         }
 
         private void OpenShopWindow()
