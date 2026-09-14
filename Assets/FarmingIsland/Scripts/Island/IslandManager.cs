@@ -79,6 +79,7 @@ namespace CryingSnow.FarmingIsland
 
         #region Public Properties
         public int IslandSize => islandSize;
+        public bool IsGameDataLoaded => data != null;
 
         public List<Island> UnlockedIslands { get; private set; } = new List<Island>();
         public List<PurchaserData> Purchasers { get; private set; } = new List<PurchaserData>();

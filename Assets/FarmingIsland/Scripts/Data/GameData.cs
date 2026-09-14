@@ -119,8 +119,29 @@ namespace CryingSnow.FarmingIsland
         // A legacy per-house AutoSellEnabled flag must never unlock the IAP.
         public bool AutoSellUnlocked;
 
+        public List<string> OwnedSpecialGoodsOfferIds = new List<string>();
+        public int BonusBackpackSlots;
+        public bool RareToolSetUnlocked;
+        public bool SpeedPotionUnlocked;
+        public bool PremiumToolSetUnlocked;
+        public float SpecialGoodsMoveSpeedBonus;
+        public float SpecialGoodsHarvestSpeedBonus;
+
         public void EnsureDefaults()
         {
+            if (OwnedSpecialGoodsOfferIds == null)
+                OwnedSpecialGoodsOfferIds = new List<string>();
+
+            BonusBackpackSlots = Mathf.Max(0, BonusBackpackSlots);
+            SpecialGoodsMoveSpeedBonus = SanitizeBonus(SpecialGoodsMoveSpeedBonus);
+            SpecialGoodsHarvestSpeedBonus = SanitizeBonus(SpecialGoodsHarvestSpeedBonus);
+        }
+
+        private static float SanitizeBonus(float bonus)
+        {
+            return float.IsNaN(bonus) || float.IsInfinity(bonus)
+                ? 0f
+                : Mathf.Clamp01(bonus);
         }
     }
 
@@ -187,11 +208,16 @@ namespace CryingSnow.FarmingIsland
     {
         public List<OrderBoardOrderSaveData> ActiveOrders =
             new List<OrderBoardOrderSaveData>();
+        public long NextRefreshUtcTicks;
 
         public void EnsureDefaults()
         {
             if (ActiveOrders == null)
                 ActiveOrders = new List<OrderBoardOrderSaveData>();
+
+            if (NextRefreshUtcTicks < 0
+                || NextRefreshUtcTicks > System.DateTime.MaxValue.Ticks)
+                NextRefreshUtcTicks = 0;
 
             for (int i = ActiveOrders.Count - 1; i >= 0; i--)
             {
@@ -455,6 +481,8 @@ namespace CryingSnow.FarmingIsland
         public List<string> BuiltSiteIds = new List<string>();
         public List<BuildingSiteProgressData> Sites = new List<BuildingSiteProgressData>();
         public List<ProductionBuildingProgressData> ProductionBuildings = new List<ProductionBuildingProgressData>();
+        public List<PassiveResourceProgressData> PassiveResources =
+            new List<PassiveResourceProgressData>();
         public List<AnimalHabitatProgressData> AnimalHabitats = new List<AnimalHabitatProgressData>();
         public List<FarmWorkerHouseProgressData> WorkerHouses =
             new List<FarmWorkerHouseProgressData>();
@@ -476,6 +504,12 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < ProductionBuildings.Count; i++)
                 ProductionBuildings[i]?.EnsureDefaults();
 
+            if (PassiveResources == null)
+                PassiveResources = new List<PassiveResourceProgressData>();
+
+            for (int i = 0; i < PassiveResources.Count; i++)
+                PassiveResources[i]?.EnsureDefaults();
+
             if (AnimalHabitats == null)
                 AnimalHabitats = new List<AnimalHabitatProgressData>();
 
@@ -487,6 +521,37 @@ namespace CryingSnow.FarmingIsland
 
             for (int i = 0; i < WorkerHouses.Count; i++)
                 WorkerHouses[i]?.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class PassiveResourceProgressData
+    {
+        public string ProducerId = string.Empty;
+        public long LastCollectionUtcTicks;
+
+        public PassiveResourceProgressData()
+        {
+        }
+
+        public PassiveResourceProgressData(
+            string producerId,
+            long lastCollectionUtcTicks)
+        {
+            ProducerId = producerId ?? string.Empty;
+            LastCollectionUtcTicks = System.Math.Max(
+                0L,
+                lastCollectionUtcTicks);
+        }
+
+        public void EnsureDefaults()
+        {
+            if (ProducerId == null)
+                ProducerId = string.Empty;
+
+            LastCollectionUtcTicks = System.Math.Max(
+                0L,
+                LastCollectionUtcTicks);
         }
     }
 

@@ -14,10 +14,10 @@ namespace CryingSnow.FarmingIsland
                 "Stone"
             };
 
-        [SerializeField, Min(1)] private int visibleOrderCount = 3;
-        [SerializeField, Min(1f)] private float orderCooldownSeconds = 600f;
-        [SerializeField, Range(1f, 2f)] private float minimumRewardMultiplier = 1.25f;
-        [SerializeField, Range(1f, 2f)] private float maximumRewardMultiplier = 1.4f;
+        [SerializeField, Min(1)] private int minimumOrderCount = 3;
+        [SerializeField, Min(1)] private int maximumOrderCount = 10;
+        [SerializeField, Min(1f)] private float boardRefreshSeconds = 60f;
+        [SerializeField, Min(1f)] private float orderRewardMultiplier = 1.6f;
         [SerializeField, Min(0f)] private float amountScalePerLevel = 0.025f;
         [SerializeField, Range(0f, 1f)] private float maximumAmountScale = 0.35f;
 
@@ -41,15 +41,27 @@ namespace CryingSnow.FarmingIsland
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> productionOutputItemIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, float> orderCooldownUntil =
-            new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
-        private readonly List<string> expiredCooldownKeys = new List<string>();
-
         private PlayerController currentPlayer;
         private OrderBoardWindow currentWindow;
         private OrderBoardProgressData progress;
         private bool catalogBuilt;
         private bool progressLoaded;
+        private bool availabilityBuilt;
+
+        public int SecondsUntilRefresh
+        {
+            get
+            {
+                if (progress == null || progress.NextRefreshUtcTicks <= 0)
+                    return 0;
+
+                return OrderBoardRules.GetSecondsUntilRefresh(
+                    DateTime.UtcNow.Ticks,
+                    progress.NextRefreshUtcTicks);
+            }
+        }
+
+        public bool HasAvailableOrderItems => availableItemIds.Count > 0;
 
         private void Awake()
         {
@@ -98,8 +110,7 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.ReportPlayerAction(QuestType.CompleteOrder);
             QuestEvents.ReportPlayerAction(QuestType.EarnCoins, reward);
 
-            PutOrderOnCooldown(order);
-            ReplaceActiveOrder(orderIndex);
+            RemoveActiveOrder(orderIndex);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -114,8 +125,7 @@ namespace CryingSnow.FarmingIsland
             if (!TryGetExpectedOrder(orderIndex, expectedOrder, out OrderBoardOrder order))
                 return false;
 
-            PutOrderOnCooldown(order);
-            ReplaceActiveOrder(orderIndex);
+            RemoveActiveOrder(orderIndex);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.UI_Select);
@@ -225,15 +235,20 @@ namespace CryingSnow.FarmingIsland
                 && order.IsValid;
         }
 
-        private void ReplaceActiveOrder(int orderIndex)
+        public void RefreshIfDue()
+        {
+            if (progressLoaded && !IsBatchRefreshDue())
+                return;
+
+            RefreshActiveOrders();
+        }
+
+        private void RemoveActiveOrder(int orderIndex)
         {
             if (orderIndex < 0 || orderIndex >= activeOrders.Count)
                 return;
 
-            activeOrders[orderIndex] = null;
-            PurgeExpiredCooldowns();
-            RebuildAvailableItemIds();
-            activeOrders[orderIndex] = GenerateOrder();
+            activeOrders.RemoveAt(orderIndex);
 
             SaveProgress();
             RefreshWindow();
@@ -245,23 +260,15 @@ namespace CryingSnow.FarmingIsland
             if (!TryLoadProgress())
                 return;
 
-            PurgeExpiredCooldowns();
-            RebuildAvailableItemIds();
-            EnsureSlotCount();
+            if (!availabilityBuilt || IsBatchRefreshDue())
+                RebuildAvailableItemIds();
 
-            bool changed = false;
-            for (int i = 0; i < activeOrders.Count; i++)
-            {
-                OrderBoardOrder order = activeOrders[i];
-                if (order != null && order.IsValid)
-                    continue;
+            if (!IsBatchRefreshDue())
+                return;
 
-                activeOrders[i] = GenerateOrder();
-                changed |= activeOrders[i] != null;
-            }
-
-            if (changed)
-                SaveProgress();
+            GenerateBatch();
+            SaveProgress();
+            RefreshWindow();
         }
 
         private bool TryLoadProgress()
@@ -279,7 +286,7 @@ namespace CryingSnow.FarmingIsland
             if (progress != null && progress.ActiveOrders != null)
             {
                 for (int i = 0;
-                     i < progress.ActiveOrders.Count && activeOrders.Count < visibleOrderCount;
+                     i < progress.ActiveOrders.Count && activeOrders.Count < MaximumOrderCount;
                      i++)
                 {
                     OrderBoardOrderSaveData savedOrder = progress.ActiveOrders[i];
@@ -300,39 +307,47 @@ namespace CryingSnow.FarmingIsland
             return true;
         }
 
-        private void EnsureSlotCount()
-        {
-            while (activeOrders.Count > visibleOrderCount)
-                activeOrders.RemoveAt(activeOrders.Count - 1);
+        private int MinimumOrderCount => Mathf.Max(1,
+            Mathf.Min(minimumOrderCount, MaximumOrderCount));
 
-            while (activeOrders.Count < visibleOrderCount)
-                activeOrders.Add(null);
+        private int MaximumOrderCount => Mathf.Clamp(maximumOrderCount, 1, 10);
+
+        private bool IsBatchRefreshDue()
+        {
+            return progress == null
+                || progress.NextRefreshUtcTicks <= DateTime.UtcNow.Ticks;
+        }
+
+        private void GenerateBatch()
+        {
+            activeOrders.Clear();
+
+            int targetCount = UnityEngine.Random.Range(
+                MinimumOrderCount,
+                MaximumOrderCount + 1);
+            for (int i = 0; i < targetCount; i++)
+            {
+                OrderBoardOrder order = GenerateOrder();
+                if (order == null)
+                    break;
+
+                activeOrders.Add(order);
+            }
+
+            progress.NextRefreshUtcTicks =
+                OrderBoardRules.GetNextRefreshUtcTicks(
+                    DateTime.UtcNow.Ticks,
+                    boardRefreshSeconds);
         }
 
         private OrderBoardOrder GenerateOrder()
         {
             ItemData item = ChooseCandidate(
-                allowCooldown: false,
                 allowActiveDuplicate: false);
 
             if (item == null)
             {
                 item = ChooseCandidate(
-                    allowCooldown: true,
-                    allowActiveDuplicate: false);
-            }
-
-            if (item == null)
-            {
-                item = ChooseCandidate(
-                    allowCooldown: false,
-                    allowActiveDuplicate: true);
-            }
-
-            if (item == null)
-            {
-                item = ChooseCandidate(
-                    allowCooldown: true,
                     allowActiveDuplicate: true);
             }
 
@@ -344,9 +359,7 @@ namespace CryingSnow.FarmingIsland
             return new OrderBoardOrder(item, amount, reward);
         }
 
-        private ItemData ChooseCandidate(
-            bool allowCooldown,
-            bool allowActiveDuplicate)
+        private ItemData ChooseCandidate(bool allowActiveDuplicate)
         {
             candidateItems.Clear();
             RebuildActiveItemIds();
@@ -358,9 +371,6 @@ namespace CryingSnow.FarmingIsland
                     continue;
 
                 if (!allowActiveDuplicate && activeItemIds.Contains(item.ItemId))
-                    continue;
-
-                if (!allowCooldown && IsItemOnCooldown(item.ItemId))
                     continue;
 
                 candidateItems.Add(item);
@@ -393,24 +403,10 @@ namespace CryingSnow.FarmingIsland
 
         private int RollReward(ItemData item, int amount)
         {
-            int marketValue = Mathf.Max(1, item.Price) * Mathf.Max(1, amount);
-            float minimum = Mathf.Max(
-                1.05f,
-                Mathf.Min(minimumRewardMultiplier, maximumRewardMultiplier));
-            float maximum = Mathf.Max(
-                minimum,
-                Mathf.Max(minimumRewardMultiplier, maximumRewardMultiplier));
-            int rawReward = Mathf.CeilToInt(
-                marketValue * UnityEngine.Random.Range(minimum, maximum));
-
-            int roundingStep = rawReward >= 1000
-                ? 50
-                : rawReward >= 100
-                    ? 10
-                    : 5;
-            return Mathf.Max(
-                roundingStep,
-                Mathf.CeilToInt(rawReward / (float)roundingStep) * roundingStep);
+            return OrderBoardRules.CalculateReward(
+                item.Price,
+                amount,
+                orderRewardMultiplier);
         }
 
         private int GetLegacyBaseAmount(string itemId)
@@ -511,6 +507,7 @@ namespace CryingSnow.FarmingIsland
 
         private void RebuildAvailableItemIds()
         {
+            availabilityBuilt = true;
             availableItemIds.Clear();
 
             if (IslandManager.Instance != null)
@@ -567,36 +564,6 @@ namespace CryingSnow.FarmingIsland
                 if (order != null && order.Item != null)
                     activeItemIds.Add(order.Item.ItemId);
             }
-        }
-
-        private bool IsItemOnCooldown(string itemId)
-        {
-            return !string.IsNullOrWhiteSpace(itemId)
-                && orderCooldownUntil.TryGetValue(itemId, out float cooldownUntil)
-                && cooldownUntil > Time.unscaledTime;
-        }
-
-        private void PutOrderOnCooldown(OrderBoardOrder order)
-        {
-            if (order == null || order.Item == null) return;
-
-            orderCooldownUntil[order.Item.ItemId] =
-                Time.unscaledTime + orderCooldownSeconds;
-        }
-
-        private void PurgeExpiredCooldowns()
-        {
-            if (orderCooldownUntil.Count == 0) return;
-
-            expiredCooldownKeys.Clear();
-            foreach (KeyValuePair<string, float> cooldown in orderCooldownUntil)
-            {
-                if (cooldown.Value <= Time.unscaledTime)
-                    expiredCooldownKeys.Add(cooldown.Key);
-            }
-
-            for (int i = 0; i < expiredCooldownKeys.Count; i++)
-                orderCooldownUntil.Remove(expiredCooldownKeys[i]);
         }
 
         private void SaveProgress()

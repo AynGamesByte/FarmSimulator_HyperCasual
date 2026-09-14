@@ -130,12 +130,16 @@ namespace CryingSnow.FarmingIsland
         private void OnEnable()
         {
             if (gameObject.CompareTag("Player"))
+            {
                 ToolProgression.Changed += HandleToolProgressionChanged;
+                SpecialGoodsProgression.Changed += HandleSpecialGoodsChanged;
+            }
         }
 
         private void OnDisable()
         {
             ToolProgression.Changed -= HandleToolProgressionChanged;
+            SpecialGoodsProgression.Changed -= HandleSpecialGoodsChanged;
         }
 
         private void Start()
@@ -343,6 +347,11 @@ namespace CryingSnow.FarmingIsland
 
             if (updateUi && UIManager.Instance != null)
                 UIManager.Instance.UpdateInventory(this);
+        }
+
+        private void HandleSpecialGoodsChanged()
+        {
+            ApplyPlayerInventoryCapacity(updateUi: true);
         }
 
         private Item FindItem(string itemId)

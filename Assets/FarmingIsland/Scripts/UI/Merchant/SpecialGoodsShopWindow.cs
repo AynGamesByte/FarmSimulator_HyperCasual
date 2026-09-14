@@ -23,6 +23,11 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private SpecialGoodsOfferCard offerTemplate;
         [SerializeField] private TMP_Text statusText;
 
+        [Header("Window size")]
+        [SerializeField] private RectTransform panel;
+        [SerializeField, Range(0.5f, 1f)] private float screenWidthFraction = 0.9f;
+        [SerializeField, Range(0.5f, 1f)] private float screenHeightFraction = 0.8f;
+
         private readonly List<SpecialGoodsOfferCard> cards =
             new List<SpecialGoodsOfferCard>();
 
@@ -33,13 +38,17 @@ namespace CryingSnow.FarmingIsland
         private SpecialGoodsOffer purchasingOffer;
         private GamePushService subscribedService;
 
+        public bool IsPurchasePending => purchasingOffer != null;
+
         internal bool CanStartDiamondPurchase => player != null
             && inventory != null
-            && purchasingOffer == null;
+            && purchasingOffer == null
+            && (subscribedService == null || !subscribedService.IsPurchaseInProgress);
         internal bool CanStartRealMoneyPurchase => player != null
             && inventory != null
             && purchasingOffer == null
             && subscribedService != null
+            && !subscribedService.IsPurchaseInProgress
             && subscribedService.ArePaymentsAvailable();
 
         private void Awake()
@@ -53,7 +62,9 @@ namespace CryingSnow.FarmingIsland
 
         private void OnEnable()
         {
+            FitPanel();
             LocalizationManager.LanguageChanged += HandleLanguageChanged;
+            SpecialGoodsProgression.Changed += Refresh;
             SubscribeToPayments();
 
             if (IslandManager.Instance != null)
@@ -62,9 +73,42 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            FitPanel();
+        }
+
+        private void FitPanel()
+        {
+            if (panel == null)
+                panel = transform.Find("Panel") as RectTransform;
+            if (panel == null || !(transform is RectTransform root))
+                return;
+
+            Vector2 available = root.rect.size;
+            Vector2 authoredSize = panel.rect.size;
+            if (available.x <= 0f || available.y <= 0f
+                || authoredSize.x <= 0f || authoredSize.y <= 0f)
+            {
+                return;
+            }
+
+            // Measure in the parent's units: LandscapeCanvasAdapter already
+            // scales that parent, so a fixed panel scale is too small on PC.
+            float scale = Mathf.Min(
+                available.x * screenWidthFraction / authoredSize.x,
+                available.y * screenHeightFraction / authoredSize.y);
+            if (!Mathf.Approximately(panel.localScale.x, scale)
+                || !Mathf.Approximately(panel.localScale.y, scale))
+            {
+                panel.localScale = Vector3.one * scale;
+            }
+        }
+
         private void OnDisable()
         {
             LocalizationManager.LanguageChanged -= HandleLanguageChanged;
+            SpecialGoodsProgression.Changed -= Refresh;
             UnsubscribeFromPayments();
 
             if (IslandManager.Instance != null)
@@ -77,6 +121,7 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.RemoveListener(HandleClose);
 
             LocalizationManager.LanguageChanged -= HandleLanguageChanged;
+            SpecialGoodsProgression.Changed -= Refresh;
             UnsubscribeFromPayments();
         }
 
@@ -96,6 +141,7 @@ namespace CryingSnow.FarmingIsland
             offersContent = configuredOffersContent;
             offerTemplate = configuredOfferTemplate;
             statusText = configuredStatus;
+            panel = transform.Find("Panel") as RectTransform;
         }
 
         public void Show(
@@ -110,6 +156,7 @@ namespace CryingSnow.FarmingIsland
             purchasingOffer = null;
 
             gameObject.SetActive(true);
+            FitPanel();
             SubscribeToPayments();
             RebuildCards();
             Refresh();
@@ -132,6 +179,11 @@ namespace CryingSnow.FarmingIsland
             return inventory != null && offer != null && offer.Item != null
                 ? inventory.CountItem(offer.Item.ItemId)
                 : 0;
+        }
+
+        internal bool IsOwned(SpecialGoodsOffer offer)
+        {
+            return SpecialGoodsProgression.IsOwned(offer);
         }
 
         internal bool IsPurchasing(SpecialGoodsOffer offer)
@@ -164,29 +216,38 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            if (!EnsureInventorySpace(offer))
+            if (!EnsureCanGrant(offer))
                 return;
 
             IslandManager manager = IslandManager.Instance;
-            if (manager == null || !manager.SpendDiamonds(offer.DiamondPrice))
-            {
-                UIManager.Instance?.ShowMessage(
-                    LocalizationManager.Tr(
-                        "ui.toast.not_enough_diamonds",
-                        "Мало алмазов"));
+            if (manager == null)
                 return;
-            }
 
-            if (!inventory.TryAddRewardItem(
-                    offer.Item.ItemId,
-                    offer.Amount))
+            // Lock before the debit: DiamondsChanged and reward events refresh UI
+            // synchronously, and a one-time offer must never be charged twice.
+            purchasingOffer = offer;
+            try
             {
-                manager.AddDiamonds(offer.DiamondPrice);
-                return;
-            }
+                if (manager.Diamonds < offer.DiamondPrice)
+                {
+                    UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
+                        "ui.toast.not_enough_diamonds", "Мало алмазов"));
+                    return;
+                }
 
-            manager.SaveGameNow();
-            CompleteItemGrant(offer);
+                if (!SpecialGoodsProgression.TryBuyWithDiamonds(offer, inventory))
+                {
+                    return;
+                }
+
+                manager.SaveGameNow();
+                CompleteItemGrant(offer);
+            }
+            finally
+            {
+                purchasingOffer = null;
+                Refresh();
+            }
         }
 
         internal void BuyWithRealMoney(SpecialGoodsOffer offer)
@@ -197,19 +258,22 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            if (!EnsureInventorySpace(offer))
+            if (!EnsureCanGrant(offer))
                 return;
 
             GamePushService service = subscribedService;
             purchasingOffer = offer;
             Refresh();
 
-            if (service == null
-                || !service.TryPurchaseConsumable(
-                    offer.GamePushProductTag,
-                    success => HandleRealMoneyPurchaseCompleted(
-                        offer,
-                        success)))
+            // Keep delivery independent of an open card/window. Permanent
+            // products are never consumed and are also restored at startup.
+            Inventory purchaseInventory = inventory;
+            System.Action<bool> onCompleted = success =>
+                HandleRealMoneyPurchaseCompleted(offer, purchaseInventory, success);
+            bool started = service != null && (offer.IsOneTimePurchase
+                ? service.TryPurchasePermanent(offer.GamePushProductTag, onCompleted)
+                : service.TryPurchaseConsumable(offer.GamePushProductTag, onCompleted));
+            if (!started)
             {
                 purchasingOffer = null;
                 ShowPurchaseUnavailable(offer);
@@ -223,31 +287,35 @@ namespace CryingSnow.FarmingIsland
                 && offer.IsValid
                 && player != null
                 && inventory != null
-                && purchasingOffer == null;
+                && CanStartDiamondPurchase
+                && !IsOwned(offer);
         }
 
-        private bool EnsureInventorySpace(SpecialGoodsOffer offer)
+        private bool EnsureCanGrant(SpecialGoodsOffer offer)
         {
-            bool hasSpace = inventory != null
-                && offer != null
-                && offer.Item != null
-                && inventory.CanAddItem(
-                    offer.Item.ItemId,
-                    offer.Amount);
-            if (!hasSpace)
-                UIManager.Instance?.ShowInventoryFullMessage();
+            if (SpecialGoodsProgression.CanGrant(offer, inventory))
+                return true;
 
-            return hasSpace;
+            if (offer != null && offer.RewardType == SpecialGoodsRewardType.Item)
+                UIManager.Instance?.ShowInventoryFullMessage();
+            else
+                UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
+                    "ui.special_shop.cannot_grant", "Сейчас покупка недоступна"));
+
+            return false;
         }
 
         private void HandleRealMoneyPurchaseCompleted(
             SpecialGoodsOffer offer,
+            Inventory purchaseInventory,
             bool success)
         {
             purchasingOffer = null;
 
             if (!success)
             {
+                if (this == null)
+                    return;
                 UIManager.Instance?.ShowMessage(
                     LocalizationManager.Tr(
                         "ui.toast.purchase_failed",
@@ -256,46 +324,36 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            if (!EnsureInventorySpace(offer)
-                || !inventory.TryAddRewardItem(
-                    offer.Item.ItemId,
-                    offer.Amount))
+            if (!SpecialGoodsProgression.TryGrant(offer, purchaseInventory))
             {
                 Debug.LogError(
-                    $"Paid special item could not be added: {offer.Item.ItemId}.",
-                    this);
-                Refresh();
+                    $"Paid special goods could not be delivered: {offer.OfferId}.");
+                if (this != null)
+                    Refresh();
                 return;
             }
 
             IslandManager.Instance?.SaveGameNow();
-            CompleteItemGrant(offer);
+            if (this != null)
+                CompleteItemGrant(offer);
         }
 
         private void CompleteItemGrant(SpecialGoodsOffer offer)
         {
             AudioManager.Instance?.PlaySFX(AudioID.Cash);
             UIManager.Instance?.ShowMessage(
-                LocalizationManager.TrFormat(
-                    "ui.special_shop.received_format",
-                    offer.Amount,
-                    offer.Item.DisplayName));
+                offer.RewardType == SpecialGoodsRewardType.Item
+                    ? LocalizationManager.TrFormat(
+                        "ui.special_shop.received_format", offer.Amount, offer.DisplayName)
+                    : LocalizationManager.TrFormat(
+                        "ui.special_shop.purchase_received_format", offer.DisplayName));
             Refresh();
         }
 
         private void ShowPurchaseUnavailable(SpecialGoodsOffer offer)
         {
-            string message = subscribedService != null
-                && subscribedService.IsPaymentCatalogReady
-                && !subscribedService.TryGetPaymentProduct(
-                    offer.GamePushProductTag,
-                    out _)
-                ? LocalizationManager.TrFormat(
-                    "ui.special_shop.product_missing_format",
-                    offer.GamePushProductTag)
-                : LocalizationManager.Tr(
-                    "ui.toast.purchase_unavailable",
-                    "Покупки сейчас недоступны");
+            string message = LocalizationManager.Tr(
+                "ui.toast.purchase_unavailable", "Покупки сейчас недоступны");
 
             UIManager.Instance?.ShowMessage(message);
             Refresh();
@@ -396,8 +454,8 @@ namespace CryingSnow.FarmingIsland
             if (subtitleText != null)
             {
                 subtitleText.text = LocalizationManager.Tr(
-                    "ui.special_shop.subtitle",
-                    "Покупки сразу попадают в инвентарь");
+                    "ui.special_shop.catalog_subtitle",
+                    "Ресурсы, улучшения и особые инструменты");
                 LocalizationManager.ApplyCurrentFont(subtitleText);
             }
 

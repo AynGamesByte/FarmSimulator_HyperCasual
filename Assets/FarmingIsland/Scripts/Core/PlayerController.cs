@@ -105,6 +105,8 @@ namespace CryingSnow.FarmingIsland
         private Vector3 visualRootDefaultLocalPosition;
         private Quaternion visualRootDefaultLocalRotation;
         private IPlayerMovementProvider movementProvider;
+        private SpecialGoodsToolAppearance specialGoodsToolAppearance;
+        private float specialGoodsMovementMultiplier = 1f;
 
         // Inverse Kinematics
         private float ik_weight;
@@ -170,10 +172,38 @@ namespace CryingSnow.FarmingIsland
             CacheVisualRenderers();
             ResolveWaterCollider();
             SetGatherToolActive(ToolType.Axe, false);
+            specialGoodsToolAppearance = new SpecialGoodsToolAppearance();
+            if (farmTools != null)
+            {
+                foreach (GameObject tool in farmTools)
+                    specialGoodsToolAppearance.AddTool(tool);
+            }
+            specialGoodsToolAppearance.AddTool(axeTool);
+            specialGoodsToolAppearance.AddTool(pickaxeTool);
+            specialGoodsToolAppearance.AddTool(fishingRod);
+        }
+
+        private void OnEnable()
+        {
+            SpecialGoodsProgression.Changed += RefreshSpecialGoodsBonuses;
+            RefreshSpecialGoodsBonuses();
+        }
+
+        private void Start()
+        {
+            // IslandManager may load the save after this player's Awake.
+            RefreshSpecialGoodsBonuses();
+        }
+
+        private void RefreshSpecialGoodsBonuses()
+        {
+            specialGoodsMovementMultiplier = SpecialGoodsProgression.MovementSpeedMultiplier;
+            specialGoodsToolAppearance?.Apply(SpecialGoodsProgression.ToolStyle);
         }
 
         private void OnDisable()
         {
+            SpecialGoodsProgression.Changed -= RefreshSpecialGoodsBonuses;
             handIKTween?.Kill();
             ik_weight = 0f;
             leftHandTarget = null;
@@ -219,6 +249,7 @@ namespace CryingSnow.FarmingIsland
             float currentMoveSpeed = isSwimming ? swimSpeed : moveSpeed;
             currentMoveSpeed *= PerkEffects.GetMultiplier(
                 PerkEffectType.MovementSpeedMultiplier);
+            currentMoveSpeed *= specialGoodsMovementMultiplier;
             controller.Move(movement * currentMoveSpeed * speedFactor * Time.deltaTime); // Move player based on input and speed factor
 
             // Rotate player towards movement direction
@@ -785,7 +816,8 @@ namespace CryingSnow.FarmingIsland
                 // Calculate the movement direction towards the destination
                 Vector3 remaining = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
                 float step = (isSwimming ? swimSpeed : moveSpeed) * speedFactor
-                    * PerkEffects.GetMultiplier(PerkEffectType.MovementSpeedMultiplier) * Time.deltaTime;
+                    * PerkEffects.GetMultiplier(PerkEffectType.MovementSpeedMultiplier)
+                    * specialGoodsMovementMultiplier * Time.deltaTime;
                 movement = remaining.normalized * Mathf.Min(1f, remaining.magnitude / Mathf.Max(step, 0.001f));
 
                 // Decrease the timeout as time passes

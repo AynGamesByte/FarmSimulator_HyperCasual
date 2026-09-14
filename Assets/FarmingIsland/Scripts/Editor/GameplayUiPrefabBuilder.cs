@@ -27,10 +27,12 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
+        private const string DishGlowSpritePath =
+            "Assets/TEXTURES/UI_FX/Particle/Texture/fx_glow_small.png";
         private const string VideoAdSpritePath =
             "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v21";
+            "FarmingIsland.GameplayUiPrefabs.Built.v22";
 
         static GameplayUiPrefabBuilder()
         {
@@ -137,9 +139,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 && (orderBoardPrefab.transform.Find(
                         "Panel/Subtitle") == null
                     || orderBoardPrefab.transform.Find(
-                        "Panel/LayoutV2") == null
+                        "Panel/LayoutV3") == null
                     || orderBoardPrefab.transform.Find(
-                        "Panel/Orders/Slot1/ProgressBar/Fill") == null);
+                        "Panel/OrdersViewport/Orders/Slot1/ProgressBar/Fill") == null);
             GameObject workerHousePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath);
@@ -234,6 +236,9 @@ namespace CryingSnow.FarmingIsland.Editor
             window.SetRoundedSprite(
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     RoundedSpritePath));
+            window.SetDishGlowSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    DishGlowSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));

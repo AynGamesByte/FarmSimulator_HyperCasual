@@ -355,27 +355,31 @@ namespace CryingSnow.FarmingIsland
 
             RectTransform rect =
                 rootObject.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(116f, 48f);
+            rect.sizeDelta = new Vector2(116f, 58f);
 
             LayoutElement layout =
                 rootObject.GetComponent<LayoutElement>();
             layout.preferredWidth = 116f;
-            layout.preferredHeight = 48f;
+            layout.preferredHeight = 58f;
 
             Image icon = CreateImage(
                 "Icon",
                 rect,
-                new Vector2(-34f, 0f),
-                new Vector2(36f, 36f));
+                new Vector2(-28f, 0f),
+                new Vector2(52f, 52f));
             TMP_Text amount = CreateText(
                 "Amount",
                 rect,
                 string.Empty,
-                18f,
+                30f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(24f, 0f),
-                new Vector2(76f, 38f));
+                new Vector2(31f, 0f),
+                new Vector2(54f, 58f));
+            amount.enableAutoSizing = true;
+            amount.fontSizeMin = 20f;
+            amount.fontSizeMax = 30f;
+            amount.textWrappingMode = TextWrappingModes.NoWrap;
 
             return new UpgradeCostView
             {

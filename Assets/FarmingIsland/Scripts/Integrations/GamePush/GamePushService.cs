@@ -97,6 +97,10 @@ namespace CryingSnow.FarmingIsland
         private float previousTimeScale = 1f;
         private bool previousAudioPause;
         private bool pausedByService;
+        // Only platform purchase callbacks populate this cache. Local save
+        // entitlements are deliberately not treated as verified receipts.
+        private readonly HashSet<string> confirmedPermanentPurchases =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 #if UNITY_WEBGL || UNITY_EDITOR
         private readonly List<FetchProducts> paymentProducts =
@@ -309,10 +313,10 @@ namespace CryingSnow.FarmingIsland
 
         /// <summary>
         /// Purchases and consumes a repeatable GamePush product. The success
-        /// callback runs only after GamePush confirms consumption, so callers
-        /// grant the inventory item only for a completed transaction. An
-        /// unconsumed purchase from an interrupted previous attempt is
-        /// consumed before opening a second checkout.
+        /// callback runs after consumption and must grant and save the reward
+        /// synchronously. An unconsumed purchase from an interrupted previous
+        /// attempt is consumed before opening a second checkout. The SDK does
+        /// not make consumption and the caller's save an atomic transaction.
         /// </summary>
         public bool TryPurchaseConsumable(
             string productTag,
@@ -330,21 +334,42 @@ namespace CryingSnow.FarmingIsland
             IsPurchaseInProgress = true;
             PaymentsChanged?.Invoke();
 
-            Action consume = () => GP_Payments.Consume(
-                productTag,
-                _ => CompleteConsumablePurchase(true, onCompleted),
-                () => CompleteConsumablePurchase(false, onCompleted));
+            bool completed = false;
+            bool consumptionStarted = false;
+            void Complete(bool success)
+            {
+                if (completed)
+                    return;
+
+                completed = true;
+                if (success)
+                    RemoveConsumedPurchase(productTag);
+
+                CompletePurchase(success, onCompleted);
+            }
+
+            void Consume()
+            {
+                if (completed || consumptionStarted)
+                    return;
+
+                consumptionStarted = true;
+                GP_Payments.Consume(
+                    productTag,
+                    _ => Complete(true),
+                    () => Complete(false));
+            }
 
             if (HasPlayerPurchase(productTag))
             {
-                consume();
+                Consume();
                 return true;
             }
 
             GP_Payments.Purchase(
                 productTag,
-                _ => consume(),
-                () => CompleteConsumablePurchase(false, onCompleted));
+                _ => Consume(),
+                () => Complete(false));
             return true;
 #else
             return false;
@@ -361,6 +386,99 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        /// <summary>
+        /// Returns platform-confirmed ownership by receipt tag or catalog ID,
+        /// including a successful checkout in this session. It does not read
+        /// local gameplay unlock flags. Call this for permanent products only.
+        /// </summary>
+        public bool HasVerifiedPermanentPurchase(string productTag)
+        {
+            if (string.IsNullOrWhiteSpace(productTag))
+                return false;
+
+            if (confirmedPermanentPurchases.Contains(productTag))
+                return true;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+            return HasPlayerPurchase(productTag);
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>
+        /// Buys a permanent product without consuming it, so GamePush can
+        /// restore it after reload or on another device. Existing verified
+        /// ownership completes successfully without opening another checkout.
+        /// </summary>
+        public bool TryPurchasePermanent(
+            string productTag,
+            Action<bool> onCompleted = null)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (string.IsNullOrWhiteSpace(productTag) || IsPurchaseInProgress)
+                return false;
+
+            bool alreadyOwned = HasVerifiedPermanentPurchase(productTag);
+            if (!alreadyOwned
+                && (!ArePaymentsAvailable()
+                    || !TryGetPaymentProduct(productTag, out _)))
+            {
+                return false;
+            }
+
+            IsPurchaseInProgress = true;
+            PaymentsChanged?.Invoke();
+
+            bool completed = false;
+            void Complete(bool success)
+            {
+                if (completed)
+                    return;
+
+                completed = true;
+                CompletePurchase(success, result =>
+                {
+                    if (result)
+                    {
+                        confirmedPermanentPurchases.Add(productTag);
+                        if (string.Equals(productTag, AutoSellProductTag,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            HasVerifiedAutoSellPurchase = true;
+                        }
+                    }
+
+                    // Keep the global purchase lock through both reward
+                    // delivery and entitlement recovery/save.
+                    try
+                    {
+                        onCompleted?.Invoke(result);
+                    }
+                    finally
+                    {
+                        if (result)
+                            ApplyKnownPurchaseEntitlements();
+                    }
+                });
+            }
+
+            if (alreadyOwned)
+            {
+                Complete(true);
+                return true;
+            }
+
+            GP_Payments.Purchase(
+                productTag,
+                _ => Complete(true),
+                () => Complete(false));
+            return true;
+#else
+            return false;
+#endif
+        }
+
         public bool TryPurchaseAutoSell(Action<bool> onCompleted = null)
         {
             if (HasVerifiedAutoSellPurchase
@@ -371,58 +489,34 @@ namespace CryingSnow.FarmingIsland
                 return true;
             }
 
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!ArePaymentsAvailable()
-                || IsPurchaseInProgress
-                || !TryGetAutoSellProduct(out _))
-            {
-                return false;
-            }
-
-            IsPurchaseInProgress = true;
-            PaymentsChanged?.Invoke();
-
-            GP_Payments.Purchase(
-                AutoSellProductTag,
-                _ =>
-                {
-                    IsPurchaseInProgress = false;
-                    ConfirmAutoSellPurchase();
-                    onCompleted?.Invoke(true);
-                    PaymentsChanged?.Invoke();
-                    RefreshPayments();
-                },
-                () =>
-                {
-                    IsPurchaseInProgress = false;
-                    onCompleted?.Invoke(false);
-                    PaymentsChanged?.Invoke();
-                });
-            return true;
-#else
-            return false;
-#endif
+            return TryPurchasePermanent(AutoSellProductTag, onCompleted);
         }
 
-        private void CompleteConsumablePurchase(
+        private void CompletePurchase(
             bool success,
             Action<bool> onCompleted)
         {
-            IsPurchaseInProgress = false;
-            onCompleted?.Invoke(success);
-            PaymentsChanged?.Invoke();
-            RefreshPayments();
+            try
+            {
+                onCompleted?.Invoke(success);
+            }
+            finally
+            {
+                IsPurchaseInProgress = false;
+                PaymentsChanged?.Invoke();
+                RefreshPayments();
+            }
         }
 
         public void ApplyKnownPurchaseEntitlements()
         {
-            if (!HasVerifiedAutoSellPurchase
-                || IslandManager.Instance == null)
-            {
+            if (IslandManager.Instance == null)
                 return;
-            }
 
-            IslandManager.Instance.GrantAutoSellEntitlement();
+            if (HasVerifiedAutoSellPurchase)
+                IslandManager.Instance.GrantAutoSellEntitlement();
+
+            SpecialGoodsPurchaseRecovery.RestorePermanentPurchases(this);
         }
 
         public void OpenLeaderboard(
@@ -640,6 +734,18 @@ namespace CryingSnow.FarmingIsland
 #if UNITY_WEBGL || UNITY_EDITOR
         private bool HasPlayerPurchase(string productTag)
         {
+            int productId = GetPaymentProductId(productTag);
+            for (int i = 0; i < playerPurchases.Count; i++)
+            {
+                if (PurchaseMatches(playerPurchases[i], productTag, productId))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private int GetPaymentProductId(string productTag)
+        {
             int productId = 0;
             for (int i = 0; i < paymentProducts.Count; i++)
             {
@@ -655,24 +761,34 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
-            for (int i = 0; i < playerPurchases.Count; i++)
+            return productId;
+        }
+
+        private static bool PurchaseMatches(
+            FetchPlayerPurchases purchase,
+            string productTag,
+            int productId)
+        {
+            if (purchase == null)
+                return false;
+
+            bool tagMatches = !string.IsNullOrWhiteSpace(purchase.tag)
+                && string.Equals(purchase.tag, productTag,
+                    StringComparison.OrdinalIgnoreCase);
+            bool idMatches = productId > 0 && purchase.productId == productId;
+            return tagMatches || idMatches;
+        }
+
+        private void RemoveConsumedPurchase(string productTag)
+        {
+            // Do not reuse a stale owned entry for an immediate repeat click
+            // while the asynchronous post-purchase Fetch is still in flight.
+            int productId = GetPaymentProductId(productTag);
+            for (int i = playerPurchases.Count - 1; i >= 0; i--)
             {
-                FetchPlayerPurchases purchase = playerPurchases[i];
-                if (purchase == null)
-                    continue;
-
-                bool tagMatches = !string.IsNullOrWhiteSpace(purchase.tag)
-                    && string.Equals(
-                        purchase.tag,
-                        productTag,
-                        StringComparison.OrdinalIgnoreCase);
-                bool idMatches = productId > 0
-                    && purchase.productId == productId;
-                if (tagMatches || idMatches)
-                    return true;
+                if (PurchaseMatches(playerPurchases[i], productTag, productId))
+                    playerPurchases.RemoveAt(i);
             }
-
-            return false;
         }
 
         private void HandlePaymentProducts(List<FetchProducts> products)
@@ -688,13 +804,14 @@ namespace CryingSnow.FarmingIsland
             }
 
             IsPaymentCatalogReady = true;
-            RestoreAutoSellFromPurchases();
+            RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
         }
 
         private void HandlePaymentProductsError()
         {
             IsPaymentCatalogReady = true;
+            RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
         }
 
@@ -711,54 +828,18 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
-            RestoreAutoSellFromPurchases();
+            RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
         }
 
-        private void RestoreAutoSellFromPurchases()
+        private void RestoreKnownPurchases()
         {
-            if (HasVerifiedAutoSellPurchase)
-                return;
+            if (HasVerifiedPermanentPurchase(AutoSellProductTag))
+                HasVerifiedAutoSellPurchase = true;
 
-            int productId = 0;
-            for (int i = 0; i < paymentProducts.Count; i++)
-            {
-                FetchProducts product = paymentProducts[i];
-                if (product != null
-                    && string.Equals(
-                        product.tag,
-                        AutoSellProductTag,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    productId = product.id;
-                    break;
-                }
-            }
-
-            for (int i = 0; i < playerPurchases.Count; i++)
-            {
-                FetchPlayerPurchases purchase = playerPurchases[i];
-                bool tagMatches = !string.IsNullOrWhiteSpace(purchase.tag)
-                    && string.Equals(
-                        purchase.tag,
-                        AutoSellProductTag,
-                        StringComparison.OrdinalIgnoreCase);
-                bool idMatches = productId > 0
-                    && purchase.productId == productId;
-                if (!tagMatches && !idMatches)
-                    continue;
-
-                ConfirmAutoSellPurchase();
-                return;
-            }
-        }
-#endif
-
-        private void ConfirmAutoSellPurchase()
-        {
-            HasVerifiedAutoSellPurchase = true;
             ApplyKnownPurchaseEntitlements();
         }
+#endif
 
         private void HandleError()
         {

@@ -64,7 +64,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string ConfigPath =
             ConfigFolder + "/DefaultKitchen.asset";
         private const string BuildSessionKey =
-            "FarmingIsland.KitchenContent.Built.v3";
+            "FarmingIsland.KitchenContent.Built.v4";
 
         private static readonly int[] KitchenSlots =
             { 1, 1, 2, 2, 2, 3, 3, 3, 4, 4 };
@@ -109,7 +109,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 { "Egg_Ostrich", "7235d94f481f14a44a3655218ec612f7" },
                 { "Goldfish", "81a4c42671717d44e862d6a04eb447e5" },
                 { "Butterflyfish", "875f90ad754de6b479c2b1171f6908ef" },
-                { "Clownfish", "661956a1e4eaf6d469e13323da8be656" }
+                { "Clownfish", "661956a1e4eaf6d469e13323da8be656" },
+                { "Crab", "c8c96f26dee8407d874b2a9a6337012e" },
+                { "Honey", "79e63108350a4b50854fe2089a0bb773" }
             };
 
         private static readonly RecipeSpec[] Recipes =
@@ -413,7 +415,57 @@ namespace CryingSnow.FarmingIsland.Editor
                 "RoyalFishPlatter", "kitchen_royal_fish_platter",
                 "Королевское рыбное ассорти", "Royal Fish Platter", "RoyalFishPlatter",
                 4800, 300f, 600,
-                Input("Grouper", 1), Input("Butterflyfish", 1), Input("Lemon", 2))
+                Input("Grouper", 1), Input("Butterflyfish", 1), Input("Lemon", 2)),
+            new RecipeSpec(
+                "CrabBisque", "kitchen_crab_bisque",
+                "Крабовый крем-суп", "Crab Bisque", "CrabBisque",
+                2200, 270f, 610,
+                Input("Crab", 1), Input("Milk_Cow", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "CrabCakes", "kitchen_crab_cakes",
+                "Крабовые котлетки", "Crab Cakes", "CrabCakes",
+                1900, 270f, 620,
+                Input("Crab", 1), Input("Flour", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "CrabSalad", "kitchen_crab_salad",
+                "Крабовый салат", "Crab Salad", "CrabSalad",
+                1650, 240f, 630,
+                Input("Crab", 1), Input("Tomato", 2), Input("Corn", 2)),
+            new RecipeSpec(
+                "CoconutCrabCurry", "kitchen_coconut_crab_curry",
+                "Краб в кокосовом карри", "Coconut Crab Curry", "CoconutCrabCurry",
+                1800, 300f, 640,
+                Input("Crab", 1), Input("Coconut", 1), Input("Tomato", 2)),
+            new RecipeSpec(
+                "RoyalCrabPlatter", "kitchen_royal_crab_platter",
+                "Королевское крабовое ассорти", "Royal Crab Platter", "RoyalCrabPlatter",
+                3500, 360f, 650,
+                Input("Crab", 2), Input("Lemon", 2), Input("Corn", 2)),
+            new RecipeSpec(
+                "HoneyPancakes", "kitchen_honey_pancakes",
+                "Медовые блины", "Honey Pancakes", "HoneyPancakes",
+                1450, 240f, 660,
+                Input("Honey", 1), Input("Flour", 2), Input("Egg_Chicken", 1), Input("Milk_Cow", 1)),
+            new RecipeSpec(
+                "HoneyCake", "kitchen_honey_cake",
+                "Медовик", "Honey Cake", "HoneyCake",
+                1350, 300f, 670,
+                Input("Honey", 2), Input("Flour", 2), Input("Egg_Chicken", 1)),
+            new RecipeSpec(
+                "HoneyGlazedCarrots", "kitchen_honey_glazed_carrots",
+                "Морковь в медовой глазури", "Honey-Glazed Carrots", "HoneyGlazedCarrots",
+                750, 210f, 680,
+                Input("Honey", 1), Input("Carrot", 3), Input("Lemon", 1)),
+            new RecipeSpec(
+                "HoneyFruitTart", "kitchen_honey_fruit_tart",
+                "Фруктовый тарт с мёдом", "Honey Fruit Tart", "HoneyFruitTart",
+                850, 270f, 690,
+                Input("Honey", 1), Input("Flour", 2), Input("Apple", 1), Input("Fig", 1)),
+            new RecipeSpec(
+                "HoneyMilkshake", "kitchen_honey_milkshake",
+                "Медовый молочный коктейль", "Honey Milkshake", "HoneyMilkshake",
+                1250, 180f, 700,
+                Input("Honey", 1), Input("Milk_Cow", 1), Input("Coconut", 1))
         };
 
         static KitchenContentBuilder()

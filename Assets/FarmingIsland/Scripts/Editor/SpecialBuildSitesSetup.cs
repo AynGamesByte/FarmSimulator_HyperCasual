@@ -95,7 +95,7 @@ namespace CryingSnow.FarmingIsland.Editor
             if (plans.Count > 0) EditorSceneManager.MarkSceneDirty(scene);
             GenerateMissingIcons();
             Debug.Log($"Special build sites: added {plans.Count}. Existing sites were left unchanged. " +
-                "Save the scene (Ctrl+S). IAP and resource production are not connected yet.");
+                "Save the scene (Ctrl+S). New apiary and crab-trap sites include resource production.");
         }
 
         private sealed class SitePlan
@@ -142,6 +142,31 @@ namespace CryingSnow.FarmingIsland.Editor
             foreach (Transform model in plan.Models)
                 Undo.SetTransformParent(model, built.transform, "Keep authored model position");
 
+            if (plan.Name == "Apiary")
+            {
+                ConfigurePassiveProducer(
+                    built,
+                    plan.Id,
+                    "Honey",
+                    120f,
+                    "interaction.collect_honey",
+                    "Собрать мёд",
+                    "Collect honey",
+                    new Vector3(7f, 3f, 5f));
+            }
+            else if (plan.Name == "CrabTrap")
+            {
+                ConfigurePassiveProducer(
+                    built,
+                    plan.Id,
+                    "Crab",
+                    180f,
+                    "interaction.collect_crab",
+                    "Собрать крабов",
+                    "Collect crabs",
+                    new Vector3(5f, 3f, 5f));
+            }
+
             GameObject preview = UnityEngine.Object.Instantiate(previewTemplate.gameObject, root.transform, false);
             preview.name = "PreviewRoot";
             preview.SetActive(true);
@@ -161,6 +186,45 @@ namespace CryingSnow.FarmingIsland.Editor
             // Keep models visible in Edit Mode. BuildSite applies saved state in Play Mode.
             preview.SetActive(false);
             Debug.Log($"{plan.Name}: attached to {plan.Island.name}, SiteId={plan.Id}", root);
+        }
+
+        private static void ConfigurePassiveProducer(
+            GameObject built,
+            string producerId,
+            string itemId,
+            float secondsPerCollection,
+            string localizationKey,
+            string russianLabel,
+            string englishLabel,
+            Vector3 triggerSize)
+        {
+            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(
+                Items + itemId + ".asset");
+            if (item == null)
+                throw new InvalidOperationException(
+                    $"Missing passive resource item: {itemId}.");
+
+            BoxCollider trigger = Undo.AddComponent<BoxCollider>(built);
+            trigger.isTrigger = true;
+            trigger.center = new Vector3(0f, 1f, 0f);
+            trigger.size = triggerSize;
+
+            PassiveResourceProducer producer =
+                Undo.AddComponent<PassiveResourceProducer>(built);
+            SerializedObject serialized = new SerializedObject(producer);
+            serialized.FindProperty("producerId").stringValue = producerId;
+            serialized.FindProperty("resourceItem").objectReferenceValue = item;
+            serialized.FindProperty("amountPerCollection").intValue = 1;
+            serialized.FindProperty("secondsPerCollection").floatValue =
+                secondsPerCollection;
+            serialized.FindProperty("maxStoredCollections").intValue = 5;
+
+            SerializedProperty label =
+                serialized.FindProperty("interactionLabel");
+            label.FindPropertyRelative("key").stringValue = localizationKey;
+            label.FindPropertyRelative("russian").stringValue = russianLabel;
+            label.FindPropertyRelative("english").stringValue = englishLabel;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         [MenuItem("Tools/Farming Island/Generate Missing Construction Icons")]

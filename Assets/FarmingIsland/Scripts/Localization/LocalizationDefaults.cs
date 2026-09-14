@@ -21,6 +21,10 @@ namespace CryingSnow.FarmingIsland
 
         private static readonly Entry[] Entries =
         {
+            new Entry("ui.special_shop.catalog_subtitle", "Ресурсы, улучшения и особые инструменты", "Resources, upgrades and special tools"),
+            new Entry("ui.special_shop.purchased", "Приобретено", "Purchased"),
+            new Entry("ui.special_shop.cannot_grant", "Сейчас покупка недоступна", "This purchase is not available right now"),
+            new Entry("ui.special_shop.purchase_received_format", "Приобретено: {0}", "Purchased: {0}"),
             new Entry("ui.discovery.title", "\u0418\u0437\u0443\u0447\u0435\u043d\u043e", "Discovered"),
             new Entry("ui.fishing.waiting", "РЫБАЛКА", "FISHING"),
             new Entry("ui.fishing.waiting_hint", "Ждём поклёвку…", "Waiting for a bite…"),

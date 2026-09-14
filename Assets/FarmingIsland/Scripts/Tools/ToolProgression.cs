@@ -44,9 +44,29 @@ namespace CryingSnow.FarmingIsland
         public static ToolStats GetStats(ToolType toolType)
         {
             ToolDefinition definition = GetDefinition(toolType);
-            return definition != null
+            ToolStats stats = definition != null
                 ? definition.GetStats(GetLevel(toolType))
                 : ToolStats.CreateDefault(toolType);
+            return ApplySpecialGoodsBonuses(toolType, stats);
+        }
+
+        public static ToolStats ApplySpecialGoodsBonuses(ToolType toolType, ToolStats stats)
+        {
+            if (toolType == ToolType.Inventory)
+            {
+                long slots = (long)stats.SafeInventorySlots
+                    + SpecialGoodsProgression.ExtraBackpackSlots;
+                stats.InventorySlots = (int)Math.Min(int.MaxValue, slots);
+            }
+            else if (toolType == ToolType.Axe
+                     || toolType == ToolType.Pickaxe
+                     || toolType == ToolType.Scythe)
+            {
+                stats.Speed = stats.SafeSpeed
+                    * SpecialGoodsProgression.HarvestSpeedMultiplier;
+            }
+
+            return stats;
         }
 
         public static ToolLevelData GetNextLevelData(ToolType toolType)

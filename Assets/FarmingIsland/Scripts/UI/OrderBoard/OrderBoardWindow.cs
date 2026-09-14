@@ -39,14 +39,16 @@ namespace CryingSnow.FarmingIsland
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
 
-        private const float EmptyStateRefreshInterval = 0.5f;
-        private const int VisibleOrderSlots = 3;
+        private const float TimerRefreshInterval = 0.25f;
+        private const int VisibleOrderSlots = 10;
 
         private OrderBoard orderBoard;
         private bool showingEmptyState;
-        private float nextEmptyStateRefreshTime;
+        private float nextTimerRefreshTime;
         private int lastDisplayedSeconds = -1;
+        private int lastSubtitleSeconds = -1;
         private TMP_FontAsset font;
+        private RectTransform orderContent;
 
         private void Awake()
         {
@@ -67,16 +69,18 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
-            if (!showingEmptyState
-                || orderBoard == null
-                || Time.unscaledTime < nextEmptyStateRefreshTime)
+            if (orderBoard == null
+                || Time.unscaledTime < nextTimerRefreshTime)
             {
                 return;
             }
 
-            nextEmptyStateRefreshTime =
-                Time.unscaledTime + EmptyStateRefreshInterval;
-            RefreshEmptyStateText();
+            nextTimerRefreshTime =
+                Time.unscaledTime + TimerRefreshInterval;
+            orderBoard.RefreshIfDue();
+            RefreshTimerText();
+            if (showingEmptyState)
+                RefreshEmptyStateText();
         }
 
         public void Show(
@@ -86,8 +90,10 @@ namespace CryingSnow.FarmingIsland
             gameObject.SetActive(true);
             this.orderBoard = orderBoard;
             RefreshStaticText();
+            RefreshTimerText();
 
             bool hasAnyOrder = false;
+            int displayedOrderCount = 0;
             if (orderSlots != null)
             {
                 for (int i = 0; i < orderSlots.Length; i++)
@@ -100,6 +106,8 @@ namespace CryingSnow.FarmingIsland
                         && orders[i] != null;
                     orderSlots[i].gameObject.SetActive(hasOrder);
                     hasAnyOrder |= hasOrder;
+                    if (hasOrder)
+                        displayedOrderCount++;
 
                     if (hasOrder)
                     {
@@ -110,6 +118,8 @@ namespace CryingSnow.FarmingIsland
                     }
                 }
             }
+
+            ResizeOrderContent(displayedOrderCount);
 
             SetEmptyStateVisible(!hasAnyOrder);
 
@@ -125,7 +135,9 @@ namespace CryingSnow.FarmingIsland
             gameObject.SetActive(false);
             orderBoard = null;
             showingEmptyState = false;
+            nextTimerRefreshTime = 0f;
             lastDisplayedSeconds = -1;
+            lastSubtitleSeconds = -1;
         }
 
         private void OnDestroy()
@@ -160,17 +172,34 @@ namespace CryingSnow.FarmingIsland
             if (emptyStateText == null || orderBoard == null)
                 return;
 
-            if (lastDisplayedSeconds == 0)
-                return;
+            if (orderBoard.HasAvailableOrderItems)
+            {
+                int seconds = orderBoard.SecondsUntilRefresh;
+                if (lastDisplayedSeconds == seconds)
+                    return;
 
-            lastDisplayedSeconds = 0;
-            emptyStateText.text = LocalizationManager.Tr(
-                "ui.order_board.no_orders",
-                "Заказы появятся после открытия первого ресурса");
+                lastDisplayedSeconds = seconds;
+                emptyStateText.text = string.Format(
+                    LocalizationManager.Tr(
+                        "ui.order_board.next_orders_format",
+                        "Новые заказы через {0}"),
+                    FormatCountdown(seconds));
+            }
+            else
+            {
+                if (lastDisplayedSeconds == -2)
+                    return;
+
+                lastDisplayedSeconds = -2;
+                emptyStateText.text = LocalizationManager.Tr(
+                    "ui.order_board.no_orders",
+                    "Заказы появятся после открытия первого ресурса");
+            }
         }
 
         private void RefreshStaticText()
         {
+            lastSubtitleSeconds = -1;
             if (titleText != null)
             {
                 titleText.text = LocalizationManager.Tr(
@@ -186,6 +215,29 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void RefreshTimerText()
+        {
+            if (subtitleText == null || orderBoard == null)
+                return;
+
+            int seconds = orderBoard.SecondsUntilRefresh;
+            if (lastSubtitleSeconds == seconds)
+                return;
+
+            lastSubtitleSeconds = seconds;
+            subtitleText.text = string.Format(
+                LocalizationManager.Tr(
+                    "ui.order_board.next_orders_format",
+                    "Новые заказы через {0}"),
+                FormatCountdown(seconds));
+        }
+
+        private static string FormatCountdown(int totalSeconds)
+        {
+            int safeSeconds = Mathf.Max(0, totalSeconds);
+            return $"{safeSeconds / 60:00}:{safeSeconds % 60:00}";
+        }
+
         private void OnLanguageChanged(GameLanguage _)
         {
             RefreshStaticText();
@@ -196,8 +248,8 @@ namespace CryingSnow.FarmingIsland
             Transform panel = transform.Find("Panel");
             bool current = panel != null
                 && panel.Find("Subtitle") != null
-                && panel.Find("LayoutV2") != null
-                && panel.Find("Orders/Slot1/ProgressBar/Fill") != null
+                && panel.Find("LayoutV3") != null
+                && panel.Find("OrdersViewport/Orders/Slot1/ProgressBar/Fill") != null
                 && transform.childCount == 1;
             if (current)
                 return;
@@ -222,7 +274,8 @@ namespace CryingSnow.FarmingIsland
                 panel,
                 "CloseButton");
 
-            Transform orders = panel.Find("Orders");
+            Transform orders = panel.Find("OrdersViewport/Orders");
+            orderContent = orders as RectTransform;
             orderSlots = new OrderBoardSlotUI[VisibleOrderSlots];
             if (orders == null)
                 return;
@@ -264,7 +317,7 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(2f, -2f));
 
             RectTransform layoutMarker = new GameObject(
-                "LayoutV2",
+                "LayoutV3",
                 typeof(RectTransform))
                 .GetComponent<RectTransform>();
             layoutMarker.SetParent(panel, false);
@@ -300,24 +353,48 @@ namespace CryingSnow.FarmingIsland
                 "X",
                 34f);
 
+            RectTransform ordersViewport = CreatePanel(
+                "OrdersViewport",
+                panel,
+                new Color(0f, 0f, 0f, 0.01f),
+                new Vector2(710f, 520f));
+            ordersViewport.anchoredPosition = new Vector2(0f, -25f);
+            ordersViewport.gameObject.AddComponent<RectMask2D>();
+
+            ScrollRect scrollRect =
+                ordersViewport.gameObject.AddComponent<ScrollRect>();
+            scrollRect.horizontal = false;
+            scrollRect.vertical = true;
+            scrollRect.inertia = true;
+            scrollRect.movementType = ScrollRect.MovementType.Clamped;
+            scrollRect.scrollSensitivity = 48f;
+
             RectTransform orders = new GameObject(
                 "Orders",
                 typeof(RectTransform))
                 .GetComponent<RectTransform>();
-            orders.SetParent(panel, false);
-            orders.anchorMin = orders.anchorMax = orders.pivot =
-                new Vector2(0.5f, 0.5f);
-            orders.anchoredPosition = new Vector2(0f, -25f);
-            orders.sizeDelta = new Vector2(710f, 520f);
+            orders.SetParent(ordersViewport, false);
+            orders.anchorMin = new Vector2(0f, 1f);
+            orders.anchorMax = Vector2.one;
+            orders.pivot = new Vector2(0.5f, 1f);
+            orders.anchoredPosition = Vector2.zero;
+
+            const float slotHeight = 154f;
+            const float slotSpacing = 16f;
+            float contentHeight = VisibleOrderSlots * slotHeight
+                + (VisibleOrderSlots - 1) * slotSpacing;
+            orders.sizeDelta = new Vector2(0f, contentHeight);
+            orderContent = orders;
+            scrollRect.viewport = ordersViewport;
+            scrollRect.content = orders;
 
             orderSlots = new OrderBoardSlotUI[VisibleOrderSlots];
-            float[] positions = { 170f, 0f, -170f };
             for (int i = 0; i < orderSlots.Length; i++)
             {
                 orderSlots[i] = CreateOrderSlot(
                     orders,
                     i,
-                    positions[i]);
+                    -slotHeight * 0.5f - i * (slotHeight + slotSpacing));
             }
 
             emptyStateText = CreateText(
@@ -332,6 +409,23 @@ namespace CryingSnow.FarmingIsland
             emptyStateText.gameObject.SetActive(false);
         }
 
+        private void ResizeOrderContent(int orderCount)
+        {
+            if (orderContent == null)
+                return;
+
+            const float viewportHeight = 520f;
+            const float slotHeight = 154f;
+            const float slotSpacing = 16f;
+            int visibleCount = Mathf.Clamp(orderCount, 0, VisibleOrderSlots);
+            float requiredHeight = visibleCount > 0
+                ? visibleCount * slotHeight + (visibleCount - 1) * slotSpacing
+                : 0f;
+            orderContent.SetSizeWithCurrentAnchors(
+                RectTransform.Axis.Vertical,
+                Mathf.Max(viewportHeight, requiredHeight));
+        }
+
         private OrderBoardSlotUI CreateOrderSlot(
             RectTransform parent,
             int index,
@@ -343,6 +437,9 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(710f, 154f));
             card.anchoredPosition = new Vector2(0f, y);
+            card.anchorMin = card.anchorMax =
+                new Vector2(0.5f, 1f);
+            card.pivot = new Vector2(0.5f, 0.5f);
             AddOutline(
                 card.gameObject,
                 EntryColor,

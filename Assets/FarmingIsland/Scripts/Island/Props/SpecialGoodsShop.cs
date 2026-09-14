@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CryingSnow.FarmingIsland
 {
     /// <summary>
-    /// Proximity shop for inventory-backed premium construction items. It
+    /// Proximity shop for construction items, resource packs and permanent upgrades. It
     /// deliberately does not switch cameras or move the player.
     /// </summary>
     public sealed class SpecialGoodsShop : MonoBehaviour
@@ -76,6 +76,9 @@ namespace CryingSnow.FarmingIsland
 
         public void CloseShopWindow()
         {
+            if (activeWindow != null && activeWindow.IsPurchasePending)
+                return;
+
             bool wasOpen = activeWindow != null
                 && activeWindow.gameObject.activeSelf;
 

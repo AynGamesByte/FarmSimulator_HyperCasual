@@ -13,6 +13,139 @@ MonoBehaviour:
   m_Name: SpecialGoodsCatalog
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.SpecialGoodsCatalog
   offers:
+  - offerId: resources_100
+    rewardType: 1
+    item: {fileID: 0}
+    amount: 100
+    icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
+    displayName:
+      key:
+      russian: "Малый набор ресурсов"
+      english: "Small resource pack"
+    description:
+      key:
+      russian: "{0} дерева, камня, досок и кирпичей"
+      english: "{0} each: wood, stone, planks and bricks"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 1
+    diamondPrice: 15
+    realMoneyPurchaseEnabled: 0
+    gamePushProductTag:
+  - offerId: resources_400
+    rewardType: 1
+    item: {fileID: 0}
+    amount: 400
+    icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
+    displayName:
+      key:
+      russian: "Большой набор ресурсов"
+      english: "Large resource pack"
+    description:
+      key:
+      russian: "{0} каждого ресурса"
+      english: "{0} of each core resource"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 1
+    diamondPrice: 30
+    realMoneyPurchaseEnabled: 0
+    gamePushProductTag:
+  - offerId: backpack_slots_10
+    rewardType: 2
+    item: {fileID: 0}
+    amount: 10
+    icon: {fileID: 21300000, guid: 615839bbe9f92e14696c7e91f0fc46b7, type: 3}
+    displayName:
+      key:
+      russian: "Улучшенный рюкзак"
+      english: "Backpack expansion"
+    description:
+      key:
+      russian: "+{0} слотов навсегда"
+      english: "+{0} permanent backpack slots"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 1
+    diamondPrice: 50
+    realMoneyPurchaseEnabled: 0
+    gamePushProductTag:
+  - offerId: rare_tool_set
+    rewardType: 3
+    item: {fileID: 0}
+    amount: 1
+    icon: {fileID: 21300000, guid: 7a877c8a8e684bb4bb1923644ee6f42b, type: 3}
+    displayName:
+      key:
+      russian: "Редкий набор инструментов"
+      english: "Rare tool set"
+    description:
+      key:
+      russian: "Сине-серебряный вид всех инструментов"
+      english: "Blue and silver look for all tools"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 1
+    diamondPrice: 80
+    realMoneyPurchaseEnabled: 0
+    gamePushProductTag:
+  - offerId: speed_potion
+    rewardType: 4
+    item: {fileID: 0}
+    amount: 1
+    icon: {fileID: 21300000, guid: 251b205aa7b8eea4bb68c841c4ca3df5, type: 3}
+    displayName:
+      key:
+      russian: "Зелье скорости"
+      english: "Speed potion"
+    description:
+      key:
+      russian: "Постоянно +{0}% к скорости передвижения"
+      english: "Permanent +{0}% movement speed"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
+    diamondPrice: 1
+    realMoneyPurchaseEnabled: 1
+    gamePushProductTag: SPECIAL_SPEED_POTION
+  - offerId: premium_tool_set
+    rewardType: 5
+    item: {fileID: 0}
+    amount: 1
+    icon: {fileID: 21300000, guid: 7a877c8a8e684bb4bb1923644ee6f42b, type: 3}
+    displayName:
+      key:
+      russian: "Premium Tool Set"
+      english: "Premium Tool Set"
+    description:
+      key:
+      russian: "Золотой вид и +{0}% к скорости добычи"
+      english: "Golden tools and +{0}% harvesting speed"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
+    diamondPrice: 1
+    realMoneyPurchaseEnabled: 1
+    gamePushProductTag: SPECIAL_PREMIUM_TOOLS
+  - offerId: resources_950
+    rewardType: 1
+    item: {fileID: 0}
+    amount: 950
+    icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
+    displayName:
+      key:
+      russian: "Премиум-набор ресурсов"
+      english: "Premium resource pack"
+    description:
+      key:
+      russian: "{0} каждого ресурса"
+      english: "{0} of each core resource"
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
+    diamondPrice: 1
+    realMoneyPurchaseEnabled: 1
+    gamePushProductTag: SPECIAL_RESOURCES_950
   - offerId: bee_kit
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5001, type: 2}
     amount: 1

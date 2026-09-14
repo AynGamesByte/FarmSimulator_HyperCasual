@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 64_CoconutCrabCurry
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_coconut_crab_curry
+  displayName: "\u041a\u0440\u0430\u0431 \u0432 \u043a\u043e\u043a\u043e\u0441\u043e\u0432\u043e\u043c \u043a\u0430\u0440\u0440\u0438"
+  localizedDisplayName:
+    key: production.kitchen_coconut_crab_curry.name
+    russian: "\u041a\u0440\u0430\u0431 \u0432 \u043a\u043e\u043a\u043e\u0441\u043e\u0432\u043e\u043c \u043a\u0430\u0440\u0440\u0438"
+    english: Coconut Crab Curry
+  sortOrder: 640
+  secondsPerBatch: 300
+  inputs:
+  - item: {fileID: 11400000, guid: c8c96f26dee8407d874b2a9a6337012e, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 4d94f5fbae6052446853ddee366c41b4, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: 18ae224966ee4abaa6c53e5065d242d6, type: 2}
+    amount: 1

@@ -107,45 +107,49 @@ namespace CryingSnow.FarmingIsland.Editor
                     "Panel",
                     rootRect,
                     Vector2.zero,
-                    new Vector2(880f, 600f),
+                    new Vector2(1000f, 720f),
                     PanelColor,
                     roundedSprite).rectTransform;
-                panel.localScale = Vector3.one * 2f;
+                panel.localScale = Vector3.one * (1920f * 0.8f / 720f);
                 AddOutline(panel.gameObject, Color.black, 3f);
 
                 TMP_Text title = CreateText(
                     "Title",
                     panel,
                     "ОСОБЫЕ ТОВАРЫ",
-                    new Vector2(-205f, 254f),
-                    new Vector2(440f, 60f),
-                    39f,
+                    new Vector2(-160f, 314f),
+                    new Vector2(630f, 60f),
+                    43f,
                     TextAlignmentOptions.MidlineLeft,
                     FontStyles.Bold);
 
                 TMP_Text subtitle = CreateText(
                     "Subtitle",
                     panel,
-                    "Покупки сразу попад\u0430\u044e\u0442 \u0432 \u0438\u043d\u0432\u0435\u043d\u0442\u0430\u0440\u044c",
-                    new Vector2(-108f, 211f),
-                    new Vector2(620f, 34f),
-                    19f,
+                    "Ресурсы, улучшения и особые инструменты",
+                    new Vector2(0f, 269f),
+                    new Vector2(950f, 38f),
+                    22f,
                     TextAlignmentOptions.MidlineLeft,
                     FontStyles.Normal);
                 subtitle.color = new Color(1f, 1f, 1f, 0.78f);
+                subtitle.enableAutoSizing = true;
+                subtitle.fontSizeMin = 20f;
+                subtitle.fontSizeMax = 22f;
+                subtitle.textWrappingMode = TextWrappingModes.NoWrap;
 
                 RectTransform diamondBadge = CreateImage(
                     "DiamondBalance",
                     panel,
-                    new Vector2(286f, 252f),
-                    new Vector2(132f, 54f),
+                    new Vector2(350f, 312f),
+                    new Vector2(140f, 54f),
                     InnerColor,
                     roundedSprite).rectTransform;
                 Image balanceIcon = CreateImage(
                     "Icon",
                     diamondBadge,
-                    new Vector2(-38f, 0f),
-                    new Vector2(40f, 40f),
+                    new Vector2(-40f, 0f),
+                    new Vector2(44f, 44f),
                     Color.white,
                     diamondSprite);
                 balanceIcon.preserveAspect = true;
@@ -156,14 +160,14 @@ namespace CryingSnow.FarmingIsland.Editor
                     "0",
                     new Vector2(24f, 0f),
                     new Vector2(72f, 42f),
-                    28f,
+                    30f,
                     TextAlignmentOptions.MidlineLeft,
                     FontStyles.Bold);
 
                 Button close = CreateButton(
                     "CloseButton",
                     panel,
-                    new Vector2(398f, 252f),
+                    new Vector2(458f, 312f),
                     new Vector2(64f, 64f),
                     RedColor,
                     out TMP_Text closeLabel);
@@ -189,8 +193,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 RectTransform scrollRoot = CreateImage(
                     "OffersScroll",
                     panel,
-                    new Vector2(0f, -7f),
-                    new Vector2(830f, 405f),
+                    new Vector2(0f, -32.5f),
+                    new Vector2(950f, 555f),
                     new Color(0f, 0f, 0f, 0.13f),
                     roundedSprite).rectTransform;
 
@@ -220,7 +224,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 GridLayoutGroup grid = content.gameObject
                     .AddComponent<GridLayoutGroup>();
                 grid.padding = new RectOffset(14, 14, 10, 10);
-                grid.cellSize = new Vector2(250f, 365f);
+                grid.cellSize = new Vector2(290f, 250f);
                 grid.spacing = new Vector2(18f, 18f);
                 grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
                 grid.startAxis = GridLayoutGroup.Axis.Horizontal;
@@ -243,9 +247,9 @@ namespace CryingSnow.FarmingIsland.Editor
                     "Status",
                     panel,
                     "Выберите оплату алмазами или реальными деньгами",
-                    new Vector2(0f, -270f),
-                    new Vector2(800f, 34f),
-                    18f,
+                    new Vector2(0f, -338f),
+                    new Vector2(930f, 34f),
+                    20f,
                     TextAlignmentOptions.Center,
                     FontStyles.Normal);
                 status.color = new Color(1f, 1f, 1f, 0.72f);
@@ -280,7 +284,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 "OfferTemplate",
                 parent,
                 Vector2.zero,
-                new Vector2(250f, 365f),
+                new Vector2(290f, 250f),
                 new Color32(57, 104, 190, 255),
                 roundedSprite);
             AddOutline(
@@ -293,27 +297,27 @@ namespace CryingSnow.FarmingIsland.Editor
                 "Name",
                 root,
                 "Название",
-                new Vector2(0f, 151f),
-                new Vector2(220f, 45f),
-                25f,
+                new Vector2(0f, 96f),
+                new Vector2(260f, 52f),
+                26f,
                 TextAlignmentOptions.Center,
                 FontStyles.Bold);
             name.enableAutoSizing = true;
-            name.fontSizeMin = 17f;
-            name.fontSizeMax = 25f;
+            name.fontSizeMin = 21f;
+            name.fontSizeMax = 26f;
 
             RectTransform iconPlate = CreateImage(
                 "IconPlate",
                 root,
-                new Vector2(0f, 64f),
-                new Vector2(168f, 145f),
+                new Vector2(0f, 16f),
+                new Vector2(254f, 106f),
                 new Color(0.08f, 0.075f, 0.10f, 0.42f),
                 roundedSprite).rectTransform;
             Image itemIcon = CreateImage(
                 "ItemIcon",
                 iconPlate,
                 Vector2.zero,
-                new Vector2(132f, 122f),
+                new Vector2(194f, 102f),
                 Color.white,
                 null);
             itemIcon.preserveAspect = true;
@@ -323,9 +327,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 "Amount",
                 iconPlate,
                 "x1",
-                new Vector2(-61f, -52f),
-                new Vector2(62f, 40f),
-                27f,
+                new Vector2(-89f, -34f),
+                new Vector2(58f, 30f),
+                23f,
                 TextAlignmentOptions.Center,
                 FontStyles.Bold);
 
@@ -333,18 +337,21 @@ namespace CryingSnow.FarmingIsland.Editor
                 "Owned",
                 root,
                 "В инвентаре: 0",
-                new Vector2(0f, -30f),
-                new Vector2(220f, 28f),
-                17f,
+                new Vector2(0f, -57f),
+                new Vector2(260f, 38f),
+                20f,
                 TextAlignmentOptions.Center,
                 FontStyles.Normal);
             owned.color = new Color(1f, 1f, 1f, 0.82f);
+            owned.enableAutoSizing = true;
+            owned.fontSizeMin = 17f;
+            owned.fontSizeMax = 20f;
 
             Button diamondButton = CreateButton(
                 "DiamondButton",
                 root,
-                new Vector2(0f, -86f),
-                new Vector2(218f, 54f),
+                new Vector2(0f, -99f),
+                new Vector2(258f, 44f),
                 GreenColor,
                 out TMP_Text diamondPrice);
             diamondPrice.text = "25";
@@ -352,12 +359,12 @@ namespace CryingSnow.FarmingIsland.Editor
             diamondPrice.rectTransform.anchoredPosition =
                 new Vector2(24f, 0f);
             diamondPrice.rectTransform.sizeDelta =
-                new Vector2(130f, 44f);
+                new Vector2(160f, 38f);
             Image diamond = CreateImage(
                 "DiamondIcon",
                 diamondButton.transform,
-                new Vector2(-61f, 0f),
-                new Vector2(36f, 36f),
+                new Vector2(-78f, 0f),
+                new Vector2(34f, 34f),
                 Color.white,
                 diamondSprite);
             diamond.preserveAspect = true;
@@ -366,12 +373,38 @@ namespace CryingSnow.FarmingIsland.Editor
             Button realMoneyButton = CreateButton(
                 "RealMoneyButton",
                 root,
-                new Vector2(0f, -147f),
-                new Vector2(218f, 54f),
+                new Vector2(0f, -99f),
+                new Vector2(258f, 44f),
                 BlueColor,
                 out TMP_Text realMoneyPrice);
             realMoneyPrice.text = "39 RUB";
             realMoneyPrice.fontSize = 23f;
+            realMoneyPrice.enableAutoSizing = true;
+            realMoneyPrice.fontSizeMin = 16f;
+            realMoneyPrice.fontSizeMax = 23f;
+
+            Image purchasedOverlay = CreateImage(
+                "PurchasedOverlay",
+                root,
+                Vector2.zero,
+                Vector2.zero,
+                new Color(0.025f, 0.025f, 0.045f, 0.48f),
+                roundedSprite);
+            SetStretch(purchasedOverlay.rectTransform);
+            purchasedOverlay.raycastTarget = false;
+            TMP_Text purchasedText = CreateText(
+                "PurchasedText",
+                purchasedOverlay.transform,
+                "Приобретено",
+                new Vector2(0f, 14f),
+                new Vector2(268f, 48f),
+                30f,
+                TextAlignmentOptions.Center,
+                FontStyles.Bold);
+            purchasedText.enableAutoSizing = true;
+            purchasedText.fontSizeMin = 24f;
+            purchasedText.fontSizeMax = 30f;
+            purchasedOverlay.gameObject.SetActive(false);
 
             SpecialGoodsOfferCard card =
                 background.gameObject.AddComponent<SpecialGoodsOfferCard>();
@@ -384,7 +417,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 diamondButton,
                 diamondPrice,
                 realMoneyButton,
-                realMoneyPrice);
+                realMoneyPrice,
+                purchasedOverlay.gameObject,
+                purchasedText);
             return card;
         }
 

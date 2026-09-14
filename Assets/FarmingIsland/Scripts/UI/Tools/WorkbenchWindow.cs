@@ -191,7 +191,9 @@ namespace CryingSnow.FarmingIsland
             int maxLevel = ToolProgression.GetMaxLevel(selectedTool);
             ToolStats currentStats = ToolProgression.GetStats(selectedTool);
             ToolLevelData nextLevelData = ToolProgression.GetNextLevelData(selectedTool);
-            ToolStats? nextStats = nextLevelData != null ? nextLevelData.Stats : (ToolStats?)null;
+            ToolStats? nextStats = nextLevelData != null
+                ? ToolProgression.ApplySpecialGoodsBonuses(selectedTool, nextLevelData.Stats)
+                : (ToolStats?)null;
 
             if (titleText != null)
             {

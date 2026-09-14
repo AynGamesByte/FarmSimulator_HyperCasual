@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a55ed42108c47bf825713470a5b5133, type: 3}
+  m_Name: 61_CrabBisque
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionRecipeData
+  recipeId: kitchen_crab_bisque
+  displayName: "\u041a\u0440\u0430\u0431\u043e\u0432\u044b\u0439 \u043a\u0440\u0435\u043c-\u0441\u0443\u043f"
+  localizedDisplayName:
+    key: production.kitchen_crab_bisque.name
+    russian: "\u041a\u0440\u0430\u0431\u043e\u0432\u044b\u0439 \u043a\u0440\u0435\u043c-\u0441\u0443\u043f"
+    english: Crab Bisque
+  sortOrder: 610
+  secondsPerBatch: 270
+  inputs:
+  - item: {fileID: 11400000, guid: c8c96f26dee8407d874b2a9a6337012e, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 3b1d715201a88924396bca48d4941371, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
+    amount: 2
+  outputs:
+  - item: {fileID: 11400000, guid: 1bd42be422764af2bf5c961de1f8d75c, type: 2}
+    amount: 1

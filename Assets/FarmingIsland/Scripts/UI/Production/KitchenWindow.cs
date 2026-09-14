@@ -78,9 +78,12 @@ namespace CryingSnow.FarmingIsland
             new Color(0.27f, 0.87f, 0.39f, 1f);
         private static readonly Color MissingColor =
             new Color(0.92f, 0.29f, 0.29f, 1f);
+        private static readonly Color DividerColor =
+            new Color(0.48f, 0.46f, 0.54f, 0.65f);
 
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
+        [SerializeField] private Sprite dishGlowSprite;
 
         private readonly List<RecipeEntry> recipeEntries =
             new List<RecipeEntry>();
@@ -118,6 +121,7 @@ namespace CryingSnow.FarmingIsland
         private GameObject recipeButtonTemplate;
         private TMP_Text emptyRecipesText;
         private TMP_Text selectedNameText;
+        private Image selectedDishGlow;
         private Image selectedIcon;
         private RectTransform ingredientContainer;
         private GameObject ingredientTemplate;
@@ -412,6 +416,9 @@ namespace CryingSnow.FarmingIsland
                 selectedIcon.enabled =
                     selectedIcon.sprite != null;
             }
+            if (selectedDishGlow != null)
+                selectedDishGlow.enabled =
+                    output != null && output.IsValid;
 
             RefreshIngredients();
 
@@ -454,19 +461,7 @@ namespace CryingSnow.FarmingIsland
                 bool enough = owned >= input.Amount;
 
                 if (entry.Background != null)
-                {
-                    entry.Background.color = enough
-                        ? new Color(
-                            0.22f,
-                            0.47f,
-                            0.27f,
-                            1f)
-                        : new Color(
-                            0.52f,
-                            0.23f,
-                            0.23f,
-                            1f);
-                }
+                    entry.Background.color = EntryColor;
 
                 if (entry.Icon != null)
                     entry.Icon.sprite = input.Item.Icon;
@@ -478,7 +473,10 @@ namespace CryingSnow.FarmingIsland
                 if (entry.AmountText != null)
                 {
                     entry.AmountText.text =
-                        $"{input.Amount}  ({owned})";
+                        $"{owned}/{input.Amount}";
+                    entry.AmountText.color = enough
+                        ? EnoughColor
+                        : MissingColor;
                 }
             }
         }
@@ -1144,6 +1142,10 @@ namespace CryingSnow.FarmingIsland
                     FindComponent<TMP_Text>(
                         recipes,
                         "RecipeDetails/SelectedName");
+                selectedDishGlow =
+                    FindComponent<Image>(
+                        recipes,
+                        "RecipeDetails/SelectedDishGlow");
                 selectedIcon =
                     FindComponent<Image>(
                         recipes,
@@ -1488,11 +1490,38 @@ namespace CryingSnow.FarmingIsland
                 TextAlignmentOptions.Center,
                 new Vector2(0f, 195f),
                 new Vector2(530f, 44f));
+            Image selectedGlow = CreateImage(
+                "SelectedDishGlow",
+                details,
+                new Vector2(0f, 105f),
+                new Vector2(190f, 190f));
+            selectedGlow.sprite = dishGlowSprite;
+            selectedGlow.color =
+                new Color(1f, 0.68f, 0.25f, 0.28f);
+            UIFxSpinPulse glowAnimation =
+                selectedGlow.gameObject.AddComponent<UIFxSpinPulse>();
+            glowAnimation.SetRotationEnabled(false);
+
             CreateImage(
                 "SelectedIcon",
                 details,
                 new Vector2(0f, 105f),
                 new Vector2(144f, 144f));
+
+            RectTransform leftDivider = CreatePanel(
+                "IngredientsDividerLeft",
+                details,
+                DividerColor,
+                new Vector2(140f, 2f));
+            leftDivider.anchoredPosition =
+                new Vector2(-180f, 15f);
+            RectTransform rightDivider = CreatePanel(
+                "IngredientsDividerRight",
+                details,
+                DividerColor,
+                new Vector2(140f, 2f));
+            rightDivider.anchoredPosition =
+                new Vector2(180f, 15f);
             CreateText(
                 "IngredientsHeader",
                 details,
@@ -1503,7 +1532,7 @@ namespace CryingSnow.FarmingIsland
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
                 new Vector2(0f, 15f),
-                new Vector2(500f, 34f));
+                new Vector2(190f, 34f));
             BuildIngredientContainer(details);
             CreateText(
                 "RecipeTime",
@@ -1929,13 +1958,13 @@ namespace CryingSnow.FarmingIsland
             container.anchorMin = container.anchorMax =
                 container.pivot = new Vector2(0.5f, 0.5f);
             container.anchoredPosition =
-                new Vector2(0f, -58f);
-            container.sizeDelta = new Vector2(520f, 100f);
+                new Vector2(0f, -65f);
+            container.sizeDelta = new Vector2(520f, 118f);
 
             HorizontalLayoutGroup layout =
                 containerObject
                     .GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10f;
+            layout.spacing = 8f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
@@ -1953,31 +1982,31 @@ namespace CryingSnow.FarmingIsland
             RectTransform rect = CreatePanel(
                 "IngredientTemplate",
                 parent,
-                EnoughColor,
-                new Vector2(145f, 100f));
+                EntryColor,
+                new Vector2(120f, 118f));
             AddOutline(
                 rect.gameObject,
                 new Color(0f, 0f, 0f, 0.32f),
                 Vector2.one);
             LayoutElement layout =
                 rect.gameObject.AddComponent<LayoutElement>();
-            layout.preferredWidth = 145f;
-            layout.preferredHeight = 100f;
+            layout.preferredWidth = 120f;
+            layout.preferredHeight = 118f;
 
             CreateImage(
                 "Icon",
                 rect,
-                new Vector2(-35f, 14f),
+                new Vector2(0f, 28f),
                 new Vector2(46f, 46f));
             CreateText(
                 "Name",
                 rect,
                 string.Empty,
-                13f,
+                12.5f,
                 FontStyles.Normal,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, -30f),
-                new Vector2(125f, 24f));
+                new Vector2(0f, -16f),
+                new Vector2(108f, 24f));
             CreateText(
                 "Amount",
                 rect,
@@ -1985,8 +2014,8 @@ namespace CryingSnow.FarmingIsland
                 15f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(28f, 14f),
-                new Vector2(62f, 34f));
+                new Vector2(0f, -43f),
+                new Vector2(100f, 26f));
             return rect.gameObject;
         }
 
@@ -2303,6 +2332,11 @@ namespace CryingSnow.FarmingIsland
         public void SetRoundedSprite(Sprite sprite)
         {
             roundedSprite = sprite;
+        }
+
+        public void SetDishGlowSprite(Sprite sprite)
+        {
+            dishGlowSprite = sprite;
         }
 
         public void RebuildEditorLayout()

@@ -3490,6 +3490,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 32784012}
+  - component: {fileID: 32784013}
+  - component: {fileID: 32784014}
   m_Layer: 0
   m_Name: BuiltRoot
   m_TagString: Untagged
@@ -3513,6 +3515,50 @@ Transform:
   - {fileID: 1508271397}
   m_Father: {fileID: 948902356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &32784013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 32784011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
+  producerId: crab_trap_01
+  resourceItem: {fileID: 11400000, guid: c8c96f26dee8407d874b2a9a6337012e, type: 2}
+  amountPerCollection: 1
+  secondsPerCollection: 180
+  maxStoredCollections: 5
+  interactionLabel:
+    key: interaction.collect_crab
+    russian: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u043A\u0440\u0430\u0431\u043E\u0432"
+    english: Collect crabs
+  interactionPoint: {fileID: 0}
+  popupOffset: {x: 0, y: 2, z: 0}
+--- !u!65 &32784014
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 32784011}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5, y: 3, z: 5}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!1001 &34512311
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -77373,10 +77419,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0322c4f8fc8d6514fa2e057702a5e7e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.OrderBoard
-  visibleOrderCount: 3
-  orderCooldownSeconds: 600
-  minimumRewardMultiplier: 1.25
-  maximumRewardMultiplier: 1.4
+  minimumOrderCount: 3
+  maximumOrderCount: 10
+  boardRefreshSeconds: 60
+  orderRewardMultiplier: 1.6
   amountScalePerLevel: 0.025
   maximumAmountScale: 0.35
   orders:
@@ -89783,6 +89829,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 790660508}
+  - component: {fileID: 790660509}
+  - component: {fileID: 790660510}
   m_Layer: 0
   m_Name: BuiltRoot
   m_TagString: Untagged
@@ -89808,6 +89856,50 @@ Transform:
   - {fileID: 959990347}
   m_Father: {fileID: 1864454190}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &790660509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790660507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
+  producerId: apiary_01
+  resourceItem: {fileID: 11400000, guid: 79e63108350a4b50854fe2089a0bb773, type: 2}
+  amountPerCollection: 1
+  secondsPerCollection: 120
+  maxStoredCollections: 5
+  interactionLabel:
+    key: interaction.collect_honey
+    russian: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u043C\u0451\u0434"
+    english: Collect honey
+  interactionPoint: {fileID: 0}
+  popupOffset: {x: 0, y: 2, z: 0}
+--- !u!65 &790660510
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790660507}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 7, y: 3, z: 5}
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!43 &793081212
 Mesh:
   m_ObjectHideFlags: 0

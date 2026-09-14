@@ -24,12 +24,16 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Button realMoneyButton;
         [SerializeField] private Image realMoneyButtonImage;
         [SerializeField] private TMP_Text realMoneyPriceText;
+        [SerializeField] private GameObject purchasedOverlay;
+        [SerializeField] private TMP_Text purchasedText;
 
         private SpecialGoodsOffer offer;
         private SpecialGoodsShopWindow owner;
+        private Image diamondCurrencyIcon;
 
         private void Awake()
         {
+            CacheDiamondIcon();
             if (diamondButton != null)
                 diamondButton.onClick.AddListener(BuyWithDiamonds);
             if (realMoneyButton != null)
@@ -53,7 +57,9 @@ namespace CryingSnow.FarmingIsland
             Button configuredDiamondButton,
             TMP_Text configuredDiamondPrice,
             Button configuredRealMoneyButton,
-            TMP_Text configuredRealMoneyPrice)
+            TMP_Text configuredRealMoneyPrice,
+            GameObject configuredPurchasedOverlay = null,
+            TMP_Text configuredPurchasedText = null)
         {
             background = configuredBackground;
             itemIcon = configuredItemIcon;
@@ -70,6 +76,9 @@ namespace CryingSnow.FarmingIsland
                 ? configuredRealMoneyButton.GetComponent<Image>()
                 : null;
             realMoneyPriceText = configuredRealMoneyPrice;
+            purchasedOverlay = configuredPurchasedOverlay;
+            purchasedText = configuredPurchasedText;
+            CacheDiamondIcon();
         }
 
         public void Bind(
@@ -81,7 +90,15 @@ namespace CryingSnow.FarmingIsland
             owner = configuredOwner;
 
             if (background != null)
-                background.color = cardColor;
+            {
+                background.color = offer != null
+                    && offer.RewardType == SpecialGoodsRewardType.SpeedPotion
+                    ? new Color32(183, 53, 59, 255)
+                    : offer != null
+                        && offer.RewardType == SpecialGoodsRewardType.PremiumToolSet
+                        ? new Color32(207, 153, 32, 255)
+                        : cardColor;
+            }
 
             Refresh();
         }
@@ -95,34 +112,55 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            ItemData item = offer.Item;
             if (itemIcon != null)
             {
-                itemIcon.sprite = item.Icon;
-                itemIcon.enabled = item.Icon != null;
+                itemIcon.sprite = offer.Icon;
+                itemIcon.enabled = offer.Icon != null;
                 itemIcon.preserveAspect = true;
+                itemIcon.color = offer.RewardType == SpecialGoodsRewardType.RareToolSet
+                    ? new Color32(164, 220, 255, 255)
+                    : offer.RewardType == SpecialGoodsRewardType.PremiumToolSet
+                        ? new Color32(255, 213, 116, 255)
+                        : Color.white;
             }
 
             if (nameText != null)
             {
-                nameText.text = item.DisplayName;
+                nameText.text = offer.DisplayName;
                 LocalizationManager.ApplyCurrentFont(nameText);
             }
 
             if (amountText != null)
             {
+                amountText.gameObject.SetActive(offer.Item != null);
                 amountText.text = $"x{offer.Amount}";
                 LocalizationManager.ApplyCurrentFont(amountText);
             }
 
             if (ownedText != null)
             {
-                ownedText.text = LocalizationManager.TrFormat(
-                    "ui.special_shop.in_inventory_format",
-                    owner.GetOwnedAmount(offer));
+                ownedText.text = offer.Item != null
+                    ? LocalizationManager.TrFormat(
+                        "ui.special_shop.in_inventory_format",
+                        owner.GetOwnedAmount(offer))
+                    : offer.Description;
                 LocalizationManager.ApplyCurrentFont(ownedText);
             }
 
+            bool purchased = offer.IsOneTimePurchase && owner.IsOwned(offer);
+            if (purchasedOverlay != null)
+                purchasedOverlay.SetActive(purchased);
+            if (purchasedText != null)
+            {
+                purchasedText.text = LocalizationManager.Tr(
+                    "ui.special_shop.purchased",
+                    LocalizationManager.CurrentLanguage == GameLanguage.Russian
+                        ? "Приобретено"
+                        : "Purchased");
+                LocalizationManager.ApplyCurrentFont(purchasedText);
+            }
+
+            RefreshPaymentLayout();
             RefreshDiamondButton();
             RefreshRealMoneyButton();
         }
@@ -134,6 +172,7 @@ namespace CryingSnow.FarmingIsland
             {
                 diamondButton.gameObject.SetActive(visible);
                 diamondButton.interactable = visible
+                    && !owner.IsOwned(offer)
                     && owner.CanStartDiamondPurchase;
             }
 
@@ -164,6 +203,7 @@ namespace CryingSnow.FarmingIsland
             {
                 realMoneyButton.gameObject.SetActive(visible);
                 realMoneyButton.interactable = visible
+                    && !owner.IsOwned(offer)
                     && hasProduct
                     && owner.CanStartRealMoneyPurchase;
             }
@@ -203,6 +243,51 @@ namespace CryingSnow.FarmingIsland
             }
 
             LocalizationManager.ApplyCurrentFont(realMoneyPriceText);
+        }
+
+        private void CacheDiamondIcon()
+        {
+            Transform icon = diamondButton != null
+                ? diamondButton.transform.Find("DiamondIcon")
+                : null;
+            diamondCurrencyIcon = icon != null ? icon.GetComponent<Image>() : null;
+        }
+
+        private void RefreshPaymentLayout()
+        {
+            // Most offers have one payment method. Keep that button full width;
+            // catalogs that enable both methods share the same bottom row.
+            bool both = offer.DiamondPurchaseEnabled && offer.RealMoneyPurchaseEnabled;
+            float width = both ? 123f : 258f;
+            SetButtonRect(diamondButton, both ? -67.5f : 0f, width);
+            SetButtonRect(realMoneyButton, both ? 67.5f : 0f, width);
+
+            if (diamondCurrencyIcon != null)
+            {
+                diamondCurrencyIcon.rectTransform.anchoredPosition =
+                    new Vector2(both ? -37f : -78f, 0f);
+                diamondCurrencyIcon.rectTransform.sizeDelta =
+                    Vector2.one * (both ? 25f : 34f);
+            }
+            if (diamondPriceText != null)
+            {
+                diamondPriceText.rectTransform.anchoredPosition =
+                    new Vector2(both ? 18f : 24f, 0f);
+                diamondPriceText.rectTransform.sizeDelta =
+                    new Vector2(both ? 72f : 160f, 38f);
+            }
+            if (realMoneyPriceText != null)
+                realMoneyPriceText.rectTransform.sizeDelta = new Vector2(width - 12f, 38f);
+        }
+
+        private static void SetButtonRect(Button button, float x, float width)
+        {
+            if (button == null)
+                return;
+
+            RectTransform rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(x, -99f);
+            rect.sizeDelta = new Vector2(width, 44f);
         }
 
         private void BuyWithDiamonds()
