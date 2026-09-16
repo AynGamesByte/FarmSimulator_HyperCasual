@@ -39,6 +39,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private List<CategoryIcon> categoryIcons = new List<CategoryIcon>();
 
         private CustomizationManager manager;
+        private GamePushService subscribedPaymentService;
         private string currentCategory;
         private bool initialized;
         private bool isDraggingPreview;
@@ -148,6 +149,7 @@ namespace CryingSnow.FarmingIsland
 
             manager.OnChanged -= RefreshItems;
             manager.OnChanged += RefreshItems;
+            SubscribeToPayments();
 
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
             LocalizationManager.LanguageChanged += OnLanguageChanged;
@@ -158,6 +160,7 @@ namespace CryingSnow.FarmingIsland
         {
             gameObject.SetActive(true);
             FitPanel();
+            SubscribeToPayments();
             PopulateItems();
             RefreshItems();
         }
@@ -178,7 +181,23 @@ namespace CryingSnow.FarmingIsland
             if (manager != null)
                 manager.OnChanged -= RefreshItems;
 
+            if (subscribedPaymentService != null)
+                subscribedPaymentService.PaymentsChanged -= RefreshItems;
+
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void SubscribeToPayments()
+        {
+            GamePushService service = GamePushService.Instance;
+            if (subscribedPaymentService == service) return;
+
+            if (subscribedPaymentService != null)
+                subscribedPaymentService.PaymentsChanged -= RefreshItems;
+
+            subscribedPaymentService = service;
+            if (subscribedPaymentService != null)
+                subscribedPaymentService.PaymentsChanged += RefreshItems;
         }
 
         private void UpdateCoinText(int amount)

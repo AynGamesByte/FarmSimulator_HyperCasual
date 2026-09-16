@@ -3525,7 +3525,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
   producerId: crab_trap_01
   resourceItem: {fileID: 11400000, guid: c8c96f26dee8407d874b2a9a6337012e, type: 2}
@@ -89866,7 +89866,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
   producerId: apiary_01
   resourceItem: {fileID: 11400000, guid: 79e63108350a4b50854fe2089a0bb773, type: 2}
@@ -105932,6 +105932,21 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: -0.018398577
       objectReference: {fileID: 0}
+    - target: {fileID: 5694174461125679136, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5694174461125679136, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5694174461125679136, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5834708983151039818, guid: 9720358fc564f6048ae791c23b7d1707,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -106131,6 +106146,21 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalRotation.z
       value: -0.20446867
+      objectReference: {fileID: 0}
+    - target: {fileID: 8831633801140196315, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8831633801140196315, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8831633801140196315, guid: 9720358fc564f6048ae791c23b7d1707,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 8881038010839628684, guid: 9720358fc564f6048ae791c23b7d1707,
         type: 3}

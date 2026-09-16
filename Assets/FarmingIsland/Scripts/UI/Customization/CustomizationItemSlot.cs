@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Image borderImage;
         [SerializeField] private Image actionBackground;
         [SerializeField] private GameObject priceContainer;
+        [SerializeField] private GameObject currencyIcon;
         [SerializeField] private UIFxSpinPulse previewEffect;
 
         [Header("Appearance")]
@@ -23,8 +25,15 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Color ownedColor = new Color32(255, 194, 24, 255);
         [SerializeField] private Color equippedColor = new Color(0.18f, 0.52f, 0.22f);
 
+        [Header("Selected Action Pulse")]
+        [SerializeField, Range(1f, 1.15f)] private float actionPulseScale = 1.045f;
+        [SerializeField, Min(0.05f)] private float actionPulseHalfDuration = 0.42f;
+
         private CustomizationItem item;
         private CustomizationManager manager;
+        private Tween actionPulseTween;
+        private RectTransform actionPulseTarget;
+        private Vector3 actionButtonBaseScale = Vector3.one;
 
         public void Setup(CustomizationItem item, CustomizationManager manager, CustomizationWindow window)
         {
@@ -37,7 +46,14 @@ namespace CryingSnow.FarmingIsland
             this.item = item;
             this.manager = manager;
 
-            if (priceText != null) priceText.text = item.price.ToString();
+            if (currencyIcon == null && priceContainer != null)
+            {
+                Transform icon = priceContainer.transform.Find("CurrencyIcon");
+                if (icon != null)
+                    currencyIcon = icon.gameObject;
+            }
+
+            ConfigurePriceLayout();
 
             if (iconImage != null)
             {
@@ -54,9 +70,17 @@ namespace CryingSnow.FarmingIsland
             {
                 actionButton.onClick.RemoveListener(HandleAction);
                 actionButton.onClick.AddListener(HandleAction);
+                actionPulseTarget = actionButton.transform as RectTransform;
+                CenterPivotPreservingPosition(actionPulseTarget);
+                actionButtonBaseScale = actionPulseTarget.localScale;
             }
 
             UpdateState();
+        }
+
+        private void OnDisable()
+        {
+            SetActionPulse(false);
         }
 
         private void SetupPreviewButton()
@@ -82,6 +106,11 @@ namespace CryingSnow.FarmingIsland
             bool equipped = manager.IsEquipped(item);
             bool canAfford = manager.CanAfford(item);
 
+            if (priceText != null)
+                priceText.text = manager.GetPriceText(item);
+            if (currencyIcon != null)
+                currencyIcon.SetActive(!item.IsRealMoneyPurchase && !owned);
+
             if (previewEffect != null)
                 previewEffect.SetRotationEnabled(manager.IsPreviewed(item));
 
@@ -96,6 +125,13 @@ namespace CryingSnow.FarmingIsland
             if (actionButton != null)
                 actionButton.interactable = !equipped && (owned || canAfford);
 
+            bool pulseAction = manager.IsPreviewed(item)
+                && !equipped
+                && actionButton != null
+                && actionButton.interactable
+                && actionButton.gameObject.activeInHierarchy;
+            SetActionPulse(pulseAction);
+
             if (actionText == null) return;
             actionText.gameObject.SetActive(owned);
             actionText.color = Color.white;
@@ -104,6 +140,22 @@ namespace CryingSnow.FarmingIsland
                 actionText.text = LocalizationManager.Tr("ui.customization.equipped", "НАДЕТО");
             else if (owned)
                 actionText.text = LocalizationManager.Tr("ui.customization.equip", "НАДЕТЬ");
+        }
+
+        private void ConfigurePriceLayout()
+        {
+            if (item == null || !item.IsRealMoneyPurchase || priceText == null)
+                return;
+
+            if (priceText.transform is RectTransform priceRect)
+            {
+                priceRect.anchorMin = Vector2.zero;
+                priceRect.anchorMax = Vector2.one;
+                priceRect.offsetMin = Vector2.zero;
+                priceRect.offsetMax = Vector2.zero;
+            }
+
+            priceText.alignment = TextAlignmentOptions.Center;
         }
 
         private void HandlePreview()
@@ -117,6 +169,41 @@ namespace CryingSnow.FarmingIsland
                 manager.Equip(item);
             else
                 manager.TryPurchaseAndEquip(item);
+        }
+
+        private void SetActionPulse(bool shouldPulse)
+        {
+            if (actionPulseTarget == null)
+                return;
+
+            if (!shouldPulse)
+            {
+                actionPulseTween?.Kill();
+                actionPulseTween = null;
+                actionPulseTarget.localScale = actionButtonBaseScale;
+                return;
+            }
+
+            if (actionPulseTween != null && actionPulseTween.IsActive())
+                return;
+
+            actionPulseTarget.localScale = actionButtonBaseScale;
+            actionPulseTween = actionPulseTarget
+                .DOScale(actionButtonBaseScale * actionPulseScale, actionPulseHalfDuration)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetUpdate(true);
+        }
+
+        private static void CenterPivotPreservingPosition(RectTransform target)
+        {
+            if (target == null || target.pivot == new Vector2(0.5f, 0.5f))
+                return;
+
+            Vector3 worldCenter = target.TransformPoint(target.rect.center);
+            target.pivot = new Vector2(0.5f, 0.5f);
+            Vector3 shiftedWorldCenter = target.TransformPoint(target.rect.center);
+            target.position += worldCenter - shiftedWorldCenter;
         }
     }
 }

@@ -33,19 +33,19 @@ namespace CryingSnow.FarmingIsland.Editor
 
         private static readonly WorkerUpgradeStat[] WorkerStats =
         {
-            WorkerUpgradeStat.MoveSpeed,
-            WorkerUpgradeStat.PlantingRadius,
-            WorkerUpgradeStat.WateringRadius,
             WorkerUpgradeStat.WorkSpeed,
             WorkerUpgradeStat.HarvestRadius,
-            WorkerUpgradeStat.MoveSpeed,
-            WorkerUpgradeStat.PlantingRadius,
+            WorkerUpgradeStat.HarvestYield,
             WorkerUpgradeStat.WorkSpeed,
+            WorkerUpgradeStat.HarvestRadius,
+            WorkerUpgradeStat.HarvestYield,
+            WorkerUpgradeStat.WorkSpeed,
+            WorkerUpgradeStat.HarvestRadius,
             WorkerUpgradeStat.HarvestYield
         };
 
         private static readonly float[] WorkerAmounts =
-            { 0.4f, 0.25f, 0.25f, 0.15f, 0.25f, 0.4f, 0.25f, 0.15f, 1f };
+            { 0.15f, 0.25f, 1f, 0.15f, 0.25f, 1f, 0.15f, 0.25f, 1f };
 
         private static readonly int[] WorkerUpgradePrices =
             { 1500, 2200, 3200, 4500, 6000, 8000, 10500, 13500, 17000 };

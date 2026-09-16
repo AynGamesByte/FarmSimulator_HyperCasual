@@ -6,9 +6,6 @@ namespace CryingSnow.FarmingIsland
 {
     public enum WorkerUpgradeStat
     {
-        MoveSpeed,
-        PlantingRadius,
-        WateringRadius,
         WorkSpeed,
         HarvestRadius,
         HarvestYield
@@ -227,21 +224,6 @@ namespace CryingSnow.FarmingIsland
         {
             switch (upgrade.Stat)
             {
-                case WorkerUpgradeStat.MoveSpeed:
-                    stats.MoveSpeed =
-                        Mathf.Max(0.1f, stats.MoveSpeed + upgrade.Amount);
-                    break;
-
-                case WorkerUpgradeStat.PlantingRadius:
-                    stats.PlantingRadius =
-                        Mathf.Max(0.1f, stats.PlantingRadius + upgrade.Amount);
-                    break;
-
-                case WorkerUpgradeStat.WateringRadius:
-                    stats.WateringRadius =
-                        Mathf.Max(0.1f, stats.WateringRadius + upgrade.Amount);
-                    break;
-
                 case WorkerUpgradeStat.WorkSpeed:
                     stats.WorkSpeed =
                         Mathf.Max(0.1f, stats.WorkSpeed + upgrade.Amount);

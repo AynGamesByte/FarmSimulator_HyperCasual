@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
+    public enum CustomizationPurchaseType
+    {
+        Coins,
+        RealMoney
+    }
+
     [System.Serializable]
     public class CustomizationItem
     {
@@ -15,8 +21,18 @@ namespace CryingSnow.FarmingIsland
         public GameObject prefab;
         public Sprite icon;
         public bool unlockedByDefault;
+        [Header("Purchase")]
+        public CustomizationPurchaseType purchaseType;
+        [Tooltip("Permanent GamePush product tag used for real-money purchases.")]
+        public string gamePushProductTag;
+        [Tooltip("Shown until the platform returns the localized IAP price.")]
+        public string realMoneyPriceFallback = "IAP";
+        [Tooltip("Equipping this catalog item clears the visual slot instead of adding a model.")]
+        public bool unequipSlot;
 
         public string DisplayName => localizedName.Get(string.IsNullOrWhiteSpace(name) ? id : name.Replace('_', ' '));
+        public bool IsRealMoneyPurchase => purchaseType == CustomizationPurchaseType.RealMoney;
+        public bool IsUnequipItem => unequipSlot;
     }
 
     [CreateAssetMenu(fileName = "CustomizationDatabase", menuName = "FarmingIsland/Customization Database")]
@@ -32,6 +48,7 @@ namespace CryingSnow.FarmingIsland
             "Glasses",
             "Face Accessories",
             "Clothes",
+            "Costumes",
             "Bottoms",
             "Shoes",
             "Gloves",
@@ -41,9 +58,26 @@ namespace CryingSnow.FarmingIsland
         private static readonly string[] excludedSourceCategories =
         {
             "Body",
-            "Costumes",
             "Ears",
             "Outfit"
+        };
+
+        private static readonly string[] costumeExclusiveGroups =
+        {
+            "Hair",
+            "Hat",
+            "HeadAccessory",
+            "Beard",
+            "FaceAccessories",
+            "Glasses",
+            "Outwear",
+            "Clothes",
+            "Bottoms",
+            "Shoes",
+            "Gloves",
+            "Socks",
+            "Outfit",
+            "Ears"
         };
 
         public List<CustomizationItem> items = new List<CustomizationItem>();
@@ -79,6 +113,15 @@ namespace CryingSnow.FarmingIsland
         {
             if (string.IsNullOrEmpty(id)) return null;
             return items.Find(item => item != null && IsValidCategory(item) && item.id == id);
+        }
+
+        public CustomizationItem GetUnequipItemForGroup(string equipGroup)
+        {
+            if (string.IsNullOrEmpty(equipGroup)) return null;
+
+            return items.Find(item => item != null
+                && item.IsUnequipItem
+                && GetEquipGroup(item) == equipGroup);
         }
 
         public static bool IsValidCategory(CustomizationItem item)
@@ -123,6 +166,8 @@ namespace CryingSnow.FarmingIsland
                 case "Pants":
                 case "Shorts":
                     return "Bottoms";
+                case "Costumes":
+                    return "Costumes";
                 default:
                     return string.IsNullOrEmpty(sourceCategory) ? "Other" : sourceCategory;
             }
@@ -156,6 +201,8 @@ namespace CryingSnow.FarmingIsland
                     return "FaceAccessories";
                 case "Glasses":
                     return "Glasses";
+                case "Costumes":
+                    return "Costume";
                 case "Pants":
                 case "Shorts":
                     return "Bottoms";
@@ -178,6 +225,8 @@ namespace CryingSnow.FarmingIsland
         {
             switch (equipGroup)
             {
+                case "Costume":
+                    return costumeExclusiveGroups;
                 case "Hat":
                     return new[] { "Hair", "HeadAccessory" };
                 case "Hair":
@@ -186,6 +235,14 @@ namespace CryingSnow.FarmingIsland
                 default:
                     return System.Array.Empty<string>();
             }
+        }
+
+        public static bool CanEquipAlongsideCostume(string equipGroup)
+        {
+            return equipGroup == "Costume"
+                || equipGroup == "Face"
+                || equipGroup == "Faces"
+                || equipGroup == "Body";
         }
 
         public static string[] GetAttachmentSlotsForGroup(string equipGroup)

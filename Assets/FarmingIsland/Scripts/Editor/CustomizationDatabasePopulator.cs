@@ -144,10 +144,21 @@ namespace CryingSnow.FarmingIsland
                         prefab = model,
                         price = previousItem != null ? previousItem.price : 100,
                         icon = previousItem != null ? previousItem.icon : null,
-                        unlockedByDefault = previousItem != null && previousItem.unlockedByDefault
+                        unlockedByDefault = previousItem != null && previousItem.unlockedByDefault,
+                        purchaseType = previousItem != null
+                            ? previousItem.purchaseType
+                            : CustomizationPurchaseType.Coins,
+                        gamePushProductTag = previousItem != null
+                            ? previousItem.gamePushProductTag
+                            : string.Empty,
+                        realMoneyPriceFallback = previousItem != null
+                            ? previousItem.realMoneyPriceFallback
+                            : "IAP"
                     });
                 }
             }
+
+            CostumeContentBuilder.AddOrUpdateCostumes(database, previousItems);
 
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssets();

@@ -13,292 +13,6 @@ MonoBehaviour:
   m_Name: CustomizationDatabase
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.CustomizationDatabase
   items:
-  - id: Beard_01
-    name: Beard_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 6884628723073317159, guid: 3dd6594325cfe5e42b644bf0f573acc4,
-      type: 3}
-    icon: {fileID: 21300000, guid: 606cabb02aa833d41ab9ab06105dae63, type: 3}
-    unlockedByDefault: 0
-  - id: Beard_02
-    name: Beard_02
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 1127170106133711195, guid: ff5c9d7e85bd34a4e98f4c17c528991d,
-      type: 3}
-    icon: {fileID: 21300000, guid: 09ee65ca4fd93e345b6477083fe609fa, type: 3}
-    unlockedByDefault: 0
-  - id: Beard_03
-    name: Beard_03
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 7367028114349518534, guid: 41c45a15169f56a4f9916de41ae6e57b,
-      type: 3}
-    icon: {fileID: 21300000, guid: 66578104d9e884948b5e61787259d6ae, type: 3}
-    unlockedByDefault: 0
-  - id: Clown_nose_01
-    name: Clown_nose_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 140525988573028071, guid: 1c133530fd23ec14cb7ec0fae257e5ec, type: 3}
-    icon: {fileID: 21300000, guid: 0ff57346bb9dd1043b0d7dd2508cefc2, type: 3}
-    unlockedByDefault: 0
-  - id: Earrings_01
-    name: Earrings_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 5248347165934577676, guid: 53461001498e10b40850730de5615c55,
-      type: 3}
-    icon: {fileID: 21300000, guid: 0eb325d519d667349975b8dee1c6c4e1, type: 3}
-    unlockedByDefault: 0
-  - id: Headphones_02
-    name: Headphones_02
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 4248614669131461089, guid: db873367384dc0640b088bde0ccb1607,
-      type: 3}
-    icon: {fileID: 21300000, guid: d69a900da5643b34387b2fb557d15fc8, type: 3}
-    unlockedByDefault: 0
-  - id: Mask_01
-    name: Mask_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 5872566949418884389, guid: c9efd71c0f76f6044ae60817fb1fceb0,
-      type: 3}
-    icon: {fileID: 21300000, guid: a3d661953f031a0498292e7859da253a, type: 3}
-    unlockedByDefault: 0
-  - id: Mask_02
-    name: Mask_02
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 3631361033420768947, guid: 19c1263f2e957734989f2985e1ada251,
-      type: 3}
-    icon: {fileID: 21300000, guid: b01facb4d856d5346b0110e20843e68f, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_01
-    name: Mustache_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 811026548692405774, guid: 5e0d05af65ca81741bd4bd557364a2c8, type: 3}
-    icon: {fileID: 21300000, guid: 9b1277ca32236a54d8e2c13978de4bfe, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_02
-    name: Mustache_02
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 5475063918881956861, guid: 770b1a6878d369a4197b6e202ca93ca6,
-      type: 3}
-    icon: {fileID: 21300000, guid: cece600110e7ac44aa7be00277a94508, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_03
-    name: Mustache_03
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 1453900558054982001, guid: 5cc81307520436944a39f3eb3ea4c240,
-      type: 3}
-    icon: {fileID: 21300000, guid: 3ded02e6efc50df48aac286d4ad28916, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_04
-    name: Mustache_04
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 3897779257493204942, guid: 2167a2396b1995f4097c6dfc8cec54c7,
-      type: 3}
-    icon: {fileID: 21300000, guid: c0638d4375b4246429b6484327cd1f50, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_05
-    name: Mustache_05
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 5420045179213478161, guid: bd45296ffd6f94b46bb5d2ee3c8e5ec8,
-      type: 3}
-    icon: {fileID: 21300000, guid: 6a124d7ebb4d1174fb398660fd3e6348, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_06
-    name: Mustache_06
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 7597045779065743467, guid: a5a17f5dd20205848a154b7919636d3e,
-      type: 3}
-    icon: {fileID: 21300000, guid: 312f4966ee9488d48bcb32856be3c87b, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_07
-    name: Mustache_07
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 3690525789191015224, guid: 934647b0ba6ba2446a17df8723411545,
-      type: 3}
-    icon: {fileID: 21300000, guid: 05f9322e7f337264e96377394fdb38dd, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_08
-    name: Mustache_08
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 2960180861306595914, guid: 7f8a692c6d83d3b4fb7baa3d18caff48,
-      type: 3}
-    icon: {fileID: 21300000, guid: 601149b54d112c84a80c7f9ca87256e1, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_09
-    name: Mustache_09
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 4881176762744549102, guid: b09c5b4f7461ee14fb6f44b44c79f64a,
-      type: 3}
-    icon: {fileID: 21300000, guid: 49a1fa65f96441948a67aaa1487526c9, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_10
-    name: Mustache_10
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 3447879308607845532, guid: 25cd793fd6249754ab07dc36bfebfe69,
-      type: 3}
-    icon: {fileID: 21300000, guid: 0f64cfbc5bbf09a47b0e93c2c43df2f8, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_11
-    name: Mustache_11
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 9135804262015180393, guid: d8937ff029dbdd04ab327b8c5bfb2f5e,
-      type: 3}
-    icon: {fileID: 21300000, guid: d9381584fe3574846942dc8b4e58cf27, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_12
-    name: Mustache_12
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 7052110129386960858, guid: 1800d40802d7b9a47add798ca2d288fa,
-      type: 3}
-    icon: {fileID: 21300000, guid: e53c548f811ef7c498fa6ef89c3fe116, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_13
-    name: Mustache_13
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 1795331795384980096, guid: 0dbac5c69edc5e846a8ffbe74606b635,
-      type: 3}
-    icon: {fileID: 21300000, guid: 32e29f0e4f70ea041a33cf412b108133, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_14
-    name: Mustache_14
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 2214555598658697540, guid: bd3b73134866f81449936bcf56acdad8,
-      type: 3}
-    icon: {fileID: 21300000, guid: 193178a702b61d547a2376d67c92a100, type: 3}
-    unlockedByDefault: 0
-  - id: Mustache_15
-    name: Mustache_15
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 5789962363842171869, guid: 8137db4f01f612a409284664206cbce8,
-      type: 3}
-    icon: {fileID: 21300000, guid: e98452c3badb2b34593804c82f92e6cd, type: 3}
-    unlockedByDefault: 0
-  - id: Pacifier_001
-    name: Pacifier_001
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Face Accessories
-    prefab: {fileID: 6616134383351877932, guid: 037a9e98456dfd44080bd5ff8f2fed1d,
-      type: 3}
-    icon: {fileID: 21300000, guid: ac5234d9b246ca24d9319ee4ff3beb80, type: 3}
-    unlockedByDefault: 0
   - id: Male_Emotion_Anger_01
     name: Male_Emotion_Anger_01
     localizedName:
@@ -311,6 +25,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 05e1b533ed8163e408096df99e3800ad, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Angry_01
     name: Male_Emotion_Angry_01
     localizedName:
@@ -323,6 +40,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 7560ad65abe8d194dabab8a07c5fc8af, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Angry_02
     name: Male_Emotion_Angry_02
     localizedName:
@@ -335,6 +55,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a5adc32371abc3f449cb0ecc20fd3f34, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Confuse_01
     name: Male_Emotion_Confuse_01
     localizedName:
@@ -347,6 +70,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 13b33823b0d57a14ca91cd2a90a74e42, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Cry_01
     name: Male_Emotion_Cry_01
     localizedName:
@@ -359,6 +85,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6c8d3ac03c4d52443a0fd510319fb09e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Evil_01
     name: Male_Emotion_Evil_01
     localizedName:
@@ -371,6 +100,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e0f12971956c60b4aba3c9b244f5eeb0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Evil_02
     name: Male_Emotion_Evil_02
     localizedName:
@@ -383,6 +115,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d9aaae26b561eed479f63a1469a61b5d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Happy_01
     name: Male_Emotion_Happy_01
     localizedName:
@@ -395,6 +130,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e274e8bc5ffdb704f88504224639f40e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Happy_02
     name: Male_Emotion_Happy_02
     localizedName:
@@ -407,6 +145,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: df283fc9fba0d25499b30f008b19504c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Love_01
     name: Male_Emotion_Love_01
     localizedName:
@@ -419,6 +160,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 79e311d761c46ff4b8f8a6f51fb9cc70, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Neutral_01
     name: Male_Emotion_Neutral_01
     localizedName:
@@ -431,6 +175,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ecee4a2542a34f0439dace09b32c6633, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Neutral_02
     name: Male_Emotion_Neutral_02
     localizedName:
@@ -443,6 +190,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 66a7ebba5ae4fed42bda4a6a21724881, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Sad_01
     name: Male_Emotion_Sad_01
     localizedName:
@@ -455,6 +205,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e881c3d272afbb24996c76bf4b7a588c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Sad_02
     name: Male_Emotion_Sad_02
     localizedName:
@@ -467,6 +220,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0512ea66e31be814b8da7f7bc03e8511, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Shout_01
     name: Male_Emotion_Shout_01
     localizedName:
@@ -479,6 +235,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a768b13ddb1fc154e9af4e8e42a97fde, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Surpriced_01
     name: Male_Emotion_Surpriced_01
     localizedName:
@@ -491,6 +250,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: c4cf6326c060d414ab16f2363e5e2e6e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Surpriced_02
     name: Male_Emotion_Surpriced_02
     localizedName:
@@ -503,6 +265,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 79df2e7954caebb4b9401c5bf32ba563, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Tongue_01
     name: Male_Emotion_Tongue_01
     localizedName:
@@ -515,6 +280,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: cee67dbc220e9d142a532a8c62f55adc, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Usual_01
     name: Male_Emotion_Usual_01
     localizedName:
@@ -526,6 +294,9 @@ MonoBehaviour:
     prefab: {fileID: 876723037940323437, guid: 3d3f332133636104ab0cba60380c0794, type: 3}
     icon: {fileID: 21300000, guid: de1a635bd604e294d8340b4f871a26a9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Male_Emotion_Usual_02
     name: Male_Emotion_Usual_02
     localizedName:
@@ -538,18 +309,24 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e334e62f120d26e47b07c15e1a53a4e7, type: 3}
     unlockedByDefault: 0
-  - id: Bandage_01
-    name: Bandage_01
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: None_Glasses
+    name: No Glasses
     localizedName:
       key: 
-      russian: 
-      english: 
-    price: 100
+      russian: Без очков
+      english: No glasses
+    price: 0
     category: Glasses
-    prefab: {fileID: 1152678687978654395, guid: e667d21f931e8634cb7db7f86dfb54d2,
-      type: 3}
-    icon: {fileID: 21300000, guid: 9fcb9b6ab14cd8c4fa3ba93b531a7db7, type: 3}
-    unlockedByDefault: 0
+    prefab: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2e9885039bc093145add8f3b4b36132f, type: 3}
+    unlockedByDefault: 1
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+    unequipSlot: 1
   - id: Glasses_01
     name: Glasses_01
     localizedName:
@@ -562,6 +339,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f42267f2277dc3f449a4a7abf492aca0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_02
     name: Glasses_02
     localizedName:
@@ -574,6 +354,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e60decc8349630e4ea3ba3545ac1e047, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_03
     name: Glasses_03
     localizedName:
@@ -586,6 +369,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 1215f4ce7f436a34b87d53cfe94f9d83, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_04
     name: Glasses_04
     localizedName:
@@ -598,6 +384,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 366b61507b32c59418c307bd52f79482, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_05
     name: Glasses_05
     localizedName:
@@ -610,6 +399,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e55353f502ece6147965c931b5704377, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_06
     name: Glasses_06
     localizedName:
@@ -622,6 +414,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a1807410c45feaf44998a2e72f114e00, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_07
     name: Glasses_07
     localizedName:
@@ -634,6 +429,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: fa4720267e05e764084f6ab0f71b98d0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_08
     name: Glasses_08
     localizedName:
@@ -646,6 +444,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d1042929861b5eb4cbefd768dee8e1ce, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_09
     name: Glasses_09
     localizedName:
@@ -658,6 +459,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4d679cc6588bfe445bd6918ac2e33c57, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_10
     name: Glasses_10
     localizedName:
@@ -670,6 +474,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a67238630b05d5944bbf481588de486a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_11
     name: Glasses_11
     localizedName:
@@ -682,6 +489,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d2fc3de16f9653947bc2376e9c9822dc, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_12
     name: Glasses_12
     localizedName:
@@ -694,6 +504,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e9321eab82db87e4b91f9750cb6ca311, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_13
     name: Glasses_13
     localizedName:
@@ -706,6 +519,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 176090675d801d84686f8714c20ae915, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_14
     name: Glasses_14
     localizedName:
@@ -718,6 +534,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3158deb264a649846b07a1c70213a6f9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_15
     name: Glasses_15
     localizedName:
@@ -730,6 +549,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0fbafa177fb30dc4d841fa8acb0a415c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_16
     name: Glasses_16
     localizedName:
@@ -742,6 +564,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5e10edcadfff54d4f82a18e1268a348a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_17
     name: Glasses_17
     localizedName:
@@ -754,6 +579,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 711ccb51ef9d26841b687062eedb0c9b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_18
     name: Glasses_18
     localizedName:
@@ -765,6 +593,9 @@ MonoBehaviour:
     prefab: {fileID: 794118019071319571, guid: 26addf4490bdfbc4aa36a2d0797e3ac9, type: 3}
     icon: {fileID: 21300000, guid: c3ce4119c83cdcd4f927004b34d31c58, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_19
     name: Glasses_19
     localizedName:
@@ -777,6 +608,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 90fe693c146814348b81f56893c5da9a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_20
     name: Glasses_20
     localizedName:
@@ -789,6 +623,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 80a342bdc9d29484ea3f28fca8b904ce, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Glasses_21
     name: Glasses_21
     localizedName:
@@ -801,6 +638,24 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4dbe61a7b53962449bb0c0eb32a6375b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: None_Gloves
+    name: No Gloves
+    localizedName:
+      key: 
+      russian: Без перчаток
+      english: No gloves
+    price: 0
+    category: Gloves
+    prefab: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2e9885039bc093145add8f3b4b36132f, type: 3}
+    unlockedByDefault: 1
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+    unequipSlot: 1
   - id: Gloves_01
     name: Gloves_01
     localizedName:
@@ -813,6 +668,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: fba56f7566e06f142ad225a9ebc5c002, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_02
     name: Gloves_02
     localizedName:
@@ -825,6 +683,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 7c1ba87b231b5f946b14dd5adfb7eb34, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_03
     name: Gloves_03
     localizedName:
@@ -837,6 +698,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6507a0d44d093164589c77da6e0a6bce, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_04
     name: Gloves_04
     localizedName:
@@ -849,6 +713,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 2941e8d00912be84687a47d99f9a999c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_05
     name: Gloves_05
     localizedName:
@@ -861,6 +728,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b2eae35b516f15b4ca2f5b8bdc41300f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_06
     name: Gloves_06
     localizedName:
@@ -873,6 +743,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ad492fa4cea34904d936d51bbc78c7f9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_07
     name: Gloves_07
     localizedName:
@@ -885,6 +758,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4c77d92197719054385e3260c73cb37a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_08
     name: Gloves_08
     localizedName:
@@ -897,6 +773,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 60dd620e38510e2468a0a83a5e66f0a5, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_09
     name: Gloves_09
     localizedName:
@@ -908,6 +787,9 @@ MonoBehaviour:
     prefab: {fileID: 461436733494766339, guid: 38447b028569deb4f99868ace9293092, type: 3}
     icon: {fileID: 21300000, guid: e71a2b229e9471c40acdcecc251576b7, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_10
     name: Gloves_10
     localizedName:
@@ -920,6 +802,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 227323c3679cf014e89bd03a0271fc8e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_11
     name: Gloves_11
     localizedName:
@@ -932,6 +817,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3bd3258e6c1c655479af51ed9e245c39, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Gloves_12
     name: Gloves_12
     localizedName:
@@ -944,6 +832,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 45f6a8c4e15f3aa4a8234aa476e9690e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_01
     name: Hairstyle_Male_01
     localizedName:
@@ -956,6 +847,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: aea5d7e3bce6ab0498e3a51bbcd94e87, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_02
     name: Hairstyle_Male_02
     localizedName:
@@ -968,6 +862,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 987845f52f58fb84cb23b24d654f5163, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_03
     name: Hairstyle_Male_03
     localizedName:
@@ -980,6 +877,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4ec9a77dcc349404cb3c5d8fdff25e85, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_04
     name: Hairstyle_Male_04
     localizedName:
@@ -992,6 +892,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 383fa38a43eeaf9449063eaff530f4be, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_05
     name: Hairstyle_Male_05
     localizedName:
@@ -1004,6 +907,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ffa45aa677a4eb343b91fd5eba0af37f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_06
     name: Hairstyle_Male_06
     localizedName:
@@ -1016,6 +922,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d9d1dd5aa55512b4aacb0e72a0eeeea0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_07
     name: Hairstyle_Male_07
     localizedName:
@@ -1028,6 +937,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: bdf6c4bc47903924191a9c52cec933c8, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_08
     name: Hairstyle_Male_08
     localizedName:
@@ -1040,6 +952,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e8f1d625ccecbe0499430a66a9f0363b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_09
     name: Hairstyle_Male_09
     localizedName:
@@ -1052,6 +967,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: aba89d8d2236be9458ec6d5f6a534ee8, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_10
     name: Hairstyle_Male_10
     localizedName:
@@ -1063,6 +981,9 @@ MonoBehaviour:
     prefab: {fileID: 978039321486294924, guid: cf66366cbd312d0419f5a618b6e1bcb0, type: 3}
     icon: {fileID: 21300000, guid: 17b95d0ee3325114abbd3ac700e4d8cf, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_11
     name: Hairstyle_Male_11
     localizedName:
@@ -1075,6 +996,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 542d412492df8dd40aad43b95722b6ab, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_12
     name: Hairstyle_Male_12
     localizedName:
@@ -1087,6 +1011,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 08c7457056472b8458dbab2eb381f258, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_13
     name: Hairstyle_Male_13
     localizedName:
@@ -1099,6 +1026,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 577d2c7855fe4ed47a3f6bf49c633d5e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_14
     name: Hairstyle_Male_14
     localizedName:
@@ -1111,6 +1041,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 22d2d2d04abf1f946b78d8f8a2c8e1aa, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_15
     name: Hairstyle_Male_15
     localizedName:
@@ -1123,6 +1056,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 96dfd9ccd78349d498edea3ffb29c4e6, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_16
     name: Hairstyle_Male_16
     localizedName:
@@ -1135,6 +1071,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 2e9d79e783827f546bc1efbe7acaef61, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_17
     name: Hairstyle_Male_17
     localizedName:
@@ -1147,6 +1086,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 93c166b594e45dc48a95a5990e8b1a3f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hairstyle_Male_18
     name: Hairstyle_Male_18
     localizedName:
@@ -1158,6 +1100,24 @@ MonoBehaviour:
     prefab: {fileID: 843450062207208807, guid: d2fc472c6ea52a44fb8eac85c6f902cc, type: 3}
     icon: {fileID: 21300000, guid: c27b66f4d5e7487459b83fc831370c70, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: None_Hat
+    name: No Hat
+    localizedName:
+      key: 
+      russian: Без шляпы
+      english: No hat
+    price: 0
+    category: Hat
+    prefab: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2e9885039bc093145add8f3b4b36132f, type: 3}
+    unlockedByDefault: 1
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+    unequipSlot: 1
   - id: Hat_01
     name: Hat_01
     localizedName:
@@ -1170,6 +1130,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5a74b2e2045f8e14da450f3736f59750, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_02
     name: Hat_02
     localizedName:
@@ -1182,6 +1145,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8da98ca03e2bb64488d98ea070828b44, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_03
     name: Hat_03
     localizedName:
@@ -1194,6 +1160,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 87b7c297be364ef4fbc125d1f5498dd7, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_04
     name: Hat_04
     localizedName:
@@ -1206,6 +1175,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 04448b9f67bd61c41ab503fb8968cf1c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_05
     name: Hat_05
     localizedName:
@@ -1218,6 +1190,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: c644cf733f801a44ab786d8848f335aa, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_06
     name: Hat_06
     localizedName:
@@ -1230,6 +1205,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a7cf54b16ddae1946b08cdcaf303ff12, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_07
     name: Hat_07
     localizedName:
@@ -1242,6 +1220,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e9582e7d8c2a2244689e437cf960b3f0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_08
     name: Hat_08
     localizedName:
@@ -1254,6 +1235,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 21df564c6b960fb4a878e3ecce0abaa7, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_09
     name: Hat_09
     localizedName:
@@ -1266,6 +1250,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4791194979ca3414b9c5bcdec7f817fc, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_10
     name: Hat_10
     localizedName:
@@ -1277,6 +1264,9 @@ MonoBehaviour:
     prefab: {fileID: 683727126009181709, guid: 3736f7d521264ff489092e7e2f17263a, type: 3}
     icon: {fileID: 21300000, guid: 598ffbcb4d2a2f84eab4a3e0be55ef26, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_11
     name: Hat_11
     localizedName:
@@ -1289,6 +1279,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8688807dadebed74fac01498b8bbd68d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_12
     name: Hat_12
     localizedName:
@@ -1301,6 +1294,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 90247d534eccbd4469552daec69b15a9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_13
     name: Hat_13
     localizedName:
@@ -1313,6 +1309,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: fd1776a79fb883745911a7803e73b76f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_14
     name: Hat_14
     localizedName:
@@ -1325,6 +1324,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a5554864f2b6f404692f1a8774ec44d3, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_15
     name: Hat_15
     localizedName:
@@ -1337,6 +1339,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 320a0478df5c7da4d96202ea55013394, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_16
     name: Hat_16
     localizedName:
@@ -1349,6 +1354,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e6d903c567af888429f1ae61479fad33, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_17
     name: Hat_17
     localizedName:
@@ -1361,6 +1369,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 07056c5d39b9dcd47a6fb8c8a3ea1af0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_18
     name: Hat_18
     localizedName:
@@ -1373,6 +1384,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b3680e6acae8a36418002815122f8542, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_19
     name: Hat_19
     localizedName:
@@ -1385,6 +1399,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: be5504c6ff1f52a4195408fe8e009cff, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_20
     name: Hat_20
     localizedName:
@@ -1397,6 +1414,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0a39c9e1250bc70408fc552cb89d2eff, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_21
     name: Hat_21
     localizedName:
@@ -1409,6 +1429,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d86e02f18d7805b4a842f34fdaa7566c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_22
     name: Hat_22
     localizedName:
@@ -1421,6 +1444,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e6f35a440ece46b49945431ab6cff4ec, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_23
     name: Hat_23
     localizedName:
@@ -1433,6 +1459,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: cffd8c04b30f18f42a7fccfe6087162d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_24
     name: Hat_24
     localizedName:
@@ -1445,6 +1474,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6a0d2a36509b4a644a1e9719da08d90f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_25
     name: Hat_25
     localizedName:
@@ -1457,6 +1489,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 1209d348d2307da4db1f3e50f7e6817d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_26
     name: Hat_26
     localizedName:
@@ -1469,6 +1504,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d23248aae4cb8ec4a8591b91bff3450e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_27
     name: Hat_27
     localizedName:
@@ -1481,6 +1519,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b4121d6c1f12c6345b03cd0405d49e82, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_28
     name: Hat_28
     localizedName:
@@ -1493,6 +1534,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0962dc46b1a2a2c46af1f2d195ae8ac6, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_29
     name: Hat_29
     localizedName:
@@ -1505,6 +1549,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 057e1a18b26a7f3498b391919ae3d4ba, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_30
     name: Hat_30
     localizedName:
@@ -1517,6 +1564,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9df2df7ced9e00947b336878d1466a0e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_31
     name: Hat_31
     localizedName:
@@ -1529,6 +1579,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 1896d91c0551bb942be34b74e445cc85, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_32
     name: Hat_32
     localizedName:
@@ -1541,6 +1594,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 411f77cbc49f0944a9a695d6ec7aafdf, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_33
     name: Hat_33
     localizedName:
@@ -1553,6 +1609,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 29d474d2e1966cc4983301d09a264616, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_34
     name: Hat_34
     localizedName:
@@ -1565,6 +1624,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 44552998f83fd204cbdeeaac537727d6, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_35
     name: Hat_35
     localizedName:
@@ -1577,6 +1639,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e412fd10d0b734f4d8633200a17477da, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_36
     name: Hat_36
     localizedName:
@@ -1589,6 +1654,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a10eeedcc601a7149a0635272554ab35, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_37
     name: Hat_37
     localizedName:
@@ -1601,6 +1669,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b800fc2894d7c474d809bf6f8de2b240, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_38
     name: Hat_38
     localizedName:
@@ -1613,6 +1684,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3130e1c390087284da9d86426a09635c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_39
     name: Hat_39
     localizedName:
@@ -1625,6 +1699,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3d44fd41365005e42b284c08b2697e5e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_40
     name: Hat_40
     localizedName:
@@ -1637,6 +1714,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5b901e92893d91f48a307dcd94ef6f6b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_41
     name: Hat_41
     localizedName:
@@ -1649,6 +1729,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: df056a0da2a3d524db9b65c3cd2cba4b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_42
     name: Hat_42
     localizedName:
@@ -1661,6 +1744,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5c4c20a255c53e64395609ca277fc9b5, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_43
     name: Hat_43
     localizedName:
@@ -1673,6 +1759,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: acb8c586d9f08ed469986f908064a983, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_44
     name: Hat_44
     localizedName:
@@ -1685,6 +1774,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 27a7a9eb60973be4486ba5ecc013851c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_45
     name: Hat_45
     localizedName:
@@ -1697,6 +1789,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d8290a70ae9662c41844d4887728683c, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_46
     name: Hat_46
     localizedName:
@@ -1708,6 +1803,9 @@ MonoBehaviour:
     prefab: {fileID: 890760955039584431, guid: 0f5cb095f72cb184d93d75179541ca78, type: 3}
     icon: {fileID: 21300000, guid: 6c353a30f9187224e9184a661063a47f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_47
     name: Hat_47
     localizedName:
@@ -1719,6 +1817,9 @@ MonoBehaviour:
     prefab: {fileID: 712621071890159349, guid: dc2b0231a884b3841a8be807fe3030ba, type: 3}
     icon: {fileID: 21300000, guid: fc4eec8d458e02a43bd54a6bef0f449b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_48
     name: Hat_48
     localizedName:
@@ -1731,6 +1832,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 117318cb394103248ad46ef80197769e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_49
     name: Hat_49
     localizedName:
@@ -1742,6 +1846,9 @@ MonoBehaviour:
     prefab: {fileID: 425851249569533830, guid: edb22b31503bda34685cb53e4a4fed3f, type: 3}
     icon: {fileID: 21300000, guid: a729a01684d50f647a4928ea9ac05523, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_50
     name: Hat_50
     localizedName:
@@ -1754,6 +1861,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: c9fc6c297e8ffb4428d7aa6d22fa7874, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_51
     name: Hat_51
     localizedName:
@@ -1766,6 +1876,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e1256623614766e4abb020a441b09383, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_52
     name: Hat_52
     localizedName:
@@ -1778,6 +1891,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8a78988c549244443b4b6e5ba4d5650d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_53
     name: Hat_53
     localizedName:
@@ -1790,6 +1906,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e0492b8caf1ed7c419075f79474113bb, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_54
     name: Hat_54
     localizedName:
@@ -1802,6 +1921,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 1878fd161161723408d2969de7149d51, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_55
     name: Hat_55
     localizedName:
@@ -1814,6 +1936,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0378f6aa6b3283e4491542555168aacb, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_56
     name: Hat_56
     localizedName:
@@ -1826,6 +1951,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e2ba210fe822e9f48a31625dbc6aaad9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_57
     name: Hat_57
     localizedName:
@@ -1838,6 +1966,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: eaf3d34106d8ce640a9bbc1c41474087, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_58
     name: Hat_58
     localizedName:
@@ -1850,6 +1981,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 99fae549eafa60447b12d51051584db9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Hat_59
     name: Hat_59
     localizedName:
@@ -1862,6 +1996,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: dbbf0f2ea08046444b1ae820dfed9299, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_01
     name: Outwear_01
     localizedName:
@@ -1874,6 +2011,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3578e339f5ade0942b6f9461c1e80a86, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_02
     name: Outwear_02
     localizedName:
@@ -1886,6 +2026,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f6a50217a707e3240a8960e902addcee, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_03
     name: Outwear_03
     localizedName:
@@ -1898,6 +2041,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 90b2f4505f717434aafdc7ce28b1b532, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_04
     name: Outwear_04
     localizedName:
@@ -1910,6 +2056,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b95bffe50a3917944b1d9541cdacde8b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_05
     name: Outwear_05
     localizedName:
@@ -1922,6 +2071,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 67833c944e8d3b948a1cef632ad1059a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_06
     name: Outwear_06
     localizedName:
@@ -1933,6 +2085,9 @@ MonoBehaviour:
     prefab: {fileID: 773953106326560162, guid: be6ca261ef287da41a85aa0ab74e6034, type: 3}
     icon: {fileID: 21300000, guid: 7044765ded7774044b817b093d644741, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_07
     name: Outwear_07
     localizedName:
@@ -1945,6 +2100,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 122888a237357e64fac11d5dba6a3417, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_08
     name: Outwear_08
     localizedName:
@@ -1957,6 +2115,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: fb50d20e71a8e104fb8b1745f6f40ded, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_09
     name: Outwear_09
     localizedName:
@@ -1969,6 +2130,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b83babdabbfac6646976aa9de1a19369, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_10
     name: Outwear_10
     localizedName:
@@ -1981,6 +2145,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: acb89720d78c51b4c86805ccd237c0fe, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_11
     name: Outwear_11
     localizedName:
@@ -1993,6 +2160,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4279adf0bcf624842ba01c0d4083d21b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_12
     name: Outwear_12
     localizedName:
@@ -2004,6 +2174,9 @@ MonoBehaviour:
     prefab: {fileID: 318270973545428154, guid: c08bcc4bf83e79e4ebf2b3eb433e8c26, type: 3}
     icon: {fileID: 21300000, guid: 4b11a13cbb39a394d965bf4bd8cfffd6, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_13
     name: Outwear_13
     localizedName:
@@ -2016,6 +2189,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d97cdecf720b80142b664151ca45b5e1, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_14
     name: Outwear_14
     localizedName:
@@ -2028,6 +2204,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b72014d4f59e7b545b78feb9d9ccd2ad, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_15
     name: Outwear_15
     localizedName:
@@ -2040,6 +2219,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6221b44ec38699845a9ac309d5c87982, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_16
     name: Outwear_16
     localizedName:
@@ -2051,113 +2233,9 @@ MonoBehaviour:
     prefab: {fileID: 733619066101716053, guid: 2e9334c98434a2044bc6c3af52de187b, type: 3}
     icon: {fileID: 21300000, guid: d121ad747774f0b4cb85cfc2185c46f0, type: 3}
     unlockedByDefault: 0
-  - id: Outwear_17
-    name: Outwear_17
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 1653510652704874729, guid: ff0260cef8f15e04c853c052588a9240,
-      type: 3}
-    icon: {fileID: 21300000, guid: 4d2763e17d6e0444c88fd1c9abdd4ebd, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_18
-    name: Outwear_18
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 3123913294173850212, guid: b794a8f675c801b4abdaa410480c4c6e,
-      type: 3}
-    icon: {fileID: 21300000, guid: 1284b661f46047e43a8c7b235d120ffb, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_19
-    name: Outwear_19
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 7437536895180044861, guid: 00c981666e2d46345b15944410cf4fe6,
-      type: 3}
-    icon: {fileID: 21300000, guid: d86dcdf5cd8b5314e99f4a1cc05e3871, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_20
-    name: Outwear_20
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 4925437561950914990, guid: 8a9251e3fe482a74b9ef8144af86b01a,
-      type: 3}
-    icon: {fileID: 21300000, guid: 25c9cc461bb1fed419dccacd3081a3c9, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_21
-    name: Outwear_21
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 1312910052198782652, guid: 1316c0afeab02de408cac5e5b13078ca,
-      type: 3}
-    icon: {fileID: 21300000, guid: f057ad7ff374dab4f9e04af86ac5139e, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_22
-    name: Outwear_22
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 8365651228106176874, guid: 7e55c70ae56d80b43a19ef2dc4cfb96a,
-      type: 3}
-    icon: {fileID: 21300000, guid: 005cb6be61d6b314287f7b5e01c4e765, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_23
-    name: Outwear_23
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 396779165772167646, guid: 393815182de136c46bdf5ad7830a89a3, type: 3}
-    icon: {fileID: 21300000, guid: b2b066d70abc1d04b8a2ab085804cc99, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_24
-    name: Outwear_24
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 6084915834887112433, guid: 60f41ac2594d55446a8649880016ed01,
-      type: 3}
-    icon: {fileID: 21300000, guid: d314900b41389e843a2d0c9514765020, type: 3}
-    unlockedByDefault: 0
-  - id: Outwear_25
-    name: Outwear_25
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 5479305840633014627, guid: b6fc507b4556e1e46a43669b653563fe,
-      type: 3}
-    icon: {fileID: 21300000, guid: dffc322d298a157439c78ff0d15a5b0f, type: 3}
-    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_26
     name: Outwear_26
     localizedName:
@@ -2170,6 +2248,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 178d437cfcc64054f9fb8aad84ea33c0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_27
     name: Outwear_27
     localizedName:
@@ -2182,6 +2263,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9d722c641ba21d64ebbfac69f327361e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_28
     name: Outwear_28
     localizedName:
@@ -2194,6 +2278,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8ae30817146e39346b9a2ae56edaa819, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_29
     name: Outwear_29
     localizedName:
@@ -2206,6 +2293,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f46964e234e62664c8967869879cc5f9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_30
     name: Outwear_30
     localizedName:
@@ -2218,6 +2308,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d0874fdf7042b8f4593050424d5e1aa5, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_31
     name: Outwear_31
     localizedName:
@@ -2230,6 +2323,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6020898acffb3674d92ef77e083b53ce, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_32
     name: Outwear_32
     localizedName:
@@ -2242,6 +2338,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5149111b95d569a439b56f6dbf21c158, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_33
     name: Outwear_33
     localizedName:
@@ -2254,6 +2353,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0a53285a4c131844ebc9b4f0af4571a5, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_34
     name: Outwear_34
     localizedName:
@@ -2265,6 +2367,9 @@ MonoBehaviour:
     prefab: {fileID: 308897977412246425, guid: dbfd22da56956b046abb6c6058a41a89, type: 3}
     icon: {fileID: 21300000, guid: 78db17f321e932a4981d6f5e2f0dce0a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_35
     name: Outwear_35
     localizedName:
@@ -2277,18 +2382,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 1b00172d43a439048830da599ced5f31, type: 3}
     unlockedByDefault: 0
-  - id: Outwear_36
-    name: Outwear_36
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 1402448693128375870, guid: 11d02d4eb35a8a149afb4af5d1fa91a2,
-      type: 3}
-    icon: {fileID: 21300000, guid: fd59fca790b4e7347a84b2bfd4139623, type: 3}
-    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_37
     name: Outwear_37
     localizedName:
@@ -2301,6 +2397,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 76ad54a838360124d8184dbe08e74ca9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_38
     name: Outwear_38
     localizedName:
@@ -2313,6 +2412,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e669e06e158b68747b5cd408f2656b4e, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_39
     name: Outwear_39
     localizedName:
@@ -2325,6 +2427,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9c0ae118838b0604fb84f816adb3152a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_40
     name: Outwear_40
     localizedName:
@@ -2337,6 +2442,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: bce882703357d6a4ea93b3772be7c44b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_41
     name: Outwear_41
     localizedName:
@@ -2349,6 +2457,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9257a336e99a33541b29a447169f4fa1, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_42
     name: Outwear_42
     localizedName:
@@ -2361,6 +2472,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d64c24a7e5a712849884bdc2c94f0871, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_43
     name: Outwear_43
     localizedName:
@@ -2373,6 +2487,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 21d2d496c2d4ccb4486aec70e6607ec3, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_44
     name: Outwear_44
     localizedName:
@@ -2385,6 +2502,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ddbd49a900576d64f901d7a8c9306a0a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_45
     name: Outwear_45
     localizedName:
@@ -2397,6 +2517,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8f1dffca96359114da031f78945357d6, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_46
     name: Outwear_46
     localizedName:
@@ -2409,6 +2532,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 5e7a76f78d1b26c47b8eec32499eec7b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_47
     name: Outwear_47
     localizedName:
@@ -2421,6 +2547,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 51697ef9a39a17340b790bafd7397d25, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_48
     name: Outwear_48
     localizedName:
@@ -2433,6 +2562,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9a7825f4a0bfd5c4e879b63ce65f6df9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_49
     name: Outwear_49
     localizedName:
@@ -2445,6 +2577,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9a39579b15e71304c979277dd200484f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_50
     name: Outwear_50
     localizedName:
@@ -2457,6 +2592,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6999f1b80302d9147915815b1e5227fb, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_51
     name: Outwear_51
     localizedName:
@@ -2469,6 +2607,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 94d07c7ea8337d64db72721bdb9c81e4, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_52
     name: Outwear_52
     localizedName:
@@ -2481,6 +2622,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: c1ac958d04e310741886e4435d698d48, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_53
     name: Outwear_53
     localizedName:
@@ -2492,6 +2636,9 @@ MonoBehaviour:
     prefab: {fileID: 513216493973171917, guid: e213bf8f51f159646acae16fec3e3b4c, type: 3}
     icon: {fileID: 21300000, guid: a56e93b74f3e38b4ca8dd9164b3954ed, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_54
     name: Outwear_54
     localizedName:
@@ -2504,6 +2651,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 8c7fd48a0d157e149971fca5e1b620be, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Outwear_55
     name: Outwear_55
     localizedName:
@@ -2516,18 +2666,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 9cb094dc102978d4e8ff8a0848170d71, type: 3}
     unlockedByDefault: 0
-  - id: Outwear_56
-    name: Outwear_56
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 100
-    category: Outwear
-    prefab: {fileID: 8631207670219506873, guid: 8bbd29c5d7cac7444b8d0bf05db4961b,
-      type: 3}
-    icon: {fileID: 21300000, guid: d4eb77bb38128f64684985a9a578982d, type: 3}
-    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_01
     name: Pants_01
     localizedName:
@@ -2540,6 +2681,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: cbf0e9a1d01387043a562307ae376f7d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_02
     name: Pants_02
     localizedName:
@@ -2552,6 +2696,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 3727755bd03b2244198f8ea71056b3cd, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_03
     name: Pants_03
     localizedName:
@@ -2564,6 +2711,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ec256ff0599125b41a9fc402cdfe30b8, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_04
     name: Pants_04
     localizedName:
@@ -2576,6 +2726,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f1128619058886f43b8f20a72f019109, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_05
     name: Pants_05
     localizedName:
@@ -2588,6 +2741,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f009192822cc50844b9e34d0fba87297, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_06
     name: Pants_06
     localizedName:
@@ -2600,6 +2756,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: baadb6f32a4ae124787cfe1932a1c27a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_07
     name: Pants_07
     localizedName:
@@ -2612,6 +2771,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ade64244558ccb049960bf2f7e8d60e2, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_08
     name: Pants_08
     localizedName:
@@ -2624,6 +2786,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 0b52365a8b356524395371206ffecdb9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_09
     name: Pants_09
     localizedName:
@@ -2636,6 +2801,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: c52c17e4c182d6349929001cdc51e31a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_10
     name: Pants_10
     localizedName:
@@ -2648,6 +2816,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: b99ea6ee6a3e53642a7cb55b3d0c22a7, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_11
     name: Pants_11
     localizedName:
@@ -2659,6 +2830,9 @@ MonoBehaviour:
     prefab: {fileID: 602387637671095567, guid: 8df24ab03d9efd940aee1a3f0bd2b515, type: 3}
     icon: {fileID: 21300000, guid: 25deaf50e1d2c3c4caa0ae928aa20774, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_12
     name: Pants_12
     localizedName:
@@ -2671,6 +2845,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 6655a5b4ad59625469b09d7cfe066aae, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_13
     name: Pants_13
     localizedName:
@@ -2682,6 +2859,9 @@ MonoBehaviour:
     prefab: {fileID: 498107242174886853, guid: 09ee69632d2ccd3499c9ef5c447bdff8, type: 3}
     icon: {fileID: 21300000, guid: 7f4d2cc2f02db5449811684b34fbaa22, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_14
     name: Pants_14
     localizedName:
@@ -2694,6 +2874,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: a7dfb4f0cf3b98642a81e2a1cae2f41b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Pants_15
     name: Pants_15
     localizedName:
@@ -2706,6 +2889,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ceee59d9d58b1a942b2ae6df2000002a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_01
     name: Shoe_Slippers_01
     localizedName:
@@ -2718,6 +2904,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: bae6427a129836747b5e798176d23827, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_02
     name: Shoe_Slippers_02
     localizedName:
@@ -2730,6 +2919,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: da7b186a63683fb47b7b89e1f2019034, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_03
     name: Shoe_Slippers_03
     localizedName:
@@ -2742,6 +2934,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e526e64212e0b624f9afa8dc64528ee3, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_04
     name: Shoe_Slippers_04
     localizedName:
@@ -2754,6 +2949,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f2bc2a7076fc6a34096cebf33f27ba16, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_05
     name: Shoe_Slippers_05
     localizedName:
@@ -2766,6 +2964,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f8166fe11dbe195489c13b3a37040dce, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_06
     name: Shoe_Slippers_06
     localizedName:
@@ -2778,6 +2979,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 36f4b54cd837d404c84ef4018139c6e3, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_07
     name: Shoe_Slippers_07
     localizedName:
@@ -2790,6 +2994,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: fa83419dddccea646817c16211e9161d, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_01
     name: Shoe_Sneakers_01
     localizedName:
@@ -2801,6 +3008,9 @@ MonoBehaviour:
     prefab: {fileID: 61728104277443305, guid: bc3a245584da34348b0ffac5fdb6a603, type: 3}
     icon: {fileID: 21300000, guid: 8f08cd32782a55740aa916fb23eec909, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_02
     name: Shoe_Sneakers_02
     localizedName:
@@ -2812,6 +3022,9 @@ MonoBehaviour:
     prefab: {fileID: 409153024707453709, guid: bd509e0ca0f18de4cb06d0f8f1218ba7, type: 3}
     icon: {fileID: 21300000, guid: 7915dd7c0ce217b46af04f2eae541e0a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_03
     name: Shoe_Sneakers_03
     localizedName:
@@ -2824,6 +3037,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 7bee7b5fbdaf78d4090489074fab777a, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_04
     name: Shoe_Sneakers_04
     localizedName:
@@ -2836,6 +3052,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 707334a0b0c21ce40835d1f69fc03ff9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_05
     name: Shoe_Sneakers_05
     localizedName:
@@ -2848,6 +3067,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: f000106a23e6f204b9697c5affd13f9b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_06
     name: Shoe_Sneakers_06
     localizedName:
@@ -2859,6 +3081,9 @@ MonoBehaviour:
     prefab: {fileID: 733193189216940451, guid: 9d93dc2d9a505e247bd69bb9c53c037b, type: 3}
     icon: {fileID: 21300000, guid: 4a5d35a5e0efca248a976ed269161649, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_07
     name: Shoe_Sneakers_07
     localizedName:
@@ -2871,6 +3096,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d78e18ab1c991ec4a8f5e136dd38abf4, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_08
     name: Shoe_Sneakers_08
     localizedName:
@@ -2883,6 +3111,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e19a83ffedfb340488a146c4b919402b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_09
     name: Shoe_Sneakers_09
     localizedName:
@@ -2895,6 +3126,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 919cd03b8c99e4d47abdc230bc252b38, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_10
     name: Shoe_Sneakers_10
     localizedName:
@@ -2907,6 +3141,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: e699c147dc5a91342a34bbd07b5e845f, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_11
     name: Shoe_Sneakers_11
     localizedName:
@@ -2919,6 +3156,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 572a4a9d4f3311e42a86133d7e541783, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_12
     name: Shoe_Sneakers_12
     localizedName:
@@ -2931,6 +3171,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: 4802320580d9eb34a8b2d87e531d5ac0, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_13
     name: Shoe_Sneakers_13
     localizedName:
@@ -2943,6 +3186,9 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: ad5f97335b0fe5546a3ee4ba98c47af9, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_14
     name: Shoe_Sneakers_14
     localizedName:
@@ -2954,6 +3200,9 @@ MonoBehaviour:
     prefab: {fileID: 883234778480821931, guid: d7c2ccca1ce8a7648a470d827625028f, type: 3}
     icon: {fileID: 21300000, guid: ff8b6d8df8fac874e8d20b8d7f55bc2b, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
   - id: Shoe_Sneakers_15
     name: Shoe_Sneakers_15
     localizedName:
@@ -2966,3 +3215,215 @@ MonoBehaviour:
       type: 3}
     icon: {fileID: 21300000, guid: d9852166c40c84148b9252efd6d4bb67, type: 3}
     unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_1
+    name: Costume_1
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 7750285566106385000, guid: a8d329eb2c4c2034ca3228db0f0737ab,
+      type: 3}
+    icon: {fileID: 21300000, guid: 96e81c55a21cf584c92af14763c37bdb, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_2
+    name: Costume_2
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 3999659191675158785, guid: f86c9fc208e7bd14080d2996835355a7,
+      type: 3}
+    icon: {fileID: 21300000, guid: de82df6b3f069254bac27b60ae857d06, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_3
+    name: Costume_3
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 6175733311757347048, guid: 0a9a533efb24a9c40bf8ad8c45eb4feb,
+      type: 3}
+    icon: {fileID: 21300000, guid: 4ab98edbc4ac38a4d95900a1416da978, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_4
+    name: Costume_4
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 3818738630663092530, guid: c8afb5659b881084ea388fba1968e117,
+      type: 3}
+    icon: {fileID: 21300000, guid: 4b364b7c55044d74cbdb33aa90e5ce44, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_5
+    name: Costume_5
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 3299827308083518544, guid: a9d8caf399c9fe74fb196fb150962530,
+      type: 3}
+    icon: {fileID: 21300000, guid: 64e972b06d60ac54ba820bb946f9e105, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_6
+    name: Costume_6
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 5213369392582217837, guid: 375b3d1464e3dd24685022cae6052395,
+      type: 3}
+    icon: {fileID: 21300000, guid: e6c9e8b3eca32e54183b0d1fe1212093, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_7
+    name: Costume_7
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 3576923666510377604, guid: 522c3f9da6af3494491a147886cf7281,
+      type: 3}
+    icon: {fileID: 21300000, guid: 4f0b41f543a7bda47b958670dfce2d5f, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_8
+    name: Costume_8
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 6390219961943811344, guid: ab3d9b955b15bde499951ca433c76a6e,
+      type: 3}
+    icon: {fileID: 21300000, guid: 5323b43bd756f5843a264299c8d80c63, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_9
+    name: Costume_9
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 7683463968817762318, guid: 3397fd5e2d936f04b93f31a6f006a9cb,
+      type: 3}
+    icon: {fileID: 21300000, guid: b0c4d556450b2cd45ba16d3cd95efdf3, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_10
+    name: Costume_10
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 1378554341033015309, guid: 81ff8fa242cc69a4f9f6a42a8fda6937,
+      type: 3}
+    icon: {fileID: 21300000, guid: e8799f75026df4c47a9837649b95f3d9, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 0
+    gamePushProductTag: 
+    realMoneyPriceFallback: IAP
+  - id: Costume_11
+    name: Costume_11
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 2686665422582257572, guid: 19567a5cb170be8418e070e5fa3a71d4,
+      type: 3}
+    icon: {fileID: 21300000, guid: e7ce316ff0ce5224f9c3da63665a3e50, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 1
+    gamePushProductTag: COSTUME_11
+    realMoneyPriceFallback: IAP
+  - id: Costume_12
+    name: Costume_12
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 231771392932448749, guid: b2f8f7f394b82064fadebc5d3bc0a889, type: 3}
+    icon: {fileID: 21300000, guid: cb4b277e313b454429d5808e1683a1c0, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 1
+    gamePushProductTag: COSTUME_12
+    realMoneyPriceFallback: IAP
+  - id: Costume_13
+    name: Costume_13
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 7936513401724137190, guid: 19458b90f5b94d54f8b7e1c62bf24c8e,
+      type: 3}
+    icon: {fileID: 21300000, guid: 373458724a6b1d349a42efa710b42bf9, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 1
+    gamePushProductTag: COSTUME_13
+    realMoneyPriceFallback: IAP
+  - id: Costume_14
+    name: Costume_14
+    localizedName:
+      key: 
+      russian: 
+      english: 
+    price: 100
+    category: Costumes
+    prefab: {fileID: 1601401158814864195, guid: d87a6123c03ca204ca04e5400be82a9e,
+      type: 3}
+    icon: {fileID: 21300000, guid: 846b90130dac928468a2cb1e928a74cb, type: 3}
+    unlockedByDefault: 0
+    purchaseType: 1
+    gamePushProductTag: COSTUME_14
+    realMoneyPriceFallback: IAP

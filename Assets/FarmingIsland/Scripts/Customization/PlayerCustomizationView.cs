@@ -11,6 +11,7 @@ namespace CryingSnow.FarmingIsland
         private readonly Dictionary<string, GameObject> spawnedItems = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, List<Renderer>> baseRenderersByGroup = new Dictionary<string, List<Renderer>>();
         private readonly Dictionary<string, Transform> bonesByName = new Dictionary<string, Transform>();
+        private readonly List<CustomizationItem> itemsBuffer = new List<CustomizationItem>();
 
         private bool bonesCached;
 
@@ -27,8 +28,42 @@ namespace CryingSnow.FarmingIsland
 
             if (items == null) return;
 
-            foreach (var item in items)
+            itemsBuffer.Clear();
+            CustomizationItem costume = null;
+            CustomizationItem hat = null;
+
+            foreach (CustomizationItem item in items)
+            {
+                if (item == null) continue;
+
+                string groupId = CustomizationDatabase.GetEquipGroup(item);
+                if (groupId == "Costume")
+                    costume = item;
+                else if (groupId == "Hat")
+                    hat = item;
+                else
+                    itemsBuffer.Add(item);
+            }
+
+            bool visibleHat = hat != null && !hat.IsUnequipItem;
+            for (int i = 0; i < itemsBuffer.Count; i++)
+            {
+                CustomizationItem item = itemsBuffer[i];
+                string groupId = CustomizationDatabase.GetEquipGroup(item);
+                if (costume != null && !CustomizationDatabase.CanEquipAlongsideCostume(groupId))
+                    continue;
+
+                if (visibleHat && (groupId == "Hair" || groupId == "HeadAccessory"))
+                    continue;
+
                 ApplyItem(item);
+            }
+
+            if (hat != null && costume == null)
+                ApplyItem(hat);
+
+            if (costume != null)
+                ApplyItem(costume);
         }
 
         public void PreviewItem(CustomizationItem item)
@@ -38,7 +73,7 @@ namespace CryingSnow.FarmingIsland
 
         private void ApplyItem(CustomizationItem item)
         {
-            if (item == null || item.prefab == null) return;
+            if (item == null) return;
 
             ResolveModelRoot();
             CacheBones();
@@ -50,6 +85,16 @@ namespace CryingSnow.FarmingIsland
             }
 
             string groupId = CustomizationDatabase.GetEquipGroup(item);
+
+            if (item.IsUnequipItem)
+            {
+                ClearGroup(groupId);
+                SetBaseGroupVisible(groupId, false);
+                return;
+            }
+
+            if (item.prefab == null) return;
+
             ClearConflictingGroups(groupId);
             ClearGroup(groupId);
             SetBaseGroupVisible(groupId, false);
@@ -185,6 +230,14 @@ namespace CryingSnow.FarmingIsland
 
         private void ClearConflictingGroups(string groupId)
         {
+            if (groupId != "Costume"
+                && !CustomizationDatabase.CanEquipAlongsideCostume(groupId)
+                && spawnedItems.ContainsKey("Costume"))
+            {
+                ClearGroup("Costume");
+                RestoreBaseRenderers();
+            }
+
             string[] conflictingGroups = CustomizationDatabase.GetConflictingEquipGroups(groupId);
             for (int i = 0; i < conflictingGroups.Length; i++)
             {

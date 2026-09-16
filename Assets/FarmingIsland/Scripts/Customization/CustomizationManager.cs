@@ -46,6 +46,7 @@ namespace CryingSnow.FarmingIsland
         {
             LoadProgress();
             ApplyEquippedItems();
+            GamePushService.Instance?.ApplyKnownPurchaseEntitlements();
         }
 
         public void OpenWindow()
@@ -134,6 +135,15 @@ namespace CryingSnow.FarmingIsland
             if (item == null) return false;
 
             string groupId = CustomizationDatabase.GetEquipGroup(item);
+            if (groupId != "Costume" && equippedItemsByGroup.ContainsKey("Costume"))
+                return false;
+
+            if ((groupId == "Hair" || groupId == "HeadAccessory")
+                && HasVisibleEquippedItem("Hat"))
+            {
+                return false;
+            }
+
             return equippedItemsByGroup.TryGetValue(groupId, out string equippedItemId)
                 && equippedItemId == item.id;
         }
@@ -146,7 +156,42 @@ namespace CryingSnow.FarmingIsland
         public bool CanAfford(CustomizationItem item)
         {
             if (item == null) return false;
+
+            if (item.IsRealMoneyPurchase)
+            {
+                GamePushService service = GamePushService.Instance;
+                if (service == null
+                    || service.IsPurchaseInProgress
+                    || string.IsNullOrWhiteSpace(item.gamePushProductTag))
+                {
+                    return false;
+                }
+
+                return service.HasVerifiedPermanentPurchase(item.gamePushProductTag)
+                    || (service.ArePaymentsAvailable()
+                        && service.TryGetPaymentProduct(item.gamePushProductTag, out _));
+            }
+
             return IslandManager.Instance != null && IslandManager.Instance.Coin >= item.price;
+        }
+
+        public string GetPriceText(CustomizationItem item)
+        {
+            if (item == null) return string.Empty;
+            if (!item.IsRealMoneyPurchase) return Mathf.Max(0, item.price).ToString();
+
+            GamePushService service = GamePushService.Instance;
+            if (service != null
+                && service.TryGetPaymentProduct(
+                    item.gamePushProductTag,
+                    out GamePushService.PaymentProductInfo product))
+            {
+                return product.GetDisplayPrice();
+            }
+
+            return string.IsNullOrWhiteSpace(item.realMoneyPriceFallback)
+                ? LocalizationManager.Tr("ui.customization.buy", "КУПИТЬ")
+                : item.realMoneyPriceFallback;
         }
 
         public CustomizationItem GetItem(string itemId)
@@ -208,7 +253,31 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            playerView.PreviewItem(item);
+            equippedItemsBuffer.Clear();
+            string previewGroup = CustomizationDatabase.GetEquipGroup(item);
+            bool previewReplacesHat = previewGroup == "Hair" || previewGroup == "HeadAccessory";
+
+            foreach (var pair in equippedItemsByGroup)
+            {
+                if (pair.Key == previewGroup
+                    || (previewReplacesHat && pair.Key == "Hat")
+                    || (previewGroup != "Costume" && pair.Key == "Costume"))
+                {
+                    continue;
+                }
+
+                CustomizationItem equippedItem = database != null
+                    ? database.GetItemById(pair.Value)
+                    : null;
+                if (equippedItem != null)
+                    equippedItemsBuffer.Add(equippedItem);
+            }
+
+            if (previewReplacesHat)
+                AddUnequipItemToBuffer("Hat");
+
+            equippedItemsBuffer.Add(item);
+            playerView.ApplyItems(equippedItemsBuffer);
             previewedItemId = item.id;
             OnChanged?.Invoke();
         }
@@ -222,6 +291,9 @@ namespace CryingSnow.FarmingIsland
         public bool TryPurchaseAndEquip(CustomizationItem item)
         {
             if (item == null) return false;
+
+            if (item.IsRealMoneyPurchase)
+                return TryPurchaseRealMoneyAndEquip(item);
 
             if (!TryPurchase(item))
                 return false;
@@ -244,7 +316,7 @@ namespace CryingSnow.FarmingIsland
 
         private bool TryPurchase(CustomizationItem item)
         {
-            if (item == null) return false;
+            if (item == null || item.IsRealMoneyPurchase) return false;
             LoadProgress();
 
             if (IsOwned(item))
@@ -266,6 +338,59 @@ namespace CryingSnow.FarmingIsland
             PlaySfx(AudioID.Cash);
             OnChanged?.Invoke();
             return true;
+        }
+
+        private bool TryPurchaseRealMoneyAndEquip(CustomizationItem item)
+        {
+            LoadProgress();
+
+            if (IsOwned(item))
+                return Equip(item);
+
+            GamePushService service = GamePushService.Instance;
+            if (service == null
+                || string.IsNullOrWhiteSpace(item.gamePushProductTag))
+            {
+                ShowPurchaseUnavailable();
+                return false;
+            }
+
+            bool started = service.TryPurchasePermanent(
+                item.gamePushProductTag,
+                success => HandleRealMoneyPurchaseCompleted(item, success));
+            if (!started)
+            {
+                ShowPurchaseUnavailable();
+                return false;
+            }
+
+            OnChanged?.Invoke();
+            return true;
+        }
+
+        private void HandleRealMoneyPurchaseCompleted(
+            CustomizationItem item,
+            bool success)
+        {
+            if (!success || item == null)
+            {
+                PlaySfx(AudioID.UI_Decline);
+                OnChanged?.Invoke();
+                return;
+            }
+
+            GrantItem(item.id);
+            Equip(item);
+            IslandManager.Instance?.SaveGameNow();
+        }
+
+        private void ShowPurchaseUnavailable()
+        {
+            PlaySfx(AudioID.UI_Decline);
+            UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
+                "ui.toast.purchase_unavailable",
+                "Покупки сейчас недоступны"));
+            OnChanged?.Invoke();
         }
 
         private void PlaySfx(AudioID audioId)
@@ -341,7 +466,7 @@ namespace CryingSnow.FarmingIsland
 
                 if (item != null)
                 {
-                    SetEquippedItem(item);
+                    equippedItemsByGroup[groupId] = item.id;
                 }
                 else if (!string.IsNullOrEmpty(groupId))
                 {
@@ -359,11 +484,70 @@ namespace CryingSnow.FarmingIsland
             string groupId = CustomizationDatabase.GetEquipGroup(item);
             if (string.IsNullOrEmpty(groupId)) return;
 
-            string[] conflictingGroups = CustomizationDatabase.GetConflictingEquipGroups(groupId);
-            for (int i = 0; i < conflictingGroups.Length; i++)
-                equippedItemsByGroup.Remove(conflictingGroups[i]);
+            if (groupId != "Costume")
+            {
+                equippedItemsByGroup.Remove("Costume");
+
+                if (!item.IsUnequipItem)
+                {
+                    string[] conflictingGroups = CustomizationDatabase.GetConflictingEquipGroups(groupId);
+                    for (int i = 0; i < conflictingGroups.Length; i++)
+                    {
+                        string conflictingGroup = conflictingGroups[i];
+
+                        // A hat only hides these choices. Keeping them equipped lets the
+                        // previous hairstyle return as soon as the hat is removed.
+                        if (groupId == "Hat"
+                            && (conflictingGroup == "Hair" || conflictingGroup == "HeadAccessory"))
+                        {
+                            continue;
+                        }
+
+                        if (conflictingGroup == "Hat"
+                            && (groupId == "Hair" || groupId == "HeadAccessory"))
+                        {
+                            SetUnequipItemForGroup("Hat");
+                        }
+                        else
+                        {
+                            equippedItemsByGroup.Remove(conflictingGroup);
+                        }
+                    }
+                }
+            }
 
             equippedItemsByGroup[groupId] = item.id;
+        }
+
+        private void SetUnequipItemForGroup(string groupId)
+        {
+            CustomizationItem unequipItem = database != null
+                ? database.GetUnequipItemForGroup(groupId)
+                : null;
+
+            if (unequipItem != null)
+                equippedItemsByGroup[groupId] = unequipItem.id;
+            else
+                equippedItemsByGroup.Remove(groupId);
+        }
+
+        private void AddUnequipItemToBuffer(string groupId)
+        {
+            CustomizationItem unequipItem = database != null
+                ? database.GetUnequipItemForGroup(groupId)
+                : null;
+
+            if (unequipItem != null)
+                equippedItemsBuffer.Add(unequipItem);
+        }
+
+        private bool HasVisibleEquippedItem(string groupId)
+        {
+            if (!equippedItemsByGroup.TryGetValue(groupId, out string itemId))
+                return false;
+
+            CustomizationItem item = database != null ? database.GetItemById(itemId) : null;
+            return item != null && !item.IsUnequipItem;
         }
 
         private void ApplyEquippedItems()

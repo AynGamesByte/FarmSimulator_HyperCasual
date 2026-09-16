@@ -27,6 +27,16 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
+        private const string WorkerHouseIconPath =
+            "Assets/FarmingIsland/Sprites/Buildings/WorkerHouse.png";
+        private const string WorkerPortraitPath =
+            "Assets/FarmingIsland/Sprites/Portrait_Farmer.png";
+        private const string WorkerSpeedIconPath =
+            "Assets/TEXTURES/Pictoicon_Speed.Png";
+        private const string WorkerRadiusIconPath =
+            "Assets/TEXTURES/Icon_Gps.png";
+        private const string WorkerYieldIconPath =
+            "Assets/FarmingIsland/Sprites/SeedBag.png";
         private const string DishGlowSpritePath =
             "Assets/TEXTURES/UI_FX/Particle/Texture/fx_glow_small.png";
         private const string VideoAdSpritePath =
@@ -147,7 +157,17 @@ namespace CryingSnow.FarmingIsland.Editor
                     WorkerHousePrefabPath);
             bool workerHouseOutdated = !workerHouseMissing
                 && (workerHousePrefab.transform.Find(
-                        "Panel/Storage/StorageLevelBadge") == null
+                        "Panel/Tabs/StorageTab") == null
+                    || workerHousePrefab.transform.Find(
+                        "Panel/Tabs/WorkerTab") == null
+                    || workerHousePrefab.transform.Find(
+                        "Panel/Storage/StorageSummary") == null
+                    || workerHousePrefab.transform.Find(
+                        "Panel/Worker/WorkSpeedCard") == null
+                    || workerHousePrefab.transform.Find(
+                        "Panel/Worker/WorkerPortrait") == null
+                    || workerHousePrefab.transform.Find(
+                        "Panel/Storage/StorageUpgrade/StorageIcon") == null
                     || workerHousePrefab.transform.Find(
                         "Panel/Worker/WorkerStatus") != null);
             bool animalHabitatOutdated = !animalHabitatMissing
@@ -179,10 +199,23 @@ namespace CryingSnow.FarmingIsland.Editor
 
             if (builtThisSession)
             {
+                bool rebuiltPrefab = false;
+                if (workerHouseMissing || workerHouseOutdated)
+                {
+                    EnsureFolder();
+                    BuildWorkerHousePrefab();
+                    rebuiltPrefab = true;
+                }
+
                 if (productionMissing || productionOutdated)
                 {
                     EnsureFolder();
                     BuildProductionPrefab();
+                    rebuiltPrefab = true;
+                }
+
+                if (rebuiltPrefab)
+                {
                     AssetDatabase.SaveAssets();
                     AssetDatabase.Refresh();
                 }
@@ -275,6 +308,17 @@ namespace CryingSnow.FarmingIsland.Editor
             window.SetUpgradeArrowSprite(
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     UpgradeArrowSpritePath));
+            window.SetDecorativeSprites(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    WorkerHouseIconPath),
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    WorkerPortraitPath),
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    WorkerSpeedIconPath),
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    WorkerRadiusIconPath),
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    WorkerYieldIconPath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(

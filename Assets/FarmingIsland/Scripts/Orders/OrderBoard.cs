@@ -6,6 +6,8 @@ namespace CryingSnow.FarmingIsland
 {
     public class OrderBoard : MonoBehaviour
     {
+        private const string KitchenSiteId = "kitchen_01";
+
         private static readonly HashSet<string> ExcludedItemIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -40,6 +42,8 @@ namespace CryingSnow.FarmingIsland
         private readonly HashSet<string> activeItemIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> productionOutputItemIds =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> kitchenOutputItemIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private PlayerController currentPlayer;
         private OrderBoardWindow currentWindow;
@@ -461,6 +465,7 @@ namespace CryingSnow.FarmingIsland
             catalogItems.Clear();
             catalogItemIds.Clear();
             productionOutputItemIds.Clear();
+            kitchenOutputItemIds.Clear();
 
             ProductionRecipeData[] recipes =
                 Resources.LoadAll<ProductionRecipeData>("ProductionRecipes");
@@ -476,6 +481,25 @@ namespace CryingSnow.FarmingIsland
                     ProductionItemStack output = outputs[j];
                     if (output != null && output.IsValid)
                         productionOutputItemIds.Add(output.Item.ItemId);
+                }
+            }
+
+            ProductionRecipeData[] kitchenRecipes =
+                Resources.LoadAll<ProductionRecipeData>(
+                    "ProductionRecipes/Kitchen");
+            for (int i = 0; i < kitchenRecipes.Length; i++)
+            {
+                IReadOnlyList<ProductionItemStack> outputs =
+                    kitchenRecipes[i] != null
+                        ? kitchenRecipes[i].Outputs
+                        : null;
+                if (outputs == null) continue;
+
+                for (int j = 0; j < outputs.Count; j++)
+                {
+                    ProductionItemStack output = outputs[j];
+                    if (output != null && output.IsValid)
+                        kitchenOutputItemIds.Add(output.Item.ItemId);
                 }
             }
 
@@ -502,7 +526,8 @@ namespace CryingSnow.FarmingIsland
                 && item.CanBeSold
                 && item.Price > 0
                 && !ExcludedItemIds.Contains(item.ItemId)
-                && !productionOutputItemIds.Contains(item.ItemId);
+                && (!productionOutputItemIds.Contains(item.ItemId)
+                    || kitchenOutputItemIds.Contains(item.ItemId));
         }
 
         private void RebuildAvailableItemIds()
@@ -552,6 +577,12 @@ namespace CryingSnow.FarmingIsland
                 ItemData product = animals[i] != null ? animals[i].Product : null;
                 if (product != null && !string.IsNullOrWhiteSpace(product.ItemId))
                     availableItemIds.Add(product.ItemId);
+            }
+
+            if (BuildingManager.Instance != null
+                && BuildingManager.Instance.IsSiteBuilt(KitchenSiteId))
+            {
+                availableItemIds.UnionWith(kitchenOutputItemIds);
             }
         }
 

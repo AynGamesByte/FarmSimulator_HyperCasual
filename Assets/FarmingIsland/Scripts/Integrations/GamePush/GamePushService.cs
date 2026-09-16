@@ -517,6 +517,7 @@ namespace CryingSnow.FarmingIsland
                 IslandManager.Instance.GrantAutoSellEntitlement();
 
             SpecialGoodsPurchaseRecovery.RestorePermanentPurchases(this);
+            CustomizationPurchaseRecovery.RestorePermanentPurchases(this);
         }
 
         public void OpenLeaderboard(
