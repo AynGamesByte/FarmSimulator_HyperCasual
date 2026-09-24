@@ -277,6 +277,7 @@ namespace CryingSnow.FarmingIsland
             SpawnWorker();
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 
@@ -309,6 +310,7 @@ namespace CryingSnow.FarmingIsland
 
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 
@@ -336,6 +338,7 @@ namespace CryingSnow.FarmingIsland
 
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -351,10 +354,11 @@ namespace CryingSnow.FarmingIsland
                 return 0;
             }
 
+            int storedBeforeCollection = StorageAmount;
             int collected = player.Inventory.GetAddableAmount(
                 CropData.ItemId,
-                StorageAmount);
-            collected = Mathf.Min(collected, StorageAmount);
+                storedBeforeCollection);
+            collected = Mathf.Min(collected, storedBeforeCollection);
 
             if (collected <= 0)
             {
@@ -367,8 +371,11 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             progressData.StoredAmount -= collected;
+            if (collected < storedBeforeCollection)
+                UIManager.Instance?.ShowInventoryFullMessage();
             PlayCollectionFeedback(collected);
             Changed?.Invoke();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return collected;
         }
 

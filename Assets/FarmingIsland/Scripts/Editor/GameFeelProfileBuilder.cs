@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class GameFeelProfileBuilder
     {
         private const string ResourcesFolder =
@@ -13,11 +12,6 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string ProfilePath =
             ProfileFolder + "/DefaultGameFeelProfile.asset";
 
-        static GameFeelProfileBuilder()
-        {
-            EditorApplication.delayCall += EnsureProfileDelayed;
-        }
-
         [MenuItem("Tools/Farming Island/Select Game Feel Profile")]
         public static void SelectProfile()
         {
@@ -26,11 +20,6 @@ namespace CryingSnow.FarmingIsland.Editor
 
             Selection.activeObject = profile;
             EditorGUIUtility.PingObject(profile);
-        }
-
-        private static void EnsureProfileDelayed()
-        {
-            EnsureProfile();
         }
 
         private static GameFeelProfile EnsureProfile()

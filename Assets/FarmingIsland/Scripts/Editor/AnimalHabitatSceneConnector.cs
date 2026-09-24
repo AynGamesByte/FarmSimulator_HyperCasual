@@ -6,7 +6,6 @@ using UnityEngine.SceneManagement;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class AnimalHabitatSceneConnector
     {
         private const string LevelScenePath =
@@ -24,11 +23,6 @@ namespace CryingSnow.FarmingIsland.Editor
             new Vector3(0f, 0f, 4f),
             new Vector3(2.8f, 0f, 2.6f)
         };
-
-        static AnimalHabitatSceneConnector()
-        {
-            EditorApplication.delayCall += EnsureCurrentSceneConnections;
-        }
 
         [MenuItem("Tools/Farming Island/Connect Animal Habitats In Scene")]
         public static void EnsureCurrentSceneConnections()

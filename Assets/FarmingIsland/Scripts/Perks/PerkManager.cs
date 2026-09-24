@@ -167,6 +167,7 @@ namespace CryingSnow.FarmingIsland
 
             PerkPointsChanged?.Invoke(AvailablePoints);
             PerkUpgraded?.Invoke(perkId, nextLevel);
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 

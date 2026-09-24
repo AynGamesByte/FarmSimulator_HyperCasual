@@ -11,6 +11,7 @@ namespace CryingSnow.FarmingIsland
     public class UIManager : MonoBehaviour
     {
         public static UIManager Instance { get; private set; }
+        public bool IsInitialized { get; private set; }
 
         [SerializeField, Tooltip("The virtual joystick used for movement input.")]
         private Joystick joystick;
@@ -196,6 +197,7 @@ namespace CryingSnow.FarmingIsland
         {
             SubscribeToCoreResourceEvents();
             RefreshCoreResourceHud();
+            IsInitialized = true;
         }
 
         void OnEnable()

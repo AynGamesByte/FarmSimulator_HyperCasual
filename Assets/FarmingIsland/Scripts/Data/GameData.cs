@@ -6,13 +6,15 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        public const int CurrentSaveVersion = 3;
+        public const int CurrentSaveVersion = 6;
 
         public int SaveVersion = CurrentSaveVersion;
         public long LastSavedUtcTicks;
         public int Coin;
         public int Diamonds;
         public CoreResourceWalletData CoreResources;
+        public List<IslandUnlockData> IslandUnlocks;
+        // Kept only to migrate saves created before stable island IDs.
         public List<bool> UnlockedIslands;
         public List<PurchaserData> Purchasers;
         public List<InventoryData> InventoryDatabase;
@@ -49,6 +51,9 @@ namespace CryingSnow.FarmingIsland
 
             if (UnlockedIslands == null)
                 UnlockedIslands = new List<bool>();
+
+            if (IslandUnlocks == null)
+                IslandUnlocks = new List<IslandUnlockData>();
 
             if (CoreResources == null)
                 CoreResources = new CoreResourceWalletData();
@@ -113,6 +118,23 @@ namespace CryingSnow.FarmingIsland
     }
 
     [System.Serializable]
+    public class IslandUnlockData
+    {
+        public string IslandId = string.Empty;
+        public bool IsUnlocked;
+
+        public IslandUnlockData()
+        {
+        }
+
+        public IslandUnlockData(string islandId, bool isUnlocked)
+        {
+            IslandId = islandId ?? string.Empty;
+            IsUnlocked = isUnlocked;
+        }
+    }
+
+    [System.Serializable]
     public class MonetizationProgressData
     {
         // This is an offline cache of an entitlement confirmed by GamePush.
@@ -126,11 +148,19 @@ namespace CryingSnow.FarmingIsland
         public bool PremiumToolSetUnlocked;
         public float SpecialGoodsMoveSpeedBonus;
         public float SpecialGoodsHarvestSpeedBonus;
+        public List<PendingConsumablePurchaseData> PendingConsumablePurchases =
+            new List<PendingConsumablePurchaseData>();
 
         public void EnsureDefaults()
         {
             if (OwnedSpecialGoodsOfferIds == null)
                 OwnedSpecialGoodsOfferIds = new List<string>();
+
+            if (PendingConsumablePurchases == null)
+            {
+                PendingConsumablePurchases =
+                    new List<PendingConsumablePurchaseData>();
+            }
 
             BonusBackpackSlots = Mathf.Max(0, BonusBackpackSlots);
             SpecialGoodsMoveSpeedBonus = SanitizeBonus(SpecialGoodsMoveSpeedBonus);
@@ -142,6 +172,28 @@ namespace CryingSnow.FarmingIsland
             return float.IsNaN(bonus) || float.IsInfinity(bonus)
                 ? 0f
                 : Mathf.Clamp01(bonus);
+        }
+    }
+
+    [System.Serializable]
+    public class PendingConsumablePurchaseData
+    {
+        public string ProductTag;
+        public string OfferId;
+        public bool RewardGranted;
+        public long CreatedUtcTicks;
+
+        public PendingConsumablePurchaseData()
+        {
+        }
+
+        public PendingConsumablePurchaseData(
+            string productTag,
+            string offerId)
+        {
+            ProductTag = productTag ?? string.Empty;
+            OfferId = offerId ?? string.Empty;
+            CreatedUtcTicks = System.DateTime.UtcNow.Ticks;
         }
     }
 
@@ -804,6 +856,8 @@ namespace CryingSnow.FarmingIsland
         public long StartedUtcTicks;
         public long FinishUtcTicks;
         public int CollectionBonusState;
+        public int RemainingOutputAmount;
+        public bool CollectionExperienceGranted;
 
         public bool IsOccupied =>
             !string.IsNullOrWhiteSpace(RecipeId);
@@ -814,6 +868,8 @@ namespace CryingSnow.FarmingIsland
             StartedUtcTicks = 0L;
             FinishUtcTicks = 0L;
             CollectionBonusState = 0;
+            RemainingOutputAmount = 0;
+            CollectionExperienceGranted = false;
         }
 
         public void EnsureDefaults()
@@ -824,6 +880,7 @@ namespace CryingSnow.FarmingIsland
             StartedUtcTicks = System.Math.Max(0L, StartedUtcTicks);
             FinishUtcTicks = System.Math.Max(0L, FinishUtcTicks);
             CollectionBonusState = Mathf.Clamp(CollectionBonusState, 0, 2);
+            RemainingOutputAmount = Mathf.Max(0, RemainingOutputAmount);
 
             if (!IsOccupied)
                 Clear();
@@ -836,6 +893,10 @@ namespace CryingSnow.FarmingIsland
         public string ProductionId = string.Empty;
         public int QueuedBatches;
         public int CompletedBatches;
+        public int CollectedOutputAmount;
+        public int RewardedCompletedBatches;
+        public int PendingBonusOutputAmount;
+        public int AwardedProductionExperience;
         public bool HasActiveBatch;
         public float CurrentBatchRemainingSeconds;
         public string ActiveRecipeId = string.Empty;
@@ -867,6 +928,24 @@ namespace CryingSnow.FarmingIsland
 
             QueuedBatches = Mathf.Max(0, QueuedBatches);
             CompletedBatches = Mathf.Max(0, CompletedBatches);
+            CollectedOutputAmount = Mathf.Max(0, CollectedOutputAmount);
+            RewardedCompletedBatches = Mathf.Clamp(
+                RewardedCompletedBatches,
+                0,
+                CompletedBatches);
+            PendingBonusOutputAmount = Mathf.Max(
+                0,
+                PendingBonusOutputAmount);
+            AwardedProductionExperience = Mathf.Max(
+                0,
+                AwardedProductionExperience);
+
+            if (CompletedBatches == 0)
+            {
+                CollectedOutputAmount = 0;
+                RewardedCompletedBatches = 0;
+                AwardedProductionExperience = 0;
+            }
             CurrentBatchRemainingSeconds = Mathf.Max(0f, CurrentBatchRemainingSeconds);
             ProductionLevel = Mathf.Max(1, ProductionLevel);
             KitchenLevel = Mathf.Max(1, KitchenLevel);

@@ -372,24 +372,6 @@ namespace CryingSnow.FarmingIsland.EditorTools
             return path;
         }
 
-        [InitializeOnLoadMethod]
-        private static void ApplyOnceOnLoad()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(MarkerPath))
-                    return;
-
-                try
-                {
-                    Apply();
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-            };
-        }
     }
 }
 #endif

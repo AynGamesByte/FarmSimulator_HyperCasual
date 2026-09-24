@@ -190,17 +190,19 @@ namespace CryingSnow.FarmingIsland
                 || recipe == null
                 || !recipe.IsValid
                 || progressData == null
-                || progressData.CompletedBatches <= 0)
+                || inventory == null)
             {
                 return false;
             }
 
-            int batchesToCollect = progressData.CompletedBatches;
             int multiplier = Mathf.Max(1, rewardMultiplier);
-            return recipe.CanAddOutputs(
-                inventory,
-                batchesToCollect * multiplier,
-                OutputMultiplier);
+            if (multiplier > 1 && GetProjectedBonusAmount(multiplier) <= 0)
+                return false;
+
+            ProductionItemStack output = recipe.FirstOutput;
+            int amount = GetCollectableOutputAmount(output, multiplier);
+            return amount > 0
+                && inventory.GetAddableAmount(output.Item.ItemId, amount) > 0;
         }
 
         public bool TryCollect(
@@ -209,51 +211,78 @@ namespace CryingSnow.FarmingIsland
         {
             LoadProgress();
 
-            if (!CanUseProduction() || recipe == null || !recipe.IsValid || progressData.CompletedBatches <= 0)
-                return false;
-
-            int batchesToCollect = progressData.CompletedBatches;
-            int multiplier = Mathf.Max(1, rewardMultiplier);
-            int rewardedBatches = batchesToCollect * multiplier;
-            if (!recipe.CanAddOutputs(
-                    inventory,
-                    rewardedBatches,
-                    OutputMultiplier))
+            if (!CanUseProduction()
+                || recipe == null
+                || !recipe.IsValid
+                || progressData == null
+                || inventory == null)
             {
-                if (UIManager.Instance != null)
-                    UIManager.Instance.ShowInventoryFullMessage();
-
                 return false;
             }
 
-            recipe.AddOutputs(
-                inventory,
-                rewardedBatches,
-                OutputMultiplier);
+            int multiplier = Mathf.Max(1, rewardMultiplier);
+            if (multiplier > 1)
+            {
+                int bonusAmount = GetProjectedBonusAmount(multiplier);
+                if (bonusAmount <= 0)
+                    return false;
+
+                progressData.PendingBonusOutputAmount = AddClamped(
+                    progressData.PendingBonusOutputAmount,
+                    bonusAmount);
+                progressData.RewardedCompletedBatches =
+                    progressData.CompletedBatches;
+            }
+
+            ProductionItemStack output = recipe.FirstOutput;
+            int baseRemaining = GetRemainingBaseOutputAmount(output);
+            int requestedAmount = AddClamped(
+                baseRemaining,
+                progressData.PendingBonusOutputAmount);
+            int collectedAmount = inventory.AddProducedItemUpTo(
+                output.Item.ItemId,
+                requestedAmount);
+            if (collectedAmount <= 0)
+            {
+                UIManager.Instance?.ShowInventoryFullMessage();
+                RefreshWindow();
+                return false;
+            }
+
+            int collectedFromBase = Mathf.Min(
+                collectedAmount,
+                baseRemaining);
+            int baseOutputAmount = GetOutputAmount(
+                output,
+                progressData.CompletedBatches);
+            progressData.CollectedOutputAmount = AddClamped(
+                progressData.CollectedOutputAmount,
+                collectedFromBase);
+            progressData.PendingBonusOutputAmount = Mathf.Max(
+                0,
+                progressData.PendingBonusOutputAmount
+                    - (collectedAmount - collectedFromBase));
+
+            int experienceToGrant =
+                CalculateNewProductionExperience(baseOutputAmount);
+            RemoveFullyCollectedBatches(output);
 
             if (inventory != null && inventory.CompareTag("Player"))
             {
-                ExperienceManager.Instance?.AddProductionExperience(
-                    recipe,
-                    batchesToCollect);
+                if (experienceToGrant > 0)
+                    ExperienceManager.Instance?.AddExperience(experienceToGrant);
 
-                for (int i = 0; i < recipe.Outputs.Count; i++)
-                {
-                    ProductionItemStack output = recipe.Outputs[i];
-                    if (output == null || !output.IsValid) continue;
-
-                    QuestEvents.ReportPlayerItemProgress(
-                        QuestType.ProduceItem,
-                        output.Item.ItemId,
-                        recipe.GetOutputAmount(
-                            output,
-                            rewardedBatches,
-                            OutputMultiplier));
-                }
+                QuestEvents.ReportPlayerItemProgress(
+                    QuestType.ProduceItem,
+                    output.Item.ItemId,
+                    collectedAmount);
             }
 
-            progressData.CompletedBatches = 0;
+            if (GetCollectableOutputAmount(output) > 0)
+                UIManager.Instance?.ShowInventoryFullMessage();
+
             RefreshWindow();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -294,6 +323,153 @@ namespace CryingSnow.FarmingIsland
                 OutputMultiplier);
         }
 
+        public int GetCollectableOutputAmount(
+            ProductionItemStack output,
+            int rewardMultiplier = 1)
+        {
+            LoadProgress();
+            if (output == null
+                || !output.IsValid
+                || progressData == null)
+            {
+                return 0;
+            }
+
+            int amount = AddClamped(
+                GetRemainingBaseOutputAmount(output),
+                progressData.PendingBonusOutputAmount);
+            return AddClamped(
+                amount,
+                GetProjectedBonusAmount(Mathf.Max(1, rewardMultiplier)));
+        }
+
+        private int GetRemainingBaseOutputAmount(
+            ProductionItemStack output)
+        {
+            int total = GetOutputAmount(
+                output,
+                progressData != null ? progressData.CompletedBatches : 0);
+            return Mathf.Max(
+                0,
+                total - (progressData != null
+                    ? progressData.CollectedOutputAmount
+                    : 0));
+        }
+
+        private int GetProjectedBonusAmount(int rewardMultiplier)
+        {
+            if (progressData == null
+                || recipe == null
+                || rewardMultiplier <= 1
+                || progressData.CompletedBatches
+                    <= progressData.RewardedCompletedBatches)
+            {
+                return 0;
+            }
+
+            ProductionItemStack output = recipe.FirstOutput;
+            int allBatchBonus = GetOutputAmount(
+                    output,
+                    progressData.CompletedBatches,
+                    rewardMultiplier)
+                - GetOutputAmount(
+                    output,
+                    progressData.CompletedBatches);
+            int alreadyRewardedBonus = GetOutputAmount(
+                    output,
+                    progressData.RewardedCompletedBatches,
+                    rewardMultiplier)
+                - GetOutputAmount(
+                    output,
+                    progressData.RewardedCompletedBatches);
+            return Mathf.Max(0, allBatchBonus - alreadyRewardedBonus);
+        }
+
+        private int CalculateNewProductionExperience(
+            int baseOutputAmount)
+        {
+            if (progressData == null
+                || baseOutputAmount <= 0
+                || progressData.CollectedOutputAmount <= 0)
+            {
+                return 0;
+            }
+
+            int totalExperience =
+                ExperienceRewardRules.GetProductionExperience(
+                    recipe,
+                    progressData.CompletedBatches);
+            long proportionalExperience =
+                (long)progressData.CollectedOutputAmount
+                * totalExperience
+                / baseOutputAmount;
+            int targetAwardedExperience =
+                proportionalExperience >= totalExperience
+                    ? totalExperience
+                    : (int)proportionalExperience;
+            int experience = Mathf.Max(
+                0,
+                targetAwardedExperience
+                    - progressData.AwardedProductionExperience);
+            progressData.AwardedProductionExperience = Mathf.Max(
+                progressData.AwardedProductionExperience,
+                targetAwardedExperience);
+            return experience;
+        }
+
+        private int RemoveFullyCollectedBatches(
+            ProductionItemStack output)
+        {
+            if (progressData == null
+                || progressData.CompletedBatches <= 0
+                || progressData.CollectedOutputAmount <= 0)
+            {
+                return 0;
+            }
+
+            int low = 0;
+            int high = progressData.CompletedBatches;
+            while (low < high)
+            {
+                int middle = low + (high - low + 1) / 2;
+                if (GetOutputAmount(output, middle)
+                    <= progressData.CollectedOutputAmount)
+                {
+                    low = middle;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            int completedBatches = low;
+            if (completedBatches <= 0)
+                return 0;
+
+            progressData.CollectedOutputAmount -=
+                GetOutputAmount(output, completedBatches);
+            progressData.CompletedBatches -= completedBatches;
+            progressData.RewardedCompletedBatches = Mathf.Max(
+                0,
+                progressData.RewardedCompletedBatches - completedBatches);
+            progressData.AwardedProductionExperience = Mathf.Max(
+                0,
+                progressData.AwardedProductionExperience
+                    - ExperienceRewardRules.GetProductionExperience(
+                        recipe,
+                        completedBatches));
+            return completedBatches;
+        }
+
+        private static int AddClamped(int left, int right)
+        {
+            if (left >= int.MaxValue - right)
+                return int.MaxValue;
+
+            return left + right;
+        }
+
         public bool TryUpgrade(Inventory inventory)
         {
             LoadProgress();
@@ -328,6 +504,7 @@ namespace CryingSnow.FarmingIsland
 
             AudioManager.Instance?.PlaySFX(AudioID.Cash);
             RefreshWindow();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -561,6 +738,14 @@ namespace CryingSnow.FarmingIsland
 
             savedData.QueuedBatches = progressData.QueuedBatches;
             savedData.CompletedBatches = progressData.CompletedBatches;
+            savedData.CollectedOutputAmount =
+                progressData.CollectedOutputAmount;
+            savedData.RewardedCompletedBatches =
+                progressData.RewardedCompletedBatches;
+            savedData.PendingBonusOutputAmount =
+                progressData.PendingBonusOutputAmount;
+            savedData.AwardedProductionExperience =
+                progressData.AwardedProductionExperience;
             savedData.HasActiveBatch = progressData.HasActiveBatch;
             savedData.CurrentBatchRemainingSeconds = progressData.CurrentBatchRemainingSeconds;
             savedData.ProductionLevel = progressData.ProductionLevel;

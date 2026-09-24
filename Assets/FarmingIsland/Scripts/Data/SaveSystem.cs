@@ -15,8 +15,7 @@ namespace CryingSnow.FarmingIsland
             if (data == null || string.IsNullOrWhiteSpace(fileName)) return;
 
             string json = SerializeData(data, true);
-            Directory.CreateDirectory(Application.persistentDataPath);
-            File.WriteAllText(GetSaveFilePath(fileName), json);
+            SaveJson(fileName, json);
         }
 
         public static T LoadData<T>(string fileName) where T : class
@@ -70,6 +69,7 @@ namespace CryingSnow.FarmingIsland
 
             Directory.CreateDirectory(Application.persistentDataPath);
             File.WriteAllText(GetSaveFilePath(fileName), json);
+            WebGLSavePersistence.RequestSync();
         }
 
         public static string GetLatestSaveFileName()

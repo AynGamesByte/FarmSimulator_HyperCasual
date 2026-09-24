@@ -63,6 +63,7 @@ namespace CryingSnow.FarmingIsland
             new Entry("ui.toast.purchase_unavailable", "\u041f\u043e\u043a\u0443\u043f\u043a\u0438 \u0441\u0435\u0439\u0447\u0430\u0441 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b", "Purchases are currently unavailable"),
             new Entry("ui.toast.product_not_configured", "\u0422\u043e\u0432\u0430\u0440 AUTO_SELL \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d", "The AUTO_SELL product is not configured"),
             new Entry("ui.toast.purchase_failed", "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430", "The purchase was not completed"),
+            new Entry("ui.toast.purchase_pending", "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043d\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u043d\u0430 \u0438 \u0431\u0443\u0434\u0435\u0442 \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438", "The purchase is safe and will be restored automatically"),
             new Entry("ui.toast.auto_sell_unlocked", "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u0434\u0430\u0436\u0430 \u0440\u0430\u0437\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u0430", "Auto sell unlocked"),
             new Entry("ui.button.owned", "\u041a\u0443\u043f\u043b\u0435\u043d\u043e", "Owned"),
             new Entry("ui.button.select", "\u0412\u044b\u0431\u0440\u0430\u0442\u044c", "Select"),

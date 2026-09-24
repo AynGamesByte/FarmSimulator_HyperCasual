@@ -302,11 +302,14 @@ namespace CryingSnow.FarmingIsland
 
             if (rewardAmount > 0)
             {
+                int requestedAmount = rewardAmount;
                 int addableAmount = player.Inventory.GetAddableAmount(resourceItem.ItemId, rewardAmount);
                 if (addableAmount <= 0)
                     return false;
 
                 rewardAmount = addableAmount;
+                if (rewardAmount < requestedAmount)
+                    ShowInventoryFullMessage();
             }
 
             CancelPartialRecovery();

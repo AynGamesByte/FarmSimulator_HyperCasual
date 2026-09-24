@@ -4,7 +4,7 @@ using UnityEditor;
 
 namespace FarmingIsland.Editor
 {
-    internal sealed class RBXCharacterAnimationImporter : AssetPostprocessor
+    internal static class RBXCharacterAnimationImporter
     {
         internal const string AssetPath =
             "Assets/FarmingIsland/Models/Characters/MIXAMO_ROBLOX_CHAR_V6_RBX.fbx";
@@ -20,12 +20,21 @@ namespace FarmingIsland.Editor
             "RBX_ShakeTree",
         };
 
-        private void OnPreprocessModel()
+        [MenuItem(
+            "Tools/Farming Island/Characters/Reapply RBX Animation Import Settings")]
+        private static void ReapplyImportSettings()
         {
-            if (!string.Equals(assetPath, AssetPath, StringComparison.Ordinal))
+            ModelImporter importer = AssetImporter.GetAtPath(AssetPath)
+                as ModelImporter;
+            if (importer == null)
+            {
+                UnityEngine.Debug.LogWarning(
+                    $"RBX character model was not found at '{AssetPath}'.");
                 return;
+            }
 
-            Configure((ModelImporter)assetImporter);
+            Configure(importer);
+            importer.SaveAndReimport();
         }
 
         internal static void Configure(ModelImporter importer)
@@ -71,33 +80,6 @@ namespace FarmingIsland.Editor
 
             int start = takeName.IndexOf("RBX_", StringComparison.Ordinal);
             return start >= 0 ? takeName.Substring(start) : takeName;
-        }
-    }
-
-    [InitializeOnLoad]
-    internal static class RBXCharacterAnimationImportBootstrap
-    {
-        static RBXCharacterAnimationImportBootstrap()
-        {
-            EditorApplication.delayCall += EnsureConfigured;
-        }
-
-        private static void EnsureConfigured()
-        {
-            ModelImporter importer = AssetImporter.GetAtPath(
-                RBXCharacterAnimationImporter.AssetPath) as ModelImporter;
-
-            if (importer == null ||
-                string.Equals(
-                    importer.userData,
-                    RBXCharacterAnimationImporter.ImportVersion,
-                    StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            RBXCharacterAnimationImporter.Configure(importer);
-            importer.SaveAndReimport();
         }
     }
 }

@@ -392,19 +392,28 @@ namespace CryingSnow.FarmingIsland
             int capacity = Mathf.Min(trap.SlotCapacity, slotViews.Count);
             for (int i = 0; i < capacity; i++)
             {
-                ItemData item = trap.GetSlotItem(i);
-                if (item == null)
-                    continue;
-
-                items.Add(item);
+                items.Add(trap.GetSlotItem(i));
                 sources.Add(slotViews[i].Icon.rectTransform);
             }
 
-            if (!trap.TryCollectAll(player.Inventory))
+            var collectedSlots = new List<int>();
+            if (!trap.TryCollectAll(
+                    player.Inventory,
+                    collectedSlots))
                 return;
 
-            for (int i = 0; i < items.Count; i++)
-                FlyToInventory(items[i], sources[i]);
+            for (int i = 0; i < collectedSlots.Count; i++)
+            {
+                int slotIndex = collectedSlots[i];
+                if (slotIndex >= 0
+                    && slotIndex < items.Count
+                    && items[slotIndex] != null)
+                {
+                    FlyToInventory(
+                        items[slotIndex],
+                        sources[slotIndex]);
+                }
+            }
 
             Refresh();
         }

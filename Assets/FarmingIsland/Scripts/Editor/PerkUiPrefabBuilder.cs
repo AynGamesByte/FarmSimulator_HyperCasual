@@ -7,10 +7,8 @@ using UnityEngine.UI;
 namespace CryingSnow.FarmingIsland.Editor
 {
     /// <summary>
-    /// Creates the editable perk UI prefabs once. Existing prefabs are never
-    /// touched automatically, so designer adjustments remain intact.
+    /// Creates editable perk UI prefabs through explicit authoring commands.
     /// </summary>
-    [InitializeOnLoad]
     public static class PerkUiPrefabBuilder
     {
         private const string WindowPath =
@@ -56,11 +54,6 @@ namespace CryingSnow.FarmingIsland.Editor
         private static Sprite lockSprite;
         private static Sprite arrowSprite;
         private static TMP_FontAsset font;
-
-        static PerkUiPrefabBuilder()
-        {
-            EditorApplication.delayCall += EnsurePrefabs;
-        }
 
         [MenuItem("Tools/Farming Island/Perks/Rebuild Perk Window Prefab")]
         public static void RebuildWindowPrefab()

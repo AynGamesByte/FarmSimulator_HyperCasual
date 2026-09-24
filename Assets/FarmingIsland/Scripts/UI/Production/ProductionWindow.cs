@@ -288,9 +288,8 @@ namespace CryingSnow.FarmingIsland
                     ? recipe.FirstOutput
                     : null;
                 rewardedCollectAmountText.text =
-                    productionBuilding.GetOutputAmount(
+                    productionBuilding.GetCollectableOutputAmount(
                         output,
-                        productionBuilding.CompletedBatches,
                         rewardMultiplier: 2).ToString();
             }
         }
@@ -352,9 +351,7 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             ProductionItemStack output = recipe.FirstOutput;
-            return productionBuilding.GetOutputAmount(
-                output,
-                productionBuilding.CompletedBatches);
+            return productionBuilding.GetCollectableOutputAmount(output);
         }
 
         public static string GetBuildingTitle(ProductionRecipeData recipe)

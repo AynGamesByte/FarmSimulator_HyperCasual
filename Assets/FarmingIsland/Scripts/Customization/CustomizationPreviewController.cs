@@ -31,6 +31,30 @@ namespace CryingSnow.FarmingIsland
         private bool hasPreviousPlayerPosition;
         private bool hasPreviousPlayerRotation;
 
+        internal void RebindSceneReferences(
+            CustomizationPreviewController sceneController)
+        {
+            activePlayer = null;
+            previewTarget = null;
+            hasCameraState = false;
+            hasPreviousPlayerPosition = false;
+            hasPreviousPlayerRotation = false;
+
+            if (sceneController == null || sceneController == this) return;
+
+            virtualCamera = sceneController.virtualCamera;
+            previewCameraPoint = sceneController.previewCameraPoint;
+            previewPlayerPoint = sceneController.previewPlayerPoint;
+            facingTarget = sceneController.facingTarget;
+            restorePlayerPositionOnClose =
+                sceneController.restorePlayerPositionOnClose;
+            facePlayerToCamera = sceneController.facePlayerToCamera;
+            restorePlayerRotationOnClose =
+                sceneController.restorePlayerRotationOnClose;
+            facingYawOffset = sceneController.facingYawOffset;
+            orbitFocusHeight = sceneController.orbitFocusHeight;
+        }
+
         public void Begin(PlayerController player)
         {
             End();

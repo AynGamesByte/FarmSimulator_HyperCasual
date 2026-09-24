@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class KitchenContentBuilder
     {
         private sealed class IngredientSpec
@@ -467,11 +466,6 @@ namespace CryingSnow.FarmingIsland.Editor
                 1250, 180f, 700,
                 Input("Honey", 1), Input("Milk_Cow", 1), Input("Coconut", 1))
         };
-
-        static KitchenContentBuilder()
-        {
-            EditorApplication.delayCall += EnsureContent;
-        }
 
         [MenuItem("Tools/Farming Island/Rebuild Kitchen Content")]
         public static void RebuildContent()

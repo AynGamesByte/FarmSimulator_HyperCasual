@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class WorkerHouseContentBuilder
     {
         private const string ResourceFolder =
@@ -49,11 +48,6 @@ namespace CryingSnow.FarmingIsland.Editor
 
         private static readonly int[] WorkerUpgradePrices =
             { 1500, 2200, 3200, 4500, 6000, 8000, 10500, 13500, 17000 };
-
-        static WorkerHouseContentBuilder()
-        {
-            EditorApplication.delayCall += EnsureContent;
-        }
 
         [MenuItem("Tools/Farming Island/Rebuild Worker House Content")]
         public static void RebuildContent()

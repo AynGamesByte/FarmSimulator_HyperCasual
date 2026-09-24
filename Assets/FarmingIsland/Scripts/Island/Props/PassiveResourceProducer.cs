@@ -103,7 +103,8 @@ namespace CryingSnow.FarmingIsland
 
             long collectionUtcTicks = DateTime.UtcNow.Ticks;
             int collections = GetAvailableCollections(collectionUtcTicks);
-            int amount = collections * Mathf.Max(1, amountPerCollection);
+            int amountPerCycle = Mathf.Max(1, amountPerCollection);
+            int amount = collections * amountPerCycle;
             if (amount <= 0)
             {
                 PlayerInteraction.Resume(this);
@@ -111,32 +112,48 @@ namespace CryingSnow.FarmingIsland
             }
 
             Inventory inventory = currentPlayer.Inventory;
-            if (inventory == null || !inventory.CanAddItem(resourceItem.ItemId, amount))
+            int addableAmount = inventory != null
+                ? inventory.GetAddableAmount(resourceItem.ItemId, amount)
+                : 0;
+            int collectedCycles = Mathf.Min(
+                collections,
+                addableAmount / amountPerCycle);
+            int collectedAmount = collectedCycles * amountPerCycle;
+            if (collectedAmount <= 0)
             {
                 UIManager.Instance?.ShowInventoryFullMessage();
                 PlayerInteraction.Resume(this);
                 return;
             }
 
-            if (!inventory.AddItem(resourceItem.ItemId, amount))
+            if (!inventory.AddItem(resourceItem.ItemId, collectedAmount))
             {
                 PlayerInteraction.Resume(this);
                 return;
             }
 
             EnsureProgress();
-            AdvanceCollectionTimestamp(collectionUtcTicks, collections);
+            AdvanceCollectionTimestamp(
+                collectionUtcTicks,
+                collections,
+                collectedCycles);
 
             QuestEvents.ReportPlayerItemProgress(
                 QuestType.CollectItem,
                 resourceItem.ItemId,
-                amount);
+                collectedAmount);
             UIManager.Instance?.ShowHarvestPopup(
                 resourceItem,
-                amount,
+                collectedAmount,
                 transform.TransformPoint(popupOffset));
+            if (collectedAmount < amount)
+                UIManager.Instance?.ShowInventoryFullMessage();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
-            PlayerInteraction.Unregister(this);
+            IslandManager.Instance?.RequestSaveCheckpoint();
+            if (collectedCycles < collections)
+                PlayerInteraction.Resume(this);
+            else
+                PlayerInteraction.Unregister(this);
         }
 
         private int GetAvailableCollections()
@@ -159,14 +176,21 @@ namespace CryingSnow.FarmingIsland
 
         private void AdvanceCollectionTimestamp(
             long collectionUtcTicks,
+            int availableCycles,
             int collectedCycles)
         {
             int capacity = Mathf.Max(1, maxStoredCollections);
-            if (collectedCycles >= capacity)
+            if (availableCycles >= capacity)
             {
                 // Production stops at capacity, so time spent while full is
                 // intentionally not carried into the next collection cycle.
-                progress.LastCollectionUtcTicks = collectionUtcTicks;
+                int remainingCycles = Mathf.Max(
+                    0,
+                    capacity - collectedCycles);
+                progress.LastCollectionUtcTicks = Math.Max(
+                    0L,
+                    collectionUtcTicks
+                        - CollectionIntervalTicks * remainingCycles);
                 return;
             }
 

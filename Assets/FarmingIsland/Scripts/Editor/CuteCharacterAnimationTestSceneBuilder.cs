@@ -199,25 +199,6 @@ namespace CryingSnow.FarmingIsland.EditorTools
             AssetDatabase.CreateFolder(parent, name);
         }
 
-        [InitializeOnLoadMethod]
-        private static void BuildOnceOnLoad()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                    (File.Exists(ReportPath) && File.Exists(ScenePath) && File.Exists(ControllerPath)))
-                    return;
-
-                try
-                {
-                    Build();
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-            };
-        }
     }
 }
 #endif

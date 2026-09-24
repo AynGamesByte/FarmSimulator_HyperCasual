@@ -298,6 +298,7 @@ namespace CryingSnow.FarmingIsland
             IslandManager.Instance.Coin += earnedCoins;
             QuestEvents.ReportPlayerAction(QuestType.SellItem, soldItemCount);
             QuestEvents.ReportPlayerAction(QuestType.EarnCoins, earnedCoins);
+            IslandManager.Instance.RequestSaveCheckpoint();
 
             AudioManager.Instance?.PlaySFX(AudioID.Cash);
 

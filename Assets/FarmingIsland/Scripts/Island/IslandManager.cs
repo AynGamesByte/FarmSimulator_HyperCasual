@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
@@ -32,6 +33,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("The starting amount of money the player begins with.")]
         private int startingMoney = 500;
 
+        [SerializeField, Min(5f), Tooltip("Seconds between full progress checkpoints.")]
+        private float autosaveIntervalSeconds = 30f;
+
         [Header("References")]
         [SerializeField, Tooltip("List of meshes used to represent different island configurations.")]
         private List<Mesh> islandMeshes;
@@ -61,6 +65,9 @@ namespace CryingSnow.FarmingIsland
         private Dictionary<Vector3Int, Island> islandGrid = new Dictionary<Vector3Int, Island>();
         private Dictionary<Vector3Int, Purchaser> activePurchasers = new Dictionary<Vector3Int, Purchaser>();
         private bool isReloadingFromCloudSave;
+        private bool saveCheckpointPending;
+        private bool isSaving;
+        private Coroutine autosaveCoroutine;
 
         private readonly Dictionary<int, int> tileIndexMap = new Dictionary<int, int>
         {
@@ -74,6 +81,73 @@ namespace CryingSnow.FarmingIsland
             { 214, 36 }, { 216, 37 }, { 218, 38 }, { 219, 39 }, { 222, 40 },
             { 223, 41 }, { 248, 42 }, { 250, 43 }, { 251, 44 }, { 254, 45 },
             { 255, 46 }, { 0, 47 }
+        };
+
+        // Frozen order used by saves created before GameData v6. Coordinates
+        // identify the original Level01 zones without relying on hierarchy order.
+        private static readonly Vector2Int[] LegacyIslandPositionsV5 =
+        {
+            new Vector2Int(8, 0), new Vector2Int(0, 0),
+            new Vector2Int(0, 8), new Vector2Int(8, 8),
+            new Vector2Int(0, 16), new Vector2Int(-8, 16),
+            new Vector2Int(-8, 8), new Vector2Int(-8, 0),
+            new Vector2Int(-8, -8), new Vector2Int(8, 16),
+            new Vector2Int(16, 16), new Vector2Int(16, 8),
+            new Vector2Int(16, 0), new Vector2Int(16, -8),
+            new Vector2Int(8, -8), new Vector2Int(0, -8),
+            new Vector2Int(24, 0), new Vector2Int(32, 0),
+            new Vector2Int(32, 8), new Vector2Int(32, -8),
+            new Vector2Int(40, 0), new Vector2Int(40, -8),
+            new Vector2Int(40, 8), new Vector2Int(56, 16),
+            new Vector2Int(48, 0), new Vector2Int(48, 8),
+            new Vector2Int(48, 16), new Vector2Int(56, 8),
+            new Vector2Int(56, 0), new Vector2Int(56, -8),
+            new Vector2Int(56, -16), new Vector2Int(64, -24),
+            new Vector2Int(56, -24), new Vector2Int(48, -24),
+            new Vector2Int(40, -24), new Vector2Int(40, -32),
+            new Vector2Int(32, -24), new Vector2Int(48, -32),
+            new Vector2Int(56, -32), new Vector2Int(64, -32),
+            new Vector2Int(32, -32), new Vector2Int(32, -40),
+            new Vector2Int(40, -40), new Vector2Int(48, -40),
+            new Vector2Int(56, -40), new Vector2Int(8, 24),
+            new Vector2Int(8, 32), new Vector2Int(0, 32),
+            new Vector2Int(-8, 32), new Vector2Int(0, 40),
+            new Vector2Int(0, 48), new Vector2Int(8, 40),
+            new Vector2Int(16, 40), new Vector2Int(8, 48),
+            new Vector2Int(16, 48), new Vector2Int(24, 40),
+            new Vector2Int(24, 48), new Vector2Int(8, -16),
+            new Vector2Int(8, -24), new Vector2Int(16, -24),
+            new Vector2Int(0, -24), new Vector2Int(-8, -24),
+            new Vector2Int(8, -32), new Vector2Int(16, -32),
+            new Vector2Int(0, -32), new Vector2Int(-8, -32),
+            new Vector2Int(0, -40), new Vector2Int(8, -40),
+            new Vector2Int(16, -40), new Vector2Int(-16, 8),
+            new Vector2Int(-24, 8), new Vector2Int(-24, 16),
+            new Vector2Int(-24, 0), new Vector2Int(-32, 8),
+            new Vector2Int(-32, 16), new Vector2Int(-32, 0),
+            new Vector2Int(-40, 8), new Vector2Int(-32, -8),
+            new Vector2Int(-40, 0), new Vector2Int(-40, -8),
+            new Vector2Int(-40, 16), new Vector2Int(-48, 16),
+            new Vector2Int(-48, 8), new Vector2Int(-32, -16),
+            new Vector2Int(-32, -24), new Vector2Int(-40, -24),
+            new Vector2Int(-24, -24), new Vector2Int(-24, -32),
+            new Vector2Int(-32, -32), new Vector2Int(-40, -32),
+            new Vector2Int(-48, -24), new Vector2Int(-48, -32),
+            new Vector2Int(-56, -32), new Vector2Int(-48, -40),
+            new Vector2Int(-40, -40), new Vector2Int(-56, -24),
+            new Vector2Int(-40, 24), new Vector2Int(-40, 32),
+            new Vector2Int(-48, 32), new Vector2Int(-40, 40),
+            new Vector2Int(-48, 40), new Vector2Int(-32, 40),
+            new Vector2Int(-32, 32), new Vector2Int(-24, 32),
+            new Vector2Int(-24, 40), new Vector2Int(-32, 48),
+            new Vector2Int(-24, 48), new Vector2Int(8, 56),
+            new Vector2Int(8, 64), new Vector2Int(0, 64),
+            new Vector2Int(0, 72), new Vector2Int(8, 72),
+            new Vector2Int(16, 64), new Vector2Int(16, 72),
+            new Vector2Int(24, 64), new Vector2Int(24, 72),
+            new Vector2Int(16, 80), new Vector2Int(8, 80),
+            new Vector2Int(0, 80), new Vector2Int(24, 80),
+            new Vector2Int(0, 88), new Vector2Int(8, 88)
         };
         #endregion
 
@@ -152,10 +226,19 @@ namespace CryingSnow.FarmingIsland
             islands.ForEach(island => RefreshIsland(island));
 
             AudioManager.Instance.PlayBGM(themeSong);
+            autosaveCoroutine = StartCoroutine(AutosaveRoutine());
         }
 
         private void OnDisable()
         {
+            if (autosaveCoroutine != null)
+            {
+                StopCoroutine(autosaveCoroutine);
+                autosaveCoroutine = null;
+            }
+
+            saveCheckpointPending = false;
+
             if (GamePushService.Instance != null)
                 GamePushService.Instance.Ready -= HandleGamePushReady;
 
@@ -168,6 +251,11 @@ namespace CryingSnow.FarmingIsland
         private void OnApplicationPause(bool pauseStatus)
         {
             if (pauseStatus) SaveGameData();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus) SaveGameData();
         }
 
         private void OnApplicationQuit()
@@ -211,6 +299,7 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
+            RequestSaveCheckpoint();
         }
 
         private void RefreshIsland(Island island)
@@ -594,7 +683,52 @@ namespace CryingSnow.FarmingIsland
 
         public void SaveGameNow()
         {
+            saveCheckpointPending = false;
             SaveGameData();
+        }
+
+        public bool SaveGameNow(Action<bool> onCloudSyncCompleted)
+        {
+            saveCheckpointPending = false;
+            return SaveGameData(onCloudSyncCompleted);
+        }
+
+        public void RequestSaveCheckpoint()
+        {
+            if (data == null || saveCheckpointPending)
+                return;
+
+            if (!isActiveAndEnabled)
+            {
+                SaveGameData();
+                return;
+            }
+
+            saveCheckpointPending = true;
+            StartCoroutine(SaveCheckpointAtEndOfFrame());
+        }
+
+        private IEnumerator SaveCheckpointAtEndOfFrame()
+        {
+            yield return new WaitForEndOfFrame();
+
+            if (!saveCheckpointPending)
+                yield break;
+
+            saveCheckpointPending = false;
+            SaveGameData();
+        }
+
+        private IEnumerator AutosaveRoutine()
+        {
+            var wait = new WaitForSecondsRealtime(
+                Mathf.Max(5f, autosaveIntervalSeconds));
+
+            while (true)
+            {
+                yield return wait;
+                SaveGameData();
+            }
         }
 
         private void LoadGameData()
@@ -607,6 +741,7 @@ namespace CryingSnow.FarmingIsland
             {
                 var unlockedBools = islands.Select(island => island.IsUnlocked).ToList();
                 data = new GameData(startingMoney, unlockedBools);
+                WriteIslandUnlockProgress();
             }
             else
             {
@@ -615,13 +750,7 @@ namespace CryingSnow.FarmingIsland
                 if (ReferenceEquals(data, cloudData))
                     SaveSystem.SaveData(data, saveFileName);
 
-                if (data.UnlockedIslands.Count == islands.Count)
-                {
-                    for (int i = 0; i < islands.Count; i++)
-                    {
-                        islands[i].IsUnlocked = data.UnlockedIslands[i];
-                    }
-                }
+                ApplyIslandUnlockProgress();
 
                 // Spawn Saved Purchasers
                 foreach (var pData in data.Purchasers)
@@ -638,6 +767,118 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void ApplyIslandUnlockProgress()
+        {
+            if (data.IslandUnlocks.Count > 0)
+            {
+                var savedStates = new Dictionary<string, bool>(
+                    data.IslandUnlocks.Count,
+                    StringComparer.Ordinal);
+
+                for (int i = 0; i < data.IslandUnlocks.Count; i++)
+                {
+                    IslandUnlockData savedIsland = data.IslandUnlocks[i];
+                    if (savedIsland == null
+                        || string.IsNullOrWhiteSpace(savedIsland.IslandId))
+                    {
+                        continue;
+                    }
+
+                    savedStates[savedIsland.IslandId] =
+                        savedIsland.IsUnlocked;
+                }
+
+                if (savedStates.Count > 0)
+                {
+                    for (int i = 0; i < islands.Count; i++)
+                    {
+                        Island island = islands[i];
+                        if (savedStates.TryGetValue(
+                            GetIslandSaveId(island),
+                            out bool isUnlocked))
+                        {
+                            island.IsUnlocked = isUnlocked;
+                        }
+                    }
+
+                    return;
+                }
+            }
+
+            ApplyLegacyIslandUnlockProgress();
+            WriteIslandUnlockProgress();
+        }
+
+        private void ApplyLegacyIslandUnlockProgress()
+        {
+            if (data.UnlockedIslands == null
+                || data.UnlockedIslands.Count == 0)
+            {
+                return;
+            }
+
+            var currentIslandsById = new Dictionary<string, Island>(
+                islands.Count,
+                StringComparer.Ordinal);
+            for (int i = 0; i < islands.Count; i++)
+            {
+                Island island = islands[i];
+                currentIslandsById[GetIslandSaveId(island)] = island;
+            }
+
+            int legacyCount = Mathf.Min(
+                data.UnlockedIslands.Count,
+                LegacyIslandPositionsV5.Length);
+            for (int i = 0; i < legacyCount; i++)
+            {
+                Vector2Int position = LegacyIslandPositionsV5[i];
+                string islandId = GetIslandSaveId(position.x, position.y);
+                if (currentIslandsById.TryGetValue(
+                    islandId,
+                    out Island island))
+                {
+                    island.IsUnlocked = data.UnlockedIslands[i];
+                }
+            }
+        }
+
+        private void WriteIslandUnlockProgress()
+        {
+            if (data.IslandUnlocks == null)
+                data.IslandUnlocks = new List<IslandUnlockData>();
+            else
+                data.IslandUnlocks.Clear();
+
+            for (int i = 0; i < islands.Count; i++)
+            {
+                Island island = islands[i];
+                data.IslandUnlocks.Add(new IslandUnlockData(
+                    GetIslandSaveId(island),
+                    island.IsUnlocked));
+            }
+
+            // Continue writing the old field for downgrade compatibility. New
+            // versions never read it when stable-ID records are available.
+            data.UnlockedIslands = islands
+                .Select(island => island.IsUnlocked)
+                .ToList();
+        }
+
+        private static string GetIslandSaveId(Island island)
+        {
+            Vector3Int position = island.GetPosition();
+            return GetIslandSaveId(position.x, position.z);
+        }
+
+        private static string GetIslandSaveId(int x, int z)
+        {
+            return string.Concat(
+                "island:",
+                x.ToString(CultureInfo.InvariantCulture),
+                ":",
+                z.ToString(CultureInfo.InvariantCulture));
+        }
+
         private void ApplyLoadedIslandVisibility()
         {
             // Apply the inexpensive saved-state invariant during Awake, before
@@ -651,21 +892,40 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void SaveGameData()
+        private bool SaveGameData(Action<bool> onCloudSyncCompleted = null)
         {
-            if (data == null) return;
+            if (data == null || isSaving)
+            {
+                onCloudSyncCompleted?.Invoke(false);
+                return false;
+            }
 
-            data.EnsureDefaults();
-            data.UnlockedIslands = islands.Select(island => island.IsUnlocked).ToList();
-            data.Purchasers = Purchasers; // This list is kept in sync in Spawn/Remove methods
-            OnSaveGame?.Invoke(data);
-            data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
+            saveCheckpointPending = false;
+            isSaving = true;
+            try
+            {
+                data.EnsureDefaults();
+                WriteIslandUnlockProgress();
+                data.Purchasers = Purchasers; // This list is kept in sync in Spawn/Remove methods
+                OnSaveGame?.Invoke(data);
+                data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
 
-            string json = SaveSystem.SerializeData(data, true);
-            SaveSystem.SaveJson(saveFileName, json);
+                string json = SaveSystem.SerializeData(data, true);
+                SaveSystem.SaveJson(saveFileName, json);
 
-            if (GamePushService.Instance != null)
-                GamePushService.Instance.SaveCloudJson(json);
+                bool cloudSyncStarted = GamePushService.Instance != null
+                    && GamePushService.Instance.SaveCloudJson(
+                        json,
+                        onCompleted: onCloudSyncCompleted);
+                if (!cloudSyncStarted)
+                    onCloudSyncCompleted?.Invoke(false);
+
+                return true;
+            }
+            finally
+            {
+                isSaving = false;
+            }
         }
 
         private void RegisterGamePushSaveCallbacks()

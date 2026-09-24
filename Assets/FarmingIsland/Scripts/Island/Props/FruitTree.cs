@@ -70,6 +70,7 @@ namespace CryingSnow.FarmingIsland
         private SphereCollider treeTrigger;
         private CapsuleCollider treeCollider;
         private CinemachineVirtualCamera virtualCamera;
+        private bool lastCollectionEmptiedTree;
         private float shakeAmount;
 
         void Awake()
@@ -95,18 +96,7 @@ namespace CryingSnow.FarmingIsland
             if (other.CompareTag("Player"))
             {
                 var player = other.GetComponent<PlayerController>();
-                // Show an action button to start shaking the tree.
-                UIManager.Instance.ToggleActivityButton(fruitItem.Icon, () =>
-                {
-                    if (!player.Inventory.CanAddItem(fruitItem.ItemId, fruits.Length))
-                    {
-                        UIManager.Instance.ShowInventoryFullMessage();
-                        return;
-                    }
-
-                    virtualCamera.gameObject.SetActive(true);
-                    StartCoroutine(ShakeTree(player));
-                });
+                ShowCollectionActivity(player);
             }
         }
 
@@ -270,8 +260,41 @@ namespace CryingSnow.FarmingIsland
             // Re-enable the tree's colliders.
             treeCollider.enabled = true;
 
-            // Start the regrow coroutine to regenerate the fruits over time.
-            StartCoroutine(Regrow());
+            if (lastCollectionEmptiedTree)
+            {
+                // Regrowth starts once the tree has been fully emptied. A
+                // partial harvest leaves the remaining fruit collectable.
+                StartCoroutine(Regrow());
+            }
+            else
+            {
+                treeTrigger.enabled = true;
+                ShowCollectionActivity(player);
+            }
+        }
+
+        private void ShowCollectionActivity(PlayerController player)
+        {
+            if (player == null || UIManager.Instance == null)
+                return;
+
+            UIManager.Instance.ToggleActivityButton(fruitItem.Icon, () =>
+            {
+                int fruitCount = GetActiveFruitCount();
+                if (fruitCount <= 0)
+                    return;
+
+                if (player.Inventory.GetAddableAmount(
+                        fruitItem.ItemId,
+                        fruitCount) <= 0)
+                {
+                    UIManager.Instance.ShowInventoryFullMessage();
+                    return;
+                }
+
+                virtualCamera.gameObject.SetActive(true);
+                StartCoroutine(ShakeTree(player));
+            });
         }
 
         private void PositionHandOnTrunk(Transform target, float side, float trunkRadius)
@@ -293,11 +316,15 @@ namespace CryingSnow.FarmingIsland
 
         IEnumerator CollectFruits(PlayerController player)
         {
-            int fruitCount = fruits != null ? fruits.Length : 0;
+            lastCollectionEmptiedTree = false;
+            int fruitCount = GetActiveFruitCount();
             if (fruitCount <= 0)
                 yield break;
 
-            if (!player.Inventory.AddItem(fruitItem.ItemId, fruitCount))
+            int collectedCount = player.Inventory.AddItemUpTo(
+                fruitItem.ItemId,
+                fruitCount);
+            if (collectedCount <= 0)
             {
                 UIManager.Instance?.ShowInventoryFullMessage();
                 yield break;
@@ -306,20 +333,48 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.ReportPlayerItemProgress(
                 QuestType.CollectItem,
                 fruitItem.ItemId,
-                fruitCount);
+                collectedCount);
 
+            int fruitToHide = collectedCount;
             foreach (Transform fruit in fruits)
             {
-                if (fruit != null)
+                if (fruit != null
+                    && fruit.gameObject.activeSelf
+                    && fruitToHide > 0)
+                {
                     fruit.gameObject.SetActive(false);
+                    fruitToHide--;
+                }
             }
+
+            lastCollectionEmptiedTree = GetActiveFruitCount() == 0;
+            if (collectedCount < fruitCount)
+                UIManager.Instance?.ShowInventoryFullMessage();
 
             UIManager.Instance?.ShowHarvestPopup(
                 fruitItem,
-                fruitCount,
+                collectedCount,
                 transform.position + Vector3.up * 2f);
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             yield return null;
+        }
+
+        private int GetActiveFruitCount()
+        {
+            if (fruits == null)
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < fruits.Length; i++)
+            {
+                if (fruits[i] != null
+                    && fruits[i].gameObject.activeSelf)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         IEnumerator Regrow()

@@ -7,10 +7,9 @@ using UnityEngine.UI;
 namespace CryingSnow.FarmingIsland.Editor
 {
     /// <summary>
-    /// Creates the editable auto-sell purchase window once. Designer changes
-    /// are preserved because the automatic path never overwrites the prefab.
+    /// Creates the editable auto-sell purchase window through an explicit
+    /// authoring command.
     /// </summary>
-    [InitializeOnLoad]
     public static class AutoSellPurchaseUiPrefabBuilder
     {
         private const string PrefabPath =
@@ -40,11 +39,6 @@ namespace CryingSnow.FarmingIsland.Editor
         private static Sprite crossSprite;
         private static Sprite coinSprite;
         private static TMP_FontAsset font;
-
-        static AutoSellPurchaseUiPrefabBuilder()
-        {
-            EditorApplication.delayCall += EnsurePrefab;
-        }
 
         [MenuItem(
             "Tools/Farming Island/Monetization/Rebuild Auto Sell Purchase Prefab")]

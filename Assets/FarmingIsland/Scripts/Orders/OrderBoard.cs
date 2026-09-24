@@ -119,6 +119,7 @@ namespace CryingSnow.FarmingIsland
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
 
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 

@@ -6,11 +6,9 @@ using UnityEngine.UI;
 namespace CryingSnow.FarmingIsland.Editor
 {
     /// <summary>
-    /// Creates the rewarded-ad choice window once. After that the prefab is
-    /// intentionally left untouched, so UI adjustments made by a designer are
-    /// retained. Use the explicit menu action only to regenerate the base UI.
+    /// Creates the rewarded-ad choice window through an explicit authoring
+    /// command, so opening the project never rewrites designer changes.
     /// </summary>
-    [InitializeOnLoad]
     public static class RewardedRewardChoicePrefabBuilder
     {
         private const string PrefabPath =
@@ -21,12 +19,6 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
         private const string CloseSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Cross.png";
-
-        static RewardedRewardChoicePrefabBuilder()
-        {
-            EditorApplication.delayCall += EnsurePrefab;
-            EditorApplication.playModeStateChanged += HandlePlayModeChanged;
-        }
 
         [MenuItem("Tools/Farming Island/Rebuild Rewarded Reward Choice Prefab")]
         public static void RebuildPrefab()
@@ -39,13 +31,6 @@ namespace CryingSnow.FarmingIsland.Editor
             }
 
             BuildPrefab();
-        }
-
-        private static void HandlePlayModeChanged(
-            PlayModeStateChange state)
-        {
-            if (state == PlayModeStateChange.EnteredEditMode)
-                EnsurePrefab();
         }
 
         private static void EnsurePrefab()

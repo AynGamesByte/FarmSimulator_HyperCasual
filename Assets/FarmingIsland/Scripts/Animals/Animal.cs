@@ -69,13 +69,16 @@ namespace CryingSnow.FarmingIsland
                 if (player == null || player.IsWorking || !player.IsControllable) return;
 
                 int collectionAmount = GetReadyProductAmount();
-                if (!player.Inventory.CanAddItem(product.ItemId, collectionAmount))
+                int addableAmount = player.Inventory.GetAddableAmount(
+                    product.ItemId,
+                    collectionAmount);
+                if (addableAmount <= 0)
                 {
                     UIManager.Instance.ShowInventoryFullMessage();
                     return;
                 }
 
-                Collect(player, collectionAmount);
+                Collect(player, addableAmount);
             }
         }
 
@@ -145,31 +148,51 @@ namespace CryingSnow.FarmingIsland
             // another interaction. A failed transfer leaves the batch available.
             if (!hasProduct) return;
             hasProduct = false;
-            if (!player.Inventory.AddItem(product.ItemId, collectionAmount))
+            int collectedAmount = player.Inventory.AddItemUpTo(
+                product.ItemId,
+                Mathf.Min(collectionAmount, readyProductAmount));
+            if (collectedAmount <= 0)
             {
                 hasProduct = true;
                 UIManager.Instance?.ShowInventoryFullMessage();
                 return;
             }
 
-            if (productInfo != null) productInfo.gameObject.SetActive(false);
-            OnProductCollected();
+            readyProductAmount = Mathf.Max(
+                0,
+                readyProductAmount - collectedAmount);
+            bool fullyCollected = readyProductAmount == 0;
+            hasProduct = !fullyCollected;
+
+            if (fullyCollected)
+            {
+                if (productInfo != null)
+                    productInfo.gameObject.SetActive(false);
+                OnProductCollected();
+            }
+            else
+            {
+                productInfo?.SetReady();
+                UIManager.Instance?.ShowInventoryFullMessage();
+            }
+
             Vibration.Vibrate();
             audioSource.Play();
 
-            QuestEvents.ReportPlayerAction(QuestType.CollectAnimalProduct);
+            if (fullyCollected)
+                QuestEvents.ReportPlayerAction(QuestType.CollectAnimalProduct);
             QuestEvents.ReportPlayerItemProgress(
                 QuestType.CollectItem,
                 product.ItemId,
-                collectionAmount);
+                collectedAmount);
             UIManager.Instance?.ShowHarvestPopup(
                 product,
-                collectionAmount,
+                collectedAmount,
                 transform.position + Vector3.up * 1.75f);
 
-            // Restart the production cycle.
-            readyProductAmount = 0;
-            StartCoroutine(Produce());
+            if (fullyCollected)
+                StartCoroutine(Produce());
+            IslandManager.Instance?.RequestSaveCheckpoint();
         }
 
         private int GetReadyProductAmount()

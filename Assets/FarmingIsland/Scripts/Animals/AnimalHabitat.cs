@@ -243,6 +243,7 @@ namespace CryingSnow.FarmingIsland
             progressData.Level++;
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -280,6 +281,7 @@ namespace CryingSnow.FarmingIsland
             SpawnResident(definition);
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 
@@ -310,6 +312,7 @@ namespace CryingSnow.FarmingIsland
 
             PlaySuccess();
             Changed?.Invoke();
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 

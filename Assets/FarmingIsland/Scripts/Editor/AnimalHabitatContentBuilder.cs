@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class AnimalHabitatContentBuilder
     {
         private const string DefinitionFolder =
@@ -44,11 +43,6 @@ namespace CryingSnow.FarmingIsland.Editor
             public int Level3Coins;
             public int Level3Wood;
             public int Level3Stone;
-        }
-
-        static AnimalHabitatContentBuilder()
-        {
-            EditorApplication.delayCall += EnsureContent;
         }
 
         [MenuItem("Tools/Farming Island/Rebuild Animal Habitat Content")]

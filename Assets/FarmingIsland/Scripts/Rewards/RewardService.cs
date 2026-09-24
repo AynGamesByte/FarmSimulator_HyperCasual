@@ -81,30 +81,41 @@ namespace CryingSnow.FarmingIsland
         {
             if (reward == null || !reward.IsValid || IslandManager.Instance == null) return null;
 
+            RewardData resolvedReward;
             switch (reward.Type)
             {
                 case RewardType.Coins:
                     IslandManager.Instance.Coin += reward.Amount;
-                    return reward;
+                    resolvedReward = reward;
+                    break;
 
                 case RewardType.Diamonds:
                     IslandManager.Instance.AddDiamonds(reward.Amount);
-                    return reward;
+                    resolvedReward = reward;
+                    break;
 
                 case RewardType.Item:
-                    return GrantItem(reward);
+                    resolvedReward = GrantItem(reward);
+                    break;
 
                 case RewardType.Experience:
                     if (ExperienceManager.Instance == null) return null;
                     ExperienceManager.Instance.AddExperience(reward.Amount);
-                    return reward;
+                    resolvedReward = reward;
+                    break;
 
                 case RewardType.CosmeticItem:
-                    return GrantCosmeticItem(reward);
+                    resolvedReward = GrantCosmeticItem(reward);
+                    break;
 
                 default:
                     return null;
             }
+
+            if (resolvedReward != null)
+                IslandManager.Instance.RequestSaveCheckpoint();
+
+            return resolvedReward;
         }
 
         public static void Grant(IReadOnlyList<RewardData> rewards)

@@ -268,11 +268,34 @@ namespace CryingSnow.FarmingIsland
             // Keep delivery independent of an open card/window. Permanent
             // products are never consumed and are also restored at startup.
             Inventory purchaseInventory = inventory;
-            System.Action<bool> onCompleted = success =>
-                HandleRealMoneyPurchaseCompleted(offer, purchaseInventory, success);
-            bool started = service != null && (offer.IsOneTimePurchase
-                ? service.TryPurchasePermanent(offer.GamePushProductTag, onCompleted)
-                : service.TryPurchaseConsumable(offer.GamePushProductTag, onCompleted));
+            bool started;
+            if (service == null)
+            {
+                started = false;
+            }
+            else if (offer.IsOneTimePurchase)
+            {
+                started = service.TryPurchasePermanent(
+                    offer.GamePushProductTag,
+                    success => HandlePermanentPurchaseCompleted(
+                        offer,
+                        purchaseInventory,
+                        success));
+            }
+            else
+            {
+                started = service.TryPurchaseConsumable(
+                    offer.GamePushProductTag,
+                    deliveryCompleted => SpecialGoodsPurchaseRecovery
+                        .BeginConsumableDelivery(
+                            offer,
+                            purchaseInventory,
+                            deliveryCompleted),
+                    success => HandleConsumablePurchaseCompleted(
+                        offer,
+                        success));
+            }
+
             if (!started)
             {
                 purchasingOffer = null;
@@ -305,7 +328,7 @@ namespace CryingSnow.FarmingIsland
             return false;
         }
 
-        private void HandleRealMoneyPurchaseCompleted(
+        private void HandlePermanentPurchaseCompleted(
             SpecialGoodsOffer offer,
             Inventory purchaseInventory,
             bool success)
@@ -334,6 +357,34 @@ namespace CryingSnow.FarmingIsland
             }
 
             IslandManager.Instance?.SaveGameNow();
+            if (this != null)
+                CompleteItemGrant(offer);
+        }
+
+        private void HandleConsumablePurchaseCompleted(
+            SpecialGoodsOffer offer,
+            bool success)
+        {
+            purchasingOffer = null;
+
+            if (!success)
+            {
+                if (this == null)
+                    return;
+
+                bool pending = SpecialGoodsPurchaseRecovery
+                    .HasPendingConsumablePurchase(offer.GamePushProductTag);
+                UIManager.Instance?.ShowMessage(pending
+                    ? LocalizationManager.Tr(
+                        "ui.toast.purchase_pending",
+                        "Покупка не потеряна и будет восстановлена автоматически")
+                    : LocalizationManager.Tr(
+                        "ui.toast.purchase_failed",
+                        "Покупка не завершена"));
+                Refresh();
+                return;
+            }
+
             if (this != null)
                 CompleteItemGrant(offer);
         }

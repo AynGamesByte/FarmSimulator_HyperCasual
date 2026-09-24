@@ -127,6 +127,8 @@ namespace CryingSnow.FarmingIsland
 
         private string inventoryId;
 
+        public bool IsInitialized { get; private set; }
+
         private void OnEnable()
         {
             if (gameObject.CompareTag("Player"))
@@ -183,6 +185,8 @@ namespace CryingSnow.FarmingIsland
                     gameData.InventoryDatabase.Add(newInventoryData);
                 }
             };
+
+            IsInitialized = true;
         }
 
         /// <summary>
@@ -204,6 +208,15 @@ namespace CryingSnow.FarmingIsland
                 reportManualCollection: true);
         }
 
+        public int AddItemUpTo(string itemId, int requestedAmount)
+        {
+            return AddItemUpToInternal(
+                itemId,
+                requestedAmount,
+                reportCollection: true,
+                reportManualCollection: true);
+        }
+
         /// <summary>
         /// Adds production output while preserving item discovery and quest
         /// progress. Production experience is awarded by the producing system
@@ -214,6 +227,15 @@ namespace CryingSnow.FarmingIsland
             return TryAddItemInternal(
                 itemId,
                 amount,
+                reportCollection: true,
+                reportManualCollection: false);
+        }
+
+        public int AddProducedItemUpTo(string itemId, int requestedAmount)
+        {
+            return AddItemUpToInternal(
+                itemId,
+                requestedAmount,
                 reportCollection: true,
                 reportManualCollection: false);
         }
@@ -229,6 +251,25 @@ namespace CryingSnow.FarmingIsland
                 amount,
                 reportCollection: false,
                 reportManualCollection: false);
+        }
+
+        private int AddItemUpToInternal(
+            string itemId,
+            int requestedAmount,
+            bool reportCollection,
+            bool reportManualCollection)
+        {
+            int amount = GetAddableAmount(itemId, requestedAmount);
+            if (amount <= 0)
+                return 0;
+
+            return TryAddItemInternal(
+                itemId,
+                amount,
+                reportCollection,
+                reportManualCollection)
+                ? amount
+                : 0;
         }
 
         private bool TryAddItemInternal(

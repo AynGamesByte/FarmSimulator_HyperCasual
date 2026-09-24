@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland.Editor
 {
-    [InitializeOnLoad]
     public static class GameplayUiPrefabBuilder
     {
         private const string ResourceUiFolder = "Assets/FarmingIsland/Resources/UI";
@@ -48,11 +47,6 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/LilitaOne_BSS SDF.asset";
         private const string BuildSessionKey =
             "FarmingIsland.GameplayUiPrefabs.Built.v23";
-
-        static GameplayUiPrefabBuilder()
-        {
-            EditorApplication.delayCall += EnsurePrefabs;
-        }
 
         [MenuItem("Tools/Farming Island/Rebuild Gameplay UI Prefabs")]
         public static void RebuildPrefabs()

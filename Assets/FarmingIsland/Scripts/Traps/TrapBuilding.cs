@@ -234,9 +234,12 @@ namespace CryingSnow.FarmingIsland
             return true;
         }
 
-        public bool TryCollectAll(Inventory inventory)
+        public bool TryCollectAll(
+            Inventory inventory,
+            List<int> collectedSlotIndices = null)
         {
             EnsureReady();
+            collectedSlotIndices?.Clear();
             if (!CanUseTrap()
                 || progressData == null
                 || inventory == null)
@@ -244,8 +247,10 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            var itemAmounts = new Dictionary<string, int>();
             int capacity = SlotCapacity;
+            bool hadStoredItem = false;
+            bool leftStoredItem = false;
+            int collectedCount = 0;
             for (int i = 0;
                  i < capacity && i < progressData.SlotItemIds.Count;
                  i++)
@@ -254,31 +259,27 @@ namespace CryingSnow.FarmingIsland
                 if (string.IsNullOrEmpty(itemId))
                     continue;
 
-                itemAmounts.TryGetValue(itemId, out int amount);
-                itemAmounts[itemId] = amount + 1;
-            }
+                hadStoredItem = true;
+                if (inventory.GetAddableAmount(itemId, 1) <= 0
+                    || !inventory.AddItem(itemId, 1))
+                {
+                    leftStoredItem = true;
+                    continue;
+                }
 
-            if (itemAmounts.Count == 0)
-                return false;
-
-            if (!inventory.CanAddItems(itemAmounts))
-            {
-                UIManager.Instance?.ShowInventoryFullMessage();
-                return false;
-            }
-
-            foreach (KeyValuePair<string, int> entry in itemAmounts)
-            {
-                if (!inventory.AddItem(entry.Key, entry.Value))
-                    return false;
-            }
-
-            for (int i = 0;
-                 i < capacity && i < progressData.SlotItemIds.Count;
-                 i++)
-            {
                 progressData.SlotItemIds[i] = string.Empty;
+                collectedSlotIndices?.Add(i);
+                collectedCount++;
             }
+
+            if (!hadStoredItem)
+                return false;
+
+            if (leftStoredItem)
+                UIManager.Instance?.ShowInventoryFullMessage();
+
+            if (collectedCount <= 0)
+                return false;
 
             SaveImmediately();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);

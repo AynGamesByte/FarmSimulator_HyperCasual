@@ -7,10 +7,8 @@ using UnityEngine.UI;
 namespace CryingSnow.FarmingIsland.Editor
 {
     /// <summary>
-    /// Creates an editable shop prefab once. Automatic initialization never
-    /// overwrites designer changes; the explicit rebuild menu does.
+    /// Creates an editable shop prefab through an explicit authoring command.
     /// </summary>
-    [InitializeOnLoad]
     public static class SpecialGoodsShopPrefabBuilder
     {
         private const string PrefabPath =
@@ -41,11 +39,6 @@ namespace CryingSnow.FarmingIsland.Editor
         private static Sprite crossSprite;
         private static Sprite diamondSprite;
         private static TMP_FontAsset font;
-
-        static SpecialGoodsShopPrefabBuilder()
-        {
-            EditorApplication.delayCall += EnsurePrefab;
-        }
 
         [MenuItem(
             "Tools/Farming Island/Monetization/Rebuild Special Goods Shop Prefab")]

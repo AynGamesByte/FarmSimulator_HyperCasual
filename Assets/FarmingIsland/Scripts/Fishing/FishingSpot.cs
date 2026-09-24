@@ -215,16 +215,22 @@ namespace CryingSnow.FarmingIsland
                 player.SetAnimatorInt("FishingIndex", 3);
 
                 int catchAmount = PerkEffects.Roll(PerkEffectType.FishExtraCatchChance) ? 2 : 1;
-                if (!player.Inventory.AddItem(hookedFish.FishItem.ItemId, catchAmount))
+                int collectedAmount = player.Inventory.AddItemUpTo(
+                    hookedFish.FishItem.ItemId,
+                    catchAmount);
+                if (collectedAmount <= 0)
                 {
                     ui.ShowInventoryFullMessage();
                     yield break;
                 }
 
+                if (collectedAmount < catchAmount)
+                    ui.ShowInventoryFullMessage();
+
                 // Commit the reward once, before cosmetic animations that can be interrupted.
                 QuestEvents.ReportPlayerAction(QuestType.CatchFish);
-                QuestEvents.ReportPlayerItemProgress(QuestType.CollectItem, hookedFish.FishItem.ItemId, catchAmount);
-                ui.ShowHarvestPopup(hookedFish.FishItem, catchAmount, player.transform.position + Vector3.up * 2f);
+                QuestEvents.ReportPlayerItemProgress(QuestType.CollectItem, hookedFish.FishItem.ItemId, collectedAmount);
+                ui.ShowHarvestPopup(hookedFish.FishItem, collectedAmount, player.transform.position + Vector3.up * 2f);
                 fishList.Remove(hookedFish);
                 float spawnDelay = Random.Range(minSpawnTime, maxSpawnTime)
                     / PerkEffects.GetMultiplier(PerkEffectType.FishRespawnSpeedMultiplier);

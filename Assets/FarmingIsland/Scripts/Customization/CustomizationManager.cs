@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -26,6 +27,7 @@ namespace CryingSnow.FarmingIsland
         private string previewedItemId;
         private System.Action windowClosedCallback;
         private bool progressLoaded;
+        private IslandManager progressOwner;
 
         public CustomizationDatabase Database => database;
 
@@ -38,8 +40,21 @@ namespace CryingSnow.FarmingIsland
             }
             else
             {
+                Instance.AdoptSceneReferences(this);
                 Destroy(gameObject);
+                return;
             }
+        }
+
+        private void OnEnable()
+        {
+            if (Instance != this) return;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
         private void Start()
@@ -133,6 +148,8 @@ namespace CryingSnow.FarmingIsland
         public bool IsEquipped(CustomizationItem item)
         {
             if (item == null) return false;
+
+            LoadProgress();
 
             string groupId = CustomizationDatabase.GetEquipGroup(item);
             if (groupId != "Costume" && equippedItemsByGroup.ContainsKey("Costume"))
@@ -312,6 +329,7 @@ namespace CryingSnow.FarmingIsland
 
             PlaySfx(AudioID.UI_Accept);
             OnChanged?.Invoke();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -338,6 +356,7 @@ namespace CryingSnow.FarmingIsland
 
             PlaySfx(AudioID.Cash);
             OnChanged?.Invoke();
+            IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
 
@@ -434,12 +453,13 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
-            if (progressLoaded) return;
-            if (IslandManager.Instance == null || database == null) return;
+            IslandManager islandManager = IslandManager.Instance;
+            if (progressLoaded && progressOwner == islandManager) return;
 
-            progressData = IslandManager.Instance.LoadCustomizationProgressData();
-            ownedItems.Clear();
-            equippedItemsByGroup.Clear();
+            InvalidateProgress();
+            if (islandManager == null || database == null) return;
+
+            progressData = islandManager.LoadCustomizationProgressData();
 
             for (int i = 0; i < progressData.OwnedItemIds.Count; i++)
             {
@@ -477,7 +497,49 @@ namespace CryingSnow.FarmingIsland
 
             SyncOwnedItemsToProgress();
             SyncEquippedItemsToProgress();
+            progressOwner = islandManager;
             progressLoaded = true;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            activeWindow = null;
+            currentPlayer = null;
+            previewedItemId = null;
+            windowClosedCallback = null;
+
+            LoadProgress();
+            ApplyEquippedItems();
+            OnChanged?.Invoke();
+        }
+
+        private void AdoptSceneReferences(CustomizationManager sceneManager)
+        {
+            if (sceneManager == null || sceneManager == this) return;
+
+            if (sceneManager.database != null)
+                database = sceneManager.database;
+            if (sceneManager.windowPrefab != null)
+                windowPrefab = sceneManager.windowPrefab;
+
+            existingWindow = sceneManager.existingWindow;
+            playerView = sceneManager.playerView;
+            activeWindow = null;
+
+            if (previewController == null)
+                previewController = GetComponent<CustomizationPreviewController>();
+
+            previewController?.RebindSceneReferences(
+                sceneManager.previewController);
+        }
+
+        private void InvalidateProgress()
+        {
+            progressLoaded = false;
+            progressOwner = null;
+            progressData = null;
+            ownedItems.Clear();
+            equippedItemsByGroup.Clear();
         }
 
         private void SetEquippedItem(CustomizationItem item)

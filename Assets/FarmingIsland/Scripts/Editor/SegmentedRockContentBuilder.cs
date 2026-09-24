@@ -371,25 +371,6 @@ namespace CryingSnow.FarmingIsland.EditorTools
             AssetDatabase.CreateFolder(parent, folderName);
         }
 
-        [InitializeOnLoadMethod]
-        private static void BuildMissingContentOnLoad()
-        {
-            EditorApplication.delayCall += () =>
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(VersionPath))
-                    return;
-
-                try
-                {
-                    Build();
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-            };
-        }
-
         public static void BuildFromCommandLine()
         {
             Build();

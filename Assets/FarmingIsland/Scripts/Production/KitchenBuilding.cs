@@ -332,6 +332,8 @@ namespace CryingSnow.FarmingIsland
                     nowTicks,
                     TimeSpan.FromSeconds(duration).Ticks);
             slot.CollectionBonusState = 0;
+            slot.RemainingOutputAmount = 0;
+            slot.CollectionExperienceGranted = false;
 
             AudioManager.Instance?.PlaySFX(AudioID.UI_Accept);
             NotifyChanged();
@@ -384,89 +386,57 @@ namespace CryingSnow.FarmingIsland
             }
 
             int bonusPortions = slot.CollectionBonusState == 2 ? 1 : 0;
-            if (!CanAddKitchenOutputs(recipe, inventory, bonusPortions))
+            ProductionItemStack output = recipe.FirstOutput;
+            if (slot.RemainingOutputAmount <= 0)
+            {
+                slot.RemainingOutputAmount = GetKitchenOutputAmount(
+                    recipe,
+                    output,
+                    bonusPortions);
+            }
+
+            int requestedAmount = slot.RemainingOutputAmount;
+            collectedAmount = inventory != null
+                ? inventory.AddProducedItemUpTo(
+                    output.Item.ItemId,
+                    requestedAmount)
+                : 0;
+            if (collectedAmount <= 0)
             {
                 UIManager.Instance?.ShowInventoryFullMessage();
                 return false;
             }
 
-            AddKitchenOutputs(recipe, inventory, bonusPortions);
+            slot.RemainingOutputAmount -= collectedAmount;
+            bool fullyCollected = slot.RemainingOutputAmount <= 0;
 
-            if (inventory != null && inventory.CompareTag("Player"))
+            bool isPlayerInventory = inventory != null
+                && inventory.CompareTag("Player");
+            if (!slot.CollectionExperienceGranted)
             {
-                ExperienceManager.Instance?.AddCookingExperience(recipe);
+                if (isPlayerInventory)
+                    ExperienceManager.Instance?.AddCookingExperience(recipe);
 
-                for (int i = 0; i < recipe.Outputs.Count; i++)
-                {
-                    ProductionItemStack output = recipe.Outputs[i];
-                    if (output == null || !output.IsValid) continue;
-
-                    QuestEvents.ReportPlayerItemProgress(
-                        QuestType.CookRecipe,
-                        output.Item.ItemId,
-                        GetKitchenOutputAmount(
-                            recipe,
-                            output,
-                            bonusPortions));
-                }
+                slot.CollectionExperienceGranted = true;
             }
 
-            collectedAmount = GetKitchenOutputAmount(
-                recipe,
-                recipe.FirstOutput,
-                bonusPortions);
-            ClearSlot(slotIndex);
+            if (isPlayerInventory)
+            {
+                QuestEvents.ReportPlayerItemProgress(
+                    QuestType.CookRecipe,
+                    output.Item.ItemId,
+                    collectedAmount);
+            }
+
+            if (fullyCollected)
+                ClearSlot(slotIndex);
+            else
+                UIManager.Instance?.ShowInventoryFullMessage();
+
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             NotifyChanged();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
-        }
-
-        private static bool CanAddKitchenOutputs(
-            ProductionRecipeData recipe,
-            Inventory inventory,
-            int bonusPortions)
-        {
-            if (recipe == null || inventory == null || !recipe.IsValid)
-                return false;
-
-            for (int i = 0; i < recipe.Outputs.Count; i++)
-            {
-                ProductionItemStack output = recipe.Outputs[i];
-                if (output == null || !output.IsValid) continue;
-
-                if (!inventory.CanAddItem(
-                        output.Item.ItemId,
-                        GetKitchenOutputAmount(
-                            recipe,
-                            output,
-                            bonusPortions)))
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        private static void AddKitchenOutputs(
-            ProductionRecipeData recipe,
-            Inventory inventory,
-            int bonusPortions)
-        {
-            if (recipe == null || inventory == null) return;
-
-            for (int i = 0; i < recipe.Outputs.Count; i++)
-            {
-                ProductionItemStack output = recipe.Outputs[i];
-                if (output == null || !output.IsValid) continue;
-
-                inventory.TryAddProducedItem(
-                    output.Item.ItemId,
-                    GetKitchenOutputAmount(
-                        recipe,
-                        output,
-                        bonusPortions));
-            }
         }
 
         private static int GetKitchenOutputAmount(
@@ -513,6 +483,7 @@ namespace CryingSnow.FarmingIsland
 
             AudioManager.Instance?.PlaySFX(AudioID.Cash);
             NotifyChanged();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 
@@ -1006,6 +977,10 @@ namespace CryingSnow.FarmingIsland
         {
             progressData.QueuedBatches = 0;
             progressData.CompletedBatches = 0;
+            progressData.CollectedOutputAmount = 0;
+            progressData.RewardedCompletedBatches = 0;
+            progressData.PendingBonusOutputAmount = 0;
+            progressData.AwardedProductionExperience = 0;
             progressData.HasActiveBatch = false;
             progressData.CurrentBatchRemainingSeconds = 0f;
             progressData.ActiveRecipeId = string.Empty;
@@ -1060,6 +1035,10 @@ namespace CryingSnow.FarmingIsland
                 progressData.KitchenSlots;
             savedData.QueuedBatches = 0;
             savedData.CompletedBatches = 0;
+            savedData.CollectedOutputAmount = 0;
+            savedData.RewardedCompletedBatches = 0;
+            savedData.PendingBonusOutputAmount = 0;
+            savedData.AwardedProductionExperience = 0;
             savedData.HasActiveBatch = false;
             savedData.CurrentBatchRemainingSeconds = 0f;
             savedData.ActiveRecipeId = string.Empty;
