@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Corn
   m_EditorClassIdentifier: 
   itemId: Corn
-  price: 6
+  price: 7
   icon: {fileID: 21300000, guid: 7c248b4c8d1fa95429e6a3e29a602c7c, type: 3}
   drop: {fileID: 611372828069142627, guid: 4bfa01e9d46afa641bacd66fa7681960, type: 3}
   sproutPrefab: {fileID: 4982716951228596673, guid: 23eb82e34cc3204408843470c0abad33,

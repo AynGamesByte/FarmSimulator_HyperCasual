@@ -197,7 +197,25 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryAddItem(string itemId, int amount = 1)
         {
-            return TryAddItemInternal(itemId, amount, reportCollection: true);
+            return TryAddItemInternal(
+                itemId,
+                amount,
+                reportCollection: true,
+                reportManualCollection: true);
+        }
+
+        /// <summary>
+        /// Adds production output while preserving item discovery and quest
+        /// progress. Production experience is awarded by the producing system
+        /// per completed batch instead of per output item.
+        /// </summary>
+        public bool TryAddProducedItem(string itemId, int amount = 1)
+        {
+            return TryAddItemInternal(
+                itemId,
+                amount,
+                reportCollection: true,
+                reportManualCollection: false);
         }
 
         /// <summary>
@@ -206,13 +224,18 @@ namespace CryingSnow.FarmingIsland
         /// </summary>
         public bool TryAddRewardItem(string itemId, int amount = 1)
         {
-            return TryAddItemInternal(itemId, amount, reportCollection: false);
+            return TryAddItemInternal(
+                itemId,
+                amount,
+                reportCollection: false,
+                reportManualCollection: false);
         }
 
         private bool TryAddItemInternal(
             string itemId,
             int amount,
-            bool reportCollection)
+            bool reportCollection,
+            bool reportManualCollection)
         {
             if (string.IsNullOrEmpty(itemId)) return false;
 
@@ -226,7 +249,8 @@ namespace CryingSnow.FarmingIsland
 
                 NotifyPlayerInventoryChanged(
                     itemId,
-                    reportCollection ? amount : 0);
+                    reportCollection ? amount : 0,
+                    reportManualCollection);
                 return true;
             }
 
@@ -243,7 +267,8 @@ namespace CryingSnow.FarmingIsland
 
                 NotifyPlayerInventoryChanged(
                     itemId,
-                    reportCollection ? amount : 0);
+                    reportCollection ? amount : 0,
+                    reportManualCollection);
                 return true;
             }
 
@@ -255,7 +280,8 @@ namespace CryingSnow.FarmingIsland
 
             NotifyPlayerInventoryChanged(
                 itemId,
-                reportCollection ? amount : 0);
+                reportCollection ? amount : 0,
+                reportManualCollection);
             return true;
         }
 
@@ -488,7 +514,10 @@ namespace CryingSnow.FarmingIsland
             return current + amount;
         }
 
-        private void NotifyPlayerInventoryChanged(string itemId, int amountAdded)
+        private void NotifyPlayerInventoryChanged(
+            string itemId,
+            int amountAdded,
+            bool reportManualCollection = false)
         {
             if (!gameObject.CompareTag("Player")) return;
 
@@ -496,7 +525,16 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.UpdateInventory(this);
 
             if (amountAdded > 0)
+            {
                 QuestEvents.ReportItemCollected(itemId, amountAdded);
+
+                if (reportManualCollection)
+                {
+                    QuestEvents.ReportManualItemCollected(
+                        itemId,
+                        amountAdded);
+                }
+            }
         }
 
         private void ShowPlayerInventoryFullMessage()

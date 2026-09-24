@@ -18,7 +18,7 @@ MonoBehaviour:
     key: item.honey_pancakes
     russian: "\u041c\u0435\u0434\u043e\u0432\u044b\u0435 \u0431\u043b\u0438\u043d\u044b"
     english: Honey Pancakes
-  price: 1450
+  price: 3150
   icon: {fileID: 21300000, guid: a7cfb8b6e73d46938d62f2bd744e6cde, type: 3}
   maxStackSize: 64
   notSellable: 0

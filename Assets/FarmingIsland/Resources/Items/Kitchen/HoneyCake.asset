@@ -18,7 +18,7 @@ MonoBehaviour:
     key: item.honey_cake
     russian: "\u041c\u0435\u0434\u043e\u0432\u0438\u043a"
     english: Honey Cake
-  price: 1350
+  price: 3500
   icon: {fileID: 21300000, guid: 96fd8a504eaf4a3db1fee440d649618d, type: 3}
   maxStackSize: 64
   notSellable: 0

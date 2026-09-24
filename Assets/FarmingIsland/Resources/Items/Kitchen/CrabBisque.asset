@@ -18,7 +18,7 @@ MonoBehaviour:
     key: item.crab_bisque
     russian: "\u041a\u0440\u0430\u0431\u043e\u0432\u044b\u0439 \u043a\u0440\u0435\u043c-\u0441\u0443\u043f"
     english: Crab Bisque
-  price: 2200
+  price: 3950
   icon: {fileID: 21300000, guid: 9af3af6e90e943edaa10d744c6af1d40, type: 3}
   maxStackSize: 64
   notSellable: 0

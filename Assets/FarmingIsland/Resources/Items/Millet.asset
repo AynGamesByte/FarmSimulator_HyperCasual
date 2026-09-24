@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Millet
   m_EditorClassIdentifier: 
   itemId: Millet
-  price: 11
+  price: 70
   icon: {fileID: 21300000, guid: 5c37346786eb2be47a305628c4d6fd2e, type: 3}
   drop: {fileID: 3389058176752630885, guid: c01071d08ce68c440906e87131606648, type: 3}
   sproutPrefab: {fileID: 2315954103107551121, guid: a1ead3706c832324dbe415bdf1357320,

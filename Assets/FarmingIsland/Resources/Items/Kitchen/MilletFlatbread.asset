@@ -18,6 +18,6 @@ MonoBehaviour:
     key: item.millet_flatbread
     russian: "\u041F\u0448\u0451\u043D\u043D\u0430\u044F \u043B\u0435\u043F\u0451\u0448\u043A\u0430"
     english: Millet Flatbread
-  price: 210
+  price: 1150
   icon: {fileID: 21300000, guid: 679ab377767381549ad3d09438da0709, type: 3}
   maxStackSize: 64

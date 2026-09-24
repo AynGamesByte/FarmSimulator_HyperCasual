@@ -226,6 +226,7 @@ namespace CryingSnow.FarmingIsland
                 CustomizationItem item = database.items[i];
                 if (!CustomizationDatabase.IsValidCategory(item)
                     || string.IsNullOrWhiteSpace(item.id)
+                    || item.IsRealMoneyPurchase
                     || IsOwned(item))
                 {
                     continue;

@@ -24,6 +24,9 @@ namespace CryingSnow.FarmingIsland
             new List<ProductionRecipeData>();
         [SerializeField] private KitchenUpgradeConfig upgradeConfig;
 
+        private readonly List<ProductionRecipeData> availableRecipes =
+            new List<ProductionRecipeData>();
+
         [Header("UI")]
         [SerializeField] private KitchenWindow windowPrefab;
         [SerializeField] private KitchenWindow existingWindow;
@@ -44,7 +47,8 @@ namespace CryingSnow.FarmingIsland
         private float nextCompletionCheck;
         private AudioSource ovenAudioSource;
 
-        public IReadOnlyList<ProductionRecipeData> Recipes => recipes;
+        public IReadOnlyList<ProductionRecipeData> Recipes =>
+            availableRecipes;
         public string ProductionId => GetProductionId();
         public int Level =>
             progressData != null
@@ -390,6 +394,8 @@ namespace CryingSnow.FarmingIsland
 
             if (inventory != null && inventory.CompareTag("Player"))
             {
+                ExperienceManager.Instance?.AddCookingExperience(recipe);
+
                 for (int i = 0; i < recipe.Outputs.Count; i++)
                 {
                     ProductionItemStack output = recipe.Outputs[i];
@@ -454,7 +460,7 @@ namespace CryingSnow.FarmingIsland
                 ProductionItemStack output = recipe.Outputs[i];
                 if (output == null || !output.IsValid) continue;
 
-                inventory.AddItem(
+                inventory.TryAddProducedItem(
                     output.Item.ItemId,
                     GetKitchenOutputAmount(
                         recipe,
@@ -770,8 +776,11 @@ namespace CryingSnow.FarmingIsland
 
         private bool ContainsRecipe(ProductionRecipeData recipe)
         {
-            if (recipe == null || recipes == null)
+            if (!KitchenRecipeAvailability.IsAvailable(recipe)
+                || recipes == null)
+            {
                 return false;
+            }
 
             for (int i = 0; i < recipes.Count; i++)
             {
@@ -824,6 +833,13 @@ namespace CryingSnow.FarmingIsland
             }
 
             recipes.Sort(CompareRecipes);
+            availableRecipes.Clear();
+            for (int i = 0; i < recipes.Count; i++)
+            {
+                ProductionRecipeData recipe = recipes[i];
+                if (KitchenRecipeAvailability.IsAvailable(recipe))
+                    availableRecipes.Add(recipe);
+            }
         }
 
         private static int CompareRecipes(

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Cactus
   m_EditorClassIdentifier: 
   itemId: Cactus
-  price: 10
+  price: 100
   icon: {fileID: 21300000, guid: caa50e7938cba6640a8c8be493179619, type: 3}
   drop: {fileID: 728547621290152265, guid: e501d4d71cf5aed428d7b04e7654f633, type: 3}
   sproutPrefab: {fileID: 3682858260110495300, guid: 66ce2594fa576da43bd446bc58ef189e,

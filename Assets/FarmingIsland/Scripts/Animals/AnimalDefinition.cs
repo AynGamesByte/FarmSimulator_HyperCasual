@@ -24,7 +24,9 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Production")]
         [SerializeField, Min(1f)] private float baseProductionTime = 60f;
-        [SerializeField, Range(0f, 0.25f)] private float timeReductionPerLevel = 0.05f;
+        [SerializeField, Range(0f, 0.25f), Tooltip(
+            "Multiplicative production-time reduction applied per animal level.")]
+        private float timeReductionPerLevel = 0.05f;
 
         [Header("Animal Upgrades")]
         [SerializeField, Min(1)] private int maxLevel = 10;
@@ -56,11 +58,11 @@ namespace CryingSnow.FarmingIsland
         public float CalculateProductionTime(int level)
         {
             int normalizedLevel = Mathf.Clamp(level, 1, MaxLevel);
-            float reduction = baseProductionTime
-                * (normalizedLevel - 1)
-                * timeReductionPerLevel;
+            float timeMultiplier = Mathf.Pow(
+                1f - timeReductionPerLevel,
+                normalizedLevel - 1);
 
-            return Mathf.Max(1f, baseProductionTime - reduction);
+            return Mathf.Max(1f, baseProductionTime * timeMultiplier);
         }
 
         public int CalculateUpgradeCost(int currentLevel)

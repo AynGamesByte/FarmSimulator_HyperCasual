@@ -1,4 +1,5 @@
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,8 @@ namespace CryingSnow.FarmingIsland.Editor
             ResourceUiFolder + "/ProductionWindow.prefab";
         private const string OrderBoardPrefabPath =
             "Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab";
+        private const string SettingsPrefabPath =
+            "Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
@@ -41,8 +44,10 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/TEXTURES/UI_FX/Particle/Texture/fx_glow_small.png";
         private const string VideoAdSpritePath =
             "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
+        private const string FontPath =
+            "Assets/LilitaOne_BSS SDF.asset";
         private const string BuildSessionKey =
-            "FarmingIsland.GameplayUiPrefabs.Built.v22";
+            "FarmingIsland.GameplayUiPrefabs.Built.v23";
 
         static GameplayUiPrefabBuilder()
         {
@@ -61,11 +66,12 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildMerchantPrefab();
             BuildProductionPrefab();
             BuildOrderBoardPrefab();
+            BuildSettingsPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log(
-                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}\n{OrderBoardPrefabPath}");
+                $"Gameplay UI prefabs rebuilt:\n{WorkbenchPrefabPath}\n{KitchenPrefabPath}\n{AnimalHabitatPrefabPath}\n{WorkerHousePrefabPath}\n{BuildingBuildPrefabPath}\n{MerchantPrefabPath}\n{ProductionPrefabPath}\n{OrderBoardPrefabPath}\n{SettingsPrefabPath}");
         }
 
         [MenuItem("Tools/Farming Island/Rebuild Production UI Prefab")]
@@ -73,6 +79,14 @@ namespace CryingSnow.FarmingIsland.Editor
         {
             EnsureFolder();
             BuildProductionPrefab();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        [MenuItem("Tools/Farming Island/Rebuild Settings Window Prefab")]
+        public static void RebuildSettingsWindowPrefab()
+        {
+            BuildSettingsPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
@@ -152,6 +166,13 @@ namespace CryingSnow.FarmingIsland.Editor
                         "Panel/LayoutV3") == null
                     || orderBoardPrefab.transform.Find(
                         "Panel/OrdersViewport/Orders/Slot1/ProgressBar/Fill") == null);
+            GameObject settingsPrefab =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    SettingsPrefabPath);
+            bool settingsMissing = settingsPrefab == null;
+            bool settingsOutdated = !settingsMissing
+                && settingsPrefab.transform.Find(
+                    "Panel/SettingsLayoutV1") == null;
             GameObject workerHousePrefab =
                 AssetDatabase.LoadAssetAtPath<GameObject>(
                     WorkerHousePrefabPath);
@@ -194,7 +215,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 && !productionMissing
                 && !productionOutdated
                 && !orderBoardMissing
-                && !orderBoardOutdated)
+                && !orderBoardOutdated
+                && !settingsMissing
+                && !settingsOutdated)
                 return;
 
             if (builtThisSession)
@@ -211,6 +234,12 @@ namespace CryingSnow.FarmingIsland.Editor
                 {
                     EnsureFolder();
                     BuildProductionPrefab();
+                    rebuiltPrefab = true;
+                }
+
+                if (settingsMissing || settingsOutdated)
+                {
+                    BuildSettingsPrefab();
                     rebuiltPrefab = true;
                 }
 
@@ -242,6 +271,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 BuildProductionPrefab();
             if (orderBoardMissing || orderBoardOutdated)
                 BuildOrderBoardPrefab();
+            if (settingsMissing || settingsOutdated)
+                BuildSettingsPrefab();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -431,6 +462,55 @@ namespace CryingSnow.FarmingIsland.Editor
                 PrefabUtility.SaveAsPrefabAsset(
                     root,
                     OrderBoardPrefabPath);
+            }
+            finally
+            {
+                if (loadedContents)
+                    PrefabUtility.UnloadPrefabContents(root);
+                else
+                    Object.DestroyImmediate(root);
+            }
+        }
+
+        // Keeps the settings layout in an editable prefab instead of
+        // constructing it when the game is running.
+        private static void BuildSettingsPrefab()
+        {
+            GameObject existing =
+                AssetDatabase.LoadAssetAtPath<GameObject>(
+                    SettingsPrefabPath);
+            bool loadedContents = existing != null;
+            GameObject root = loadedContents
+                ? PrefabUtility.LoadPrefabContents(
+                    SettingsPrefabPath)
+                : CreateWindowRoot("SettingsWindow");
+
+            try
+            {
+                root.name = "SettingsWindow";
+                if (root.GetComponent<CanvasRenderer>() == null)
+                    root.AddComponent<CanvasRenderer>();
+                if (root.GetComponent<Image>() == null)
+                    root.AddComponent<Image>();
+
+                SettingsWindow window =
+                    root.GetComponent<SettingsWindow>();
+                if (window == null)
+                    window = root.AddComponent<SettingsWindow>();
+
+                window.SetEditorAssets(
+                    AssetDatabase.LoadAssetAtPath<Sprite>(
+                        RoundedSpritePath),
+                    AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                        FontPath));
+                window.RebuildEditorLayout();
+
+                SetLayerRecursively(
+                    root,
+                    LayerMask.NameToLayer("UI"));
+                PrefabUtility.SaveAsPrefabAsset(
+                    root,
+                    SettingsPrefabPath);
             }
             finally
             {

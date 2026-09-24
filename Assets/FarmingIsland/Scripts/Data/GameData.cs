@@ -483,6 +483,8 @@ namespace CryingSnow.FarmingIsland
         public List<ProductionBuildingProgressData> ProductionBuildings = new List<ProductionBuildingProgressData>();
         public List<PassiveResourceProgressData> PassiveResources =
             new List<PassiveResourceProgressData>();
+        public List<TrapBuildingProgressData> TrapBuildings =
+            new List<TrapBuildingProgressData>();
         public List<AnimalHabitatProgressData> AnimalHabitats = new List<AnimalHabitatProgressData>();
         public List<FarmWorkerHouseProgressData> WorkerHouses =
             new List<FarmWorkerHouseProgressData>();
@@ -510,6 +512,12 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < PassiveResources.Count; i++)
                 PassiveResources[i]?.EnsureDefaults();
 
+            if (TrapBuildings == null)
+                TrapBuildings = new List<TrapBuildingProgressData>();
+
+            for (int i = 0; i < TrapBuildings.Count; i++)
+                TrapBuildings[i]?.EnsureDefaults();
+
             if (AnimalHabitats == null)
                 AnimalHabitats = new List<AnimalHabitatProgressData>();
 
@@ -521,6 +529,113 @@ namespace CryingSnow.FarmingIsland
 
             for (int i = 0; i < WorkerHouses.Count; i++)
                 WorkerHouses[i]?.EnsureDefaults();
+        }
+    }
+
+    [System.Serializable]
+    public class TrapBuildingProgressData
+    {
+        public string TrapId = string.Empty;
+        public int RareChanceLevel = 1;
+        public int ProductionTimeLevel = 1;
+        public int SlotCapacityLevel = 1;
+        public float ProductionProgressSeconds;
+        public long LastUpdateUtcTicks;
+        public List<string> SlotItemIds = new List<string>();
+
+        public TrapBuildingProgressData()
+        {
+        }
+
+        public TrapBuildingProgressData(
+            string trapId,
+            long lastUpdateUtcTicks)
+        {
+            TrapId = trapId ?? string.Empty;
+            LastUpdateUtcTicks = System.Math.Max(
+                0L,
+                lastUpdateUtcTicks);
+        }
+
+        public int GetUpgradeLevel(TrapUpgradeType type)
+        {
+            switch (type)
+            {
+                case TrapUpgradeType.RareChance:
+                    return Mathf.Max(1, RareChanceLevel);
+
+                case TrapUpgradeType.ProductionTime:
+                    return Mathf.Max(1, ProductionTimeLevel);
+
+                case TrapUpgradeType.SlotCapacity:
+                    return Mathf.Max(1, SlotCapacityLevel);
+
+                default:
+                    return 1;
+            }
+        }
+
+        public void SetUpgradeLevel(
+            TrapUpgradeType type,
+            int level)
+        {
+            int safeLevel = Mathf.Max(1, level);
+            switch (type)
+            {
+                case TrapUpgradeType.RareChance:
+                    RareChanceLevel = safeLevel;
+                    break;
+
+                case TrapUpgradeType.ProductionTime:
+                    ProductionTimeLevel = safeLevel;
+                    break;
+
+                case TrapUpgradeType.SlotCapacity:
+                    SlotCapacityLevel = safeLevel;
+                    break;
+            }
+        }
+
+        public void CopyFrom(TrapBuildingProgressData source)
+        {
+            if (source == null)
+                return;
+
+            TrapId = source.TrapId;
+            RareChanceLevel = source.RareChanceLevel;
+            ProductionTimeLevel = source.ProductionTimeLevel;
+            SlotCapacityLevel = source.SlotCapacityLevel;
+            ProductionProgressSeconds =
+                source.ProductionProgressSeconds;
+            LastUpdateUtcTicks = source.LastUpdateUtcTicks;
+            SlotItemIds = source.SlotItemIds != null
+                ? new List<string>(source.SlotItemIds)
+                : new List<string>();
+        }
+
+        public void EnsureDefaults()
+        {
+            if (TrapId == null)
+                TrapId = string.Empty;
+
+            RareChanceLevel = Mathf.Max(1, RareChanceLevel);
+            ProductionTimeLevel = Mathf.Max(1, ProductionTimeLevel);
+            SlotCapacityLevel = Mathf.Max(1, SlotCapacityLevel);
+            ProductionProgressSeconds = Mathf.Max(
+                0f,
+                ProductionProgressSeconds);
+            LastUpdateUtcTicks = System.Math.Max(
+                0L,
+                LastUpdateUtcTicks);
+
+            if (SlotItemIds == null)
+                SlotItemIds = new List<string>();
+
+            for (int i = 0; i < SlotItemIds.Count; i++)
+            {
+                if (SlotItemIds[i] == null)
+                    SlotItemIds[i] = string.Empty;
+            }
         }
     }
 

@@ -115,7 +115,7 @@ namespace CryingSnow.FarmingIsland
                 ProductionItemStack output = outputs[i];
                 if (output == null || !output.IsValid) continue;
 
-                inventory.AddItem(
+                inventory.TryAddProducedItem(
                     output.Item.ItemId,
                     GetOutputAmount(output, batches, outputMultiplier));
             }

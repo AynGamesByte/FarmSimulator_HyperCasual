@@ -18,7 +18,7 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField, Min(1)] private int minimumOrderCount = 3;
         [SerializeField, Min(1)] private int maximumOrderCount = 10;
-        [SerializeField, Min(1f)] private float boardRefreshSeconds = 60f;
+        [SerializeField, Min(1f)] private float boardRefreshSeconds = 1200f;
         [SerializeField, Min(1f)] private float orderRewardMultiplier = 1.6f;
         [SerializeField, Min(0f)] private float amountScalePerLevel = 0.025f;
         [SerializeField, Range(0f, 1f)] private float maximumAmountScale = 0.35f;
@@ -114,7 +114,7 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.ReportPlayerAction(QuestType.CompleteOrder);
             QuestEvents.ReportPlayerAction(QuestType.EarnCoins, reward);
 
-            RemoveActiveOrder(orderIndex);
+            RemoveActiveOrder(orderIndex, generateReplacement: true);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -129,7 +129,7 @@ namespace CryingSnow.FarmingIsland
             if (!TryGetExpectedOrder(orderIndex, expectedOrder, out OrderBoardOrder order))
                 return false;
 
-            RemoveActiveOrder(orderIndex);
+            RemoveActiveOrder(orderIndex, generateReplacement: false);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.UI_Select);
@@ -247,12 +247,27 @@ namespace CryingSnow.FarmingIsland
             RefreshActiveOrders();
         }
 
-        private void RemoveActiveOrder(int orderIndex)
+        private void RemoveActiveOrder(
+            int orderIndex,
+            bool generateReplacement)
         {
             if (orderIndex < 0 || orderIndex >= activeOrders.Count)
                 return;
 
+            OrderBoardOrder replacement = null;
+            if (generateReplacement)
+            {
+                RebuildAvailableItemIds();
+                replacement = GenerateOrder();
+            }
+
             activeOrders.RemoveAt(orderIndex);
+            if (replacement != null)
+            {
+                activeOrders.Insert(
+                    Mathf.Min(orderIndex, activeOrders.Count),
+                    replacement);
+            }
 
             SaveProgress();
             RefreshWindow();
@@ -286,6 +301,7 @@ namespace CryingSnow.FarmingIsland
             progress = IslandManager.Instance.LoadOrderBoardProgressData();
             progressLoaded = true;
             activeOrders.Clear();
+            bool removedUnavailableOrder = false;
 
             if (progress != null && progress.ActiveOrders != null)
             {
@@ -298,8 +314,14 @@ namespace CryingSnow.FarmingIsland
                         continue;
 
                     ItemData item = ItemDatabase.GetItemDataById(savedOrder.ItemId);
-                    if (item == null || !IsCatalogItem(item))
+                    if (item == null)
                         continue;
+
+                    if (!IsCatalogItem(item))
+                    {
+                        removedUnavailableOrder = true;
+                        continue;
+                    }
 
                     activeOrders.Add(new OrderBoardOrder(
                         item,
@@ -307,6 +329,9 @@ namespace CryingSnow.FarmingIsland
                         savedOrder.Reward));
                 }
             }
+
+            if (removedUnavailableOrder && progress != null)
+                progress.NextRefreshUtcTicks = 0L;
 
             return true;
         }
@@ -489,10 +514,14 @@ namespace CryingSnow.FarmingIsland
                     "ProductionRecipes/Kitchen");
             for (int i = 0; i < kitchenRecipes.Length; i++)
             {
+                if (!KitchenRecipeAvailability.IsAvailable(
+                        kitchenRecipes[i]))
+                {
+                    continue;
+                }
+
                 IReadOnlyList<ProductionItemStack> outputs =
-                    kitchenRecipes[i] != null
-                        ? kitchenRecipes[i].Outputs
-                        : null;
+                    kitchenRecipes[i].Outputs;
                 if (outputs == null) continue;
 
                 for (int j = 0; j < outputs.Count; j++)
@@ -526,6 +555,8 @@ namespace CryingSnow.FarmingIsland
                 && item.CanBeSold
                 && item.Price > 0
                 && !ExcludedItemIds.Contains(item.ItemId)
+                && !KitchenRecipeAvailability
+                    .IsUnavailableIngredient(item.ItemId)
                 && (!productionOutputItemIds.Contains(item.ItemId)
                     || kitchenOutputItemIds.Contains(item.ItemId));
         }

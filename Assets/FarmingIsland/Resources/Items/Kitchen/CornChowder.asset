@@ -18,6 +18,6 @@ MonoBehaviour:
     key: item.corn_chowder
     russian: "\u041A\u0443\u043A\u0443\u0440\u0443\u0437\u043D\u044B\u0439 \u0441\u0443\u043F"
     english: Corn Chowder
-  price: 700
+  price: 1550
   icon: {fileID: 21300000, guid: cecb06fa473209d45bc77a7a094be05b, type: 3}
   maxStackSize: 64

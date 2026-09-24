@@ -20,6 +20,6 @@ MonoBehaviour:
     russian: "\u041E\u043C\u043B\u0435\u0442 \u0438\u0437 \u0441\u0442\u0440\u0430\u0443\u0441\u0438\u043D\u043E\u0433\u043E
       \u044F\u0439\u0446\u0430"
     english: Ostrich Omelet
-  price: 550
+  price: 1850
   icon: {fileID: 21300000, guid: 24cc5ab38ba4a404c9d665fc5d8dfe02, type: 3}
   maxStackSize: 64

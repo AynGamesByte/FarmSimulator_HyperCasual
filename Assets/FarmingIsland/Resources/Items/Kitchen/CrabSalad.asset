@@ -18,7 +18,7 @@ MonoBehaviour:
     key: item.crab_salad
     russian: "\u041a\u0440\u0430\u0431\u043e\u0432\u044b\u0439 \u0441\u0430\u043b\u0430\u0442"
     english: Crab Salad
-  price: 1650
+  price: 3200
   icon: {fileID: 21300000, guid: e7dec0552e1a470787085dbddc10c3dd, type: 3}
   maxStackSize: 64
   notSellable: 0

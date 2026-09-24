@@ -7,6 +7,9 @@ namespace CryingSnow.FarmingIsland
     {
         private const string UpgradeConfigResourcePath =
             "Production/DefaultProduction";
+        private const string WindmillUpgradeConfigResourcePath =
+            "Production/WindmillProduction";
+        private const string WindmillRecipeId = "windmill_flour";
 
         [Header("Identity")]
         [SerializeField] private string productionId;
@@ -69,9 +72,21 @@ namespace CryingSnow.FarmingIsland
 
             if (upgradeConfig == null)
             {
+                string configPath = recipe != null
+                    && recipe.RecipeId == WindmillRecipeId
+                        ? WindmillUpgradeConfigResourcePath
+                        : UpgradeConfigResourcePath;
                 upgradeConfig =
                     Resources.Load<ProductionUpgradeConfig>(
-                        UpgradeConfigResourcePath);
+                        configPath);
+
+                if (upgradeConfig == null
+                    && configPath != UpgradeConfigResourcePath)
+                {
+                    upgradeConfig =
+                        Resources.Load<ProductionUpgradeConfig>(
+                            UpgradeConfigResourcePath);
+                }
             }
         }
 
@@ -218,6 +233,10 @@ namespace CryingSnow.FarmingIsland
 
             if (inventory != null && inventory.CompareTag("Player"))
             {
+                ExperienceManager.Instance?.AddProductionExperience(
+                    recipe,
+                    batchesToCollect);
+
                 for (int i = 0; i < recipe.Outputs.Count; i++)
                 {
                     ProductionItemStack output = recipe.Outputs[i];

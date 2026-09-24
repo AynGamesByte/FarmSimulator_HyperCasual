@@ -9,6 +9,13 @@ namespace CryingSnow.FarmingIsland
 {
     public class AudioManager : MonoBehaviour
     {
+        private const string SfxEnabledPrefsKey = "SFX ON";
+        private const string BgmEnabledPrefsKey = "BGM ON";
+        private const string SfxVolumePrefsKey = "SFX Volume Value";
+        private const string BgmVolumePrefsKey = "BGM Volume Value";
+        private const float DefaultSfxVolume = 0.8f;
+        private const float DefaultBgmVolume = 0.6f;
+
         public static AudioManager Instance { get; private set; }
 
         [Header("Audio Mixer")]
@@ -40,6 +47,8 @@ namespace CryingSnow.FarmingIsland
 
         public bool IsSFXOn { get; private set; }
         public bool IsBGMOn { get; private set; }
+        public float SFXVolume { get; private set; }
+        public float BGMVolume { get; private set; }
 
         private AudioSource _BGMPlayer;
         private AudioSource _SFXPlayer;
@@ -93,27 +102,89 @@ namespace CryingSnow.FarmingIsland
 
         private void InitializeAudioSettings()
         {
-            // Load saved preferences
-            IsSFXOn = PlayerPrefs.GetInt("SFX ON", 1) > 0;
-            IsBGMOn = PlayerPrefs.GetInt("BGM ON", 1) > 0;
+            IsSFXOn = PlayerPrefs.GetInt(SfxEnabledPrefsKey, 1) > 0;
+            IsBGMOn = PlayerPrefs.GetInt(BgmEnabledPrefsKey, 1) > 0;
 
-            // Apply settings immediately
-            SetSFX(IsSFXOn);
-            SetBGM(IsBGMOn);
+            float savedSfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(
+                SfxVolumePrefsKey,
+                DefaultSfxVolume));
+            float savedBgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(
+                BgmVolumePrefsKey,
+                DefaultBgmVolume));
+
+            SFXVolume = IsSFXOn ? savedSfxVolume : 0f;
+            BGMVolume = IsBGMOn ? savedBgmVolume : 0f;
+            ApplyMixerVolume("SFX Volume", SFXVolume);
+            ApplyMixerVolume("BGM Volume", BGMVolume);
         }
 
         public void SetSFX(bool isOn)
         {
-            IsSFXOn = isOn;
-            audioMixer.SetFloat("SFX Volume", isOn ? 0f : -80f);
-            PlayerPrefs.SetInt("SFX ON", isOn ? 1 : 0);
+            if (isOn)
+            {
+                float savedVolume = PlayerPrefs.GetFloat(
+                    SfxVolumePrefsKey,
+                    DefaultSfxVolume);
+                SetSFXVolume(savedVolume > 0.0001f
+                    ? savedVolume
+                    : DefaultSfxVolume);
+                return;
+            }
+
+            IsSFXOn = false;
+            SFXVolume = 0f;
+            ApplyMixerVolume("SFX Volume", 0f);
+            PlayerPrefs.SetInt(SfxEnabledPrefsKey, 0);
         }
 
         public void SetBGM(bool isOn)
         {
-            IsBGMOn = isOn;
-            audioMixer.SetFloat("BGM Volume", isOn ? 0f : -80f);
-            PlayerPrefs.SetInt("BGM ON", isOn ? 1 : 0);
+            if (isOn)
+            {
+                float savedVolume = PlayerPrefs.GetFloat(
+                    BgmVolumePrefsKey,
+                    DefaultBgmVolume);
+                SetBGMVolume(savedVolume > 0.0001f
+                    ? savedVolume
+                    : DefaultBgmVolume);
+                return;
+            }
+
+            IsBGMOn = false;
+            BGMVolume = 0f;
+            ApplyMixerVolume("BGM Volume", 0f);
+            PlayerPrefs.SetInt(BgmEnabledPrefsKey, 0);
+        }
+
+        public void SetSFXVolume(float volume)
+        {
+            SFXVolume = Mathf.Clamp01(volume);
+            IsSFXOn = SFXVolume > 0.0001f;
+
+            ApplyMixerVolume("SFX Volume", SFXVolume);
+            PlayerPrefs.SetFloat(SfxVolumePrefsKey, SFXVolume);
+            PlayerPrefs.SetInt(SfxEnabledPrefsKey, IsSFXOn ? 1 : 0);
+        }
+
+        public void SetBGMVolume(float volume)
+        {
+            BGMVolume = Mathf.Clamp01(volume);
+            IsBGMOn = BGMVolume > 0.0001f;
+
+            ApplyMixerVolume("BGM Volume", BGMVolume);
+            PlayerPrefs.SetFloat(BgmVolumePrefsKey, BGMVolume);
+            PlayerPrefs.SetInt(BgmEnabledPrefsKey, IsBGMOn ? 1 : 0);
+        }
+
+        private void ApplyMixerVolume(string parameter, float volume)
+        {
+            if (audioMixer == null)
+                return;
+
+            float decibels = volume > 0.0001f
+                ? Mathf.Log10(volume) * 20f
+                : -80f;
+            audioMixer.SetFloat(parameter, decibels);
         }
 
         /// <summary>

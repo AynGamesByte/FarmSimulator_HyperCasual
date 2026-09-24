@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Radish
   m_EditorClassIdentifier: 
   itemId: Radish
-  price: 16
+  price: 22
   icon: {fileID: 21300000, guid: 133af7fed39295543abbcc974a27a096, type: 3}
   drop: {fileID: 4515119889103396030, guid: f1a446f87a0bc7340bf43e5229bcea58, type: 3}
   sproutPrefab: {fileID: 2588852373373261023, guid: eacd7cd8a0d86d44abe9fca245e15ffa,

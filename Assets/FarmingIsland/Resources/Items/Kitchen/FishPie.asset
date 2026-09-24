@@ -18,6 +18,6 @@ MonoBehaviour:
     key: item.fish_pie
     russian: "\u0420\u044B\u0431\u043D\u044B\u0439 \u043F\u0438\u0440\u043E\u0433"
     english: Fish Pie
-  price: 1600
+  price: 3350
   icon: {fileID: 21300000, guid: 77717b1740b35044cb228ffb7bc1d218, type: 3}
   maxStackSize: 64

@@ -101,7 +101,8 @@ namespace CryingSnow.FarmingIsland
             if (currentPlayer == null || resourceItem == null)
                 return;
 
-            int collections = GetAvailableCollections();
+            long collectionUtcTicks = DateTime.UtcNow.Ticks;
+            int collections = GetAvailableCollections(collectionUtcTicks);
             int amount = collections * Mathf.Max(1, amountPerCollection);
             if (amount <= 0)
             {
@@ -124,7 +125,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             EnsureProgress();
-            progress.LastCollectionUtcTicks = DateTime.UtcNow.Ticks;
+            AdvanceCollectionTimestamp(collectionUtcTicks, collections);
 
             QuestEvents.ReportPlayerItemProgress(
                 QuestType.CollectItem,
@@ -140,15 +141,40 @@ namespace CryingSnow.FarmingIsland
 
         private int GetAvailableCollections()
         {
+            return GetAvailableCollections(DateTime.UtcNow.Ticks);
+        }
+
+        private int GetAvailableCollections(long utcNowTicks)
+        {
             EnsureProgress();
             long elapsed = Math.Max(
                 0L,
-                DateTime.UtcNow.Ticks - progress.LastCollectionUtcTicks);
+                utcNowTicks - progress.LastCollectionUtcTicks);
             long collections = elapsed / CollectionIntervalTicks;
             return Mathf.Clamp(
                 collections > int.MaxValue ? int.MaxValue : (int)collections,
                 0,
                 Mathf.Max(1, maxStoredCollections));
+        }
+
+        private void AdvanceCollectionTimestamp(
+            long collectionUtcTicks,
+            int collectedCycles)
+        {
+            int capacity = Mathf.Max(1, maxStoredCollections);
+            if (collectedCycles >= capacity)
+            {
+                // Production stops at capacity, so time spent while full is
+                // intentionally not carried into the next collection cycle.
+                progress.LastCollectionUtcTicks = collectionUtcTicks;
+                return;
+            }
+
+            long consumedTicks = CollectionIntervalTicks
+                * Math.Max(0, collectedCycles);
+            progress.LastCollectionUtcTicks = Math.Min(
+                collectionUtcTicks,
+                progress.LastCollectionUtcTicks + consumedTicks);
         }
 
         private void LoadProgress()

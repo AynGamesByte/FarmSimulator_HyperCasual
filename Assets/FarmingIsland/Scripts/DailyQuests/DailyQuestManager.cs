@@ -10,6 +10,13 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private DailyQuestConfig questConfig;
 
         private const string DateFormat = "yyyy-MM-dd";
+        private const string SawmillSiteId = "sawmill_01";
+        private const string StoneCutterSiteId = "stone_cutter_01";
+        private const string ChickenCoopSiteId = "chicken_coop_01";
+        private const string CowBarnSiteId = "cow_barn_01";
+        private const string LlamaPenSiteId = "llama_pen_01";
+        private const string WindmillSiteId = "windmill_01";
+        private const string KitchenSiteId = "kitchen_01";
 
         private DailyQuestProgressData progress;
         private bool initialized;
@@ -402,15 +409,43 @@ namespace CryingSnow.FarmingIsland
 
         private int CalculateCoinReward(DailyQuestDefinition definition)
         {
-            int level = GetPlayerLevel();
-            float levelScale = Mathf.Pow(questConfig.CoinRewardLevelMultiplier, level - 1);
+            int stageReward = questConfig.GetCoinRewardForStage(
+                GetEconomicStage());
             float definitionScale = definition != null ? definition.CoinRewardMultiplier : 1f;
             float variance = UnityEngine.Random.Range(
                 questConfig.CoinRewardVarianceMin,
                 questConfig.CoinRewardVarianceMax);
-            float rawReward = questConfig.BaseCoinReward * levelScale * definitionScale * variance;
+            float rawReward = stageReward * definitionScale * variance;
             int rounded = Mathf.RoundToInt(rawReward / questConfig.CoinRewardRounding) * questConfig.CoinRewardRounding;
             return Mathf.Clamp(rounded, questConfig.BaseCoinReward, questConfig.MaximumCoinReward);
+        }
+
+        private static DailyQuestEconomicStage GetEconomicStage()
+        {
+            BuildingManager buildings = BuildingManager.Instance;
+            if (buildings == null)
+                return DailyQuestEconomicStage.Starting;
+
+            if (buildings.IsSiteBuilt(KitchenSiteId))
+                return DailyQuestEconomicStage.Kitchen;
+
+            if (buildings.IsSiteBuilt(WindmillSiteId))
+                return DailyQuestEconomicStage.Windmill;
+
+            if (buildings.IsSiteBuilt(ChickenCoopSiteId)
+                || buildings.IsSiteBuilt(CowBarnSiteId)
+                || buildings.IsSiteBuilt(LlamaPenSiteId))
+            {
+                return DailyQuestEconomicStage.AnimalEconomy;
+            }
+
+            if (buildings.IsSiteBuilt(SawmillSiteId)
+                || buildings.IsSiteBuilt(StoneCutterSiteId))
+            {
+                return DailyQuestEconomicStage.BasicProduction;
+            }
+
+            return DailyQuestEconomicStage.Starting;
         }
 
         private void RecordCompletedDailySetIfNeeded()

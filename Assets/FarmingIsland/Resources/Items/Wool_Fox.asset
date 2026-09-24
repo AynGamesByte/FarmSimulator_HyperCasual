@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Wool_Fox
   m_EditorClassIdentifier: 
   itemId: Wool_Fox
-  price: 1200
+  price: 1500
   icon: {fileID: 21300000, guid: 7e3ad6cd340ed6e46b86a8a15326daec, type: 3}
   drop: {fileID: 4987407326884396690, guid: ed3119867f5ac8d49b9000e6d1841f56, type: 3}

@@ -6,12 +6,19 @@ namespace CryingSnow.FarmingIsland
     {
         [Header("Simple Rewards")]
         [SerializeField] private RewardData coinsReward = new RewardData(RewardType.Coins, 100);
-        [SerializeField] private RewardData diamondsReward = new RewardData(RewardType.Diamonds, 10);
+        [SerializeField] private RewardData diamondsReward = new RewardData(RewardType.Diamonds, 100);
 
         [Header("Configured Rewards")]
         [SerializeField] private RewardData itemReward = new RewardData();
         [SerializeField] private RewardData experienceReward = new RewardData(RewardType.Experience, 25);
         [SerializeField] private RewardData cosmeticReward = new RewardData();
+
+        private void Awake()
+        {
+#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
+            gameObject.SetActive(false);
+#endif
+        }
 
         public void TestCoins()
         {
@@ -21,6 +28,7 @@ namespace CryingSnow.FarmingIsland
         public void TestDiamonds()
         {
             PresentReward(diamondsReward, RewardType.Diamonds, nameof(TestDiamonds));
+            IslandManager.Instance?.SaveGameNow();
         }
 
         public void TestItem()

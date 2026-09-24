@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Wool_AlpacaWhite
   m_EditorClassIdentifier: 
   itemId: Wool_AlpacaWhite
-  price: 1600
+  price: 2500
   icon: {fileID: 21300000, guid: 9bf26571f2415ae42a9a72862786b151, type: 3}
   drop: {fileID: 2315578878493484877, guid: 27c88124ed0ef7549a13482cbf92b771, type: 3}

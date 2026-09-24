@@ -9,7 +9,8 @@ namespace CryingSnow.FarmingIsland
     {
         public static ExperienceManager Instance { get; private set; }
 
-        [SerializeField, Min(1)] private int experiencePerCollectedItem = 1;
+        [SerializeField, Min(1), Tooltip("Global multiplier for manual collection experience.")]
+        private int experiencePerCollectedItem = 1;
         [SerializeField, Min(1)] private int baseExperienceToNextLevel = 100;
         [SerializeField, Min(0)] private int experienceIncreasePerLevel = 50;
         [SerializeField, Min(0.05f)] private float gainPopupDelay = 0.65f;
@@ -60,14 +61,14 @@ namespace CryingSnow.FarmingIsland
 
         private void OnEnable()
         {
-            QuestEvents.OnItemCollected += HandleItemCollected;
+            QuestEvents.OnManualItemCollected += HandleManualItemCollected;
             SceneManager.sceneLoaded += HandleSceneLoaded;
             StartBinding();
         }
 
         private void OnDisable()
         {
-            QuestEvents.OnItemCollected -= HandleItemCollected;
+            QuestEvents.OnManualItemCollected -= HandleManualItemCollected;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             UnbindIslandManager();
 
@@ -117,6 +118,22 @@ namespace CryingSnow.FarmingIsland
                 PublishLeaderboardLevel();
         }
 
+        public void AddProductionExperience(
+            ProductionRecipeData recipe,
+            int completedBatches)
+        {
+            AddExperience(
+                ExperienceRewardRules.GetProductionExperience(
+                    recipe,
+                    completedBatches));
+        }
+
+        public void AddCookingExperience(ProductionRecipeData recipe)
+        {
+            AddExperience(
+                ExperienceRewardRules.GetCookingExperience(recipe));
+        }
+
         public void PublishLeaderboardLevel(bool force = false)
         {
             GamePushService service = GamePushService.Instance;
@@ -141,11 +158,15 @@ namespace CryingSnow.FarmingIsland
             lastSubmittedLeaderboardLevel = Level;
         }
 
-        private void HandleItemCollected(string itemId, int amount)
+        private void HandleManualItemCollected(string itemId, int amount)
         {
             if (string.IsNullOrEmpty(itemId) || amount <= 0) return;
 
-            AddExperience(amount * experiencePerCollectedItem);
+            AddExperience(
+                ExperienceRewardRules.GetManualCollectionExperience(
+                    itemId,
+                    amount,
+                    experiencePerCollectedItem));
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -277,6 +298,141 @@ namespace CryingSnow.FarmingIsland
         {
             int normalizedLevel = Mathf.Max(1, level);
             return baseExperienceToNextLevel + (normalizedLevel - 1) * experienceIncreasePerLevel;
+        }
+    }
+
+    internal static class ExperienceRewardRules
+    {
+        private const int MaxManualCollectionWeight = 5;
+
+        public static int GetManualCollectionExperience(
+            string itemId,
+            int amount,
+            int multiplier)
+        {
+            if (string.IsNullOrEmpty(itemId) || amount <= 0)
+                return 0;
+
+            ItemData item = ItemDatabase.GetItemDataById(itemId);
+            int itemExperience = GetItemExperience(item);
+            int actionWeight = GetManualCollectionWeight(amount);
+            return SafeMultiply(
+                itemExperience,
+                actionWeight,
+                Mathf.Max(1, multiplier));
+        }
+
+        public static int GetProductionExperience(
+            ProductionRecipeData recipe,
+            int completedBatches)
+        {
+            if (recipe == null || completedBatches <= 0)
+                return 0;
+
+            int experiencePerBatch;
+            switch (recipe.RecipeId)
+            {
+                case "sawmill_planks":
+                case "stone_cutter_bricks":
+                    experiencePerBatch = 4;
+                    break;
+
+                case "windmill_flour":
+                    experiencePerBatch = 6;
+                    break;
+
+                default:
+                    experiencePerBatch = 5;
+                    break;
+            }
+
+            return SafeMultiply(experiencePerBatch, completedBatches);
+        }
+
+        public static int GetCookingExperience(ProductionRecipeData recipe)
+        {
+            if (recipe == null || !recipe.IsValid)
+                return 0;
+
+            int ingredientKinds = 0;
+            int extraIngredientUnits = 0;
+            long ingredientValue = 0;
+
+            for (int i = 0; i < recipe.Inputs.Count; i++)
+            {
+                ProductionItemStack input = recipe.Inputs[i];
+                if (input == null || !input.IsValid) continue;
+
+                ingredientKinds++;
+                extraIngredientUnits += Mathf.Max(0, input.Amount - 1);
+                ingredientValue +=
+                    (long)Mathf.Max(0, input.Item.Price) * input.Amount;
+            }
+
+            int cookingMinutes = Mathf.Clamp(
+                Mathf.CeilToInt(recipe.SecondsPerBatch / 60f),
+                1,
+                5);
+
+            return 8
+                + ingredientKinds * 2
+                + Mathf.Clamp(extraIngredientUnits, 0, 4)
+                + cookingMinutes * 2
+                + GetIngredientValueBonus(ingredientValue);
+        }
+
+        private static int GetItemExperience(ItemData item)
+        {
+            int price = item != null ? Mathf.Max(0, item.Price) : 0;
+            if (price >= 1000) return 8;
+            if (price >= 500) return 5;
+            if (price >= 100) return 3;
+            if (price >= 25) return 2;
+            return 1;
+        }
+
+        private static int GetManualCollectionWeight(int amount)
+        {
+            int weight = 1;
+            int remaining = Mathf.Max(1, amount);
+
+            while (remaining > 1 && weight < MaxManualCollectionWeight)
+            {
+                remaining = (remaining + 1) / 2;
+                weight++;
+            }
+
+            return weight;
+        }
+
+        private static int GetIngredientValueBonus(long ingredientValue)
+        {
+            if (ingredientValue >= 2000) return 10;
+            if (ingredientValue >= 1000) return 8;
+            if (ingredientValue >= 500) return 5;
+            if (ingredientValue >= 200) return 3;
+            return 0;
+        }
+
+        private static int SafeMultiply(int first, int second)
+        {
+            if (first <= 0 || second <= 0) return 0;
+
+            long result = (long)first * second;
+            return result >= int.MaxValue
+                ? int.MaxValue
+                : (int)result;
+        }
+
+        private static int SafeMultiply(
+            int first,
+            int second,
+            int third)
+        {
+            int firstResult = SafeMultiply(first, second);
+            if (firstResult == int.MaxValue) return int.MaxValue;
+
+            return SafeMultiply(firstResult, third);
         }
     }
 }

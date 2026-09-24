@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Eggplant
   m_EditorClassIdentifier: 
   itemId: Eggplant
-  price: 7
+  price: 10
   icon: {fileID: 21300000, guid: e8e6931383fd95f4b98f70b1d8acc15d, type: 3}
   drop: {fileID: 401342022886317764, guid: 64018c7051f7eda4f9a935013275e287, type: 3}
   sproutPrefab: {fileID: 6532593750701787578, guid: 46f50bc5249ddb749b27c523f7c1cd88,

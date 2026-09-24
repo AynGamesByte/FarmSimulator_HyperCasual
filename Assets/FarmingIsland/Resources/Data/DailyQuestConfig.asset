@@ -18,11 +18,14 @@ MonoBehaviour:
   diamondRewardMin: 5
   diamondRewardMax: 8
   baseCoinReward: 600
-  coinRewardLevelMultiplier: 1.28
+  basicProductionCoinReward: 1500
+  animalEconomyCoinReward: 4000
+  windmillCoinReward: 8000
+  kitchenCoinReward: 20000
   coinRewardVarianceMin: 0.9
   coinRewardVarianceMax: 1.1
   coinRewardRounding: 50
-  maximumCoinReward: 250000
+  maximumCoinReward: 40000
   completionCycleLength: 3
   completionRewards:
   - type: 1

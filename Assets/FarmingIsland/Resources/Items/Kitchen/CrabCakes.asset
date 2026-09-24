@@ -18,7 +18,7 @@ MonoBehaviour:
     key: item.crab_cakes
     russian: "\u041a\u0440\u0430\u0431\u043e\u0432\u044b\u0435 \u043a\u043e\u0442\u043b\u0435\u0442\u043a\u0438"
     english: Crab Cakes
-  price: 1900
+  price: 3750
   icon: {fileID: 21300000, guid: d27043db3cf84e0995921b01fe48c7e6, type: 3}
   maxStackSize: 64
   notSellable: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Daikon
   m_EditorClassIdentifier: 
   itemId: Daikon
-  price: 17
+  price: 48
   icon: {fileID: 21300000, guid: 53c6fe49709bf244898b9cbafdde7535, type: 3}
   drop: {fileID: 4593657755434906129, guid: 3a1fa2c8c5c21f54eae03a4633e49410, type: 3}
   sproutPrefab: {fileID: 196512853427573349, guid: e0a2e1a74b68fa642a73ee303b2225fb,
