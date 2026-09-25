@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
     public sealed class GamePushService : MonoBehaviour
     {
         private const float FailedTimerRetryDelay = 5f;
+        private const float MinimumInterstitialInterval = 180f;
         private const string DefaultCloudSaveFieldKey = "progress";
         public const string AutoSellProductTag = "AUTO_SELL";
 
@@ -64,15 +65,21 @@ namespace CryingSnow.FarmingIsland
         public bool IsPaymentCatalogReady { get; private set; }
         public bool IsPurchaseInProgress { get; private set; }
         public bool HasVerifiedAutoSellPurchase { get; private set; }
+        public bool IsPlatformSoundMuted { get; private set; }
+        public bool IsPlatformSfxMuted { get; private set; }
+        public bool IsPlatformMusicMuted { get; private set; }
 
         public event Action Ready;
         public event Action InitializationFailed;
         public event Action PaymentsChanged;
+        public event Action PlatformSoundStateChanged;
 
         [Header("Interstitial")]
         [SerializeField] private bool autoInterstitialEnabled = true;
-        [SerializeField, Min(30f)] private float autoInterstitialInterval = 120f;
-        [SerializeField] private bool requireCountdownOverlayForTimerAds = true;
+        [SerializeField, Min(MinimumInterstitialInterval)]
+        private float autoInterstitialInterval = MinimumInterstitialInterval;
+        [SerializeField, Min(MinimumInterstitialInterval)]
+        private float rewardedInterstitialCooldown = MinimumInterstitialInterval;
 
         [Header("Pause")]
         [SerializeField] private bool manageGamePause = true;
@@ -93,10 +100,26 @@ namespace CryingSnow.FarmingIsland
 
         private float nextAutoInterstitialTime;
         private float nextAutoInterstitialRetryTime;
+        private bool deferredInterstitialReady;
+        private bool fullscreenRequestInProgress;
+        private bool normalGameplayStarted;
         private float previousTimeScale = 1f;
         private bool previousAudioPause;
         private bool pausedByService;
         private bool playerPurchasesReady;
+        private bool gameplaySceneReady;
+        private bool gameplaySignalActive;
+        private bool applicationHasFocus = true;
+        private bool applicationPaused;
+        private bool platformPaused;
+        private int activeAdvertisementCount;
+        private int activePlatformOverlayCount;
+        private bool paymentOverlayActive;
+        private float nextBlockingWindowCleanupTime;
+        private readonly Dictionary<int, GameObject> blockingGameplayWindows =
+            new Dictionary<int, GameObject>();
+        private readonly List<int> staleBlockingGameplayWindowIds =
+            new List<int>();
         // Only platform purchase callbacks populate this cache. Local save
         // entitlements are deliberately not treated as verified receipts.
         private readonly HashSet<string> confirmedPermanentPurchases =
@@ -142,24 +165,42 @@ namespace CryingSnow.FarmingIsland
             }
 
             Instance = this;
+            applicationHasFocus = Application.isFocused;
             DontDestroyOnLoad(gameObject);
         }
 
         private void OnEnable()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
+            SceneManager.activeSceneChanged += HandleActiveSceneChanged;
+
             GP_Init.OnReady += HandleReady;
             GP_Init.OnError += HandleError;
 
-            GP_Game.OnPause += PauseGame;
-            GP_Game.OnResume += ResumeGame;
+            GP_Game.OnPause += HandlePlatformPause;
+            GP_Game.OnResume += HandlePlatformResume;
 
-            GP_Ads.OnFullscreenStart += PauseGame;
+            GP_Ads.OnFullscreenStart += HandleAdvertisementStart;
             GP_Ads.OnFullscreenClose += HandleAdClose;
-            GP_Ads.OnPreloaderStart += PauseGame;
+            GP_Ads.OnPreloaderStart += HandleAdvertisementStart;
             GP_Ads.OnPreloaderClose += HandleAdClose;
-            GP_Ads.OnRewardedStart += PauseGame;
+            GP_Ads.OnRewardedStart += HandleAdvertisementStart;
             GP_Ads.OnRewardedClose += HandleAdClose;
+
+            GP_Leaderboard.OnLeaderboardOpen += HandlePlatformOverlayOpen;
+            GP_Leaderboard.OnLeaderboardClose += HandlePlatformOverlayClose;
+            GP_Achievements.OnAchievementsOpen += HandlePlatformOverlayOpen;
+            GP_Achievements.OnAchievementsClose += HandlePlatformOverlayClose;
+            GP_Channels.OnOpenChat += HandlePlatformOverlayOpen;
+            GP_Channels.OnCloseChat += HandlePlatformOverlayClose;
+            GP_Channels.OnOpenChatError += HandlePlatformOverlayClose;
+
+            GP_Sounds.OnMute += RefreshPlatformSoundState;
+            GP_Sounds.OnUnmute += RefreshPlatformSoundState;
+            GP_Sounds.OnMuteSFX += RefreshPlatformSoundState;
+            GP_Sounds.OnUnmuteSFX += RefreshPlatformSoundState;
+            GP_Sounds.OnMuteMusic += RefreshPlatformSoundState;
+            GP_Sounds.OnUnmuteMusic += RefreshPlatformSoundState;
 
             GP_Payments.OnFetchProducts += HandlePaymentProducts;
             GP_Payments.OnFetchProductsError += HandlePaymentProductsError;
@@ -178,18 +219,36 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
+            SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
+            StopGameplaySignal();
+
             GP_Init.OnReady -= HandleReady;
             GP_Init.OnError -= HandleError;
 
-            GP_Game.OnPause -= PauseGame;
-            GP_Game.OnResume -= ResumeGame;
+            GP_Game.OnPause -= HandlePlatformPause;
+            GP_Game.OnResume -= HandlePlatformResume;
 
-            GP_Ads.OnFullscreenStart -= PauseGame;
+            GP_Ads.OnFullscreenStart -= HandleAdvertisementStart;
             GP_Ads.OnFullscreenClose -= HandleAdClose;
-            GP_Ads.OnPreloaderStart -= PauseGame;
+            GP_Ads.OnPreloaderStart -= HandleAdvertisementStart;
             GP_Ads.OnPreloaderClose -= HandleAdClose;
-            GP_Ads.OnRewardedStart -= PauseGame;
+            GP_Ads.OnRewardedStart -= HandleAdvertisementStart;
             GP_Ads.OnRewardedClose -= HandleAdClose;
+
+            GP_Leaderboard.OnLeaderboardOpen -= HandlePlatformOverlayOpen;
+            GP_Leaderboard.OnLeaderboardClose -= HandlePlatformOverlayClose;
+            GP_Achievements.OnAchievementsOpen -= HandlePlatformOverlayOpen;
+            GP_Achievements.OnAchievementsClose -= HandlePlatformOverlayClose;
+            GP_Channels.OnOpenChat -= HandlePlatformOverlayOpen;
+            GP_Channels.OnCloseChat -= HandlePlatformOverlayClose;
+            GP_Channels.OnOpenChatError -= HandlePlatformOverlayClose;
+
+            GP_Sounds.OnMute -= RefreshPlatformSoundState;
+            GP_Sounds.OnUnmute -= RefreshPlatformSoundState;
+            GP_Sounds.OnMuteSFX -= RefreshPlatformSoundState;
+            GP_Sounds.OnUnmuteSFX -= RefreshPlatformSoundState;
+            GP_Sounds.OnMuteMusic -= RefreshPlatformSoundState;
+            GP_Sounds.OnUnmuteMusic -= RefreshPlatformSoundState;
 
             GP_Payments.OnFetchProducts -= HandlePaymentProducts;
             GP_Payments.OnFetchProductsError -= HandlePaymentProductsError;
@@ -222,52 +281,109 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
-            if (!autoInterstitialEnabled || !IsReady) return;
+            if (blockingGameplayWindows.Count > 0
+                && Time.unscaledTime >= nextBlockingWindowCleanupTime)
+            {
+                nextBlockingWindowCleanupTime = Time.unscaledTime + 0.25f;
+                if (RemoveStaleBlockingGameplayWindows())
+                    RefreshGameplayLifecycle();
+            }
+
+            if (!autoInterstitialEnabled || !IsReady || !normalGameplayStarted)
+                return;
+
+            if (deferredInterstitialReady || fullscreenRequestInProgress) return;
             if (Time.unscaledTime < nextAutoInterstitialTime) return;
             if (Time.unscaledTime < nextAutoInterstitialRetryTime) return;
 
-            if (!TryShowTimerInterstitial())
+            // Expiring the timer only arms an ad. Gameplay code must report an
+            // explicit safe break before the fullscreen request is made.
+            deferredInterstitialReady = true;
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            applicationHasFocus = hasFocus;
+            RefreshGameplayLifecycle();
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            applicationPaused = pauseStatus;
+            RefreshGameplayLifecycle();
+        }
+
+        /// <summary>
+        /// Registers authored modal UI as a gameplay blocker. UI code reports
+        /// visibility here; only this service talks to the GamePush lifecycle.
+        /// </summary>
+        public void SetBlockingGameplayUiVisible(
+            GameObject window,
+            bool isVisible)
+        {
+            if (window == null)
+                return;
+
+            int id = window.GetInstanceID();
+            bool changed;
+            if (isVisible)
             {
-                nextAutoInterstitialRetryTime = Time.unscaledTime + FailedTimerRetryDelay;
+                changed = !blockingGameplayWindows.ContainsKey(id);
+                blockingGameplayWindows[id] = window;
             }
+            else
+            {
+                changed = blockingGameplayWindows.Remove(id);
+            }
+
+            if (changed)
+                RefreshGameplayLifecycle();
         }
 
         public void SetAutoInterstitialEnabled(bool isEnabled)
         {
             autoInterstitialEnabled = isEnabled;
 
-            if (isEnabled)
+            if (isEnabled && normalGameplayStarted)
             {
                 ScheduleNextAutoInterstitial();
             }
+            else
+            {
+                nextAutoInterstitialTime = float.PositiveInfinity;
+                deferredInterstitialReady = false;
+                nextAutoInterstitialRetryTime = 0f;
+            }
+        }
+
+        /// <summary>
+        /// Enables the interstitial timer only after the tutorial has ended
+        /// and normal gameplay has begun. The quest manager refreshes this
+        /// gate after loading progress and when the final tutorial quest ends.
+        /// </summary>
+        public void SetNormalGameplayStarted(bool started)
+        {
+            if (normalGameplayStarted == started)
+                return;
+
+            normalGameplayStarted = started;
+            deferredInterstitialReady = false;
+            nextAutoInterstitialRetryTime = 0f;
+
+            if (started && autoInterstitialEnabled && IsReady)
+                ScheduleNextAutoInterstitial();
+            else
+                nextAutoInterstitialTime = float.PositiveInfinity;
         }
 
         public bool TryShowTimerInterstitial()
         {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanShowTimerInterstitial()) return false;
-
-            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
-            SimulateEditorInterstitial();
-            ScheduleNextAutoInterstitial();
-            return true;
-#else
-            return false;
-#endif
+            return NotifySafeInterstitialBreak();
         }
 
         public bool TryShowInterstitial()
         {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanShowFullscreenNow()) return false;
-
-            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
-            SimulateEditorInterstitial();
-            ScheduleNextAutoInterstitial();
-            return true;
-#else
-            return false;
-#endif
+            return NotifySafeInterstitialBreak();
         }
 
         public bool TryShowRewarded(string rewardTag, Action<string> onReward, Action<bool> onClose = null)
@@ -281,7 +397,8 @@ namespace CryingSnow.FarmingIsland
                 onRewardedClose: success =>
                 {
                     onClose?.Invoke(success);
-                    ScheduleNextAutoInterstitial();
+                    ScheduleNextAutoInterstitial(
+                        GetRewardedInterstitialCooldown());
                 });
 
             return true;
@@ -293,7 +410,25 @@ namespace CryingSnow.FarmingIsland
         public bool CanShowRewardedAd()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady && !IsAnyAdPlaying() && GP_Ads.IsRewardedAvailable();
+            return AreRewardedAdsAvailable() && !IsAnyAdPlaying();
+#else
+            return false;
+#endif
+        }
+
+        public bool AreRewardedAdsAvailable()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && GP_Ads.IsRewardedAvailable();
+#else
+            return false;
+#endif
+        }
+
+        public bool AreFullscreenAdsAvailable()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady && GP_Ads.IsFullscreenAvailable();
 #else
             return false;
 #endif
@@ -303,6 +438,47 @@ namespace CryingSnow.FarmingIsland
         {
 #if UNITY_WEBGL || UNITY_EDITOR
             return IsReady && GP_Payments.IsPaymentsAvailable();
+#else
+            return false;
+#endif
+        }
+
+        public bool ShouldUseDiamondPaymentFallback()
+        {
+            return IsReady && !ArePaymentsAvailable();
+        }
+
+        /// <summary>
+        /// Requests an armed timer interstitial at an authored break between
+        /// gameplay actions. Timer ads are allowed only with GamePush's
+        /// countdown overlay. Its dashboard warning must be configured for at
+        /// least five seconds.
+        /// </summary>
+        public bool NotifySafeInterstitialBreak()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!autoInterstitialEnabled
+                || !normalGameplayStarted
+                || fullscreenRequestInProgress)
+            {
+                return false;
+            }
+
+            if (!deferredInterstitialReady)
+            {
+                if (Time.unscaledTime < nextAutoInterstitialTime)
+                    return false;
+
+                deferredInterstitialReady = true;
+            }
+
+            if (Time.unscaledTime < nextAutoInterstitialRetryTime
+                || !CanShowTimerInterstitial())
+            {
+                return false;
+            }
+
+            return BeginFullscreenRequest();
 #else
             return false;
 #endif
@@ -447,10 +623,19 @@ namespace CryingSnow.FarmingIsland
                 return true;
             }
 
+            SetPaymentOverlayActive(true);
             GP_Payments.Purchase(
                 productTag,
-                _ => Deliver(),
-                () => Complete(false));
+                _ =>
+                {
+                    SetPaymentOverlayActive(false);
+                    Deliver();
+                },
+                () =>
+                {
+                    SetPaymentOverlayActive(false);
+                    Complete(false);
+                });
             return true;
 #else
             return false;
@@ -640,10 +825,19 @@ namespace CryingSnow.FarmingIsland
                 return true;
             }
 
+            SetPaymentOverlayActive(true);
             GP_Payments.Purchase(
                 productTag,
-                _ => Complete(true),
-                () => Complete(false));
+                _ =>
+                {
+                    SetPaymentOverlayActive(false);
+                    Complete(true);
+                },
+                () =>
+                {
+                    SetPaymentOverlayActive(false);
+                    Complete(false);
+                });
             return true;
 #else
             return false;
@@ -673,6 +867,7 @@ namespace CryingSnow.FarmingIsland
             }
             finally
             {
+                SetPaymentOverlayActive(false);
                 IsPurchaseInProgress = false;
                 PaymentsChanged?.Invoke();
                 RefreshPayments();
@@ -837,6 +1032,60 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        public bool TryGetCloudPlayerId(out int playerId)
+        {
+            playerId = 0;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanUseCloudSave()) return false;
+
+            try
+            {
+                playerId = GP_Player.GetID();
+                return playerId > 0;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"GamePushService: failed to read player id: "
+                    + exception.Message);
+                playerId = 0;
+                return false;
+            }
+#else
+            return false;
+#endif
+        }
+
+        public bool TryGetServerUtcTicks(out long utcTicks)
+        {
+            utcTicks = 0L;
+
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!CanUseCloudSave()) return false;
+
+            try
+            {
+                DateTime serverTime = GP_Server.Time();
+                DateTime utcTime = serverTime.Kind == DateTimeKind.Unspecified
+                    ? DateTime.SpecifyKind(serverTime, DateTimeKind.Utc)
+                    : serverTime.ToUniversalTime();
+                utcTicks = utcTime.Ticks;
+                return utcTicks > 0L;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    $"GamePushService: failed to read server time: "
+                    + exception.Message);
+                utcTicks = 0L;
+                return false;
+            }
+#else
+            return false;
+#endif
+        }
+
         public bool SaveCloudJson(
             string json,
             bool forceOverride = false,
@@ -861,14 +1110,7 @@ namespace CryingSnow.FarmingIsland
         public bool CanShowTimerInterstitial()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanShowFullscreenNow()) return false;
-
-            if (requireCountdownOverlayForTimerAds && !IsCountdownOverlayEnabled())
-            {
-                return false;
-            }
-
-            return true;
+            return CanShowFullscreenNow() && IsCountdownOverlayEnabled();
 #else
             return false;
 #endif
@@ -909,7 +1151,12 @@ namespace CryingSnow.FarmingIsland
             if (IsReady) return;
 
             IsReady = true;
-            ScheduleNextAutoInterstitial();
+            if (ProjectData.GAMEREADY_AUTOCALL)
+                gameReadySent = true;
+            RefreshPlatformSoundState();
+            if (normalGameplayStarted)
+                ScheduleNextAutoInterstitial();
+            PaymentsChanged?.Invoke();
             RefreshPayments();
             Ready?.Invoke();
             ScheduleGameReady();
@@ -918,12 +1165,8 @@ namespace CryingSnow.FarmingIsland
 #if UNITY_WEBGL || UNITY_EDITOR
         private void ScheduleGameReady()
         {
-            if (gameReadySent
-                || gameReadyCoroutine != null
-                || ProjectData.GAMEREADY_AUTOCALL)
-            {
+            if (gameReadyCoroutine != null)
                 return;
-            }
 
             gameReadyCoroutine =
                 StartCoroutine(SendGameReadyWhenGameplayIsReady());
@@ -935,7 +1178,7 @@ namespace CryingSnow.FarmingIsland
             // save and reload the scene. Let that reconciliation run first.
             yield return null;
 
-            while (!gameReadySent)
+            while (IsReady)
             {
                 if (!IsGameplayReady())
                 {
@@ -949,13 +1192,29 @@ namespace CryingSnow.FarmingIsland
                 if (!IsGameplayReady())
                     continue;
 
-                gameReadySent = true;
+                if (!gameReadySent)
+                {
+                    gameReadySent = true;
+                    GP_Game.GameReady();
+                }
+
+                gameplaySceneReady = true;
                 gameReadyCoroutine = null;
-                GP_Game.GameReady();
+                RefreshGameplayLifecycle();
                 yield break;
             }
 
             gameReadyCoroutine = null;
+        }
+
+        private void HandleActiveSceneChanged(Scene _, Scene __)
+        {
+            gameplaySceneReady = false;
+            blockingGameplayWindows.Clear();
+            RefreshGameplayLifecycle();
+
+            if (IsReady)
+                ScheduleGameReady();
         }
 
         private static bool IsGameplayReady()
@@ -1225,21 +1484,171 @@ namespace CryingSnow.FarmingIsland
             InitializationFailed?.Invoke();
         }
 
+        private void RefreshPlatformSoundState()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady)
+                return;
+
+            bool allMuted = GP_Sounds.IsMuted(SoundType.All);
+            bool sfxMuted = GP_Sounds.IsMuted(SoundType.SFX);
+            bool musicMuted = GP_Sounds.IsMuted(SoundType.Music);
+            if (IsPlatformSoundMuted == allMuted
+                && IsPlatformSfxMuted == sfxMuted
+                && IsPlatformMusicMuted == musicMuted)
+            {
+                return;
+            }
+
+            IsPlatformSoundMuted = allMuted;
+            IsPlatformSfxMuted = sfxMuted;
+            IsPlatformMusicMuted = musicMuted;
+            PlatformSoundStateChanged?.Invoke();
+#endif
+        }
+
+        private void HandlePlatformPause()
+        {
+            platformPaused = true;
+            RefreshGameplayLifecycle();
+            PauseGame();
+        }
+
+        private void HandlePlatformResume()
+        {
+            platformPaused = false;
+            RefreshGameplayLifecycle();
+            ResumeGame();
+        }
+
+        private void HandleAdvertisementStart()
+        {
+            activeAdvertisementCount++;
+            RefreshGameplayLifecycle();
+            PauseGame();
+        }
+
+        private void HandlePlatformOverlayOpen()
+        {
+            activePlatformOverlayCount++;
+            RefreshGameplayLifecycle();
+        }
+
+        private void HandlePlatformOverlayClose()
+        {
+            activePlatformOverlayCount = Mathf.Max(
+                0,
+                activePlatformOverlayCount - 1);
+            RefreshGameplayLifecycle();
+        }
+
+        private void SetPaymentOverlayActive(bool isActive)
+        {
+            if (paymentOverlayActive == isActive)
+                return;
+
+            paymentOverlayActive = isActive;
+            RefreshGameplayLifecycle();
+        }
+
         private void HandleInterstitialClose(bool success)
         {
-            ScheduleNextAutoInterstitial();
+            fullscreenRequestInProgress = false;
+            if (success)
+            {
+                ScheduleNextAutoInterstitial();
+            }
+            else
+            {
+                nextAutoInterstitialRetryTime =
+                    Time.unscaledTime + FailedTimerRetryDelay;
+            }
+
             ResumeGame();
         }
 
         private void HandleAdClose(bool success)
         {
+            activeAdvertisementCount = Mathf.Max(
+                0,
+                activeAdvertisementCount - 1);
+            RefreshGameplayLifecycle();
             ResumeGame();
         }
 
-        private void ScheduleNextAutoInterstitial()
+        private void RefreshGameplayLifecycle()
         {
-            nextAutoInterstitialTime = Time.unscaledTime + GetAutoInterstitialInterval();
+#if UNITY_WEBGL || UNITY_EDITOR
+            RemoveStaleBlockingGameplayWindows();
+
+            bool shouldBeActive = IsReady
+                && gameReadySent
+                && gameplaySceneReady
+                && applicationHasFocus
+                && !applicationPaused
+                && !platformPaused
+                && activeAdvertisementCount == 0
+                && activePlatformOverlayCount == 0
+                && !paymentOverlayActive
+                && blockingGameplayWindows.Count == 0;
+
+            if (shouldBeActive == gameplaySignalActive)
+                return;
+
+            gameplaySignalActive = shouldBeActive;
+            if (shouldBeActive)
+                GP_Game.GameplayStart();
+            else
+                GP_Game.GameplayStop();
+#endif
+        }
+
+        private void StopGameplaySignal()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!gameplaySignalActive)
+                return;
+
+            gameplaySignalActive = false;
+            GP_Game.GameplayStop();
+#endif
+        }
+
+        private bool RemoveStaleBlockingGameplayWindows()
+        {
+            staleBlockingGameplayWindowIds.Clear();
+            foreach (KeyValuePair<int, GameObject> entry
+                in blockingGameplayWindows)
+            {
+                if (entry.Value == null || !entry.Value.activeInHierarchy)
+                    staleBlockingGameplayWindowIds.Add(entry.Key);
+            }
+
+            for (int i = 0; i < staleBlockingGameplayWindowIds.Count; i++)
+            {
+                blockingGameplayWindows.Remove(
+                    staleBlockingGameplayWindowIds[i]);
+            }
+
+            return staleBlockingGameplayWindowIds.Count > 0;
+        }
+
+        private void ScheduleNextAutoInterstitial(float delaySeconds = -1f)
+        {
+            if (!autoInterstitialEnabled || !normalGameplayStarted)
+            {
+                nextAutoInterstitialTime = float.PositiveInfinity;
+                nextAutoInterstitialRetryTime = 0f;
+                deferredInterstitialReady = false;
+                return;
+            }
+
+            float delay = delaySeconds >= 0f
+                ? delaySeconds
+                : GetAutoInterstitialInterval();
+            nextAutoInterstitialTime = Time.unscaledTime + delay;
             nextAutoInterstitialRetryTime = 0f;
+            deferredInterstitialReady = false;
         }
 
         private float GetAutoInterstitialInterval()
@@ -1251,13 +1660,44 @@ namespace CryingSnow.FarmingIsland
             }
 #endif
 
-            return autoInterstitialInterval;
+            return Mathf.Max(
+                MinimumInterstitialInterval,
+                autoInterstitialInterval);
+        }
+
+        private float GetRewardedInterstitialCooldown()
+        {
+#if UNITY_EDITOR
+            if (useEditorInterstitialInterval)
+                return editorInterstitialInterval;
+#endif
+
+            return Mathf.Max(
+                MinimumInterstitialInterval,
+                rewardedInterstitialCooldown);
         }
 
         private bool CanShowFullscreenNow()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady && !IsAnyAdPlaying() && GP_Ads.IsFullscreenAvailable();
+            return AreFullscreenAdsAvailable()
+                && !fullscreenRequestInProgress
+                && !IsAnyAdPlaying();
+#else
+            return false;
+#endif
+        }
+
+        private bool BeginFullscreenRequest()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (fullscreenRequestInProgress)
+                return false;
+
+            fullscreenRequestInProgress = true;
+            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
+            SimulateEditorInterstitial();
+            return true;
 #else
             return false;
 #endif
@@ -1347,9 +1787,10 @@ namespace CryingSnow.FarmingIsland
 #if UNITY_EDITOR
         private IEnumerator SimulateEditorInterstitialRoutine()
         {
-            PauseGame();
+            HandleAdvertisementStart();
             yield return new WaitForSecondsRealtime(editorSimulatedAdDuration);
-            ResumeGame();
+            HandleAdClose(success: true);
+            HandleInterstitialClose(success: true);
         }
 
         [ContextMenu("GamePush/Log State")]
@@ -1358,7 +1799,8 @@ namespace CryingSnow.FarmingIsland
             Debug.Log(
                 $"GamePushService: ready={IsReady}, platform={GetPlatformType()}, " +
                 $"fullscreen={CanShowFullscreenNow()}, timerInterstitial={CanShowTimerInterstitial()}, " +
-                $"countdown={IsCountdownOverlayEnabled()}, paused={IsPausedByGamePush}");
+                $"countdown={IsCountdownOverlayEnabled()}, deferred={deferredInterstitialReady}, " +
+                $"paused={IsPausedByGamePush}");
         }
 
         [ContextMenu("GamePush/Test Timer Interstitial")]

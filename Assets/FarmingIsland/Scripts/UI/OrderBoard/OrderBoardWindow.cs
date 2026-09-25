@@ -87,7 +87,7 @@ namespace CryingSnow.FarmingIsland
             OrderBoard orderBoard,
             List<OrderBoardOrder> orders)
         {
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             this.orderBoard = orderBoard;
             RefreshStaticText();
             RefreshTimerText();
@@ -132,7 +132,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
             orderBoard = null;
             showingEmptyState = false;
             nextTimerRefreshTime = 0f;

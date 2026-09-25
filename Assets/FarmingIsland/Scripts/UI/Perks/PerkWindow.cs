@@ -103,7 +103,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show()
         {
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             transform.SetAsLastSibling();
             RefreshAll();
         }
@@ -116,7 +116,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Configure(

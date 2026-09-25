@@ -49,7 +49,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show(bool allowTravel = false)
         {
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             player.IsControllable = false;
 
             CreateIslandTiles();
@@ -71,7 +71,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
             player.IsControllable = true;
 
             AudioManager.Instance.PlaySFX(AudioID.UI_Decline);

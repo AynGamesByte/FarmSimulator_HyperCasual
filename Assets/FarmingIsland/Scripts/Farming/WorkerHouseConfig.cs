@@ -111,6 +111,11 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private List<FarmWorkerLevelUpgrade> workerUpgrades =
             new List<FarmWorkerLevelUpgrade>();
 
+        [Header("Monetization")]
+        [SerializeField, Min(1), Tooltip(
+            "Diamond price for permanent auto-sell when GamePush payments are unavailable on the active platform.")]
+        private int autoSellFallbackDiamondPrice = 600;
+
         public string DisplayName =>
             localizedDisplayName.Get(
                 string.IsNullOrWhiteSpace(displayName)
@@ -142,6 +147,8 @@ namespace CryingSnow.FarmingIsland
 
         public int HirePrice => Mathf.Max(0, hirePrice);
         public int CarryCapacity => Mathf.Max(1, carryCapacity);
+        public int AutoSellFallbackDiamondPrice =>
+            Mathf.Max(1, autoSellFallbackDiamondPrice);
 
         public int GetStorageCapacity(int houseLevel)
         {

@@ -43,7 +43,7 @@ namespace CryingSnow.FarmingIsland
                 return false;
 
             window.targetHouse = house;
-            window.gameObject.SetActive(true);
+            WindowScaleAnimation.Show(window.gameObject);
             window.transform.SetAsLastSibling();
             window.SubscribeToPayments();
             window.Refresh();
@@ -164,7 +164,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             targetHouse = null;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void Purchase()
@@ -183,12 +183,58 @@ namespace CryingSnow.FarmingIsland
             }
 
             GamePushService service = GamePushService.Instance;
+            if (service != null
+                && service.ShouldUseDiamondPaymentFallback())
+            {
+                PurchaseWithDiamonds();
+                return;
+            }
+
             if (service == null || !service.TryPurchaseAutoSell(
                     HandlePurchaseCompleted))
             {
                 ShowPurchaseUnavailableMessage(service);
                 Refresh();
             }
+        }
+
+        private void PurchaseWithDiamonds()
+        {
+            if (targetHouse == null)
+                return;
+
+            IslandManager manager = IslandManager.Instance;
+            int price = GetFallbackDiamondPrice();
+            if (manager == null || !manager.SpendDiamonds(price))
+            {
+                UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
+                    "ui.toast.not_enough_diamonds",
+                    "Мало алмазов"));
+                Refresh();
+                return;
+            }
+
+            bool granted = manager.GrantAutoSellEntitlement();
+            if (!granted && !manager.IsAutoSellUnlocked)
+            {
+                manager.AddDiamonds(price);
+                Refresh();
+                return;
+            }
+
+            targetHouse.SetAutoSellEnabled(true);
+            UIManager.Instance?.ShowMessage(
+                LocalizationManager.Tr(
+                    "ui.toast.auto_sell_unlocked",
+                    "Автопродажа разблокирована"));
+            Hide();
+        }
+
+        private int GetFallbackDiamondPrice()
+        {
+            return targetHouse != null && targetHouse.Config != null
+                ? targetHouse.Config.AutoSellFallbackDiamondPrice
+                : 600;
         }
 
         private void HandlePurchaseCompleted(bool success)
@@ -297,6 +343,9 @@ namespace CryingSnow.FarmingIsland
                 && service.IsPurchaseInProgress;
             bool paymentsAvailable = service != null
                 && service.ArePaymentsAvailable();
+            bool useDiamondFallback = service != null
+                && service.ShouldUseDiamondPaymentFallback();
+            int fallbackDiamondPrice = GetFallbackDiamondPrice();
             GamePushService.PaymentProductInfo product = default;
             bool hasProduct = service != null
                 && service.TryGetAutoSellProduct(out product);
@@ -305,8 +354,11 @@ namespace CryingSnow.FarmingIsland
             {
                 purchaseButton.interactable = !owned
                     && !purchasing
-                    && paymentsAvailable
-                    && hasProduct;
+                    && (useDiamondFallback
+                        ? IslandManager.Instance != null
+                            && IslandManager.Instance.Diamonds
+                                >= fallbackDiamondPrice
+                        : paymentsAvailable && hasProduct);
             }
 
             if (purchaseButtonImage != null)
@@ -333,6 +385,12 @@ namespace CryingSnow.FarmingIsland
                     purchaseButtonText.text = LocalizationManager.Tr(
                         "ui.auto_sell_purchase.processing",
                         "\u041e\u0411\u0420\u0410\u0411\u041e\u0422\u041a\u0410...");
+                }
+                else if (useDiamondFallback)
+                {
+                    purchaseButtonText.text = LocalizationManager.TrFormat(
+                        "ui.auto_sell_purchase.buy_diamonds_format",
+                        fallbackDiamondPrice);
                 }
                 else if (hasProduct)
                 {
@@ -364,11 +422,9 @@ namespace CryingSnow.FarmingIsland
                         "ui.auto_sell_purchase.connecting",
                         "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0430\u0435\u043c\u0441\u044f \u043a \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0443...");
                 }
-                else if (!paymentsAvailable)
+                else if (useDiamondFallback)
                 {
-                    statusText.text = LocalizationManager.Tr(
-                        "ui.auto_sell_purchase.platform_unavailable",
-                        "\u041d\u0430 \u044d\u0442\u043e\u0439 \u043f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0435 \u043f\u043e\u043a\u0443\u043f\u043a\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b.");
+                    statusText.text = string.Empty;
                 }
                 else if (service.IsPaymentCatalogReady && !hasProduct)
                 {

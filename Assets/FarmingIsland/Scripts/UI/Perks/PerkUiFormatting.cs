@@ -120,9 +120,7 @@ namespace CryingSnow.FarmingIsland
 
         public static string Localized(string russian, string english)
         {
-            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                ? russian
-                : english;
+            return LocalizationManager.Select(russian, english);
         }
     }
 }

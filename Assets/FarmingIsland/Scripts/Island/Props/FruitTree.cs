@@ -23,6 +23,9 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The target position for the camera when focusing on this tree.")]
         [SerializeField] private Transform cameraTarget;
 
+        [Header("Interaction")]
+        [SerializeField] private Transform interactionPoint;
+
         [Tooltip("The transforms representing each fruit on the tree.")]
         [SerializeField] private Transform[] fruits;
 
@@ -72,6 +75,7 @@ namespace CryingSnow.FarmingIsland
         private CinemachineVirtualCamera virtualCamera;
         private bool lastCollectionEmptiedTree;
         private float shakeAmount;
+        private PlayerController nearbyPlayer;
 
         void Awake()
         {
@@ -95,8 +99,8 @@ namespace CryingSnow.FarmingIsland
             // Check if the player has entered the trigger area.
             if (other.CompareTag("Player"))
             {
-                var player = other.GetComponent<PlayerController>();
-                ShowCollectionActivity(player);
+                nearbyPlayer = other.GetComponent<PlayerController>();
+                RefreshInteraction();
             }
         }
 
@@ -106,8 +110,15 @@ namespace CryingSnow.FarmingIsland
             if (other.CompareTag("Player"))
             {
                 shakeAmount = 0f;
-                UIManager.Instance.ToggleActivityButton(null, null);
+                nearbyPlayer = null;
+                PlayerInteraction.Unregister(this);
             }
+        }
+
+        private void OnDisable()
+        {
+            nearbyPlayer = null;
+            PlayerInteraction.Unregister(this);
         }
 
         void IProp.Animate(bool instant, System.Action onFinished)
@@ -166,11 +177,11 @@ namespace CryingSnow.FarmingIsland
                 * (gripDepth + gripReach * Mathf.Abs(playerScale.z));
 
             // Disable the tree's colliders to prevent interactions during the shaking process.
+            PlayerInteraction.Unregister(this);
             treeTrigger.enabled = false;
             treeCollider.enabled = false;
 
-            // Disable the activity button and release the virtual joystick controls.
-            UIManager.Instance.ToggleActivityButton(null, null);
+            // Release the virtual joystick controls.
             UIManager.Instance.ReleaseJoystick();
             UIManager.Instance.ToggleHUD(false);
 
@@ -185,6 +196,8 @@ namespace CryingSnow.FarmingIsland
                 virtualCamera.gameObject.SetActive(false);
                 treeCollider.enabled = true;
                 treeTrigger.enabled = true;
+                nearbyPlayer = player;
+                RefreshInteraction();
                 yield break;
             }
 
@@ -204,7 +217,11 @@ namespace CryingSnow.FarmingIsland
             // Display the progress bar UI for shaking the tree.
             ProgressBar progressBar = UIManager.Instance.ProgressBar;
             if (progressBar != null)
-                progressBar.Toggle("Shake the tree!");
+            {
+                progressBar.Toggle(LocalizationManager.Tr(
+                    "ui.fruit_tree.shake_hint",
+                    "Тряси дерево!"));
+            }
 
             // Continue shaking until the required shake amount is reached.
             while (shakeAmount < shakeRequired)
@@ -269,32 +286,64 @@ namespace CryingSnow.FarmingIsland
             else
             {
                 treeTrigger.enabled = true;
-                ShowCollectionActivity(player);
+                nearbyPlayer = player;
+                RefreshInteraction();
             }
         }
 
-        private void ShowCollectionActivity(PlayerController player)
+        private void RefreshInteraction()
         {
-            if (player == null || UIManager.Instance == null)
-                return;
-
-            UIManager.Instance.ToggleActivityButton(fruitItem.Icon, () =>
+            if (nearbyPlayer == null
+                || fruitItem == null
+                || GetActiveFruitCount() <= 0)
             {
-                int fruitCount = GetActiveFruitCount();
-                if (fruitCount <= 0)
-                    return;
+                PlayerInteraction.Unregister(this);
+                return;
+            }
 
-                if (player.Inventory.GetAddableAmount(
-                        fruitItem.ItemId,
-                        fruitCount) <= 0)
-                {
-                    UIManager.Instance.ShowInventoryFullMessage();
-                    return;
-                }
+            PlayerInteraction.Register(
+                this,
+                nearbyPlayer,
+                interactionPoint != null ? interactionPoint : cameraTarget,
+                GetInteractionLabel,
+                StartShaking);
+        }
 
-                virtualCamera.gameObject.SetActive(true);
-                StartCoroutine(ShakeTree(player));
-            });
+        private string GetInteractionLabel()
+        {
+            if (fruitItem == null)
+            {
+                return LocalizationManager.Tr(
+                    "ui.interaction.shake",
+                    "Трясти");
+            }
+
+            return LocalizationManager.TrFormat(
+                "ui.interaction.shake_resource",
+                fruitItem.DisplayName);
+        }
+
+        private void StartShaking()
+        {
+            PlayerController player = nearbyPlayer;
+            int fruitCount = GetActiveFruitCount();
+            if (player == null || fruitCount <= 0)
+            {
+                PlayerInteraction.Unregister(this);
+                return;
+            }
+
+            if (player.Inventory.GetAddableAmount(
+                    fruitItem.ItemId,
+                    fruitCount) <= 0)
+            {
+                UIManager.Instance?.ShowInventoryFullMessage();
+                PlayerInteraction.Resume(this);
+                return;
+            }
+
+            virtualCamera.gameObject.SetActive(true);
+            StartCoroutine(ShakeTree(player));
         }
 
         private void PositionHandOnTrunk(Transform target, float side, float trunkRadius)

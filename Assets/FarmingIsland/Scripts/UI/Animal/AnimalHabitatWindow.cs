@@ -111,7 +111,7 @@ namespace CryingSnow.FarmingIsland
             if (refreshTimer > 0f) return;
 
             refreshTimer = RefreshInterval;
-            Refresh();
+            RefreshDynamic();
         }
 
         public void Show(
@@ -129,7 +129,7 @@ namespace CryingSnow.FarmingIsland
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnCoinChanged += HandleCoinChanged;
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             SelectInitialAnimal();
             RebuildCards();
             Refresh();
@@ -138,7 +138,7 @@ namespace CryingSnow.FarmingIsland
         public void Hide()
         {
             Unsubscribe();
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
             habitat = null;
             player = null;
             selectedAnimal = null;
@@ -152,6 +152,14 @@ namespace CryingSnow.FarmingIsland
             RefreshHeader();
             RefreshCards();
             RefreshDetails();
+            RefreshHabitatUpgrade();
+            RefreshAnimalAction();
+        }
+
+        private void RefreshDynamic()
+        {
+            if (habitat == null) return;
+
             RefreshHabitatUpgrade();
             RefreshAnimalAction();
         }
@@ -188,7 +196,8 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < cards.Count; i++)
             {
                 AnimalHabitatCard card = cards[i];
-                if (card == null) continue;
+                if (card == null || !card.gameObject.activeSelf)
+                    continue;
 
                 card.Refresh();
                 card.SetSelected(card.Definition == selectedAnimal);
@@ -522,13 +531,6 @@ namespace CryingSnow.FarmingIsland
 
         private void RebuildCards()
         {
-            for (int i = 0; i < cards.Count; i++)
-            {
-                if (cards[i] != null)
-                    Destroy(cards[i].gameObject);
-            }
-            cards.Clear();
-
             if (habitat == null
                 || animalCardTemplate == null
                 || animalList == null)
@@ -537,23 +539,39 @@ namespace CryingSnow.FarmingIsland
             }
 
             IReadOnlyList<AnimalDefinition> definitions = habitat.Animals;
+            int cardIndex = 0;
             for (int i = 0; i < definitions.Count; i++)
             {
                 AnimalDefinition definition = definitions[i];
                 if (definition == null) continue;
 
-                GameObject cardObject =
-                    Instantiate(animalCardTemplate, animalList);
+                AnimalHabitatCard card;
+                if (cardIndex < cards.Count)
+                {
+                    card = cards[cardIndex];
+                }
+                else
+                {
+                    GameObject newCardObject =
+                        Instantiate(animalCardTemplate, animalList);
+                    card = newCardObject.GetComponent<AnimalHabitatCard>();
+                    if (card == null)
+                        card = newCardObject.AddComponent<AnimalHabitatCard>();
+                    cards.Add(card);
+                }
+
+                GameObject cardObject = card.gameObject;
                 cardObject.name = $"Animal_{definition.SpeciesId}";
                 cardObject.SetActive(true);
-
-                AnimalHabitatCard card =
-                    cardObject.GetComponent<AnimalHabitatCard>();
-                if (card == null)
-                    card = cardObject.AddComponent<AnimalHabitatCard>();
-
                 card.Setup(habitat, definition, SelectAnimal);
-                cards.Add(card);
+                cardIndex++;
+            }
+
+            for (int i = cardIndex; i < cards.Count; i++)
+            {
+                AnimalHabitatCard card = cards[i];
+                if (card != null)
+                    card.gameObject.SetActive(false);
             }
         }
 
@@ -1371,7 +1389,6 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < texts.Length; i++)
                 LocalizationManager.ApplyCurrentFont(texts[i]);
 
-            RebuildCards();
             Refresh();
         }
 

@@ -61,6 +61,7 @@ namespace CryingSnow.FarmingIsland
         private GameData data;
 
         private List<Island> islands = new List<Island>();
+        private List<bool> authoredIslandUnlocks = new List<bool>();
 
         private Dictionary<Vector3Int, Island> islandGrid = new Dictionary<Vector3Int, Island>();
         private Dictionary<Vector3Int, Purchaser> activePurchasers = new Dictionary<Vector3Int, Purchaser>();
@@ -196,6 +197,9 @@ namespace CryingSnow.FarmingIsland
         {
             Instance = this;
             islands = GetComponentsInChildren<Island>().ToList();
+            authoredIslandUnlocks = islands
+                .Select(island => island.IsUnlocked)
+                .ToList();
 
             foreach (var island in islands)
             {
@@ -584,8 +588,8 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Persists an entitlement only after GamePush has confirmed it by a
-        /// purchase callback or by the player's permanent purchase list.
+        /// Persists an entitlement after either a confirmed GamePush purchase
+        /// or the configured premium diamond fallback has completed.
         /// Entitlements are intentionally never revoked because a temporary
         /// network/catalog failure must not take away a paid feature.
         /// </summary>
@@ -735,19 +739,19 @@ namespace CryingSnow.FarmingIsland
         {
             GameData localData = SaveSystem.LoadData<GameData>(saveFileName);
             GameData cloudData = LoadCloudGameData();
-            data = SelectNewestData(localData, cloudData);
+            data = SelectPreferredData(localData, cloudData);
 
             if (data == null)
             {
-                var unlockedBools = islands.Select(island => island.IsUnlocked).ToList();
-                data = new GameData(startingMoney, unlockedBools);
+                data = CreateNewGameData();
                 WriteIslandUnlockProgress();
             }
             else
             {
                 data.EnsureDefaults();
+                bool metadataChanged = EnsureSaveIdentity(data);
 
-                if (ReferenceEquals(data, cloudData))
+                if (ReferenceEquals(data, cloudData) || metadataChanged)
                     SaveSystem.SaveData(data, saveFileName);
 
                 ApplyIslandUnlockProgress();
@@ -908,15 +912,37 @@ namespace CryingSnow.FarmingIsland
                 WriteIslandUnlockProgress();
                 data.Purchasers = Purchasers; // This list is kept in sync in Spawn/Remove methods
                 OnSaveGame?.Invoke(data);
+                EnsureSaveIdentity(data);
+                bool canUploadToCurrentPlayer =
+                    UpdateCurrentCloudMetadata(data);
+                data.SaveRevision = data.SaveRevision < long.MaxValue
+                    ? data.SaveRevision + 1L
+                    : long.MaxValue;
                 data.LastSavedUtcTicks = DateTime.UtcNow.Ticks;
 
                 string json = SaveSystem.SerializeData(data, true);
-                SaveSystem.SaveJson(saveFileName, json);
+                if (!SaveSystem.SaveJson(saveFileName, json))
+                {
+                    onCloudSyncCompleted?.Invoke(false);
+                    return false;
+                }
 
-                bool cloudSyncStarted = GamePushService.Instance != null
+                bool cloudSyncStarted = canUploadToCurrentPlayer
+                    && GamePushService.Instance != null
                     && GamePushService.Instance.SaveCloudJson(
                         json,
-                        onCompleted: onCloudSyncCompleted);
+                        onCompleted: success =>
+                        {
+                            if (!success)
+                            {
+                                Debug.LogWarning(
+                                    "Cloud save sync failed. The atomic local "
+                                    + "save remains authoritative and the next "
+                                    + "checkpoint will retry.");
+                            }
+
+                            onCloudSyncCompleted?.Invoke(success);
+                        });
                 if (!cloudSyncStarted)
                     onCloudSyncCompleted?.Invoke(false);
 
@@ -942,11 +968,34 @@ namespace CryingSnow.FarmingIsland
         private void HandleGamePushReady()
         {
             GameData cloudData = LoadCloudGameData();
+            GameData preferredData = SelectPreferredData(data, cloudData);
 
-            if (IsCloudDataNewer(cloudData, data))
+            if (preferredData == null)
             {
-                string cloudJson = SaveSystem.SerializeData(cloudData, true);
-                SaveSystem.SaveJson(saveFileName, cloudJson);
+                preferredData = CreateNewGameData();
+                WriteSaveIdentityForCurrentPlayer(preferredData);
+                string freshJson = SaveSystem.SerializeData(
+                    preferredData,
+                    true);
+                if (!SaveSystem.SaveJson(saveFileName, freshJson))
+                    return;
+
+                isReloadingFromCloudSave = true;
+                SceneManager.LoadScene(
+                    SceneManager.GetActiveScene().buildIndex);
+                return;
+            }
+
+            if (ReferenceEquals(preferredData, cloudData)
+                && !ReferenceEquals(preferredData, data))
+            {
+                WriteSaveIdentityForCurrentPlayer(preferredData);
+                string cloudJson = SaveSystem.SerializeData(
+                    preferredData,
+                    true);
+                if (!SaveSystem.SaveJson(saveFileName, cloudJson))
+                    return;
+
                 isReloadingFromCloudSave = true;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
                 return;
@@ -954,8 +1003,30 @@ namespace CryingSnow.FarmingIsland
 
             if (data == null) return;
 
+            if (!WriteSaveIdentityForCurrentPlayer(data))
+            {
+                Debug.LogWarning(
+                    "Local save belongs to another GamePush player and will "
+                    + "not be uploaded to the current account.");
+                return;
+            }
+
             string localJson = SaveSystem.SerializeData(data, true);
-            GamePushService.Instance.SaveCloudJson(localJson);
+            if (!SaveSystem.SaveJson(saveFileName, localJson))
+                return;
+
+            GamePushService.Instance.SaveCloudJson(
+                localJson,
+                onCompleted: success =>
+                {
+                    if (!success)
+                    {
+                        Debug.LogWarning(
+                            "Initial cloud reconciliation failed. Local "
+                            + "progress was kept and a later checkpoint will "
+                            + "retry the sync.");
+                    }
+                });
         }
 
         private GameData LoadCloudGameData()
@@ -970,27 +1041,406 @@ namespace CryingSnow.FarmingIsland
             return cloudData;
         }
 
-        private GameData SelectNewestData(GameData localData, GameData cloudData)
+        private GameData SelectPreferredData(
+            GameData localData,
+            GameData cloudData)
         {
+            int currentPlayerId = GetCurrentCloudPlayerId();
+
+            if (!IsSaveCompatibleWithPlayer(localData, currentPlayerId))
+            {
+                Debug.LogWarning(
+                    "Ignoring a local save bound to another GamePush player.");
+                localData = null;
+            }
+
+            if (!IsSaveCompatibleWithPlayer(cloudData, currentPlayerId))
+            {
+                Debug.LogWarning(
+                    "Ignoring cloud data bound to another GamePush player.");
+                cloudData = null;
+            }
+
             if (localData == null) return cloudData;
             if (cloudData == null) return localData;
 
             localData.EnsureDefaults();
             cloudData.EnsureDefaults();
 
-            return cloudData.LastSavedUtcTicks > localData.LastSavedUtcTicks
+            long serverNowUtcTicks = GetCurrentServerUtcTicks();
+            return CompareSavePriority(
+                cloudData,
+                localData,
+                serverNowUtcTicks) > 0
                 ? cloudData
                 : localData;
         }
 
-        private bool IsCloudDataNewer(GameData cloudData, GameData currentData)
+        private static int CompareSavePriority(
+            GameData left,
+            GameData right,
+            long serverNowUtcTicks)
         {
-            if (cloudData == null || currentData == null) return false;
+            bool sameLineage = !string.IsNullOrWhiteSpace(left.SaveLineageId)
+                && string.Equals(
+                    left.SaveLineageId,
+                    right.SaveLineageId,
+                    StringComparison.Ordinal);
+            int progressDominance = CompareProgressDominance(left, right);
 
-            cloudData.EnsureDefaults();
-            currentData.EnsureDefaults();
+            if (sameLineage && left.SaveRevision != right.SaveRevision)
+            {
+                int revisionComparison =
+                    left.SaveRevision.CompareTo(right.SaveRevision);
 
-            return cloudData.LastSavedUtcTicks > currentData.LastSavedUtcTicks;
+                // A lower revision that is richer in every monotonic progress
+                // signal is safer than a newer but evidently incomplete save.
+                if (progressDominance != 0
+                    && Math.Sign(progressDominance)
+                        != Math.Sign(revisionComparison))
+                {
+                    return progressDominance;
+                }
+
+                return revisionComparison;
+            }
+
+            if (progressDominance != 0)
+                return progressDominance;
+
+            if (left.LastServerUtcTicks != right.LastServerUtcTicks)
+            {
+                return left.LastServerUtcTicks.CompareTo(
+                    right.LastServerUtcTicks);
+            }
+
+            long leftClientTicks = GetTrustedClientTicks(
+                left.LastSavedUtcTicks,
+                serverNowUtcTicks);
+            long rightClientTicks = GetTrustedClientTicks(
+                right.LastSavedUtcTicks,
+                serverNowUtcTicks);
+            if (leftClientTicks != rightClientTicks)
+                return leftClientTicks.CompareTo(rightClientTicks);
+
+            if (sameLineage && left.SaveRevision != right.SaveRevision)
+                return left.SaveRevision.CompareTo(right.SaveRevision);
+
+            return CompareProgressTieBreak(left, right);
+        }
+
+        private static int CompareProgressDominance(
+            GameData left,
+            GameData right)
+        {
+            SaveProgressRank leftRank = GetProgressRank(left);
+            SaveProgressRank rightRank = GetProgressRank(right);
+            bool leftBetter = false;
+            bool rightBetter = false;
+
+            CompareProgressValue(
+                leftRank.TotalExperience,
+                rightRank.TotalExperience,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.UnlockedIslands,
+                rightRank.UnlockedIslands,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.BuiltSites,
+                rightRank.BuiltSites,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.CompletedQuests,
+                rightRank.CompletedQuests,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.UpgradeLevels,
+                rightRank.UpgradeLevels,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.DiscoveredItems,
+                rightRank.DiscoveredItems,
+                ref leftBetter,
+                ref rightBetter);
+            CompareProgressValue(
+                leftRank.PermanentPurchases,
+                rightRank.PermanentPurchases,
+                ref leftBetter,
+                ref rightBetter);
+
+            if (leftBetter == rightBetter)
+                return 0;
+
+            return leftBetter ? 1 : -1;
+        }
+
+        private static int CompareProgressTieBreak(
+            GameData left,
+            GameData right)
+        {
+            SaveProgressRank leftRank = GetProgressRank(left);
+            SaveProgressRank rightRank = GetProgressRank(right);
+
+            int comparison = leftRank.TotalExperience.CompareTo(
+                rightRank.TotalExperience);
+            if (comparison != 0) return comparison;
+
+            comparison = leftRank.UnlockedIslands.CompareTo(
+                rightRank.UnlockedIslands);
+            if (comparison != 0) return comparison;
+
+            comparison = leftRank.BuiltSites.CompareTo(
+                rightRank.BuiltSites);
+            if (comparison != 0) return comparison;
+
+            comparison = leftRank.UpgradeLevels.CompareTo(
+                rightRank.UpgradeLevels);
+            if (comparison != 0) return comparison;
+
+            comparison = leftRank.PermanentPurchases.CompareTo(
+                rightRank.PermanentPurchases);
+            if (comparison != 0) return comparison;
+
+            return leftRank.CompletedQuests.CompareTo(
+                rightRank.CompletedQuests);
+        }
+
+        private static SaveProgressRank GetProgressRank(GameData save)
+        {
+            int unlockedIslands = save.IslandUnlocks.Count > 0
+                ? save.IslandUnlocks.Count(item => item != null && item.IsUnlocked)
+                : save.UnlockedIslands.Count(item => item);
+            int builtSites = save.BuildingProgress.BuiltSiteIds.Count;
+            int upgradeLevels = 0;
+            int permanentPurchases =
+                save.MonetizationProgress.OwnedSpecialGoodsOfferIds.Count
+                + save.MonetizationProgress.BonusBackpackSlots;
+
+            if (save.MonetizationProgress.AutoSellUnlocked)
+                permanentPurchases++;
+            if (save.MonetizationProgress.RareToolSetUnlocked)
+                permanentPurchases++;
+            if (save.MonetizationProgress.SpeedPotionUnlocked)
+                permanentPurchases++;
+            if (save.MonetizationProgress.PremiumToolSetUnlocked)
+                permanentPurchases++;
+            if (save.MonetizationProgress.SpecialGoodsMoveSpeedBonus > 0f)
+                permanentPurchases++;
+            if (save.MonetizationProgress.SpecialGoodsHarvestSpeedBonus > 0f)
+                permanentPurchases++;
+
+            for (int i = 0;
+                 i < save.ToolProgress.ToolLevels.Count;
+                 i++)
+            {
+                ToolLevelProgressData tool =
+                    save.ToolProgress.ToolLevels[i];
+                if (tool != null)
+                    upgradeLevels += Mathf.Max(0, tool.Level - 1);
+            }
+
+            for (int i = 0;
+                 i < save.BuildingProgress.ProductionBuildings.Count;
+                 i++)
+            {
+                ProductionBuildingProgressData production =
+                    save.BuildingProgress.ProductionBuildings[i];
+                if (production == null) continue;
+
+                upgradeLevels += Mathf.Max(
+                    0,
+                    production.ProductionLevel - 1);
+                upgradeLevels += Mathf.Max(
+                    0,
+                    production.KitchenLevel - 1);
+            }
+
+            for (int i = 0;
+                 i < save.BuildingProgress.AnimalHabitats.Count;
+                 i++)
+            {
+                AnimalHabitatProgressData habitat =
+                    save.BuildingProgress.AnimalHabitats[i];
+                if (habitat == null) continue;
+
+                upgradeLevels += Mathf.Max(0, habitat.Level - 1);
+                for (int animalIndex = 0;
+                     animalIndex < habitat.Animals.Count;
+                     animalIndex++)
+                {
+                    AnimalSpeciesProgressData animal =
+                        habitat.Animals[animalIndex];
+                    if (animal != null && animal.Owned)
+                    {
+                        upgradeLevels += Mathf.Max(1, animal.Level);
+                    }
+                }
+            }
+
+            return new SaveProgressRank(
+                save.ExperienceProgress.TotalExperience,
+                unlockedIslands,
+                builtSites,
+                save.QuestProgress.CompletedQuestCount,
+                upgradeLevels,
+                save.DiscoveredItemIds.Count,
+                permanentPurchases);
+        }
+
+        private static void CompareProgressValue(
+            long left,
+            long right,
+            ref bool leftBetter,
+            ref bool rightBetter)
+        {
+            if (left > right)
+                leftBetter = true;
+            else if (right > left)
+                rightBetter = true;
+        }
+
+        private static long GetTrustedClientTicks(
+            long clientTicks,
+            long serverNowUtcTicks)
+        {
+            if (clientTicks <= 0L
+                || clientTicks > DateTime.MaxValue.Ticks)
+            {
+                return 0L;
+            }
+
+            if (serverNowUtcTicks <= 0L)
+                return clientTicks;
+
+            long maximumTrustedTicks = serverNowUtcTicks
+                > DateTime.MaxValue.Ticks - TimeSpan.TicksPerDay
+                ? DateTime.MaxValue.Ticks
+                : serverNowUtcTicks + TimeSpan.TicksPerDay;
+            return clientTicks <= maximumTrustedTicks
+                ? clientTicks
+                : 0L;
+        }
+
+        private static bool IsSaveCompatibleWithPlayer(
+            GameData save,
+            int currentPlayerId)
+        {
+            return save == null
+                || currentPlayerId <= 0
+                || save.CloudPlayerId <= 0
+                || save.CloudPlayerId == currentPlayerId;
+        }
+
+        private bool EnsureSaveIdentity(GameData save)
+        {
+            if (save == null) return false;
+
+            bool changed = false;
+            if (string.IsNullOrWhiteSpace(save.SaveLineageId))
+            {
+                save.SaveLineageId = Guid.NewGuid().ToString("N");
+                changed = true;
+            }
+
+            int currentPlayerId = GetCurrentCloudPlayerId();
+            if (currentPlayerId > 0 && save.CloudPlayerId == 0)
+            {
+                save.CloudPlayerId = currentPlayerId;
+                changed = true;
+            }
+
+            return changed;
+        }
+
+        private bool UpdateCurrentCloudMetadata(GameData save)
+        {
+            if (save == null) return false;
+
+            int currentPlayerId = GetCurrentCloudPlayerId();
+            if (currentPlayerId > 0)
+            {
+                if (save.CloudPlayerId > 0
+                    && save.CloudPlayerId != currentPlayerId)
+                {
+                    return false;
+                }
+
+                save.CloudPlayerId = currentPlayerId;
+            }
+
+            long serverUtcTicks = GetCurrentServerUtcTicks();
+            if (serverUtcTicks > 0L)
+                save.LastServerUtcTicks = serverUtcTicks;
+
+            return true;
+        }
+
+        private bool WriteSaveIdentityForCurrentPlayer(GameData save)
+        {
+            EnsureSaveIdentity(save);
+            return UpdateCurrentCloudMetadata(save);
+        }
+
+        private int GetCurrentCloudPlayerId()
+        {
+            return GamePushService.Instance != null
+                && GamePushService.Instance.TryGetCloudPlayerId(
+                    out int playerId)
+                ? playerId
+                : 0;
+        }
+
+        private long GetCurrentServerUtcTicks()
+        {
+            return GamePushService.Instance != null
+                && GamePushService.Instance.TryGetServerUtcTicks(
+                    out long utcTicks)
+                ? utcTicks
+                : 0L;
+        }
+
+        private GameData CreateNewGameData()
+        {
+            var createdData = new GameData(
+                startingMoney,
+                new List<bool>(authoredIslandUnlocks));
+            EnsureSaveIdentity(createdData);
+            return createdData;
+        }
+
+        private readonly struct SaveProgressRank
+        {
+            public readonly long TotalExperience;
+            public readonly int UnlockedIslands;
+            public readonly int BuiltSites;
+            public readonly int CompletedQuests;
+            public readonly int UpgradeLevels;
+            public readonly int DiscoveredItems;
+            public readonly int PermanentPurchases;
+
+            public SaveProgressRank(
+                long totalExperience,
+                int unlockedIslands,
+                int builtSites,
+                int completedQuests,
+                int upgradeLevels,
+                int discoveredItems,
+                int permanentPurchases)
+            {
+                TotalExperience = Math.Max(0L, totalExperience);
+                UnlockedIslands = Mathf.Max(0, unlockedIslands);
+                BuiltSites = Mathf.Max(0, builtSites);
+                CompletedQuests = Mathf.Max(0, completedQuests);
+                UpgradeLevels = Mathf.Max(0, upgradeLevels);
+                DiscoveredItems = Mathf.Max(0, discoveredItems);
+                PermanentPurchases = Mathf.Max(0, permanentPurchases);
+            }
         }
         #endregion
 

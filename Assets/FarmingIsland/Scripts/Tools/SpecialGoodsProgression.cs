@@ -108,23 +108,44 @@ namespace CryingSnow.FarmingIsland
 
         public static bool TryBuyWithDiamonds(SpecialGoodsOffer offer, Inventory inventory)
         {
-            if (buyingWithDiamonds || offer == null || !offer.DiamondPurchaseEnabled
+            return TryBuyWithDiamonds(
+                offer,
+                inventory,
+                usePaymentFallbackPrice: false);
+        }
+
+        public static bool TryBuyWithDiamonds(
+            SpecialGoodsOffer offer,
+            Inventory inventory,
+            bool usePaymentFallbackPrice)
+        {
+            bool purchaseEnabled = offer != null
+                && (usePaymentFallbackPrice
+                    ? offer.PaymentFallbackDiamondPurchaseEnabled
+                    : offer.DiamondPurchaseEnabled);
+            if (buyingWithDiamonds || !purchaseEnabled
                 || IsOwned(offer) || !CanGrant(offer, inventory))
             {
                 return false;
             }
 
             IslandManager manager = IslandManager.Instance;
+            if (manager == null)
+                return false;
+
+            int price = usePaymentFallbackPrice
+                ? offer.PaymentFallbackDiamondPrice
+                : offer.DiamondPrice;
             buyingWithDiamonds = true;
             try
             {
-                if (!manager.SpendDiamonds(offer.DiamondPrice))
+                if (!manager.SpendDiamonds(price))
                     return false;
 
                 if (TryGrant(offer, inventory))
                     return true;
 
-                manager.AddDiamonds(offer.DiamondPrice);
+                manager.AddDiamonds(price);
                 return false;
             }
             finally

@@ -37,6 +37,9 @@ namespace CryingSnow.FarmingIsland
         [Header("GamePush purchase")]
         [SerializeField] private bool realMoneyPurchaseEnabled = true;
         [SerializeField] private string gamePushProductTag;
+        [SerializeField, Min(1), Tooltip(
+            "Diamond price used instead of the GamePush payment when the active platform does not support payments.")]
+        private int paymentFallbackDiamondPrice = 400;
 
         public string OfferId => offerId ?? string.Empty;
         public SpecialGoodsRewardType RewardType => rewardType;
@@ -79,6 +82,10 @@ namespace CryingSnow.FarmingIsland
         public bool RealMoneyPurchaseEnabled => realMoneyPurchaseEnabled
             && !string.IsNullOrWhiteSpace(gamePushProductTag);
         public string GamePushProductTag => gamePushProductTag ?? string.Empty;
+        public bool PaymentFallbackDiamondPurchaseEnabled =>
+            RealMoneyPurchaseEnabled && paymentFallbackDiamondPrice > 0;
+        public int PaymentFallbackDiamondPrice =>
+            Mathf.Max(1, paymentFallbackDiamondPrice);
         public bool IsValid => !string.IsNullOrWhiteSpace(offerId)
             && rewardType >= SpecialGoodsRewardType.Item
             && rewardType <= SpecialGoodsRewardType.PremiumToolSet

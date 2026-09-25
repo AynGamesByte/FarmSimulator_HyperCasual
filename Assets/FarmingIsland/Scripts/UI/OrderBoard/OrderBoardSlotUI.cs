@@ -218,14 +218,24 @@ namespace CryingSnow.FarmingIsland
         {
             CacheButtonReferences();
 
+            if (nameText != null && order != null)
+            {
+                nameText.text = order.DisplayName;
+                LocalizationManager.ApplyCurrentFont(nameText);
+            }
+
             if (sellButtonText != null)
+            {
                 sellButtonText.text = LocalizationManager.Tr("ui.button.sell", "Sell");
+                LocalizationManager.ApplyCurrentFont(sellButtonText);
+            }
 
             if (deleteButtonText != null)
             {
                 deleteButtonText.text = LocalizationManager.Tr(
                     "ui.button.remove",
                     "Remove");
+                LocalizationManager.ApplyCurrentFont(deleteButtonText);
             }
         }
     }

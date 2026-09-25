@@ -67,6 +67,7 @@ namespace CryingSnow.FarmingIsland
 
         private string siloId;
         private SiloData data;
+        private IslandManager saveEventSource;
         private float nextInteractionCheckTime;
 
         private int capacity => baseCapacity * data.SiloLevel;
@@ -104,11 +105,13 @@ namespace CryingSnow.FarmingIsland
 
         void Start()
         {
+            saveEventSource = IslandManager.Instance;
+
             // Generate a unique identifier for the silo
             siloId = $"{gameObject.name} {(transform.parent != null ? transform.parent.name : "")}";
 
             // Load silo data using the generated siloId
-            data = IslandManager.Instance.LoadSiloData(siloId);
+            data = saveEventSource.LoadSiloData(siloId);
 
             // If no data is found for this siloId, create new silo data with default values
             if (data == null)
@@ -163,24 +166,24 @@ namespace CryingSnow.FarmingIsland
                 if (data.FarmerLevels[index] > 0) StartCoroutine(SpawnFarmer(index));
             }
 
-            // Subscribe to the OnSaveGame event of the IslandManager instance to sync SiloData.
-            IslandManager.Instance.OnSaveGame += (gameData) =>
-            {
-                // Find the saved silo data from the game data using the current siloId.
-                var savedSiloData = gameData.SiloDatabase.FirstOrDefault(db => db.SiloId == siloId);
+            saveEventSource.OnSaveGame += SaveProgress;
+        }
 
-                // Check if there is existing silo data with the same siloId.
-                if (savedSiloData != null)
-                {
-                    // If found, update the existing silo data with the current data.
-                    savedSiloData = data;
-                }
-                else
-                {
-                    // If not found, add the current silo data to the SiloDatabase in the game data.
-                    gameData.SiloDatabase.Add(data);
-                }
-            };
+        private void OnDestroy()
+        {
+            if (saveEventSource != null)
+                saveEventSource.OnSaveGame -= SaveProgress;
+        }
+
+        private void SaveProgress(GameData gameData)
+        {
+            int savedIndex = gameData.SiloDatabase.FindIndex(
+                savedData => savedData.SiloId == siloId);
+
+            if (savedIndex >= 0)
+                gameData.SiloDatabase[savedIndex] = data;
+            else
+                gameData.SiloDatabase.Add(data);
         }
 
         void OnTriggerEnter(Collider other)

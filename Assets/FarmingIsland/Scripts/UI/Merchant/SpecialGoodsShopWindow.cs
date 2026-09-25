@@ -51,6 +51,39 @@ namespace CryingSnow.FarmingIsland
             && !subscribedService.IsPurchaseInProgress
             && subscribedService.ArePaymentsAvailable();
 
+        internal bool UsesPaymentFallback(SpecialGoodsOffer offer)
+        {
+            return offer != null
+                && offer.PaymentFallbackDiamondPurchaseEnabled
+                && subscribedService != null
+                && subscribedService.ShouldUseDiamondPaymentFallback();
+        }
+
+        internal bool IsDiamondPurchaseVisible(SpecialGoodsOffer offer)
+        {
+            return offer != null
+                && (UsesPaymentFallback(offer)
+                    || offer.DiamondPurchaseEnabled);
+        }
+
+        internal int GetDiamondPrice(SpecialGoodsOffer offer)
+        {
+            if (offer == null)
+                return 0;
+
+            return UsesPaymentFallback(offer)
+                ? offer.PaymentFallbackDiamondPrice
+                : offer.DiamondPrice;
+        }
+
+        internal bool IsRealMoneyPurchaseVisible(SpecialGoodsOffer offer)
+        {
+            return offer != null
+                && offer.RealMoneyPurchaseEnabled
+                && subscribedService != null
+                && subscribedService.ArePaymentsAvailable();
+        }
+
         private void Awake()
         {
             if (closeButton != null)
@@ -155,7 +188,7 @@ namespace CryingSnow.FarmingIsland
             catalog = configuredCatalog;
             purchasingOffer = null;
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             FitPanel();
             SubscribeToPayments();
             RebuildCards();
@@ -171,7 +204,7 @@ namespace CryingSnow.FarmingIsland
             player = null;
             inventory = null;
             catalog = null;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         internal int GetOwnedAmount(SpecialGoodsOffer offer)
@@ -211,7 +244,7 @@ namespace CryingSnow.FarmingIsland
         internal void BuyWithDiamonds(SpecialGoodsOffer offer)
         {
             if (!CanBeginPurchase(offer)
-                || !offer.DiamondPurchaseEnabled)
+                || !IsDiamondPurchaseVisible(offer))
             {
                 return;
             }
@@ -228,14 +261,19 @@ namespace CryingSnow.FarmingIsland
             purchasingOffer = offer;
             try
             {
-                if (manager.Diamonds < offer.DiamondPrice)
+                int diamondPrice = GetDiamondPrice(offer);
+                bool usePaymentFallback = UsesPaymentFallback(offer);
+                if (manager.Diamonds < diamondPrice)
                 {
                     UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
                         "ui.toast.not_enough_diamonds", "Мало алмазов"));
                     return;
                 }
 
-                if (!SpecialGoodsProgression.TryBuyWithDiamonds(offer, inventory))
+                if (!SpecialGoodsProgression.TryBuyWithDiamonds(
+                        offer,
+                        inventory,
+                        usePaymentFallback))
                 {
                     return;
                 }
@@ -253,7 +291,7 @@ namespace CryingSnow.FarmingIsland
         internal void BuyWithRealMoney(SpecialGoodsOffer offer)
         {
             if (!CanBeginPurchase(offer)
-                || !offer.RealMoneyPurchaseEnabled)
+                || !IsRealMoneyPurchaseVisible(offer))
             {
                 return;
             }
@@ -524,13 +562,24 @@ namespace CryingSnow.FarmingIsland
 
             if (statusText != null)
             {
-                statusText.text = purchasing
-                    ? LocalizationManager.Tr(
+                if (purchasing)
+                {
+                    statusText.text = LocalizationManager.Tr(
                         "ui.special_shop.payment_hint",
-                        "Завершите покупку в окне оплаты")
-                    : LocalizationManager.Tr(
+                        "Завершите покупку в окне оплаты");
+                }
+                else if (subscribedService != null
+                    && subscribedService.ShouldUseDiamondPaymentFallback())
+                {
+                    statusText.text = string.Empty;
+                }
+                else
+                {
+                    statusText.text = LocalizationManager.Tr(
                         "ui.special_shop.choice_hint",
                         "Выберите оплату алмазами или реальными деньгами");
+                }
+
                 LocalizationManager.ApplyCurrentFont(statusText);
             }
 

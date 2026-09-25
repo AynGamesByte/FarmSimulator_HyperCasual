@@ -170,7 +170,7 @@ namespace CryingSnow.FarmingIsland
             inventory = player != null ? player.Inventory : null;
             selectedStacks.Clear();
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             Refresh();
         }
 
@@ -180,7 +180,7 @@ namespace CryingSnow.FarmingIsland
             inventory = null;
             player = null;
             owner = null;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void HandleClose()

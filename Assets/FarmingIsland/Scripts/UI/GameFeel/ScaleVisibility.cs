@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
@@ -83,6 +84,157 @@ namespace CryingSnow.FarmingIsland
         {
             visibilityTween?.Kill();
             visibilityTween = null;
+        }
+    }
+
+    /// <summary>
+    /// Shared pop animation for modal windows. The fullscreen overlay stays in
+    /// place while the authored Panel scales in and out.
+    /// </summary>
+    public static class WindowScaleAnimation
+    {
+        private sealed class WindowState
+        {
+            public GameObject Root;
+            public Transform Target;
+            public Vector3 VisibleScale;
+            public Tween Tween;
+            public int Version;
+            public bool HasBeenShown;
+            public bool RequestedVisible;
+        }
+
+        private const float ShowDuration = 0.24f;
+        private const float HideDuration = 0.14f;
+
+        private static readonly Dictionary<int, WindowState> States =
+            new Dictionary<int, WindowState>();
+
+        [RuntimeInitializeOnLoadMethod(
+            RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            foreach (WindowState state in States.Values)
+                state.Tween?.Kill();
+
+            States.Clear();
+        }
+
+        public static void Show(GameObject window)
+        {
+            if (window == null)
+                return;
+
+            WindowState state = GetState(window);
+            if (window.activeSelf
+                && state.HasBeenShown
+                && state.RequestedVisible)
+            {
+                return;
+            }
+
+            state.Version++;
+            state.Tween?.Kill();
+            state.Tween = null;
+            state.RequestedVisible = true;
+
+            bool wasActive = window.activeSelf;
+            if (!wasActive || !state.HasBeenShown)
+                state.Target.localScale = Vector3.zero;
+
+            state.HasBeenShown = true;
+            if (!wasActive)
+                window.SetActive(true);
+
+            GamePushService.Instance?.SetBlockingGameplayUiVisible(
+                window,
+                true);
+
+            int version = state.Version;
+            state.Tween = state.Target
+                .DOScale(state.VisibleScale, ShowDuration)
+                .SetEase(Ease.OutBack)
+                .SetUpdate(true)
+                .OnComplete(() =>
+                {
+                    if (state.Version == version)
+                        state.Tween = null;
+                });
+        }
+
+        public static void Hide(
+            GameObject window,
+            bool immediate = false)
+        {
+            if (window == null || !window.activeSelf)
+                return;
+
+            WindowState state = GetState(window);
+            if (state.HasBeenShown && !state.RequestedVisible)
+                return;
+
+            state.Version++;
+            state.Tween?.Kill();
+            state.Tween = null;
+            state.RequestedVisible = false;
+
+            if (immediate || !state.HasBeenShown)
+            {
+                CompleteHide(state);
+                return;
+            }
+
+            int version = state.Version;
+            state.Tween = state.Target
+                .DOScale(Vector3.zero, HideDuration)
+                .SetEase(Ease.InBack)
+                .SetUpdate(true)
+                .OnComplete(() =>
+                {
+                    if (state.Version != version)
+                        return;
+
+                    state.Tween = null;
+                    CompleteHide(state);
+                });
+        }
+
+        private static WindowState GetState(GameObject window)
+        {
+            int id = window.GetInstanceID();
+            if (States.TryGetValue(id, out WindowState state)
+                && state.Root == window
+                && state.Target != null)
+            {
+                return state;
+            }
+
+            Transform target = window.transform.Find("Panel");
+            if (target == null)
+                target = window.transform;
+
+            state = new WindowState
+            {
+                Root = window,
+                Target = target,
+                VisibleScale = target.localScale
+            };
+            States[id] = state;
+            return state;
+        }
+
+        private static void CompleteHide(WindowState state)
+        {
+            state.Target.localScale = state.VisibleScale;
+            state.HasBeenShown = false;
+            state.RequestedVisible = false;
+            if (state.Root != null)
+            {
+                state.Root.SetActive(false);
+                GamePushService.Instance?.SetBlockingGameplayUiVisible(
+                    state.Root,
+                    false);
+            }
         }
     }
 }

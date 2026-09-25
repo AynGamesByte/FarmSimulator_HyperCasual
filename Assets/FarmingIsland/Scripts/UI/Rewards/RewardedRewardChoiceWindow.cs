@@ -86,6 +86,10 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
+            GamePushService service = GamePushService.Instance;
+            if (service == null || !service.AreRewardedAdsAvailable())
+                return false;
+
             RewardedRewardChoiceWindow window = EnsureInstance();
             if (window == null)
                 return false;
@@ -98,7 +102,7 @@ namespace CryingSnow.FarmingIsland
             window.normalClaim = onNormalClaim;
             window.doubledClaim = onDoubledClaim;
             window.rewardedRequestInProgress = false;
-            window.gameObject.SetActive(true);
+            WindowScaleAnimation.Show(window.gameObject);
             window.transform.SetAsLastSibling();
             window.Refresh();
             return true;
@@ -306,7 +310,7 @@ namespace CryingSnow.FarmingIsland
             rewardedRequestInProgress = false;
             normalClaim = null;
             doubledClaim = null;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void OnLanguageChanged(GameLanguage _)
@@ -354,13 +358,19 @@ namespace CryingSnow.FarmingIsland
                     "БОНУС Х2");
             }
 
-            bool canShowVideo = GamePushService.Instance != null
-                && GamePushService.Instance.CanShowRewardedAd();
+            GamePushService service = GamePushService.Instance;
+            bool rewardedAvailable = service != null
+                && service.AreRewardedAdsAvailable();
+            bool canShowVideo = rewardedAvailable
+                && service.CanShowRewardedAd();
             if (normalButton != null)
                 normalButton.interactable = !rewardedRequestInProgress;
             if (videoButton != null)
+            {
+                videoButton.gameObject.SetActive(rewardedAvailable);
                 videoButton.interactable = !rewardedRequestInProgress
                     && canShowVideo;
+            }
             if (closeButton != null)
                 closeButton.interactable = !rewardedRequestInProgress;
             if (videoButtonImage != null)

@@ -19,6 +19,7 @@ namespace CryingSnow.FarmingIsland
         private const string KitchenSiteId = "kitchen_01";
 
         private DailyQuestProgressData progress;
+        private IslandManager saveEventSource;
         private bool initialized;
         private float nextDateCheckTime;
 
@@ -56,14 +57,15 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            progress = IslandManager.Instance.LoadDailyQuestProgressData();
+            saveEventSource = IslandManager.Instance;
+            progress = saveEventSource.LoadDailyQuestProgressData();
             EnsureProgressData();
             ResetIfNewDay();
             EnsureActiveDefinitionsAndTargets();
             EnsureAssignedRewards();
             RecordCompletedDailySetIfNeeded();
 
-            IslandManager.Instance.OnSaveGame += SaveProgress;
+            saveEventSource.OnSaveGame += SaveProgress;
             initialized = true;
             OnStateChanged?.Invoke();
         }
@@ -86,9 +88,12 @@ namespace CryingSnow.FarmingIsland
         {
             QuestEvents.OnPlayerProgress -= HandleProgress;
             QuestEvents.OnPlayerItemProgress -= HandlePlayerItemProgress;
+        }
 
-            if (IslandManager.Instance != null)
-                IslandManager.Instance.OnSaveGame -= SaveProgress;
+        private void OnDestroy()
+        {
+            if (saveEventSource != null)
+                saveEventSource.OnSaveGame -= SaveProgress;
         }
 
         public DailyQuestDefinition GetDefinition(int index)

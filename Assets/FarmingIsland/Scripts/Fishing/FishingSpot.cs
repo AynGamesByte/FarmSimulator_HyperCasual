@@ -9,8 +9,8 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(AudioSource))]
     public class FishingSpot : MonoBehaviour, IProp, IQuestContentSource
     {
-        [Tooltip("Icon representing the fishing rod in the user interface.")]
-        [SerializeField] private Sprite fishingRodIcon;
+        [Header("Interaction")]
+        [SerializeField] private Transform interactionPoint;
 
         [Tooltip("The virtual camera used to view the fishing spot.")]
         [SerializeField] private CinemachineVirtualCamera virtualCamera;
@@ -105,27 +105,45 @@ namespace CryingSnow.FarmingIsland
         {
             if (!other.CompareTag("Player")) return;
             nearbyPlayer = other.GetComponent<PlayerController>();
-            RefreshActivityButton();
+            RefreshInteraction();
         }
 
         void OnTriggerExit(Collider other)
         {
             if (!other.CompareTag("Player")) return;
             nearbyPlayer = null;
-            if (!isPlayerFishing) UIManager.Instance?.ToggleActivityButton(null, null);
+            PlayerInteraction.Unregister(this);
         }
 
-        private void RefreshActivityButton()
+        private void RefreshInteraction()
         {
-            if (isPlayerFishing || nearbyPlayer == null || UIManager.Instance == null) return;
-            UIManager.Instance.ToggleActivityButton(fishList.Count > 0 ? fishingRodIcon : null,
-                fishList.Count > 0 ? (System.Action)StartFishing : null);
+            if (isPlayerFishing
+                || nearbyPlayer == null
+                || fishList.Count <= 0)
+            {
+                PlayerInteraction.Unregister(this);
+                return;
+            }
+
+            PlayerInteraction.Register(
+                this,
+                nearbyPlayer,
+                interactionPoint,
+                () => LocalizationManager.Tr(
+                    "ui.interaction.fish",
+                    "Рыбачить"),
+                StartFishing);
         }
 
         private void StartFishing()
         {
             if (!isPlayerFishing && nearbyPlayer != null && fishList.Count > 0)
+            {
                 StartCoroutine(Fishing(nearbyPlayer));
+                return;
+            }
+
+            PlayerInteraction.Resume(this);
         }
 
         IEnumerator Fishing(PlayerController player)
@@ -133,6 +151,7 @@ namespace CryingSnow.FarmingIsland
             if (isPlayerFishing || player == null || fishList.Count == 0) yield break;
             isPlayerFishing = true;
             activePlayer = player;
+            PlayerInteraction.Unregister(this);
             ToolStats rod = ToolProgression.GetStats(ToolType.FishingRod);
             var ui = UIManager.Instance;
             try
@@ -140,7 +159,6 @@ namespace CryingSnow.FarmingIsland
                 fishingUI = ui.FishingMinigame;
                 fishingUI.Struck += OnStrike;
                 fishingUI.ShowWaiting();
-                ui.ToggleActivityButton(null, null);
                 ui.ReleaseJoystick();
                 ui.SetActiveJoystick(false);
                 ui.ToggleHUD(false);
@@ -326,11 +344,14 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance.ToggleHUD(true);
             }
             isPlayerFishing = false;
-            if (isActiveAndEnabled) RefreshActivityButton();
+            if (isActiveAndEnabled)
+                RefreshInteraction();
         }
 
         private void OnDisable()
         {
+            PlayerInteraction.Unregister(this);
+            nearbyPlayer = null;
             StopAllCoroutines();
             CleanupFishing();
         }
@@ -358,7 +379,7 @@ namespace CryingSnow.FarmingIsland
 
             // Initialize the fish with its specific settings
             fish.Initialize(prefabIndex, transform.position, swimRadius, swimSpeed);
-            RefreshActivityButton();
+            RefreshInteraction();
 
             // If there was a delay before spawning (which occurs when a fishing spot is activated for the first time after a bridge purchase),
             // animate the fish's scale from zero to its normal size.

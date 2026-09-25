@@ -120,7 +120,14 @@ namespace CryingSnow.FarmingIsland
                         : premiumByDefault ? id.ToUpperInvariant() : string.Empty,
                     realMoneyPriceFallback = previousItem != null
                         ? previousItem.realMoneyPriceFallback
-                        : "IAP"
+                        : "IAP",
+                    paymentFallbackDiamondPrice = previousItem != null
+                        ? previousItem.paymentFallbackDiamondPrice
+                        : premiumByDefault
+                            ? 450 + Mathf.Max(
+                                0,
+                                costumeNumber - FirstPremiumCostumeNumber) * 50
+                            : 450
                 };
 
                 if (item.icon == null)

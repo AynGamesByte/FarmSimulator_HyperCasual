@@ -126,6 +126,7 @@ namespace CryingSnow.FarmingIsland
         }
 
         private string inventoryId;
+        private IslandManager saveEventSource;
 
         public bool IsInitialized { get; private set; }
 
@@ -146,6 +147,8 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
+            saveEventSource = IslandManager.Instance;
+
             // Generate a unique inventory ID based on the object's name and parent name
             inventoryId = $"{gameObject.name} {(transform.parent != null ? transform.parent.name : "")}";
 
@@ -154,7 +157,7 @@ namespace CryingSnow.FarmingIsland
             bool isPlayerInventory = gameObject.CompareTag("Player");
 
             // Load saved inventory data
-            var loadedInventoryData = IslandManager.Instance.LoadInventoryData(inventoryId);
+            var loadedInventoryData = saveEventSource.LoadInventoryData(inventoryId);
             if (loadedInventoryData != null)
             {
                 Items = loadedInventoryData.Items ?? new List<Item>();
@@ -169,24 +172,28 @@ namespace CryingSnow.FarmingIsland
             if (isPlayerInventory && UIManager.Instance != null)
                 UIManager.Instance.UpdateInventory(this);
 
-            // Save inventory data when the game is saved
-            IslandManager.Instance.OnSaveGame += (gameData) =>
-            {
-                var savedInventoryData = gameData.InventoryDatabase.FirstOrDefault(db => db.InventoryId == inventoryId);
-                if (savedInventoryData != null)
-                {
-                    // Update existing inventory data
-                    savedInventoryData.Items = Items;
-                }
-                else
-                {
-                    // Add new inventory data to the game database
-                    var newInventoryData = new InventoryData(inventoryId, Items);
-                    gameData.InventoryDatabase.Add(newInventoryData);
-                }
-            };
+            saveEventSource.OnSaveGame += SaveProgress;
 
             IsInitialized = true;
+        }
+
+        private void OnDestroy()
+        {
+            if (saveEventSource != null)
+                saveEventSource.OnSaveGame -= SaveProgress;
+        }
+
+        private void SaveProgress(GameData gameData)
+        {
+            var savedInventoryData = gameData.InventoryDatabase.FirstOrDefault(
+                db => db.InventoryId == inventoryId);
+            if (savedInventoryData != null)
+            {
+                savedInventoryData.Items = Items;
+                return;
+            }
+
+            gameData.InventoryDatabase.Add(new InventoryData(inventoryId, Items));
         }
 
         /// <summary>

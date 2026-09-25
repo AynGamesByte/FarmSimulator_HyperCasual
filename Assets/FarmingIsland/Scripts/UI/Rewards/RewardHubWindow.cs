@@ -131,7 +131,7 @@ namespace CryingSnow.FarmingIsland
         {
             openRequested = true;
             currentTab = tab;
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             transform.SetAsLastSibling();
             EnsureManagers();
             SelectTab(tab);
@@ -157,7 +157,7 @@ namespace CryingSnow.FarmingIsland
         public void Hide()
         {
             openRequested = false;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void SelectTab(RewardHubTab tab)
@@ -340,9 +340,7 @@ namespace CryingSnow.FarmingIsland
         {
             return LocalizationManager.Tr(
                 key,
-                LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? russian
-                    : english);
+                LocalizationManager.Select(russian, english));
         }
 
         private void EnsureManagers()

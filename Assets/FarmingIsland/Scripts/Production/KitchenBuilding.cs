@@ -867,7 +867,6 @@ namespace CryingSnow.FarmingIsland
                 1,
                 MaxLevel);
             EnsureSlotData();
-            MigrateLegacyProgress();
         }
 
         private void EnsureSlotData()
@@ -899,92 +898,6 @@ namespace CryingSnow.FarmingIsland
                 progressData.KitchenSlots[i]
                     .EnsureDefaults();
             }
-        }
-
-        private void MigrateLegacyProgress()
-        {
-            bool alreadyMigrated = false;
-            for (int i = 0;
-                 i < progressData.KitchenSlots.Count;
-                 i++)
-            {
-                if (progressData.KitchenSlots[i].IsOccupied)
-                {
-                    alreadyMigrated = true;
-                    break;
-                }
-            }
-
-            if (!alreadyMigrated)
-            {
-                string recipeId =
-                    progressData.CompletedBatches > 0
-                        ? progressData.CompletedRecipeId
-                        : progressData.HasActiveBatch
-                            ? progressData.ActiveRecipeId
-                            : string.Empty;
-
-                ProductionRecipeData recipe =
-                    GetRecipeById(recipeId);
-                if (recipe != null)
-                {
-                    long nowTicks = DateTime.UtcNow.Ticks;
-                    float fullDuration =
-                        GetEffectiveCookingSeconds(recipe);
-                    KitchenCookingSlotProgressData slot =
-                        progressData.KitchenSlots[0];
-                    slot.RecipeId = recipe.RecipeId;
-
-                    if (progressData.CompletedBatches > 0)
-                    {
-                        slot.StartedUtcTicks =
-                            SafeAddTicks(
-                                nowTicks,
-                                -TimeSpan
-                                    .FromSeconds(fullDuration)
-                                    .Ticks);
-                        slot.FinishUtcTicks = nowTicks - 1L;
-                    }
-                    else
-                    {
-                        float remaining = Mathf.Max(
-                            0f,
-                            progressData
-                                .CurrentBatchRemainingSeconds);
-                        float elapsed = Mathf.Max(
-                            0f,
-                            fullDuration - remaining);
-                        slot.StartedUtcTicks =
-                            SafeAddTicks(
-                                nowTicks,
-                                -TimeSpan
-                                    .FromSeconds(elapsed)
-                                    .Ticks);
-                        slot.FinishUtcTicks =
-                            SafeAddTicks(
-                                nowTicks,
-                                TimeSpan
-                                    .FromSeconds(remaining)
-                                    .Ticks);
-                    }
-                }
-            }
-
-            ClearLegacyProgress();
-        }
-
-        private void ClearLegacyProgress()
-        {
-            progressData.QueuedBatches = 0;
-            progressData.CompletedBatches = 0;
-            progressData.CollectedOutputAmount = 0;
-            progressData.RewardedCompletedBatches = 0;
-            progressData.PendingBonusOutputAmount = 0;
-            progressData.AwardedProductionExperience = 0;
-            progressData.HasActiveBatch = false;
-            progressData.CurrentBatchRemainingSeconds = 0f;
-            progressData.ActiveRecipeId = string.Empty;
-            progressData.CompletedRecipeId = string.Empty;
         }
 
         private ProductionBuildingProgressData FindProgressData(

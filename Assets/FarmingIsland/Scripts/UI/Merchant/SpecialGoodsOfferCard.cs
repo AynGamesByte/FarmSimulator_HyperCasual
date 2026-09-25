@@ -154,9 +154,7 @@ namespace CryingSnow.FarmingIsland
             {
                 purchasedText.text = LocalizationManager.Tr(
                     "ui.special_shop.purchased",
-                    LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                        ? "Приобретено"
-                        : "Purchased");
+                    LocalizationManager.Select("Приобретено", "Purchased"));
                 LocalizationManager.ApplyCurrentFont(purchasedText);
             }
 
@@ -167,7 +165,7 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshDiamondButton()
         {
-            bool visible = offer.DiamondPurchaseEnabled;
+            bool visible = owner.IsDiamondPurchaseVisible(offer);
             if (diamondButton != null)
             {
                 diamondButton.gameObject.SetActive(visible);
@@ -186,14 +184,14 @@ namespace CryingSnow.FarmingIsland
 
             if (diamondPriceText != null)
             {
-                diamondPriceText.text = offer.DiamondPrice.ToString();
+                diamondPriceText.text = owner.GetDiamondPrice(offer).ToString();
                 LocalizationManager.ApplyCurrentFont(diamondPriceText);
             }
         }
 
         private void RefreshRealMoneyButton()
         {
-            bool visible = offer.RealMoneyPurchaseEnabled;
+            bool visible = owner.IsRealMoneyPurchaseVisible(offer);
             bool hasProduct = owner.TryGetRealMoneyProduct(
                 offer,
                 out GamePushService.PaymentProductInfo product);
@@ -257,7 +255,8 @@ namespace CryingSnow.FarmingIsland
         {
             // Most offers have one payment method. Keep that button full width;
             // catalogs that enable both methods share the same bottom row.
-            bool both = offer.DiamondPurchaseEnabled && offer.RealMoneyPurchaseEnabled;
+            bool both = owner.IsDiamondPurchaseVisible(offer)
+                && owner.IsRealMoneyPurchaseVisible(offer);
             float width = both ? 123f : 258f;
             SetButtonRect(diamondButton, both ? -67.5f : 0f, width);
             SetButtonRect(realMoneyButton, both ? 67.5f : 0f, width);

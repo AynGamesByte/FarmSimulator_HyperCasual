@@ -3383,6 +3383,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_11
     realMoneyPriceFallback: IAP
+    paymentFallbackDiamondPrice: 450
   - id: Costume_12
     name: Costume_12
     localizedName:
@@ -3397,6 +3398,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_12
     realMoneyPriceFallback: IAP
+    paymentFallbackDiamondPrice: 500
   - id: Costume_13
     name: Costume_13
     localizedName:
@@ -3412,6 +3414,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_13
     realMoneyPriceFallback: IAP
+    paymentFallbackDiamondPrice: 550
   - id: Costume_14
     name: Costume_14
     localizedName:
@@ -3427,3 +3430,4 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_14
     realMoneyPriceFallback: IAP
+    paymentFallbackDiamondPrice: 600

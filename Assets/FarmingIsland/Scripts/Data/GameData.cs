@@ -6,9 +6,15 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        public const int CurrentSaveVersion = 6;
+        public const int CurrentSaveVersion = 7;
 
         public int SaveVersion = CurrentSaveVersion;
+        public string SaveLineageId = string.Empty;
+        public long SaveRevision;
+        public long LastServerUtcTicks;
+        public int CloudPlayerId;
+        // Legacy/client timestamp. Kept for old saves and as a final
+        // tie-breaker only; it is no longer the primary conflict authority.
         public long LastSavedUtcTicks;
         public int Coin;
         public int Diamonds;
@@ -48,6 +54,14 @@ namespace CryingSnow.FarmingIsland
         {
             if (SaveVersion < CurrentSaveVersion)
                 SaveVersion = CurrentSaveVersion;
+
+            if (SaveLineageId == null)
+                SaveLineageId = string.Empty;
+
+            SaveRevision = System.Math.Max(0L, SaveRevision);
+            LastServerUtcTicks = SanitizeUtcTicks(LastServerUtcTicks);
+            LastSavedUtcTicks = SanitizeUtcTicks(LastSavedUtcTicks);
+            CloudPlayerId = Mathf.Max(0, CloudPlayerId);
 
             if (UnlockedIslands == null)
                 UnlockedIslands = new List<bool>();
@@ -115,6 +129,13 @@ namespace CryingSnow.FarmingIsland
                 MonetizationProgress = new MonetizationProgressData();
             MonetizationProgress.EnsureDefaults();
         }
+
+        private static long SanitizeUtcTicks(long ticks)
+        {
+            return ticks > 0L && ticks <= System.DateTime.MaxValue.Ticks
+                ? ticks
+                : 0L;
+        }
     }
 
     [System.Serializable]
@@ -137,7 +158,8 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class MonetizationProgressData
     {
-        // This is an offline cache of an entitlement confirmed by GamePush.
+        // This stores the permanent entitlement granted by GamePush or by the
+        // configured premium diamond fallback on platforms without payments.
         // A legacy per-house AutoSellEnabled flag must never unlock the IAP.
         public bool AutoSellUnlocked;
 

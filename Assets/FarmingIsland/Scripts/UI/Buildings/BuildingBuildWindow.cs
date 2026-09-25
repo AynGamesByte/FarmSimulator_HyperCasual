@@ -85,13 +85,13 @@ namespace CryingSnow.FarmingIsland
             this.site = site;
             this.player = player;
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             Refresh();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Refresh()

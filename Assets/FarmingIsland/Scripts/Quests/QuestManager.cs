@@ -17,6 +17,7 @@ namespace CryingSnow.FarmingIsland
         private int nextUnlockQuestTarget = 1;
         private int completedQuestCount;
         private bool initialized;
+        private IslandManager saveEventSource;
         private QuestStep activeDynamicQuest;
         private readonly Queue<QuestStep> pendingContentQuests = new Queue<QuestStep>();
         private readonly HashSet<string> completedQuestIds = new HashSet<string>();
@@ -61,7 +62,8 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
-            QuestProgressData progressData = IslandManager.Instance.LoadQuestProgressData();
+            saveEventSource = IslandManager.Instance;
+            QuestProgressData progressData = saveEventSource.LoadQuestProgressData();
             currentQuestIndex = progressData.CurrentQuestIndex;
             currentProgress = progressData.CurrentProgress;
             completedQuestCount = Mathf.Max(0, progressData.CompletedQuestCount);
@@ -81,7 +83,7 @@ namespace CryingSnow.FarmingIsland
             if (useDynamicProgression)
                 activeDynamicQuest = progressData.ActiveQuest ?? CreateUnlockQuest();
 
-            IslandManager.Instance.OnSaveGame += SaveProgress;
+            saveEventSource.OnSaveGame += SaveProgress;
 
             initialized = true;
 
@@ -95,7 +97,16 @@ namespace CryingSnow.FarmingIsland
             }
 
             CompletePersistentQuestIfAlreadyDone();
+            RefreshNormalGameplayState();
             RefreshHUD();
+        }
+
+        private void OnDestroy()
+        {
+            if (saveEventSource != null)
+                saveEventSource.OnSaveGame -= SaveProgress;
+
+            GamePushService.Instance?.SetNormalGameplayStarted(false);
         }
 
         private void HandleProgress(QuestType type, int amount)
@@ -188,8 +199,18 @@ namespace CryingSnow.FarmingIsland
                 currentQuestIndex++;
             }
 
+            RefreshNormalGameplayState();
             RefreshHUD();
             CompletePersistentQuestIfAlreadyDone();
+        }
+
+        private void RefreshNormalGameplayState()
+        {
+            bool tutorialComplete = useDynamicProgression
+                || quests == null
+                || currentQuestIndex >= quests.Count;
+            GamePushService.Instance?.SetNormalGameplayStarted(
+                tutorialComplete);
         }
 
         private void CompletePersistentQuestIfAlreadyDone()

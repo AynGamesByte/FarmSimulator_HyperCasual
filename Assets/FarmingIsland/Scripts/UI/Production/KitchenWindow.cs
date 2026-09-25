@@ -192,7 +192,7 @@ namespace CryingSnow.FarmingIsland
             if (refreshTimer > 0f) return;
 
             refreshTimer = RefreshInterval;
-            Refresh();
+            RefreshDynamic();
         }
 
         public void Show(
@@ -206,7 +206,7 @@ namespace CryingSnow.FarmingIsland
             refreshTimer = 0f;
             Subscribe();
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             SelectInitialRecipe();
             RebuildRecipeList();
             Refresh();
@@ -215,7 +215,7 @@ namespace CryingSnow.FarmingIsland
         public void Hide()
         {
             Unsubscribe();
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
             kitchen = null;
             player = null;
         }
@@ -230,6 +230,26 @@ namespace CryingSnow.FarmingIsland
             {
                 RefreshRecipeEntries();
                 RefreshRecipeDetails();
+                RefreshCookButton();
+            }
+            else if (currentTab == KitchenTab.Progress)
+            {
+                RefreshCookingSlots();
+            }
+            else
+            {
+                RefreshUpgrade();
+            }
+        }
+
+        private void RefreshDynamic()
+        {
+            if (kitchen == null) return;
+
+            RefreshProgressTabSummary();
+            if (currentTab == KitchenTab.Recipes)
+            {
+                RefreshIngredients();
                 RefreshCookButton();
             }
             else if (currentTab == KitchenTab.Progress)
@@ -291,8 +311,6 @@ namespace CryingSnow.FarmingIsland
 
         private void RebuildRecipeList()
         {
-            ClearRecipeEntries();
-
             if (kitchen == null
                 || recipeButtonTemplate == null
                 || recipeListContent == null)
@@ -302,62 +320,72 @@ namespace CryingSnow.FarmingIsland
 
             IReadOnlyList<ProductionRecipeData> recipes =
                 kitchen.Recipes;
+            int entryIndex = 0;
             for (int i = 0; i < recipes.Count; i++)
             {
                 ProductionRecipeData recipe = recipes[i];
                 if (recipe == null || !recipe.IsValid)
                     continue;
 
-                GameObject entryObject = Instantiate(
-                    recipeButtonTemplate,
-                    recipeListContent);
+                RecipeEntry entry;
+                if (entryIndex < recipeEntries.Count)
+                {
+                    entry = recipeEntries[entryIndex];
+                }
+                else
+                {
+                    GameObject newEntryObject = Instantiate(
+                        recipeButtonTemplate,
+                        recipeListContent);
+                    Button newButton =
+                        newEntryObject.GetComponent<Button>();
+                    entry = new RecipeEntry
+                    {
+                        Button = newButton,
+                        Background =
+                            newEntryObject.GetComponent<Image>(),
+                        Icon = FindComponent<Image>(
+                            newEntryObject.transform,
+                            "Icon"),
+                        Label = FindComponent<TMP_Text>(
+                            newEntryObject.transform,
+                            "Label")
+                    };
+                    RecipeEntry capturedEntry = entry;
+                    newButton.onClick.AddListener(
+                        () => SelectRecipe(capturedEntry));
+                    recipeEntries.Add(entry);
+                }
+
+                GameObject entryObject = entry.Button.gameObject;
                 entryObject.name = $"Recipe_{recipe.RecipeId}";
                 entryObject.SetActive(true);
+                entry.Recipe = recipe;
+                entryIndex++;
+            }
 
-                Button button =
-                    entryObject.GetComponent<Button>();
-                Image background =
-                    entryObject.GetComponent<Image>();
-                Image icon = FindComponent<Image>(
-                    entryObject.transform,
-                    "Icon");
-                TMP_Text label = FindComponent<TMP_Text>(
-                    entryObject.transform,
-                    "Label");
-
-                ProductionRecipeData capturedRecipe = recipe;
-                button.onClick.AddListener(() =>
-                {
-                    selectedRecipe = capturedRecipe;
-                    Refresh();
-                });
-
-                recipeEntries.Add(new RecipeEntry
-                {
-                    Recipe = recipe,
-                    Button = button,
-                    Background = background,
-                    Icon = icon,
-                    Label = label
-                });
+            for (int i = entryIndex; i < recipeEntries.Count; i++)
+            {
+                RecipeEntry entry = recipeEntries[i];
+                entry.Recipe = null;
+                if (entry.Button != null)
+                    entry.Button.gameObject.SetActive(false);
             }
 
             if (emptyRecipesText != null)
             {
                 emptyRecipesText.gameObject.SetActive(
-                    recipeEntries.Count == 0);
+                    entryIndex == 0);
             }
         }
 
-        private void ClearRecipeEntries()
+        private void SelectRecipe(RecipeEntry entry)
         {
-            for (int i = 0; i < recipeEntries.Count; i++)
-            {
-                if (recipeEntries[i].Button != null)
-                    Destroy(recipeEntries[i].Button.gameObject);
-            }
+            if (entry == null || entry.Recipe == null)
+                return;
 
-            recipeEntries.Clear();
+            selectedRecipe = entry.Recipe;
+            Refresh();
         }
 
         private void RefreshRecipeEntries()
@@ -365,6 +393,13 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < recipeEntries.Count; i++)
             {
                 RecipeEntry entry = recipeEntries[i];
+                if (entry.Recipe == null
+                    || entry.Button == null
+                    || !entry.Button.gameObject.activeSelf)
+                {
+                    continue;
+                }
+
                 bool selected =
                     entry.Recipe == selectedRecipe;
                 ProductionItemStack output =
@@ -901,17 +936,7 @@ namespace CryingSnow.FarmingIsland
                 recipesTabText.color = Color.white;
             }
             if (progressTabText != null)
-            {
-                progressTabText.text =
-                    LocalizationManager.TrFormat(
-                        "ui.kitchen.progress_tab_format",
-                        kitchen.OccupiedSlotCount,
-                        kitchen.SlotCapacity);
-                progressTabText.color =
-                    kitchen.ReadySlotCount > 0
-                        ? EnoughColor
-                        : Color.white;
-            }
+                RefreshProgressTabSummary();
             if (upgradeTabText != null)
             {
                 upgradeTabText.text = LocalizationManager.Tr(
@@ -919,6 +944,20 @@ namespace CryingSnow.FarmingIsland
                     "ПРОКАЧКА");
                 upgradeTabText.color = Color.white;
             }
+        }
+
+        private void RefreshProgressTabSummary()
+        {
+            if (progressTabText == null || kitchen == null)
+                return;
+
+            progressTabText.text = LocalizationManager.TrFormat(
+                "ui.kitchen.progress_tab_format",
+                kitchen.OccupiedSlotCount,
+                kitchen.SlotCapacity);
+            progressTabText.color = kitchen.ReadySlotCount > 0
+                ? EnoughColor
+                : Color.white;
         }
 
         private static void SetTabState(
@@ -2324,7 +2363,6 @@ namespace CryingSnow.FarmingIsland
                     texts[i]);
             }
 
-            RebuildRecipeList();
             Refresh();
         }
 

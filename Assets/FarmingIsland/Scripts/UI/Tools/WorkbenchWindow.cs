@@ -152,13 +152,13 @@ namespace CryingSnow.FarmingIsland
         {
             this.owner = owner;
             this.player = player;
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             Refresh();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
             owner = null;
             player = null;
         }

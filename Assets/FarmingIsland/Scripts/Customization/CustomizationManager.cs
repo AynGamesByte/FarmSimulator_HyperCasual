@@ -178,11 +178,20 @@ namespace CryingSnow.FarmingIsland
             {
                 GamePushService service = GamePushService.Instance;
                 if (service == null
-                    || service.IsPurchaseInProgress
-                    || string.IsNullOrWhiteSpace(item.gamePushProductTag))
+                    || service.IsPurchaseInProgress)
                 {
                     return false;
                 }
+
+                if (UsesPaymentFallback(item))
+                {
+                    return IslandManager.Instance != null
+                        && IslandManager.Instance.Diamonds
+                            >= item.PaymentFallbackDiamondPrice;
+                }
+
+                if (string.IsNullOrWhiteSpace(item.gamePushProductTag))
+                    return false;
 
                 return service.HasVerifiedPermanentPurchase(item.gamePushProductTag)
                     || (service.ArePaymentsAvailable()
@@ -197,6 +206,9 @@ namespace CryingSnow.FarmingIsland
             if (item == null) return string.Empty;
             if (!item.IsRealMoneyPurchase) return Mathf.Max(0, item.price).ToString();
 
+            if (UsesPaymentFallback(item))
+                return item.PaymentFallbackDiamondPrice.ToString();
+
             GamePushService service = GamePushService.Instance;
             if (service != null
                 && service.TryGetPaymentProduct(
@@ -209,6 +221,15 @@ namespace CryingSnow.FarmingIsland
             return string.IsNullOrWhiteSpace(item.realMoneyPriceFallback)
                 ? LocalizationManager.Tr("ui.customization.buy", "КУПИТЬ")
                 : item.realMoneyPriceFallback;
+        }
+
+        public bool UsesPaymentFallback(CustomizationItem item)
+        {
+            GamePushService service = GamePushService.Instance;
+            return item != null
+                && item.IsRealMoneyPurchase
+                && service != null
+                && service.ShouldUseDiamondPaymentFallback();
         }
 
         public CustomizationItem GetItem(string itemId)
@@ -311,11 +332,43 @@ namespace CryingSnow.FarmingIsland
             if (item == null) return false;
 
             if (item.IsRealMoneyPurchase)
+            {
+                if (UsesPaymentFallback(item))
+                    return TryPurchasePremiumWithDiamondsAndEquip(item);
+
                 return TryPurchaseRealMoneyAndEquip(item);
+            }
 
             if (!TryPurchase(item))
                 return false;
 
+            return Equip(item);
+        }
+
+        private bool TryPurchasePremiumWithDiamondsAndEquip(
+            CustomizationItem item)
+        {
+            LoadProgress();
+
+            if (IsOwned(item))
+                return Equip(item);
+
+            IslandManager islandManager = IslandManager.Instance;
+            if (islandManager == null
+                || !islandManager.SpendDiamonds(
+                    item.PaymentFallbackDiamondPrice))
+            {
+                PlaySfx(AudioID.UI_Decline);
+                UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
+                    "ui.toast.not_enough_diamonds",
+                    "Мало алмазов"));
+                return false;
+            }
+
+            ownedItems.Add(item.id);
+            SyncOwnedItemsToProgress();
+            PlaySfx(AudioID.Cash);
+            OnChanged?.Invoke();
             return Equip(item);
         }
 

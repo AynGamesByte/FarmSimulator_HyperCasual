@@ -173,7 +173,7 @@ namespace CryingSnow.FarmingIsland
             player = currentPlayer;
             Subscribe();
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             SetTab(WindowTab.Storage);
             Refresh();
         }
@@ -183,7 +183,7 @@ namespace CryingSnow.FarmingIsland
             Unsubscribe();
             house = null;
             player = null;
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Refresh()

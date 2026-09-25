@@ -582,11 +582,13 @@ namespace CryingSnow.FarmingIsland
         private void ShowProductionTab()
         {
             SetTab(ProductionWindowTab.Production);
+            Refresh();
         }
 
         private void ShowUpgradeTab()
         {
             SetTab(ProductionWindowTab.Upgrade);
+            Refresh();
         }
 
         private void SetTab(ProductionWindowTab tab)

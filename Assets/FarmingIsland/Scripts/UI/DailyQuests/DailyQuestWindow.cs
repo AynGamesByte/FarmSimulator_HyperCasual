@@ -225,30 +225,30 @@ namespace CryingSnow.FarmingIsland
 
         private string GetCompletionRewardText()
         {
-            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                ? "\u041d\u0410\u0413\u0420\u0410\u0414\u0410 \u0417\u0410 3 \u0414\u041d\u042f"
-                : "REWARD EVERY 3 DAYS";
+            return LocalizationManager.Tr(
+                "ui.daily_quests.three_day_reward",
+                "REWARD EVERY 3 DAYS").ToUpperInvariant();
         }
 
         private string GetCompletionButtonText(bool canClaim)
         {
             if (canClaim)
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u0417\u0410\u0411\u0420\u0410\u0422\u042c"
-                    : "CLAIM";
+                return LocalizationManager.Tr(
+                    "ui.button.claim",
+                    "CLAIM").ToUpperInvariant();
             }
 
             if (dailyQuestManager != null && dailyQuestManager.IsCompletionRewardClaimed)
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u0417\u0410\u0421\u0427\u0418\u0422\u0410\u041d\u041e"
-                    : "COUNTED";
+                return LocalizationManager.Tr(
+                    "ui.status.counted",
+                    "COUNTED").ToUpperInvariant();
             }
 
-            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                ? "\u0412 \u041f\u0420\u041e\u0426\u0415\u0421\u0421\u0415"
-                : "IN PROGRESS";
+            return LocalizationManager.Tr(
+                "ui.status.in_progress",
+                "IN PROGRESS").ToUpperInvariant();
         }
 
         private void RefreshCompletionIndicators(int completedDays)

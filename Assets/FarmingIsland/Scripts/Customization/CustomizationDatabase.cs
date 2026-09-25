@@ -27,11 +27,28 @@ namespace CryingSnow.FarmingIsland
         public string gamePushProductTag;
         [Tooltip("Shown until the platform returns the localized IAP price.")]
         public string realMoneyPriceFallback = "IAP";
+        [Min(1), Tooltip(
+            "Diamond price used for this premium item when GamePush payments are unavailable on the active platform.")]
+        public int paymentFallbackDiamondPrice = 450;
         [Tooltip("Equipping this catalog item clears the visual slot instead of adding a model.")]
         public bool unequipSlot;
 
-        public string DisplayName => localizedName.Get(string.IsNullOrWhiteSpace(name) ? id : name.Replace('_', ' '));
+        public string DisplayName
+        {
+            get
+            {
+                string sourceName = string.IsNullOrWhiteSpace(name) ? id : name;
+                if (localizedName.HasValue())
+                    return localizedName.Get(sourceName.Replace('_', ' '));
+
+                return CustomizationDatabase.GetGeneratedItemName(
+                    sourceName,
+                    category);
+            }
+        }
         public bool IsRealMoneyPurchase => purchaseType == CustomizationPurchaseType.RealMoney;
+        public int PaymentFallbackDiamondPrice =>
+            Mathf.Max(1, paymentFallbackDiamondPrice);
         public bool IsUnequipItem => unequipSlot;
     }
 
@@ -178,6 +195,107 @@ namespace CryingSnow.FarmingIsland
             string displayCategory = GetDisplayCategory(sourceCategory);
             string key = "customization.category." + LocalizationManager.NormalizeKey(displayCategory);
             return LocalizationManager.Tr(key, displayCategory);
+        }
+
+        public static string GetGeneratedItemName(
+            string sourceName,
+            string sourceCategory)
+        {
+            if (string.IsNullOrWhiteSpace(sourceName))
+                return LocalizationManager.Tr("ui.item.generic", "Item");
+
+            bool russian = LocalizationManager.CurrentLanguage == GameLanguage.Russian;
+            string number = GetTrailingNumber(sourceName);
+            string label;
+
+            switch (sourceCategory)
+            {
+                case "Faces":
+                    label = GetFaceLabel(sourceName, russian);
+                    break;
+                case "Glasses":
+                    label = russian ? "Очки" : "Glasses";
+                    break;
+                case "Gloves":
+                    label = russian ? "Перчатки" : "Gloves";
+                    break;
+                case "Hairstyle":
+                    label = russian ? "Причёска" : "Hairstyle";
+                    break;
+                case "Hat":
+                    label = russian ? "Головной убор" : "Hat";
+                    break;
+                case "Outwear":
+                    label = russian ? "Одежда" : "Clothes";
+                    break;
+                case "Pants":
+                case "Shorts":
+                    label = russian ? "Брюки" : "Pants";
+                    break;
+                case "Shoes":
+                    bool slippers = sourceName.IndexOf(
+                        "Slippers",
+                        System.StringComparison.OrdinalIgnoreCase) >= 0;
+                    label = slippers
+                        ? russian ? "Тапочки" : "Slippers"
+                        : russian ? "Кроссовки" : "Sneakers";
+                    break;
+                case "Costumes":
+                    label = russian ? "Костюм" : "Costume";
+                    break;
+                default:
+                    label = GetLocalizedDisplayCategory(sourceCategory);
+                    break;
+            }
+
+            return string.IsNullOrEmpty(number)
+                ? label
+                : $"{label} {number}";
+        }
+
+        private static string GetFaceLabel(string sourceName, bool russian)
+        {
+            const string prefix = "Male_Emotion_";
+            string mood = sourceName;
+            if (sourceName.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+            {
+                int suffixIndex = sourceName.LastIndexOf('_');
+                int length = suffixIndex > prefix.Length
+                    ? suffixIndex - prefix.Length
+                    : sourceName.Length - prefix.Length;
+                mood = sourceName.Substring(prefix.Length, length);
+            }
+
+            switch (mood)
+            {
+                case "Anger": return russian ? "Гнев" : "Anger";
+                case "Angry": return russian ? "Злость" : "Angry";
+                case "Confuse": return russian ? "Смущение" : "Confused";
+                case "Cry": return russian ? "Плач" : "Crying";
+                case "Evil": return russian ? "Злой" : "Evil";
+                case "Happy": return russian ? "Радость" : "Happy";
+                case "Love": return russian ? "Влюблённость" : "In love";
+                case "Neutral": return russian ? "Нейтральный" : "Neutral";
+                case "Sad": return russian ? "Грусть" : "Sad";
+                case "Shout": return russian ? "Крик" : "Shouting";
+                case "Surpriced": return russian ? "Удивление" : "Surprised";
+                case "Tongue": return russian ? "Дразнится" : "Tongue out";
+                case "Usual": return russian ? "Обычный" : "Regular";
+                default: return russian ? "Лицо" : "Face";
+            }
+        }
+
+        private static string GetTrailingNumber(string sourceName)
+        {
+            int separatorIndex = sourceName.LastIndexOf('_');
+            if (separatorIndex < 0 || separatorIndex >= sourceName.Length - 1)
+                return string.Empty;
+
+            string suffix = sourceName.Substring(separatorIndex + 1);
+            if (!int.TryParse(suffix, out int number))
+                return string.Empty;
+
+            return number.ToString();
         }
 
         public static string GetEquipGroup(CustomizationItem item)

@@ -168,16 +168,16 @@ namespace CryingSnow.FarmingIsland
         {
             if (claimed)
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u041f\u041e\u041b\u0423\u0427\u0415\u041d\u041e"
-                    : "CLAIMED";
+                return LocalizationManager.Tr(
+                    "ui.status.claimed",
+                    "CLAIMED").ToUpperInvariant();
             }
 
             if (canClaim)
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u0414\u041e\u0421\u0422\u0423\u041f\u041d\u041e"
-                    : "AVAILABLE";
+                return LocalizationManager.Tr(
+                    "ui.status.available",
+                    "AVAILABLE").ToUpperInvariant();
             }
 
             if (timerDay)

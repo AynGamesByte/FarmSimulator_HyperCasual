@@ -33961,7 +33961,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.LocalizationManager
   table: {fileID: 0}
-  defaultLanguage: 0
+  defaultLanguage: 1
   useSystemLanguageOnFirstLaunch: 1
   russianTmpFont: {fileID: 0}
   englishTmpFont: {fileID: 0}

@@ -31,17 +31,7 @@ namespace CryingSnow.FarmingIsland
 
         private string GetLocalFallback(string fallback)
         {
-            GameLanguage language = LocalizationManager.CurrentLanguage;
-            string value = language == GameLanguage.Russian ? russian : english;
-
-            if (!string.IsNullOrEmpty(value))
-                return value;
-
-            value = language == GameLanguage.Russian ? english : russian;
-            if (!string.IsNullOrEmpty(value))
-                return value;
-
-            return fallback;
+            return LocalizationManager.Select(russian, english, fallback);
         }
     }
 }

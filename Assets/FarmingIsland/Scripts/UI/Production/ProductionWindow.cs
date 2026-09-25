@@ -145,7 +145,7 @@ namespace CryingSnow.FarmingIsland
             if (refreshTimer > 0f) return;
 
             refreshTimer = RefreshInterval;
-            Refresh();
+            RefreshDynamic();
         }
 
         public void Show(
@@ -156,14 +156,14 @@ namespace CryingSnow.FarmingIsland
             this.player = player;
             refreshTimer = 0f;
 
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             ShowProductionTab();
             Refresh();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Refresh()
@@ -176,9 +176,33 @@ namespace CryingSnow.FarmingIsland
             RefreshLocalizedText();
             RefreshTitles(recipe);
             RefreshIcons(recipe);
-            RefreshProgress(recipe);
-            RefreshButtons(recipe, inventory);
-            RefreshUpgradeUi(inventory);
+            if (selectedTab == ProductionWindowTab.Production)
+            {
+                RefreshProgress(recipe);
+                RefreshButtons(recipe, inventory);
+            }
+            else
+            {
+                RefreshUpgradeUi(inventory);
+            }
+        }
+
+        private void RefreshDynamic()
+        {
+            if (productionBuilding == null)
+                return;
+
+            ProductionRecipeData recipe = productionBuilding.Recipe;
+            Inventory inventory = player != null ? player.Inventory : null;
+            if (selectedTab == ProductionWindowTab.Production)
+            {
+                RefreshProgress(recipe);
+                RefreshButtons(recipe, inventory);
+            }
+            else
+            {
+                RefreshUpgradeUi(inventory);
+            }
         }
 
         private void RefreshTitles(ProductionRecipeData recipe)
@@ -313,8 +337,11 @@ namespace CryingSnow.FarmingIsland
                 && productionBuilding.CanCollect(
                     inventory,
                     rewardMultiplier: 2);
-            bool canShowRewarded = GamePushService.Instance != null
-                && GamePushService.Instance.CanShowRewardedAd();
+            GamePushService service = GamePushService.Instance;
+            bool rewardedAvailable = service != null
+                && service.AreRewardedAdsAvailable();
+            bool canShowRewarded = rewardedAvailable
+                && service.CanShowRewardedAd();
             bool canCollectWithRewarded = canCollectDouble
                 && canShowRewarded
                 && !rewardedCollectInProgress;
@@ -333,6 +360,7 @@ namespace CryingSnow.FarmingIsland
                     : DisabledColor;
             if (rewardedCollectButton != null)
             {
+                rewardedCollectButton.gameObject.SetActive(rewardedAvailable);
                 rewardedCollectButton.interactable =
                     canCollectWithRewarded;
             }

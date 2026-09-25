@@ -151,8 +151,34 @@ namespace CryingSnow.FarmingIsland
         private List<Item> currentPlayerItems;
         private int currentPlayerSlotCount;
         private readonly List<HarvestPopupUI> harvestPopups = new List<HarvestPopupUI>();
+        private readonly Dictionary<GameObject, bool> hudVisibilityBeforeHide =
+            new Dictionary<GameObject, bool>();
+        private bool hasStoredHudVisibility;
         private RectTransform coinFeedbackTarget;
+        private Sprite diamondCurrencyIconSprite;
         private IslandManager coreResourceEventSource;
+
+        internal Sprite DiamondCurrencyIconSprite
+        {
+            get
+            {
+                if (diamondCurrencyIconSprite != null)
+                    return diamondCurrencyIconSprite;
+
+                DiamondDisplay display =
+                    GetComponentInChildren<DiamondDisplay>(true);
+                Transform icon = display != null
+                    ? display.transform.parent?.Find("Icon")
+                    : null;
+                Image image = icon != null
+                    ? icon.GetComponent<Image>()
+                    : null;
+                diamondCurrencyIconSprite = image != null
+                    ? image.sprite
+                    : null;
+                return diamondCurrencyIconSprite;
+            }
+        }
 
         // Stores the last recorded position of the joystick to calculate shake intensity in tree mini game.
         private Vector2 lastJoystickPosition;
@@ -533,21 +559,79 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Toggles the visibility of all HUD (Heads-Up Display) elements.
-        /// This method iterates through the list of HUD elements and sets their active state based on the
-        /// provided boolean value. If <paramref name="active"/> is true, all HUD elements are enabled;
-        /// otherwise, they are disabled.
+        /// Temporarily hides the HUD and restores each element to the state it had before hiding.
         /// </summary>
-        /// <param name="active">True to show the HUD elements; false to hide them.</param>
+        /// <param name="active">True to restore the HUD; false to hide it.</param>
         public void ToggleHUD(bool active)
         {
-            // Iterate through each HUD element and set its active state based on the 'active' parameter.
-            huds.ForEach(hud => hud.SetActive(active));
-            SetCoreResourceHudActive(active);
+            if (active)
+            {
+                RestoreHudVisibility();
+                return;
+            }
+
+            StoreHudVisibility();
+            SetHudElementsActive(false);
         }
 
-        private void SetCoreResourceHudActive(bool active)
+        private void StoreHudVisibility()
         {
+            if (hasStoredHudVisibility)
+                return;
+
+            hudVisibilityBeforeHide.Clear();
+
+            if (huds != null)
+            {
+                for (int i = 0; i < huds.Count; i++)
+                    StoreHudElementVisibility(huds[i]);
+            }
+
+            StoreHudItemVisibility(woodHudItem);
+            StoreHudItemVisibility(stoneHudItem);
+            StoreHudItemVisibility(plankHudItem);
+            StoreHudItemVisibility(brickHudItem);
+            hasStoredHudVisibility = true;
+        }
+
+        private void StoreHudItemVisibility(ItemInfo hudItem)
+        {
+            if (hudItem != null)
+                StoreHudElementVisibility(hudItem.gameObject);
+        }
+
+        private void StoreHudElementVisibility(GameObject hud)
+        {
+            if (hud != null && !hudVisibilityBeforeHide.ContainsKey(hud))
+                hudVisibilityBeforeHide.Add(hud, hud.activeSelf);
+        }
+
+        private void RestoreHudVisibility()
+        {
+            if (!hasStoredHudVisibility)
+                return;
+
+            foreach (KeyValuePair<GameObject, bool> state in hudVisibilityBeforeHide)
+            {
+                if (state.Key != null)
+                    state.Key.SetActive(state.Value);
+            }
+
+            hudVisibilityBeforeHide.Clear();
+            hasStoredHudVisibility = false;
+        }
+
+        private void SetHudElementsActive(bool active)
+        {
+            if (huds != null)
+            {
+                for (int i = 0; i < huds.Count; i++)
+                {
+                    if (huds[i] != null)
+                        huds[i].SetActive(active);
+                }
+            }
+
             SetHudItemActive(woodHudItem, active);
             SetHudItemActive(stoneHudItem, active);
             SetHudItemActive(plankHudItem, active);

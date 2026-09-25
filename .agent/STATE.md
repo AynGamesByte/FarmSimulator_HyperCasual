@@ -1,22 +1,19 @@
 # Goal
-Work through the 41-item pre-release backlog for the Unity WebGL game one item at a time. The current item is defining practical Low/Medium/High/Ultra WebGL graphics profiles behind the existing settings window.
+Fix settings-window persistence and ensure saved zero audio volume is actually applied after restart, while keeping the UI labels simple.
 
 # Relevant Files
 - `Assets/FarmingIsland/Scripts/Progression/ExperienceManager.cs`
 - `Assets/FarmingIsland/Scripts/Quests/QuestEvents.cs`
-- `Assets/FarmingIsland/Scripts/Inventories/Inventory.cs`
-- `Assets/FarmingIsland/Scripts/Production/ProductionRecipeData.cs`
-- `Assets/FarmingIsland/Scripts/Production/ProductionBuilding.cs`
-- `Assets/FarmingIsland/Scripts/Production/KitchenBuilding.cs`
+- `Assets/FarmingIsland/Scripts/Farming/Silo.cs`
+- `Assets/FarmingIsland/Scripts/Quests/QuestManager.cs`
+- `Assets/FarmingIsland/Scripts/DailyQuests/DailyQuestManager.cs`
 - `Assets/FarmingIsland/Resources/Items/{Corn,Eggplant,Radish,Aloe,Daikon,Millet,Cactus}.asset`
 - `Assets/FarmingIsland/Scripts/Animals/AnimalDefinition.cs`
 - `Assets/FarmingIsland/Resources/AnimalDefinitions/*.asset`
-- Animal product items: Ostrich Egg, Camel Milk, Fox Wool, White Alpaca Wool
 - `Assets/FarmingIsland/Scripts/Customization/CustomizationManager.cs`
 - `Assets/FarmingIsland/Resources/Data/CustomizationDatabase.asset`
 - `Assets/FarmingIsland/Scripts/Island/Props/PassiveResourceProducer.cs`
 - `Assets/FarmingIsland/Scripts/UI/SettingsWindow.cs`
-- `Assets/FarmingIsland/Scripts/Editor/GameplayUiPrefabBuilder.cs`
 - `Assets/FarmingIsland/Scripts/Core/{AudioManager,GraphicsManager}.cs`
 - `Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab`
 - `Assets/FarmingIsland/Prefabs/UI/UIManager.prefab`
@@ -30,15 +27,24 @@ Work through the 41-item pre-release backlog for the Unity WebGL game one item a
 - `Assets/FarmingIsland/Scripts/Production/{ProductionBuilding,KitchenBuilding}.cs`
 - `Assets/FarmingIsland/Scripts/Inventories/Inventory.cs`
 - Manual bulk collectors: animals, passive producers, fruit trees, worker houses, traps, resource nodes, and fishing
-- `Assets/FarmingIsland/Scripts/Integrations/GamePush/GamePushService.cs`
 - `Assets/FarmingIsland/Scripts/UI/Core/UIManager.cs`
-- GamePush plugin sources: `GP_Init.cs`, `GP_Game.cs`, and `ProjectData.cs`
+- `Assets/FarmingIsland/Scripts/UI/Inventory/InventoryWindow.cs`
+- `Assets/FarmingIsland/Scripts/UI/Minimap/LevelSelect.cs`
+- `ProjectSettings/EditorBuildSettings.asset`
+- `Assets/FarmingIsland/Scripts/Localization/{LocalizationManager,LocalizationDefaults,LocalizedString}.cs`
+- `Assets/FarmingIsland/Scripts/Customization/CustomizationDatabase.cs`
 - `Assets/FarmingIsland/Scripts/Customization/CustomizationPreviewController.cs`
 - Island unlock schema in `GameData.cs` and legacy migration in `IslandManager.cs`
 - Automatic authoring hooks under `Assets/FarmingIsland/{Editor,Scripts/Editor}` and Unity Tutorial `ReadmeEditor.cs`
-- 13 building icon `.png.meta` files under `Sprites/Buildings` and 3 special construction icon `.png.meta` files under `Textures/ConstructionIcons`
-- `Assets/FarmingIsland/Scripts/Core/GraphicsManager.cs`
 - `Assets/FarmingIsland/Settings/UniversalRenderPipelineAsset_Renderer.asset`
+- `Assets/FarmingIsland/Scripts/UI/Production/{KitchenWindow,ProductionWindow,ProductionWindow.Upgrades}.cs`
+- `Assets/FarmingIsland/Scripts/UI/Animal/AnimalHabitatWindow.cs`
+- `Assets/FarmingIsland/Scripts/Tools/ResourceNode.cs`
+- `Assets/FarmingIsland/Scripts/{Fishing/FishingSpot,Island/Props/FruitTree}.cs`
+- `Assets/FarmingIsland/Scripts/UI/GameFeel/ScaleVisibility.cs`
+- `GAMEPUSH_RELEASE_AUDIT.md`
+- `Assets/FarmingIsland/Scripts/Integrations/GamePush/GamePushService.cs`
+- `Assets/FarmingIsland/Scripts/UI/GameFeel/ScaleVisibility.cs`
 
 # Established Facts
 - Player inventory acquisition events also drive discovery and quest progress, so production must suppress only manual-collection XP, not the shared acquisition event.
@@ -61,6 +67,14 @@ Work through the 41-item pre-release backlog for the Unity WebGL game one item a
 - Release audit H-06 identified automatic scene/prefab/data builders. Static inspection found 17 FarmingIsland InitializeOnLoad tools, one RBX importer/bootstrap, and the Unity Tutorial Readme auto-loader.
 - Release audit H-04 measured roughly 96.18 MiB imported data from sixteen 1254x1254 UI PNGs whose WebGL overrides existed but were disabled at a 2048 limit.
 - The water Shader Graph samples Scene Color, so every runtime preset continues to request Opaque Texture. Depth Texture also remains enabled pending device visual checks.
+- The local save is not only an editor convenience: gameplay loads it before GamePush readiness, it is the no-SDK/network fallback, and crash-safe consumable delivery relies on its pending purchase marker.
+- Localization contains 455 complete RU/EN default entries and 463 serialized LocalizedString blocks; no serialized block has only one language, and all format placeholders match between languages.
+- 226 cosmetic catalog entries intentionally have empty localizedName fields and formerly exposed technical asset IDs in Russian; three unequip entries already have explicit RU/EN names.
+
+- GamePush's current publication checklist limits ads to no more than once per three minutes, requires a five-second warning for timer ads, discourages navigation ads, and forbids mixing fullscreen/rewarded flows on CrazyGames.
+- Current production interstitial interval is 120 seconds and the deferred path is notified after every authored modal close, so ad placement is the highest-priority GamePush release gap.
+- Gameplay code still has no GP_Player.OnConnect conflict handling; gameplay lifecycle and GP_Sounds integration are now implemented.
+- The project uses GamePush Unity plugin 1.8.1; the latest official release found during the audit is 1.9.0, which should be tested separately rather than upgraded blindly before release.
 
 # Decisions
 - Manual collection XP is item-value based and bulk amounts have strongly diminishing weight capped at 5.
@@ -87,6 +101,30 @@ Work through the 41-item pre-release backlog for the Unity WebGL game one item a
 - The sixteen oversized icons use an explicit WebGL-only 256 max size with normal automatic platform compression; source PNG and non-WebGL importer settings stay unchanged. No atlas was added because resizing alone addresses the measured footprint without new asset-management risk.
 - Graphics presets now scale render resolution, LOD bias, HDR, MSAA, SSAO, shadow type/resolution/distance/cascades. Low and Medium remove shadows/SSAO/HDR; High is the balanced default; Ultra preserves the former maximum settings.
 - URP depth priming and intermediate texture allocation use Auto rather than Forced/Always.
+- Local saves remain enabled. Writes now stage and verify a temp file, retain the previous primary as backup, and recover/repair the primary from the newest valid temp or backup after interrupted writes or invalid JSON.
+- A failed local commit now prevents the corresponding cloud write/callback success and prevents a cloud-triggered scene reload from proceeding without a durable local snapshot.
+- GameData v7 carries a lineage ID, monotonic save revision, GamePush player binding, and last trusted server timestamp. Device UTC ticks are legacy fallback only.
+- Conflict resolution protects obviously richer progress using monotonic signals (XP, unlocked islands, built sites, upgrades, completed quests, discoveries, and permanent purchases); it also rejects saves bound to a different known GamePush player.
+- Late cloud reconciliation keeps local progress on sync failure and retries through later checkpoints. Client timestamps over one day ahead of GamePush server time are ignored.
+- ToggleHUD now snapshots each HUD object's active state before hiding and restores that state instead of enabling every serialized HUD entry.
+- Minimap levels are interactable only when their scenes are enabled/loadable in the player build; stale Level02/Level03 saves cannot unlock disabled scenes.
+- Inventory refreshes retain only the latest pending data while hidden, apply immediately on open, and coalesce visible updates in LateUpdate.
+- Language precedence is explicit: saved player choice, then GamePush platform language on a clean WebGL launch, then Unity system language if GamePush is unavailable; all non-Russian languages use English. Disabling first-launch detection uses the English default.
+- Missing localization keys warn once in Editor/Development builds. Direct RU/EN fallback selection now uses LocalizationManager.Select.
+- Empty cosmetic localizedName fields generate readable localized category/emotion names with numbered variants; explicit per-item localized names still override the generated fallback.
+- Kitchen, Production, and Animal Habitat windows now reserve full refreshes for state/language/selection changes; their 0.2-second ticks update only live progress, availability, and affordability data.
+- Kitchen recipe entries and animal cards are retained and rebound between openings instead of Destroy/Instantiate churn. Their click listeners are installed once per pooled recipe entry or explicitly replaced by AnimalHabitatCard.Setup.
+- ResourceNode reuses its multi-hit target buffer and backs off failed attempts for 0.25 seconds while the inventory is full.
+- FishingSpot and FruitTree now use the shared PlayerInteraction prompt; tree labels identify their localized fruit as `Shake ({0})` without the legacy round activity button.
+- GamePushService is the sole gameplay caller of GP_Ads/GP_Payments. Official capability methods (`IsFullscreenAvailable`, `IsRewardedAvailable`, `IsPaymentsAvailable`) drive monetization UI; no platform allowlist is used.
+- The local fullscreen eligibility interval is now a production minimum of 180 seconds. It starts only after the fixed tutorial quest chain is complete; completing a normal order is the current authored safe interstitial break.
+- Closing arbitrary modal/rewarded-capable windows no longer notifies the ad service. Rewarded close centrally starts a separate 180-second fullscreen cooldown.
+- GamePush gameplay lifecycle is owned by `GamePushService`: readiness, focus/application pause, GamePush pause, ads, payments, social overlays, scene reload and the shared modal-window registry are combined into one transition-only `GameplayStart/GameplayStop` signal.
+- GamePush sound state is read from official `GP_Sounds` All/SFX/Music values after every mute event. AudioManager applies it only to effective mixer output; user volume fields and PlayerPrefs remain untouched.
+- Saved audio values were loaded correctly, but applying exposed AudioMixer parameters from Awake could fail before the audio system was initialized; effective SFX/BGM volume is now reapplied in Start.
+- Settings changes are persisted with a short coalescing delay and flushed immediately when the settings window closes, loses focus or the application pauses.
+- Unsupported rewarded UI is removed entirely. Unsupported payments convert premium offers to individually configured diamond prices for special goods, premium costumes, and permanent AutoSell.
+- Main modal windows share a 0→1 / 1→0 unscaled-time panel animation; fullscreen overlays stay fixed and Reward Hub child tabs/custom reward presentation keep their own transitions.
 
 # Completed
 - Added reusable trap/passive-resource system and fish-trap UI/save/load flow.
@@ -112,10 +150,27 @@ Work through the 41-item pre-release backlog for the Unity WebGL game one item a
 - Removed all project-open/script-reload/import authoring hooks under Assets. Prefab/data/scene builders, decorators, test-scene generation, RBX import settings, and Tutorial layout changes now require an explicit action.
 - Enabled 256x256 WebGL overrides for all 16 oversized building/construction icons. Worst-case RGBA32 footprint at that size is about 4 MiB total before any platform compression, down from the historical ~96 MiB measurement.
 - Connected the four existing graphics buttons to complete runtime URP profiles and made shadow selection survive scene changes.
+- Made local save commits atomic/recoverable and added guarded I/O/serialization error handling.
+- Replaced client-clock-only local/cloud selection with account-aware lineage/revision/progress comparison backed by GamePush server time.
+- Fixed modal HUD restoration so completed quest UI and initially disabled debug/minimap elements stay disabled; blocked navigation to disabled legacy levels; stopped hidden inventory layout rebuilds.
+- Fixed clean-launch RU/EN selection, added the two missing runtime translation keys, centralized reward status fallbacks, and made existing order cards refresh their localized item name when language changes.
+- Replaced technical cosmetic IDs with generated readable RU/EN names while preserving Inspector overrides for distinctive item names.
+- Replaced anonymous inventory/silo save callbacks with named handlers and deterministic teardown; quest and daily-quest save subscriptions now survive disable/enable and unsubscribe from their original IslandManager on destruction.
+- Removed the pre-release kitchen legacy migration and its fixtures because no released player saves exist; the kitchen now loads only the current KitchenSlots representation.
+- Reduced periodic UI work in Kitchen, Production, and Animal Habitat windows; pooled their repeated recipe/animal cards; removed repeated ResourceNode list allocations and full-inventory registry scans.
+- Replaced legacy fishing/tree activity buttons with the localized `E`/tap interaction prompt (`Fish`, `Shake (Apple)` and equivalents for other fruit).
+- Added one shared opening/closing pop animation to all main modal windows without altering their prefab layouts.
+- Adapted monetization to GamePush capabilities with deferred fullscreen ads, centralized rewarded visibility, and configurable premium diamond fallbacks where payments are unavailable.
+- Created `GAMEPUSH_RELEASE_AUDIT.md` from the current official documentation, with prioritized code, dashboard, hosting, platform, promo, and manual acceptance tasks.
+- Replaced arbitrary-window fullscreen triggering with tutorial-gated timer arming and an explicit safe break after successful order completion; production and post-rewarded delays are clamped to at least 180 seconds.
+- Added centralized GamePush `GameplayStart/GameplayStop` signaling and connected all shared animated modal windows through one blocker registry without placing SDK calls in UI classes.
+- Integrated GamePush Sounds with AudioManager and routed the three remaining ungrouped FishingSpot sources through the SFX mixer.
+- Fixed settings persistence/restart behavior for audio and graphics; removed the technical `SFX` row text and simplified English labels to Sounds/Music.
 
 # Next
-- Continue with the next pre-release backlog item selected by the user.
-- In a hosted WebGL build, compare Low/Medium/High/Ultra FPS and water/post-processing visuals on a weak PC and phone; keep Opaque/Depth Texture enabled unless those checks justify changing them.
+- Verify saved 0%/non-zero audio and each graphics preset across an Editor restart and hosted WebGL reload.
 
 # Issues
-- Unity script compilation passes. A real hosted WebGL/GamePush session was not available, so the platform loading-state and cloud-reload cosmetic scenarios remain manual smoke tests.
+- GamePush controls countdown-overlay configuration in its dashboard; repository code can require the overlay but cannot verify its hosted duration. Hosted runtime verification is still required.
+- Portal callbacks/analytics cannot be validated statically; focus, ad, payment, social-overlay and scene-reload lifecycle sequences still need a hosted smoke test.
+- GamePush mute behavior during real ads, tab changes and platform overlays still needs hosted verification.

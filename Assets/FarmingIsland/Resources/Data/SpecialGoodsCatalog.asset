@@ -108,6 +108,7 @@ MonoBehaviour:
     diamondPrice: 1
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_SPEED_POTION
+    paymentFallbackDiamondPrice: 450
   - offerId: premium_tool_set
     rewardType: 5
     item: {fileID: 0}
@@ -127,6 +128,7 @@ MonoBehaviour:
     diamondPrice: 1
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_PREMIUM_TOOLS
+    paymentFallbackDiamondPrice: 550
   - offerId: resources_950
     rewardType: 1
     item: {fileID: 0}
@@ -146,6 +148,7 @@ MonoBehaviour:
     diamondPrice: 1
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_RESOURCES_950
+    paymentFallbackDiamondPrice: 120
   - offerId: bee_kit
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5001, type: 2}
     amount: 1
@@ -153,6 +156,7 @@ MonoBehaviour:
     diamondPrice: 25
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_BEE_KIT
+    paymentFallbackDiamondPrice: 400
   - offerId: fishing_net
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5003, type: 2}
     amount: 1
@@ -160,6 +164,7 @@ MonoBehaviour:
     diamondPrice: 40
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_FISHING_NET
+    paymentFallbackDiamondPrice: 450
   - offerId: crab_cage
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5002, type: 2}
     amount: 1
@@ -167,3 +172,4 @@ MonoBehaviour:
     diamondPrice: 40
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_CRAB_CAGE
+    paymentFallbackDiamondPrice: 450

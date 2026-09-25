@@ -34,6 +34,15 @@ namespace CryingSnow.FarmingIsland
         private Tween actionPulseTween;
         private RectTransform actionPulseTarget;
         private Vector3 actionButtonBaseScale = Vector3.one;
+        private Image currencyImage;
+        private Sprite authoredCurrencySprite;
+        private RectTransform priceRect;
+        private Vector2 authoredPriceAnchorMin;
+        private Vector2 authoredPriceAnchorMax;
+        private Vector2 authoredPriceOffsetMin;
+        private Vector2 authoredPriceOffsetMax;
+        private TextAlignmentOptions authoredPriceAlignment;
+        private bool priceLayoutCached;
 
         public void Setup(CustomizationItem item, CustomizationManager manager, CustomizationWindow window)
         {
@@ -53,7 +62,8 @@ namespace CryingSnow.FarmingIsland
                     currencyIcon = icon.gameObject;
             }
 
-            ConfigurePriceLayout();
+            CachePriceLayout();
+            CacheCurrencyImage();
 
             if (iconImage != null)
             {
@@ -105,11 +115,26 @@ namespace CryingSnow.FarmingIsland
             bool owned = manager.IsOwned(item);
             bool equipped = manager.IsEquipped(item);
             bool canAfford = manager.CanAfford(item);
+            bool usesPaymentFallback = manager.UsesPaymentFallback(item);
+
+            ConfigurePriceLayout(usesPaymentFallback);
 
             if (priceText != null)
                 priceText.text = manager.GetPriceText(item);
             if (currencyIcon != null)
-                currencyIcon.SetActive(!item.IsRealMoneyPurchase && !owned);
+                currencyIcon.SetActive(
+                    (!item.IsRealMoneyPurchase || usesPaymentFallback)
+                    && !owned);
+            if (currencyImage != null)
+            {
+                Sprite diamondSprite = UIManager.Instance != null
+                    ? UIManager.Instance.DiamondCurrencyIconSprite
+                    : null;
+                currencyImage.sprite = usesPaymentFallback
+                    && diamondSprite != null
+                    ? diamondSprite
+                    : authoredCurrencySprite;
+            }
 
             if (previewEffect != null)
                 previewEffect.SetRotationEnabled(manager.IsPreviewed(item));
@@ -142,20 +167,59 @@ namespace CryingSnow.FarmingIsland
                 actionText.text = LocalizationManager.Tr("ui.customization.equip", "НАДЕТЬ");
         }
 
-        private void ConfigurePriceLayout()
+        private void CacheCurrencyImage()
         {
-            if (item == null || !item.IsRealMoneyPurchase || priceText == null)
+            currencyImage = currencyIcon != null
+                ? currencyIcon.GetComponent<Image>()
+                : null;
+            if (currencyImage != null && authoredCurrencySprite == null)
+                authoredCurrencySprite = currencyImage.sprite;
+        }
+
+        private void CachePriceLayout()
+        {
+            if (priceLayoutCached || priceText == null)
                 return;
 
-            if (priceText.transform is RectTransform priceRect)
+            priceRect = priceText.transform as RectTransform;
+            if (priceRect != null)
             {
-                priceRect.anchorMin = Vector2.zero;
-                priceRect.anchorMax = Vector2.one;
-                priceRect.offsetMin = Vector2.zero;
-                priceRect.offsetMax = Vector2.zero;
+                authoredPriceAnchorMin = priceRect.anchorMin;
+                authoredPriceAnchorMax = priceRect.anchorMax;
+                authoredPriceOffsetMin = priceRect.offsetMin;
+                authoredPriceOffsetMax = priceRect.offsetMax;
             }
 
-            priceText.alignment = TextAlignmentOptions.Center;
+            authoredPriceAlignment = priceText.alignment;
+            priceLayoutCached = true;
+        }
+
+        private void ConfigurePriceLayout(bool usesPaymentFallback)
+        {
+            if (item == null || priceText == null)
+                return;
+
+            bool stretchForRealMoney = item.IsRealMoneyPurchase
+                && !usesPaymentFallback;
+            if (priceRect != null)
+            {
+                priceRect.anchorMin = stretchForRealMoney
+                    ? Vector2.zero
+                    : authoredPriceAnchorMin;
+                priceRect.anchorMax = stretchForRealMoney
+                    ? Vector2.one
+                    : authoredPriceAnchorMax;
+                priceRect.offsetMin = stretchForRealMoney
+                    ? Vector2.zero
+                    : authoredPriceOffsetMin;
+                priceRect.offsetMax = stretchForRealMoney
+                    ? Vector2.zero
+                    : authoredPriceOffsetMax;
+            }
+
+            priceText.alignment = stretchForRealMoney
+                ? TextAlignmentOptions.Center
+                : authoredPriceAlignment;
         }
 
         private void HandlePreview()

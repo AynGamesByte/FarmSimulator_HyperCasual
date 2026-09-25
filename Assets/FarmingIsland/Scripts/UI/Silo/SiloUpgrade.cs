@@ -101,12 +101,16 @@ namespace CryingSnow.FarmingIsland
 
             if (rewardedUpgradeButton != null)
             {
-                bool canShowRewardedUpgrade = upgradePrice > 0
+                GamePushService service = GamePushService.Instance;
+                bool rewardedAvailable = service != null
+                    && service.AreRewardedAdsAvailable();
+                bool visible = upgradePrice > 0
                     && onRewardedSiloUpgrade != null
-                    && GamePushService.Instance != null
-                    && GamePushService.Instance.CanShowRewardedAd();
+                    && rewardedAvailable;
+                bool canShowRewardedUpgrade = visible
+                    && service.CanShowRewardedAd();
 
-                rewardedUpgradeButton.gameObject.SetActive(canShowRewardedUpgrade);
+                rewardedUpgradeButton.gameObject.SetActive(visible);
                 rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
             }
 
@@ -140,7 +144,7 @@ namespace CryingSnow.FarmingIsland
             HideUnusedFarmerUpgrades(farmers.Count);
 
             // Show the UI after setting up the data.
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
         }
 
         /// <summary>
@@ -155,7 +159,7 @@ namespace CryingSnow.FarmingIsland
             HideUnusedFarmerUpgrades(0);
 
             // Hide the main UI.
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void HideUnusedFarmerUpgrades(int firstUnusedIndex)

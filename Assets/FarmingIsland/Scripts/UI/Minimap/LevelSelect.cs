@@ -23,8 +23,9 @@ namespace CryingSnow.FarmingIsland
             int levelIndex = transform.GetSiblingIndex() + 1;
             sceneName = $"Level{levelIndex:D2}";
 
-            // Enable interaction if this is the first level or if progress for this level already exists
-            if (levelIndex == 1 || SaveSystem.SaveFileExists(sceneName))
+            // A stale save must not make a scene available when it is excluded from the build.
+            bool sceneIsAvailable = Application.CanStreamedLevelBeLoaded(sceneName);
+            if (sceneIsAvailable && (levelIndex == 1 || SaveSystem.SaveFileExists(sceneName)))
             {
                 interactable = true;
             }
@@ -37,7 +38,7 @@ namespace CryingSnow.FarmingIsland
         public void OnPointerClick(PointerEventData eventData)
         {
             // If the level is locked or unavailable for interaction, play decline sound and exit
-            if (!interactable)
+            if (!interactable || !Application.CanStreamedLevelBeLoaded(sceneName))
             {
                 AudioManager.Instance.PlaySFX(AudioID.UI_Decline);
                 return;

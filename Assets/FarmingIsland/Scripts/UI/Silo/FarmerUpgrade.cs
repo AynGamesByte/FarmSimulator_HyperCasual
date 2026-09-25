@@ -96,13 +96,17 @@ namespace CryingSnow.FarmingIsland
 
             if (rewardedUpgradeButton != null)
             {
-                bool canShowRewardedUpgrade = price > 0
+                GamePushService service = GamePushService.Instance;
+                bool rewardedAvailable = service != null
+                    && service.AreRewardedAdsAvailable();
+                bool visible = price > 0
                     && farm.IsReady
                     && onRewardedFarmerUpgrade != null
-                    && GamePushService.Instance != null
-                    && GamePushService.Instance.CanShowRewardedAd();
+                    && rewardedAvailable;
+                bool canShowRewardedUpgrade = visible
+                    && service.CanShowRewardedAd();
 
-                rewardedUpgradeButton.gameObject.SetActive(canShowRewardedUpgrade);
+                rewardedUpgradeButton.gameObject.SetActive(visible);
                 rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
             }
 

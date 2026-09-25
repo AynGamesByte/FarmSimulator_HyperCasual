@@ -118,21 +118,21 @@ namespace CryingSnow.FarmingIsland
         {
             if (questData.RewardClaimed)
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u041f\u041e\u041b\u0423\u0427\u0415\u041d\u041e"
-                    : "CLAIMED";
+                return LocalizationManager.Tr(
+                    "ui.status.claimed",
+                    "CLAIMED").ToUpperInvariant();
             }
 
             if (questManager.CanClaimQuestReward(questIndex))
             {
-                return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                    ? "\u041f\u041e\u041b\u0423\u0427\u0418\u0422\u042c"
-                    : "CLAIM";
+                return LocalizationManager.Tr(
+                    "ui.button.claim",
+                    "CLAIM").ToUpperInvariant();
             }
 
-            return LocalizationManager.CurrentLanguage == GameLanguage.Russian
-                ? "\u0412 \u041f\u0420\u041e\u0426\u0415\u0421\u0421\u0415"
-                : "IN PROGRESS";
+            return LocalizationManager.Tr(
+                "ui.status.in_progress",
+                "IN PROGRESS").ToUpperInvariant();
         }
 
         private string GetRewardsText(DailyQuestDefinition definition)

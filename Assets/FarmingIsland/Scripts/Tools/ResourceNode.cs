@@ -78,6 +78,8 @@ namespace CryingSnow.FarmingIsland
         private int currentDurability;
         private bool isGathering;
         private float nextInventoryFullMessageTime;
+        private float nextFailedGatherAttemptTime;
+        private List<ResourceNode> multiHitTargets;
         private Coroutine partialRecoveryCoroutine;
         private PlayerController gatheringPlayerClaim;
         private Tween hitRotationTween;
@@ -210,7 +212,8 @@ namespace CryingSnow.FarmingIsland
         private void TryStartGathering()
         {
             if (currentPlayer == null || isGathering || currentPlayer.IsWorking ||
-                GatheringPlayers.Contains(currentPlayer))
+                GatheringPlayers.Contains(currentPlayer) ||
+                Time.unscaledTime < nextFailedGatherAttemptTime)
                 return;
 
             if (resourceItem == null)
@@ -239,6 +242,7 @@ namespace CryingSnow.FarmingIsland
                 if (!hasInventorySpace)
                 {
                     ShowInventoryFullMessage();
+                    DelayFailedGatherAttempts();
                     return;
                 }
             }
@@ -282,7 +286,10 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (targets.Count > 0 && !playedSharedFeedback)
+            {
                 ShowInventoryFullMessage();
+                DelayFailedGatherAttempts();
+            }
         }
 
         private bool TryApplyHit(PlayerController player, ToolStats stats, bool playSharedFeedback)
@@ -371,7 +378,11 @@ namespace CryingSnow.FarmingIsland
 
         private List<ResourceNode> CollectMultiHitTargets(PlayerController player, ToolStats stats)
         {
-            List<ResourceNode> targets = new List<ResourceNode>();
+            if (multiHitTargets == null)
+                multiHitTargets = new List<ResourceNode>();
+
+            List<ResourceNode> targets = multiHitTargets;
+            targets.Clear();
             if (player == null)
                 return targets;
 
@@ -404,6 +415,11 @@ namespace CryingSnow.FarmingIsland
             }
 
             return targets;
+        }
+
+        private void DelayFailedGatherAttempts()
+        {
+            nextFailedGatherAttemptTime = Time.unscaledTime + 0.25f;
         }
 
         private void ShowInventoryFullMessage()

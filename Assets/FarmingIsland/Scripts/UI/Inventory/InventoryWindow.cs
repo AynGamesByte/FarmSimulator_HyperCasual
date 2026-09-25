@@ -41,6 +41,9 @@ namespace CryingSnow.FarmingIsland
         private bool useGeneratedSlots;
         private TMP_FontAsset font;
         private RectTransform contentRect;
+        private List<Item> pendingItems;
+        private int pendingSlotCount;
+        private bool refreshDirty;
 
         private void Awake()
         {
@@ -68,19 +71,45 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.RemoveListener(Hide);
         }
 
+        private void LateUpdate()
+        {
+            if (refreshDirty)
+                ApplyPendingRefresh();
+        }
+
         public void Show(List<Item> items, int slotCount)
         {
-            gameObject.SetActive(true);
-            Refresh(items, slotCount);
+            QueueRefresh(items, slotCount);
+            WindowScaleAnimation.Show(gameObject);
+            ApplyPendingRefresh();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Refresh(List<Item> items, int slotCount)
         {
+            QueueRefresh(items, slotCount);
+        }
+
+        private void QueueRefresh(List<Item> items, int slotCount)
+        {
+            pendingItems = items;
+            pendingSlotCount = Mathf.Max(0, slotCount);
+            refreshDirty = true;
+        }
+
+        private void ApplyPendingRefresh()
+        {
+            if (!refreshDirty)
+                return;
+
+            refreshDirty = false;
+
+            List<Item> items = pendingItems;
+            int slotCount = pendingSlotCount;
             int itemCount = items != null ? items.Count : 0;
             int visibleSlotCount = Mathf.Max(slotCount, itemCount);
 

@@ -111,3 +111,4 @@ MonoBehaviour:
     stat: 2
     amount: 1
     coinCost: 17000
+  autoSellFallbackDiamondPrice: 600

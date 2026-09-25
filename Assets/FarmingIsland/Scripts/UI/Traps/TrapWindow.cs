@@ -157,14 +157,14 @@ namespace CryingSnow.FarmingIsland
             trap = targetTrap;
             player = targetPlayer;
             refreshTimer = 0f;
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             ShowCatchTab();
             Refresh();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         public void Refresh()

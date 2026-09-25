@@ -7,6 +7,8 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(Image))]
     public class SettingsWindow : MonoBehaviour
     {
+        private const float PreferencesSaveDelay = 0.25f;
+
         private static readonly Color OverlayColor =
             new Color(0.02f, 0.02f, 0.04f, 0.58f);
         private static readonly Color PanelColor =
@@ -56,6 +58,8 @@ namespace CryingSnow.FarmingIsland
         private bool isBuilt;
 #endif
         private bool isReady;
+        private bool preferencesDirty;
+        private float preferencesSaveTime;
 
         private void Awake()
         {
@@ -74,6 +78,7 @@ namespace CryingSnow.FarmingIsland
         private void OnEnable()
         {
             transform.SetAsLastSibling();
+            WindowScaleAnimation.Show(gameObject);
             LocalizationManager.LanguageChanged += OnLanguageChanged;
 
             if (!isReady)
@@ -86,18 +91,40 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
-            PlayerPrefs.Save();
+            FlushPreferences();
         }
 
         private void OnDestroy()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
+            FlushPreferences();
             UnbindUiEvents();
+        }
+
+        private void Update()
+        {
+            if (preferencesDirty
+                && Time.unscaledTime >= preferencesSaveTime)
+            {
+                FlushPreferences();
+            }
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+                FlushPreferences();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                FlushPreferences();
         }
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
 #if UNITY_EDITOR
@@ -184,7 +211,7 @@ namespace CryingSnow.FarmingIsland
             sfxSlider = CreateAudioRow(
                 soundSection,
                 "SfxRow",
-                "SFX",
+                string.Empty,
                 35f,
                 out sfxLabelText,
                 out sfxPercentText);
@@ -195,8 +222,8 @@ namespace CryingSnow.FarmingIsland
                 -70f,
                 out bgmLabelText,
                 out bgmPercentText);
-            sfxLabelText.text = "Sound Effects";
-            bgmLabelText.text = "Background Music";
+            sfxLabelText.text = "Sounds";
+            bgmLabelText.text = "Music";
 
             RectTransform graphicsSection = CreatePanel(
                 "GraphicsSection",
@@ -238,7 +265,7 @@ namespace CryingSnow.FarmingIsland
                 "Icon",
                 row,
                 icon,
-                icon == "SFX" ? 25f : 48f,
+                48f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
                 new Vector2(-345f, 0f),
@@ -463,6 +490,7 @@ namespace CryingSnow.FarmingIsland
                 PlayerPrefs.SetInt("Graphics Quality Preset", (int)preset);
 
             RefreshQualitySelection(preset);
+            MarkPreferencesDirty();
         }
 
         private void OnSfxVolumeChanged(float value)
@@ -476,6 +504,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             SetPercent(sfxPercentText, value);
+            MarkPreferencesDirty();
         }
 
         private void OnBgmVolumeChanged(float value)
@@ -489,6 +518,22 @@ namespace CryingSnow.FarmingIsland
             }
 
             SetPercent(bgmPercentText, value);
+            MarkPreferencesDirty();
+        }
+
+        private void MarkPreferencesDirty()
+        {
+            preferencesDirty = true;
+            preferencesSaveTime = Time.unscaledTime + PreferencesSaveDelay;
+        }
+
+        private void FlushPreferences()
+        {
+            if (!preferencesDirty)
+                return;
+
+            PlayerPrefs.Save();
+            preferencesDirty = false;
         }
 
         private void RefreshValues()
@@ -553,10 +598,10 @@ namespace CryingSnow.FarmingIsland
                 "GRAPHICS");
             sfxLabelText.text = LocalizationManager.Tr(
                 "ui.settings.sfx",
-                "Sound Effects");
+                "Sounds");
             bgmLabelText.text = LocalizationManager.Tr(
                 "ui.settings.bgm",
-                "Background Music");
+                "Music");
 
             string[] qualityKeys =
             {

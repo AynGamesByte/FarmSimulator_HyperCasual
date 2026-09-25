@@ -158,7 +158,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show()
         {
-            gameObject.SetActive(true);
+            WindowScaleAnimation.Show(gameObject);
             FitPanel();
             SubscribeToPayments();
             PopulateItems();
@@ -167,7 +167,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Hide()
         {
-            gameObject.SetActive(false);
+            WindowScaleAnimation.Hide(gameObject);
         }
 
         private void OnDestroy()
@@ -209,6 +209,7 @@ namespace CryingSnow.FarmingIsland
         private void UpdateDiamondText(int amount)
         {
             if (diamondText != null) diamondText.text = amount.ToString();
+            foreach (var slot in itemSlots) slot.UpdateState();
         }
 
         private void PopulateCategories()

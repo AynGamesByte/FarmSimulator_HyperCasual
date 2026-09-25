@@ -134,13 +134,9 @@ namespace CryingSnow.FarmingIsland
             {
                 template = localizedTitle.Get(title);
             }
-            else if (LocalizationManager.CurrentLanguage == GameLanguage.Russian)
-            {
-                template = title;
-            }
             else
             {
-                template = string.IsNullOrWhiteSpace(englishTitle) ? title : englishTitle;
+                template = LocalizationManager.Select(title, englishTitle, title);
             }
 
             if (template == "Daily Quest")

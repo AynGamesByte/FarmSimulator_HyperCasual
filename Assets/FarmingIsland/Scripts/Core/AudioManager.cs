@@ -59,6 +59,10 @@ namespace CryingSnow.FarmingIsland
         private AudioClip currentBGM;
         private float originalBGMVolume;
         private float cooldown;
+        private bool platformAllMuted;
+        private bool platformSfxMuted;
+        private bool platformMusicMuted;
+        private GamePushService platformSoundSource;
 
         void Awake()
         {
@@ -81,6 +85,33 @@ namespace CryingSnow.FarmingIsland
                 .Where(x => x != null && x.clip != null)
                 .GroupBy(x => x.id)
                 .ToDictionary(x => x.Key, x => x.First());
+        }
+
+        private void OnEnable()
+        {
+            if (Instance != this)
+                return;
+
+            BindPlatformSoundState();
+        }
+
+        private void OnDisable()
+        {
+            if (platformSoundSource != null)
+            {
+                platformSoundSource.PlatformSoundStateChanged -=
+                    HandlePlatformSoundStateChanged;
+                platformSoundSource = null;
+            }
+        }
+
+        private void Start()
+        {
+            // AudioMixer exposed parameters are not guaranteed to accept
+            // SetFloat during Awake. Reapply saved/effective values once the
+            // audio system is fully initialized.
+            ApplyEffectiveSFXVolume();
+            ApplyEffectiveBGMVolume();
         }
 
         void Update()
@@ -114,8 +145,8 @@ namespace CryingSnow.FarmingIsland
 
             SFXVolume = IsSFXOn ? savedSfxVolume : 0f;
             BGMVolume = IsBGMOn ? savedBgmVolume : 0f;
-            ApplyMixerVolume("SFX Volume", SFXVolume);
-            ApplyMixerVolume("BGM Volume", BGMVolume);
+            ApplyEffectiveSFXVolume();
+            ApplyEffectiveBGMVolume();
         }
 
         public void SetSFX(bool isOn)
@@ -133,7 +164,7 @@ namespace CryingSnow.FarmingIsland
 
             IsSFXOn = false;
             SFXVolume = 0f;
-            ApplyMixerVolume("SFX Volume", 0f);
+            ApplyEffectiveSFXVolume();
             PlayerPrefs.SetInt(SfxEnabledPrefsKey, 0);
         }
 
@@ -152,7 +183,7 @@ namespace CryingSnow.FarmingIsland
 
             IsBGMOn = false;
             BGMVolume = 0f;
-            ApplyMixerVolume("BGM Volume", 0f);
+            ApplyEffectiveBGMVolume();
             PlayerPrefs.SetInt(BgmEnabledPrefsKey, 0);
         }
 
@@ -161,7 +192,7 @@ namespace CryingSnow.FarmingIsland
             SFXVolume = Mathf.Clamp01(volume);
             IsSFXOn = SFXVolume > 0.0001f;
 
-            ApplyMixerVolume("SFX Volume", SFXVolume);
+            ApplyEffectiveSFXVolume();
             PlayerPrefs.SetFloat(SfxVolumePrefsKey, SFXVolume);
             PlayerPrefs.SetInt(SfxEnabledPrefsKey, IsSFXOn ? 1 : 0);
         }
@@ -171,9 +202,77 @@ namespace CryingSnow.FarmingIsland
             BGMVolume = Mathf.Clamp01(volume);
             IsBGMOn = BGMVolume > 0.0001f;
 
-            ApplyMixerVolume("BGM Volume", BGMVolume);
+            ApplyEffectiveBGMVolume();
             PlayerPrefs.SetFloat(BgmVolumePrefsKey, BGMVolume);
             PlayerPrefs.SetInt(BgmEnabledPrefsKey, IsBGMOn ? 1 : 0);
+        }
+
+        /// <summary>
+        /// Applies temporary platform mute state without changing the player's
+        /// saved volume or enabled preferences.
+        /// </summary>
+        public void SetPlatformSoundState(
+            bool allMuted,
+            bool sfxMuted,
+            bool musicMuted)
+        {
+            if (platformAllMuted == allMuted
+                && platformSfxMuted == sfxMuted
+                && platformMusicMuted == musicMuted)
+            {
+                return;
+            }
+
+            platformAllMuted = allMuted;
+            platformSfxMuted = sfxMuted;
+            platformMusicMuted = musicMuted;
+            ApplyEffectiveSFXVolume();
+            ApplyEffectiveBGMVolume();
+        }
+
+        private void BindPlatformSoundState()
+        {
+            GamePushService source = GamePushService.Instance;
+            if (platformSoundSource != source)
+            {
+                if (platformSoundSource != null)
+                {
+                    platformSoundSource.PlatformSoundStateChanged -=
+                        HandlePlatformSoundStateChanged;
+                }
+
+                platformSoundSource = source;
+                if (platformSoundSource != null)
+                {
+                    platformSoundSource.PlatformSoundStateChanged +=
+                        HandlePlatformSoundStateChanged;
+                }
+            }
+
+            HandlePlatformSoundStateChanged();
+        }
+
+        private void HandlePlatformSoundStateChanged()
+        {
+            if (platformSoundSource == null)
+                return;
+
+            SetPlatformSoundState(
+                platformSoundSource.IsPlatformSoundMuted,
+                platformSoundSource.IsPlatformSfxMuted,
+                platformSoundSource.IsPlatformMusicMuted);
+        }
+
+        private void ApplyEffectiveSFXVolume()
+        {
+            bool muted = platformAllMuted || platformSfxMuted;
+            ApplyMixerVolume("SFX Volume", muted ? 0f : SFXVolume);
+        }
+
+        private void ApplyEffectiveBGMVolume()
+        {
+            bool muted = platformAllMuted || platformMusicMuted;
+            ApplyMixerVolume("BGM Volume", muted ? 0f : BGMVolume);
         }
 
         private void ApplyMixerVolume(string parameter, float volume)
