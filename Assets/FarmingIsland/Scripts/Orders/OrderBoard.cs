@@ -7,6 +7,8 @@ namespace CryingSnow.FarmingIsland
     public class OrderBoard : MonoBehaviour
     {
         private const string KitchenSiteId = "kitchen_01";
+        private const int CurrentPoolVersion = 1;
+        private const int VisibleOrderCount = 3;
 
         private static readonly HashSet<string> ExcludedItemIds =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -16,8 +18,6 @@ namespace CryingSnow.FarmingIsland
                 "Stone"
             };
 
-        [SerializeField, Min(1)] private int minimumOrderCount = 3;
-        [SerializeField, Min(1)] private int maximumOrderCount = 10;
         [SerializeField, Min(1f)] private float boardRefreshSeconds = 1200f;
         [SerializeField, Min(1f)] private float orderRewardMultiplier = 1.6f;
         [SerializeField, Min(0f)] private float amountScalePerLevel = 0.025f;
@@ -33,6 +33,8 @@ namespace CryingSnow.FarmingIsland
 
         private readonly List<OrderBoardOrder> activeOrders =
             new List<OrderBoardOrder>();
+        private readonly List<OrderBoardOrder> visibleOrders =
+            new List<OrderBoardOrder>(VisibleOrderCount);
         private readonly List<ItemData> catalogItems = new List<ItemData>();
         private readonly List<ItemData> candidateItems = new List<ItemData>();
         private readonly HashSet<string> catalogItemIds =
@@ -81,9 +83,7 @@ namespace CryingSnow.FarmingIsland
         public void FillVisibleOrders(List<OrderBoardOrder> results)
         {
             RefreshActiveOrders();
-
-            results.Clear();
-            results.AddRange(activeOrders);
+            CopyVisibleOrders(results);
         }
 
         public bool TryCompleteOrder(
@@ -114,7 +114,7 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.ReportPlayerAction(QuestType.CompleteOrder);
             QuestEvents.ReportPlayerAction(QuestType.EarnCoins, reward);
 
-            RemoveActiveOrder(orderIndex, generateReplacement: true);
+            RemoveActiveOrder(orderIndex);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.Cash);
@@ -131,10 +131,13 @@ namespace CryingSnow.FarmingIsland
             if (!TryGetExpectedOrder(orderIndex, expectedOrder, out OrderBoardOrder order))
                 return false;
 
-            RemoveActiveOrder(orderIndex, generateReplacement: false);
+            RemoveActiveOrder(orderIndex);
 
             if (AudioManager.Instance != null)
                 AudioManager.Instance.PlaySFX(AudioID.UI_Select);
+
+            if (IslandManager.Instance != null)
+                IslandManager.Instance.RequestSaveCheckpoint();
 
             return true;
         }
@@ -212,7 +215,10 @@ namespace CryingSnow.FarmingIsland
             UIManager.Instance.ReleaseJoystick();
 
             RefreshActiveOrders();
-            currentWindow = UIManager.Instance.DisplayOrderBoard(this, activeOrders);
+            CopyVisibleOrders(visibleOrders);
+            currentWindow = UIManager.Instance.DisplayOrderBoard(
+                this,
+                visibleOrders);
 
             if (currentWindow == null)
                 Close();
@@ -226,7 +232,9 @@ namespace CryingSnow.FarmingIsland
             out OrderBoardOrder order)
         {
             order = null;
-            if (orderIndex < 0 || orderIndex >= activeOrders.Count)
+            if (orderIndex < 0
+                || orderIndex >= VisibleOrderCount
+                || orderIndex >= activeOrders.Count)
                 return false;
 
             order = activeOrders[orderIndex];
@@ -243,30 +251,28 @@ namespace CryingSnow.FarmingIsland
             RefreshActiveOrders();
         }
 
-        private void RemoveActiveOrder(
-            int orderIndex,
-            bool generateReplacement)
+        private void RemoveActiveOrder(int orderIndex)
         {
             if (orderIndex < 0 || orderIndex >= activeOrders.Count)
                 return;
 
             OrderBoardOrder replacement = null;
-            if (generateReplacement)
+            if (activeOrders.Count > VisibleOrderCount)
             {
-                RebuildAvailableItemIds();
-                replacement = GenerateOrder();
+                replacement = activeOrders[VisibleOrderCount];
+                activeOrders.RemoveAt(VisibleOrderCount);
+                activeOrders[orderIndex] = replacement;
             }
-
-            activeOrders.RemoveAt(orderIndex);
-            if (replacement != null)
+            else
             {
-                activeOrders.Insert(
-                    Mathf.Min(orderIndex, activeOrders.Count),
-                    replacement);
+                activeOrders.RemoveAt(orderIndex);
             }
 
             SaveProgress();
-            RefreshWindow();
+            if (currentWindow != null && replacement != null)
+                currentWindow.ReplaceOrder(orderIndex, replacement);
+            else
+                RefreshWindow();
         }
 
         private void RefreshActiveOrders()
@@ -297,13 +303,13 @@ namespace CryingSnow.FarmingIsland
             progress = IslandManager.Instance.LoadOrderBoardProgressData();
             progressLoaded = true;
             activeOrders.Clear();
+            bool requiresPoolMigration = progress != null
+                && progress.PoolVersion != CurrentPoolVersion;
             bool removedUnavailableOrder = false;
 
             if (progress != null && progress.ActiveOrders != null)
             {
-                for (int i = 0;
-                     i < progress.ActiveOrders.Count && activeOrders.Count < MaximumOrderCount;
-                     i++)
+                for (int i = 0; i < progress.ActiveOrders.Count; i++)
                 {
                     OrderBoardOrderSaveData savedOrder = progress.ActiveOrders[i];
                     if (savedOrder == null || !savedOrder.IsValid)
@@ -326,16 +332,14 @@ namespace CryingSnow.FarmingIsland
                 }
             }
 
-            if (removedUnavailableOrder && progress != null)
+            if ((requiresPoolMigration || removedUnavailableOrder)
+                && progress != null)
+            {
                 progress.NextRefreshUtcTicks = 0L;
+            }
 
             return true;
         }
-
-        private int MinimumOrderCount => Mathf.Max(1,
-            Mathf.Min(minimumOrderCount, MaximumOrderCount));
-
-        private int MaximumOrderCount => Mathf.Clamp(maximumOrderCount, 1, 10);
 
         private bool IsBatchRefreshDue()
         {
@@ -347,10 +351,7 @@ namespace CryingSnow.FarmingIsland
         {
             activeOrders.Clear();
 
-            int targetCount = UnityEngine.Random.Range(
-                MinimumOrderCount,
-                MaximumOrderCount + 1);
-            for (int i = 0; i < targetCount; i++)
+            for (int i = 0; i < catalogItems.Count; i++)
             {
                 OrderBoardOrder order = GenerateOrder();
                 if (order == null)
@@ -359,6 +360,7 @@ namespace CryingSnow.FarmingIsland
                 activeOrders.Add(order);
             }
 
+            progress.PoolVersion = CurrentPoolVersion;
             progress.NextRefreshUtcTicks =
                 OrderBoardRules.GetNextRefreshUtcTicks(
                     DateTime.UtcNow.Ticks,
@@ -367,14 +369,7 @@ namespace CryingSnow.FarmingIsland
 
         private OrderBoardOrder GenerateOrder()
         {
-            ItemData item = ChooseCandidate(
-                allowActiveDuplicate: false);
-
-            if (item == null)
-            {
-                item = ChooseCandidate(
-                    allowActiveDuplicate: true);
-            }
+            ItemData item = ChooseCandidate();
 
             if (item == null)
                 return null;
@@ -384,7 +379,7 @@ namespace CryingSnow.FarmingIsland
             return new OrderBoardOrder(item, amount, reward);
         }
 
-        private ItemData ChooseCandidate(bool allowActiveDuplicate)
+        private ItemData ChooseCandidate()
         {
             candidateItems.Clear();
             RebuildActiveItemIds();
@@ -395,7 +390,7 @@ namespace CryingSnow.FarmingIsland
                 if (item == null || !availableItemIds.Contains(item.ItemId))
                     continue;
 
-                if (!allowActiveDuplicate && activeItemIds.Contains(item.ItemId))
+                if (activeItemIds.Contains(item.ItemId))
                     continue;
 
                 candidateItems.Add(item);
@@ -644,7 +639,21 @@ namespace CryingSnow.FarmingIsland
         private void RefreshWindow()
         {
             if (currentWindow != null)
-                currentWindow.Show(this, activeOrders);
+            {
+                CopyVisibleOrders(visibleOrders);
+                currentWindow.Show(this, visibleOrders);
+            }
+        }
+
+        private void CopyVisibleOrders(List<OrderBoardOrder> results)
+        {
+            if (results == null)
+                return;
+
+            results.Clear();
+            int count = Mathf.Min(VisibleOrderCount, activeOrders.Count);
+            for (int i = 0; i < count; i++)
+                results.Add(activeOrders[i]);
         }
     }
 }

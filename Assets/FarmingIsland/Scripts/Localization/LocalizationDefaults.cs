@@ -216,6 +216,7 @@ namespace CryingSnow.FarmingIsland
             new Entry("ui.order_board.title", "\u0414\u043e\u0441\u043a\u0430 \u0437\u0430\u043a\u0430\u0437\u043e\u0432", "Order Board"),
             new Entry("ui.order_board.subtitle", "\u0412\u044b\u043f\u043e\u043b\u043d\u044f\u0439 \u0437\u0430\u043a\u0430\u0437\u044b \u0438 \u043f\u043e\u043b\u0443\u0447\u0430\u0439 \u043c\u043e\u043d\u0435\u0442\u044b", "Complete orders and earn coins"),
             new Entry("ui.order_board.next_orders_format", "\u041d\u043e\u0432\u044b\u0435 \u0437\u0430\u043a\u0430\u0437\u044b \u0447\u0435\u0440\u0435\u0437 {0}", "New orders in {0}"),
+            new Entry("ui.order_board.no_active_orders", "\u041d\u0435\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0445 \u0437\u0430\u043a\u0430\u0437\u043e\u0432", "No available orders"),
             new Entry("ui.order_board.no_orders", "\u0417\u0430\u043a\u0430\u0437\u044b \u043f\u043e\u044f\u0432\u044f\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u0438\u044f \u043f\u0435\u0440\u0432\u043e\u0433\u043e \u0440\u0435\u0441\u0443\u0440\u0441\u0430", "Orders will appear after discovering your first resource"),
             new Entry("ui.daily_quests.title", "\u0415\u0436\u0435\u0434\u043d\u0435\u0432\u043d\u044b\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u044f", "Daily Quests"),
             new Entry("ui.daily_quests.hud_title", "> \u0415\u0416\u0415\u0414\u041d\u0415\u0412\u041d\u042b\u0415 \u0417\u0410\u0414\u0410\u041d\u0418\u042f", "> DAILY QUESTS"),

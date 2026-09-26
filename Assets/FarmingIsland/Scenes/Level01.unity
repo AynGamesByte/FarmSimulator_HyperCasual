@@ -73457,8 +73457,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0322c4f8fc8d6514fa2e057702a5e7e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.OrderBoard
-  minimumOrderCount: 3
-  maximumOrderCount: 10
   boardRefreshSeconds: 1200
   orderRewardMultiplier: 1.6
   amountScalePerLevel: 0.025
@@ -176348,6 +176346,7 @@ MonoBehaviour:
   baseUnlockPrice: 50
   unlockGrowthFactor: 1.08
   startingMoney: 450
+  autosaveIntervalSeconds: 30
   islandMeshes:
   - {fileID: 674340280032488212, guid: cba8356da6c80794295437d1a8fdcd97, type: 3}
   - {fileID: 8835491837878356591, guid: d11712081e17e064395e95fae4ebb153, type: 3}

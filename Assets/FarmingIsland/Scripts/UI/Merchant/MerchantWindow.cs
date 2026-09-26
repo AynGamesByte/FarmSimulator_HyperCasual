@@ -61,6 +61,8 @@ namespace CryingSnow.FarmingIsland
 
         private RectTransform inventoryContent;
         private RectTransform offerContent;
+        private ScrollRect inventoryScrollRect;
+        private ScrollRect offerScrollRect;
         private RectTransform coinBalanceTarget;
         private TMP_Text titleText;
         private TMP_Text inventoryTitleText;
@@ -151,6 +153,7 @@ namespace CryingSnow.FarmingIsland
 
             WindowScaleAnimation.Show(gameObject, HandleClose);
             Refresh();
+            ResetScrollPositions();
         }
 
         public void Hide()
@@ -562,6 +565,7 @@ namespace CryingSnow.FarmingIsland
                 new Vector2(12f, -36f),
                 new Vector2(52f, 24f));
             price.color = new Color(1f, 0.82f, 0.30f, 1f);
+            ConfigureTradeSlotLabels(amount, coinIcon, price);
 
             var view = new TradeSlotView
             {
@@ -578,6 +582,32 @@ namespace CryingSnow.FarmingIsland
 
             button.onClick.AddListener(() => HandleSlotClicked(view));
             return view;
+        }
+
+        private static void ConfigureTradeSlotLabels(
+            TMP_Text amount,
+            Image coinIcon,
+            TMP_Text price)
+        {
+            RectTransform amountRect = amount.rectTransform;
+            amountRect.anchorMin = Vector2.one;
+            amountRect.anchorMax = Vector2.one;
+            amountRect.pivot = Vector2.one;
+            amountRect.anchoredPosition = new Vector2(-8f, -7f);
+            amount.alignment = TextAlignmentOptions.TopRight;
+
+            RectTransform coinRect = coinIcon.rectTransform;
+            coinRect.anchorMin = new Vector2(0.5f, 0f);
+            coinRect.anchorMax = new Vector2(0.5f, 0f);
+            coinRect.pivot = new Vector2(0.5f, 0.5f);
+            coinRect.anchoredPosition = new Vector2(-25f, 14f);
+
+            RectTransform priceRect = price.rectTransform;
+            priceRect.anchorMin = new Vector2(0.5f, 0f);
+            priceRect.anchorMax = new Vector2(0.5f, 0f);
+            priceRect.pivot = new Vector2(0.5f, 0.5f);
+            priceRect.anchoredPosition = new Vector2(12f, 14f);
+            price.alignment = TextAlignmentOptions.MidlineLeft;
         }
 
         private void BindSlot(
@@ -979,7 +1009,8 @@ namespace CryingSnow.FarmingIsland
                 FindComponent<TMP_Text>(panel, "OfferEmpty");
 
             closeButton =
-                FindComponent<Button>(panel, "CloseButton");
+                FindComponent<Button>(panel, "CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton ");
             selectAllButton =
                 FindComponent<Button>(panel, "SelectAllButton");
             clearButton =
@@ -1007,10 +1038,16 @@ namespace CryingSnow.FarmingIsland
                 : null;
 
             Transform inventoryScroll = panel.Find("InventoryScroll");
+            inventoryScrollRect = inventoryScroll != null
+                ? inventoryScroll.GetComponent<ScrollRect>()
+                : null;
             inventoryContent = inventoryScroll != null
                 ? inventoryScroll.Find("Viewport/Content") as RectTransform
                 : null;
             Transform offerScroll = panel.Find("OfferScroll");
+            offerScrollRect = offerScroll != null
+                ? offerScroll.GetComponent<ScrollRect>()
+                : null;
             offerContent = offerScroll != null
                 ? offerScroll.Find("Viewport/Content") as RectTransform
                 : null;
@@ -1026,6 +1063,26 @@ namespace CryingSnow.FarmingIsland
 
             if (inventorySlotViews.Count > 0)
                 neutralSurfaceColor = inventorySlotViews[0].NeutralColor;
+        }
+
+        private void ResetScrollPositions()
+        {
+            if (inventoryContent != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(inventoryContent);
+            if (offerContent != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(offerContent);
+            Canvas.ForceUpdateCanvases();
+
+            ResetScrollPosition(inventoryScrollRect);
+            ResetScrollPosition(offerScrollRect);
+        }
+
+        private static void ResetScrollPosition(ScrollRect scroll)
+        {
+            if (scroll == null) return;
+
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = 1f;
         }
 
         private void CacheTradeSlotViews(

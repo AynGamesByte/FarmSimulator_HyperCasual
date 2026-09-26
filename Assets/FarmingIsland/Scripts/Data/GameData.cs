@@ -282,12 +282,15 @@ namespace CryingSnow.FarmingIsland
     {
         public List<OrderBoardOrderSaveData> ActiveOrders =
             new List<OrderBoardOrderSaveData>();
+        public int PoolVersion;
         public long NextRefreshUtcTicks;
 
         public void EnsureDefaults()
         {
             if (ActiveOrders == null)
                 ActiveOrders = new List<OrderBoardOrderSaveData>();
+
+            PoolVersion = Mathf.Max(0, PoolVersion);
 
             if (NextRefreshUtcTicks < 0
                 || NextRefreshUtcTicks > System.DateTime.MaxValue.Ticks)

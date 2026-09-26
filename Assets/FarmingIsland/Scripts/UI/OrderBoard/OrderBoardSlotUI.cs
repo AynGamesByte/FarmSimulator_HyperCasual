@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -18,11 +19,21 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text deleteButtonText;
 
         private const float RefreshInterval = 0.25f;
+        private const float HideDuration = 0.14f;
+        private const float ShowDuration = 0.24f;
 
         private OrderBoard orderBoard;
         private OrderBoardOrder order;
         private int orderIndex;
         private float refreshTimer;
+        private Vector3 visibleScale;
+        private Tween replacementTween;
+        private bool isReplacing;
+
+        private void Awake()
+        {
+            visibleScale = transform.localScale;
+        }
 
         private void OnEnable()
         {
@@ -33,6 +44,7 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
+            CancelReplacementAnimation();
         }
 
         private void Update()
@@ -74,30 +86,52 @@ namespace CryingSnow.FarmingIsland
 
         public void Initialize(OrderBoard orderBoard, int orderIndex, OrderBoardOrder order)
         {
-            this.orderBoard = orderBoard;
-            this.orderIndex = orderIndex;
-            refreshTimer = 0f;
+            CancelReplacementAnimation();
+            transform.localScale = visibleScale;
+            BindOrder(orderBoard, orderIndex, order);
+        }
 
-            CacheButtonReferences();
-            SetOrder(order);
+        public void ReplaceAnimated(
+            OrderBoard orderBoard,
+            int orderIndex,
+            OrderBoardOrder replacement)
+        {
+            if (replacement == null)
+                return;
 
+            CancelReplacementAnimation();
+            isReplacing = true;
             if (sellButton != null)
-            {
-                sellButton.onClick.RemoveAllListeners();
-                sellButton.onClick.AddListener(CompleteOrder);
-            }
-
+                sellButton.interactable = false;
             if (deleteButton != null)
+                deleteButton.interactable = false;
+
+            Sequence sequence = DOTween.Sequence();
+            replacementTween = sequence;
+            sequence.SetUpdate(true);
+            sequence.Append(transform
+                .DOScale(Vector3.zero, HideDuration)
+                .SetEase(Ease.InBack));
+            sequence.AppendCallback(() =>
             {
-                deleteButton.transform.SetAsLastSibling();
-                deleteButton.interactable = true;
-                deleteButton.onClick.RemoveAllListeners();
-                deleteButton.onClick.AddListener(ReplaceOrder);
-            }
+                BindOrder(orderBoard, orderIndex, replacement);
+                transform.localScale = Vector3.zero;
+            });
+            sequence.Append(transform
+                .DOScale(visibleScale, ShowDuration)
+                .SetEase(Ease.OutBack));
+            sequence.OnComplete(() =>
+            {
+                replacementTween = null;
+                isReplacing = false;
+                RefreshState();
+            });
         }
 
         private void OnDestroy()
         {
+            CancelReplacementAnimation();
+
             if (sellButton != null)
                 sellButton.onClick.RemoveListener(CompleteOrder);
 
@@ -150,6 +184,40 @@ namespace CryingSnow.FarmingIsland
                 deleteButtonText = deleteButton.GetComponentInChildren<TMP_Text>(true);
         }
 
+        private void BindOrder(
+            OrderBoard orderBoard,
+            int orderIndex,
+            OrderBoardOrder order)
+        {
+            this.orderBoard = orderBoard;
+            this.orderIndex = orderIndex;
+            refreshTimer = 0f;
+
+            CacheButtonReferences();
+            SetOrder(order);
+
+            if (sellButton != null)
+            {
+                sellButton.onClick.RemoveAllListeners();
+                sellButton.onClick.AddListener(CompleteOrder);
+            }
+
+            if (deleteButton != null)
+            {
+                deleteButton.transform.SetAsLastSibling();
+                deleteButton.interactable = !isReplacing;
+                deleteButton.onClick.RemoveAllListeners();
+                deleteButton.onClick.AddListener(ReplaceOrder);
+            }
+        }
+
+        private void CancelReplacementAnimation()
+        {
+            replacementTween?.Kill();
+            replacementTween = null;
+            isReplacing = false;
+        }
+
         private void SetOrder(OrderBoardOrder order)
         {
             this.order = order;
@@ -182,10 +250,10 @@ namespace CryingSnow.FarmingIsland
             bool canComplete = currentAmount >= order.Amount;
 
             if (sellButton != null)
-                sellButton.interactable = canComplete;
+                sellButton.interactable = !isReplacing && canComplete;
 
             if (deleteButton != null)
-                deleteButton.interactable = true;
+                deleteButton.interactable = !isReplacing;
 
             RefreshReward();
 

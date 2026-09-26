@@ -31,7 +31,6 @@ namespace CryingSnow.FarmingIsland
             new Color(0f, 0f, 0f, 0.78f);
 
         [SerializeField] private TMP_Text titleText;
-        [SerializeField] private TMP_Text subtitleText;
         [SerializeField] private TMP_Text emptyStateText;
         [SerializeField] private Button closeButton;
         [SerializeField] private OrderBoardSlotUI[] orderSlots;
@@ -39,14 +38,11 @@ namespace CryingSnow.FarmingIsland
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
 
-        private const float TimerRefreshInterval = 0.25f;
+        private const float RefreshInterval = 0.25f;
         private const int VisibleOrderSlots = 10;
 
         private OrderBoard orderBoard;
-        private bool showingEmptyState;
-        private float nextTimerRefreshTime;
-        private int lastDisplayedSeconds = -1;
-        private int lastSubtitleSeconds = -1;
+        private float nextRefreshTime;
         private TMP_FontAsset font;
         private RectTransform orderContent;
 
@@ -78,17 +74,14 @@ namespace CryingSnow.FarmingIsland
         private void Update()
         {
             if (orderBoard == null
-                || Time.unscaledTime < nextTimerRefreshTime)
+                || Time.unscaledTime < nextRefreshTime)
             {
                 return;
             }
 
-            nextTimerRefreshTime =
-                Time.unscaledTime + TimerRefreshInterval;
+            nextRefreshTime =
+                Time.unscaledTime + RefreshInterval;
             orderBoard.RefreshIfDue();
-            RefreshTimerText();
-            if (showingEmptyState)
-                RefreshEmptyStateText();
         }
 
         public void Show(
@@ -98,7 +91,6 @@ namespace CryingSnow.FarmingIsland
             WindowScaleAnimation.Show(gameObject, Close);
             this.orderBoard = orderBoard;
             RefreshStaticText();
-            RefreshTimerText();
 
             bool hasAnyOrder = false;
             int displayedOrderCount = 0;
@@ -142,10 +134,27 @@ namespace CryingSnow.FarmingIsland
         {
             WindowScaleAnimation.Hide(gameObject);
             orderBoard = null;
-            showingEmptyState = false;
-            nextTimerRefreshTime = 0f;
-            lastDisplayedSeconds = -1;
-            lastSubtitleSeconds = -1;
+            nextRefreshTime = 0f;
+        }
+
+        public void ReplaceOrder(
+            int orderIndex,
+            OrderBoardOrder replacement)
+        {
+            if (orderSlots == null
+                || orderIndex < 0
+                || orderIndex >= orderSlots.Length
+                || orderSlots[orderIndex] == null
+                || replacement == null)
+            {
+                return;
+            }
+
+            SetEmptyStateVisible(false);
+            orderSlots[orderIndex].ReplaceAnimated(
+                orderBoard,
+                orderIndex,
+                replacement);
         }
 
         private void OnDestroy()
@@ -165,9 +174,6 @@ namespace CryingSnow.FarmingIsland
 
         private void SetEmptyStateVisible(bool visible)
         {
-            showingEmptyState = visible;
-            lastDisplayedSeconds = -1;
-
             if (emptyStateText != null)
                 emptyStateText.gameObject.SetActive(visible);
 
@@ -180,70 +186,23 @@ namespace CryingSnow.FarmingIsland
             if (emptyStateText == null || orderBoard == null)
                 return;
 
-            if (orderBoard.HasAvailableOrderItems)
-            {
-                int seconds = orderBoard.SecondsUntilRefresh;
-                if (lastDisplayedSeconds == seconds)
-                    return;
-
-                lastDisplayedSeconds = seconds;
-                emptyStateText.text = string.Format(
-                    LocalizationManager.Tr(
-                        "ui.order_board.next_orders_format",
-                        "Новые заказы через {0}"),
-                    FormatCountdown(seconds));
-            }
-            else
-            {
-                if (lastDisplayedSeconds == -2)
-                    return;
-
-                lastDisplayedSeconds = -2;
-                emptyStateText.text = LocalizationManager.Tr(
+            emptyStateText.text = orderBoard.HasAvailableOrderItems
+                ? LocalizationManager.Tr(
+                    "ui.order_board.no_active_orders",
+                    "Нет доступных заказов")
+                : LocalizationManager.Tr(
                     "ui.order_board.no_orders",
                     "Заказы появятся после открытия первого ресурса");
-            }
         }
 
         private void RefreshStaticText()
         {
-            lastSubtitleSeconds = -1;
             if (titleText != null)
             {
                 titleText.text = LocalizationManager.Tr(
                     "ui.order_board.title",
                     "ДОСКА ЗАКАЗОВ");
             }
-
-            if (subtitleText != null)
-            {
-                subtitleText.text = LocalizationManager.Tr(
-                    "ui.order_board.subtitle",
-                    "Выполняй заказы и получай монеты");
-            }
-        }
-
-        private void RefreshTimerText()
-        {
-            if (subtitleText == null || orderBoard == null)
-                return;
-
-            int seconds = orderBoard.SecondsUntilRefresh;
-            if (lastSubtitleSeconds == seconds)
-                return;
-
-            lastSubtitleSeconds = seconds;
-            subtitleText.text = string.Format(
-                LocalizationManager.Tr(
-                    "ui.order_board.next_orders_format",
-                    "Новые заказы через {0}"),
-                FormatCountdown(seconds));
-        }
-
-        private static string FormatCountdown(int totalSeconds)
-        {
-            int safeSeconds = Mathf.Max(0, totalSeconds);
-            return $"{safeSeconds / 60:00}:{safeSeconds % 60:00}";
         }
 
         private void OnLanguageChanged(GameLanguage _)
@@ -259,7 +218,6 @@ namespace CryingSnow.FarmingIsland
 
             font = ResolveFont();
             titleText = FindComponent<TMP_Text>(panel, "Title");
-            subtitleText = FindComponent<TMP_Text>(panel, "Subtitle");
             emptyStateText = FindComponent<TMP_Text>(
                 panel,
                 "EmptyState");
@@ -326,17 +284,6 @@ namespace CryingSnow.FarmingIsland
                 TextAlignmentOptions.Center,
                 new Vector2(0f, 292f),
                 new Vector2(570f, 48f));
-            CreateText(
-                "Subtitle",
-                panel,
-                LocalizationManager.Tr(
-                    "ui.order_board.subtitle",
-                    "Выполняй заказы и получай монеты"),
-                18f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, 252f),
-                new Vector2(600f, 34f));
             CreateButton(
                 "CloseButton",
                 panel,

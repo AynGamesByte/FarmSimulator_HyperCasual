@@ -1,176 +1,49 @@
 # Goal
-Fix settings-window persistence and ensure saved zero audio volume is actually applied after restart, while keeping the UI labels simple.
+Finish the order-board behavior so it maintains a 20-minute hidden order pool while showing exactly three orders, then continue adapting remaining UI windows to prefab edits.
 
 # Relevant Files
-- `Assets/FarmingIsland/Scripts/Progression/ExperienceManager.cs`
-- `Assets/FarmingIsland/Scripts/Quests/QuestEvents.cs`
-- `Assets/FarmingIsland/Scripts/Farming/Silo.cs`
-- `Assets/FarmingIsland/Scripts/Quests/QuestManager.cs`
-- `Assets/FarmingIsland/Scripts/DailyQuests/DailyQuestManager.cs`
-- `Assets/FarmingIsland/Resources/Items/{Corn,Eggplant,Radish,Aloe,Daikon,Millet,Cactus}.asset`
-- `Assets/FarmingIsland/Scripts/Animals/AnimalDefinition.cs`
-- `Assets/FarmingIsland/Resources/AnimalDefinitions/*.asset`
-- `Assets/FarmingIsland/Scripts/Customization/CustomizationManager.cs`
-- `Assets/FarmingIsland/Resources/Data/CustomizationDatabase.asset`
-- `Assets/FarmingIsland/Scripts/Island/Props/PassiveResourceProducer.cs`
-- `Assets/FarmingIsland/Scripts/UI/SettingsWindow.cs`
-- `Assets/FarmingIsland/Scripts/Core/{AudioManager,GraphicsManager}.cs`
-- `Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab`
+- `Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab`
 - `Assets/FarmingIsland/Prefabs/UI/UIManager.prefab`
-- `Assets/FarmingIsland/Scripts/Data/{SaveSystem,WebGLSavePersistence}.cs`
-- `Assets/FarmingIsland/Plugins/WebGL/FarmingIslandSaveSync.jslib`
-- `Assets/FarmingIsland/Scripts/Island/IslandManager.cs`
-- Critical transaction entry points in Rewards, Buildings, Animals, Production, Farming, Tools, Perks, Orders, Customization, and Merchant UI
-- `Assets/FarmingIsland/Scripts/Integrations/GamePush/{GamePushService,SpecialGoodsPurchaseRecovery}.cs`
-- `Assets/FarmingIsland/Scripts/UI/Merchant/SpecialGoodsShopWindow.cs`
+- `Assets/FarmingIsland/Scripts/UI/OrderBoard/OrderBoardWindow.cs`
+- `Assets/FarmingIsland/Scripts/Localization/LocalizationDefaults.cs`
+- `Assets/FarmingIsland/Scripts/Orders/OrderBoard.cs`
 - `Assets/FarmingIsland/Scripts/Data/GameData.cs`
-- `Assets/FarmingIsland/Scripts/Production/{ProductionBuilding,KitchenBuilding}.cs`
-- `Assets/FarmingIsland/Scripts/Inventories/Inventory.cs`
-- Manual bulk collectors: animals, passive producers, fruit trees, worker houses, traps, resource nodes, and fishing
-- `Assets/FarmingIsland/Scripts/UI/Core/UIManager.cs`
-- `Assets/FarmingIsland/Scripts/UI/Inventory/InventoryWindow.cs`
-- `Assets/FarmingIsland/Scripts/UI/Minimap/LevelSelect.cs`
-- `ProjectSettings/EditorBuildSettings.asset`
-- `Assets/FarmingIsland/Scripts/Localization/{LocalizationManager,LocalizationDefaults,LocalizedString}.cs`
-- `Assets/FarmingIsland/Scripts/Customization/CustomizationDatabase.cs`
-- `Assets/FarmingIsland/Scripts/Customization/CustomizationPreviewController.cs`
-- Island unlock schema in `GameData.cs` and legacy migration in `IslandManager.cs`
-- Automatic authoring hooks under `Assets/FarmingIsland/{Editor,Scripts/Editor}` and Unity Tutorial `ReadmeEditor.cs`
-- `Assets/FarmingIsland/Settings/UniversalRenderPipelineAsset_Renderer.asset`
-- `Assets/FarmingIsland/Scripts/UI/Production/{KitchenWindow,ProductionWindow,ProductionWindow.Upgrades}.cs`
-- `Assets/FarmingIsland/Scripts/UI/Animal/AnimalHabitatWindow.cs`
-- `Assets/FarmingIsland/Scripts/Tools/ResourceNode.cs`
-- `Assets/FarmingIsland/Scripts/{Fishing/FishingSpot,Island/Props/FruitTree}.cs`
-- `Assets/FarmingIsland/Scripts/UI/GameFeel/ScaleVisibility.cs`
-- `GAMEPUSH_RELEASE_AUDIT.md`
-- `Assets/FarmingIsland/Scripts/Integrations/GamePush/GamePushService.cs`
-- `Assets/FarmingIsland/Scripts/UI/GameFeel/ScaleVisibility.cs`
+- `Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab`
+- `Assets/FarmingIsland/Scripts/UI/Merchant/MerchantWindow.cs`
+- `Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab`
+- `Assets/FarmingIsland/Scripts/UI/Farming/WorkerHouseWindow.cs`
 
 # Established Facts
-- Player inventory acquisition events also drive discovery and quest progress, so production must suppress only manual-collection XP, not the shared acquisition event.
-- Worker harvesting uses non-player inventories; FarmWorkerHouse AutoSell converts storage directly to coins and emits no XP event.
-- RewardService and special-goods grants use `TryAddRewardItem`, which does not grant collection XP.
-- The project contains exactly nine `CropData` assets and all nine are already used in Level01; the six unavailable plant ingredients are FruitTree content, not farm crops.
-- Level01 has 18 active Farmer House prefab instances. Three legacy Silo prefab instances remain serialized but each root is explicitly inactive, so their scripts/UI/upgrades cannot run.
-- Random cosmetic rewards are resolved only through `CustomizationManager.TryGrantRandomItem`; the catalog contains 222 purchasable coin items, 3 free unequip entries, and 4 real-money costumes.
-- The 222 ordinary cosmetics now cost 1,522,050 coins in total (250-50,000 each), with prices graded manually by category and visual distinctiveness.
-- Level01 apiary and crab trap use `PassiveResourceProducer` with 120s/180s cycles and five stored collections; the former collection logic reset the whole timer to now.
-- UIManager already contained disabled settings button/window wiring; the button is now enabled as the fifth top-right HUD button.
-- SettingsWindow now has a serialized prefab hierarchy and references; runtime code only binds controls and refreshes state/localization.
-- The authoritative save is a `GameData` JSON named after the scene. It is always written locally first; when GamePush is ready, the same JSON is written to player field `progress` and synced to cloud.
-- In WebGL, writing the virtual file alone is asynchronous persistence; the project now explicitly calls `FS.syncfs(false, ...)` after each local JSON write.
-- GamePush documents one-time consumables as purchase -> grant -> `GP_Player.Sync` -> consume. The former project flow consumed before granting/saving.
-- All current normal production and kitchen recipe assets have exactly one output item, which allows saved partial-output accounting without changing recipe assets.
-- GamePush Unity plugin 1.8.1 has `GAMEREADY_AUTOCALL = false`; its supported manual signal is `GP_Game.GameReady()`.
-- CustomizationManager persists across scene reloads, while IslandManager/GameData, the player view, customization window, and preview-camera targets are scene-owned.
-- Level01 currently has 122 Island components at unique X/Z grid coordinates. Pre-v6 saves store 122 positional booleans and therefore require a frozen index-to-coordinate migration map.
-- Release audit H-06 identified automatic scene/prefab/data builders. Static inspection found 17 FarmingIsland InitializeOnLoad tools, one RBX importer/bootstrap, and the Unity Tutorial Readme auto-loader.
-- Release audit H-04 measured roughly 96.18 MiB imported data from sixteen 1254x1254 UI PNGs whose WebGL overrides existed but were disabled at a 2048 limit.
-- The water Shader Graph samples Scene Color, so every runtime preset continues to request Opaque Texture. Depth Texture also remains enabled pending device visual checks.
-- The local save is not only an editor convenience: gameplay loads it before GamePush readiness, it is the no-SDK/network fallback, and crash-safe consumable delivery relies on its pending purchase marker.
-- Localization contains 455 complete RU/EN default entries and 463 serialized LocalizedString blocks; no serialized block has only one language, and all format placeholders match between languages.
-- 226 cosmetic catalog entries intentionally have empty localizedName fields and formerly exposed technical asset IDs in Russian; three unequip entries already have explicit RU/EN names.
-
-- GamePush's current publication checklist limits ads to no more than once per three minutes, requires a five-second warning for timer ads, discourages navigation ads, and forbids mixing fullscreen/rewarded flows on CrazyGames.
-- Current production interstitial interval is 120 seconds and the deferred path is notified after every authored modal close, so ad placement is the highest-priority GamePush release gap.
-- Gameplay code still has no GP_Player.OnConnect conflict handling; gameplay lifecycle and GP_Sounds integration are now implemented.
-- The project uses GamePush Unity plugin 1.8.1; the latest official release found during the audit is 1.9.0, which should be tested separately rather than upgraded blindly before release.
+- UI windows are authored in prefabs; runtime scripts should bind and update them, not reconstruct their hierarchy.
+- The stray `New Text` on the order board was an added child override on the nested `OrderBoardWindow` instance in `UIManager.prefab`, not part of an order slot.
+- The user's replacement order-board close button is still named `Panel/CloseButton` and contains a `Button` component.
+- Order refresh remains gameplay-driven by `OrderBoard.RefreshIfDue`; removing the visible countdown does not remove batch refresh behavior.
+- The old implementation used `activeOrders` as both the saved batch and the visible list, exposed up to ten orders, generated replacements only after completion, and left an empty slot after removal.
+- The workspace has unrelated/user-authored changes in several UI prefabs, `CloseButton.prefab`, and `Level01.unity`; preserve them.
 
 # Decisions
-- Manual collection XP is item-value based and bulk amounts have strongly diminishing weight capped at 5.
-- Sawmill/stone cutter award 4 XP per collected batch; windmill awards 6; fallback production awards 5.
-- Cooking XP derives from ingredient kinds/amount/value and recipe duration; current recipes span 18-37 XP.
-- Rewarded output multipliers and kitchen bonus portions do not multiply XP.
-- Island unlock prices and duplicate field layout remain unchanged; farm-crop sale values now rise with first-unlock order.
-- Animal species within each habitat now have strictly increasing direct income; animal levels compound a 10% timer reduction per level and use species-specific upgrade costs targeting about four active minutes of first-upgrade payback.
-- Farmer House storage progression stays unchanged. Legacy Silo code/prefab/UI/save schema remain in the project only as dormant compatibility content.
-- Playtime reward progress intentionally remains session-based and resets on exit.
-- Random cosmetic rewards exclude every item whose catalog purchase type is `RealMoney`; exhausting ordinary items uses the existing diamond compensation path.
-- Cosmetic pricing deliberately keeps basic faces/gloves/hair affordable, puts detailed accessories and clothing in mid tiers, and reserves the highest prices for novelty hats and full costumes; default unequip and IAP entries remain unchanged.
-- Rewarded x2 accumulated-production behavior remains unchanged by explicit user decision.
-- Passive-resource collection carries incomplete-cycle time forward unless storage reached its cap; time spent while full is intentionally discarded.
-- A centralized/admin economy profile is deferred: a local aggregate would duplicate existing ScriptableObjects, while safe no-release tuning requires a separate GamePush Variables override layer loaded before economy state is generated.
-- Graphics settings use four saved presets; existing legacy shadow/render-scale preferences are preserved until the player explicitly selects a preset.
-- Full autosave snapshots run every 30 realtime seconds. Critical actions request an end-of-frame checkpoint so all parts of a transaction are captured and multiple grants in one frame coalesce into one save.
-- Consumable IAP receipts remain unconsumed until the reward and pending marker are saved locally and confirmed by GamePush cloud sync. A saved `RewardGranted` marker prevents repeat grants during recovery.
-- Partial production collection tracks already collected base output and pending rewarded output separately. Production XP is granted immediately in proportion to the base output collected; saved awarded-XP progress prevents rounding loss or duplicate XP across repeated partial collections.
-- Manual GameReady waits for the final active scene, loaded game data, initialized UI/player inventory, and a controllable player. The persistent GamePushService owns the once-per-launch guard so a cloud-save scene reload cannot duplicate the signal.
-- Customization progress caching is scoped to its owning IslandManager. A new manager invalidates the old progress object before any ownership/equip operation, including permanent-IAP recovery during the new scene's Awake.
-- GameData v6 stores island unlocks by invariant coordinate ID (`island:x:z`). Missing IDs retain scene-authored defaults, while the frozen v5 map migrates legacy indexed saves even after hierarchy reordering or added islands.
-- Editor authoring remains available only through explicit `Tools/Farming Island` menu or command-line methods. Delayed/update callbacks that remain are started only inside an explicit menu command; the DOTween play-mode callback is third-party runtime cleanup, not content authoring.
-- The sixteen oversized icons use an explicit WebGL-only 256 max size with normal automatic platform compression; source PNG and non-WebGL importer settings stay unchanged. No atlas was added because resizing alone addresses the measured footprint without new asset-management risk.
-- Graphics presets now scale render resolution, LOD bias, HDR, MSAA, SSAO, shadow type/resolution/distance/cascades. Low and Medium remove shadows/SSAO/HDR; High is the balanced default; Ultra preserves the former maximum settings.
-- URP depth priming and intermediate texture allocation use Auto rather than Forced/Always.
-- Local saves remain enabled. Writes now stage and verify a temp file, retain the previous primary as backup, and recover/repair the primary from the newest valid temp or backup after interrupted writes or invalid JSON.
-- A failed local commit now prevents the corresponding cloud write/callback success and prevents a cloud-triggered scene reload from proceeding without a durable local snapshot.
-- GameData v7 carries a lineage ID, monotonic save revision, GamePush player binding, and last trusted server timestamp. Device UTC ticks are legacy fallback only.
-- Conflict resolution protects obviously richer progress using monotonic signals (XP, unlocked islands, built sites, upgrades, completed quests, discoveries, and permanent purchases); it also rejects saves bound to a different known GamePush player.
-- Late cloud reconciliation keeps local progress on sync failure and retries through later checkpoints. Client timestamps over one day ahead of GamePush server time are ignored.
-- ToggleHUD now snapshots each HUD object's active state before hiding and restores that state instead of enabling every serialized HUD entry.
-- Minimap levels are interactable only when their scenes are enabled/loadable in the player build; stale Level02/Level03 saves cannot unlock disabled scenes.
-- Inventory refreshes retain only the latest pending data while hidden, apply immediately on open, and coalesce visible updates in LateUpdate.
-- Language precedence is explicit: saved player choice, then GamePush platform language on a clean WebGL launch, then Unity system language if GamePush is unavailable; all non-Russian languages use English. Disabling first-launch detection uses the English default.
-- Missing localization keys warn once in Editor/Development builds. Direct RU/EN fallback selection now uses LocalizationManager.Select.
-- Empty cosmetic localizedName fields generate readable localized category/emotion names with numbered variants; explicit per-item localized names still override the generated fallback.
-- Kitchen, Production, and Animal Habitat windows now reserve full refreshes for state/language/selection changes; their 0.2-second ticks update only live progress, availability, and affordability data.
-- Kitchen recipe entries and animal cards are retained and rebound between openings instead of Destroy/Instantiate churn. Their click listeners are installed once per pooled recipe entry or explicitly replaced by AnimalHabitatCard.Setup.
-- ResourceNode reuses its multi-hit target buffer and backs off failed attempts for 0.25 seconds while the inventory is full.
-- FishingSpot and FruitTree now use the shared PlayerInteraction prompt; tree labels identify their localized fruit as `Shake ({0})` without the legacy round activity button.
-- GamePushService is the sole gameplay caller of GP_Ads/GP_Payments. Official capability methods (`IsFullscreenAvailable`, `IsRewardedAvailable`, `IsPaymentsAvailable`) drive monetization UI; no platform allowlist is used.
-- The local fullscreen eligibility interval is now a production minimum of 180 seconds. It starts only after the fixed tutorial quest chain is complete; completing a normal order is the current authored safe interstitial break.
-- Closing arbitrary modal/rewarded-capable windows no longer notifies the ad service. Rewarded close centrally starts a separate 180-second fullscreen cooldown.
-- GamePush gameplay lifecycle is owned by `GamePushService`: readiness, focus/application pause, GamePush pause, ads, payments, social overlays, scene reload and the shared modal-window registry are combined into one transition-only `GameplayStart/GameplayStop` signal.
-- GamePush sound state is read from official `GP_Sounds` All/SFX/Music values after every mute event. AudioManager applies it only to effective mixer output; user volume fields and PlayerPrefs remain untouched.
-- Saved audio values were loaded correctly, but applying exposed AudioMixer parameters from Awake could fail before the audio system was initialized; effective SFX/BGM volume is now reapplied in Start.
-- Settings changes are persisted with a short coalescing delay and flushed immediately when the settings window closes, loses focus or the application pauses.
-- Unsupported rewarded UI is removed entirely. Unsupported payments convert premium offers to individually configured diamond prices for special goods, premium costumes, and permanent AutoSell.
-- Main modal windows share a 0→1 / 1→0 unscaled-time panel animation; fullscreen overlays stay fixed and Reward Hub child tabs/custom reward presentation keep their own transitions.
+- Remove all visible order-board countdown output, including the empty-state countdown, while retaining periodic order refresh.
+- Use a localized static `No available orders` empty state when resources are available but no orders are shown.
+- Keep the user's current order-card layout unchanged.
+- A refreshed pool contains one randomized order for every currently available eligible item type; only its first three entries are sent to the window.
+- Completing or removing an order consumes that pool entry and reveals the next saved entry. The pool is regenerated only when its 20-minute refresh is due.
+- A queued replacement overwrites the vacated visible index instead of shifting the other two cards.
+- Card replacement uses the window animation timings/eases: scale out over 0.14s with `InBack`, rebind, then scale in over 0.24s with `OutBack` on unscaled time.
 
 # Completed
-- Added reusable trap/passive-resource system and fish-trap UI/save/load flow.
-- Added local debug button for +100 diamonds.
-- Hid recipes requiring unavailable Level01 ingredients without deleting recipe assets.
-- Rebalanced kitchen dish prices, with extra value for fish/crab/honey chains.
-- Split windmill progression from the generic production curve and softened L5.
-- Changed order-board lifecycle to longer batch refreshes while preserving accepted orders.
-- Replaced exponential daily coin rewards with capped economic-stage rewards.
-- Reworked XP sources: manual collection, production per batch, and cooking by recipe complexity; automatic output quantity and AutoSell no longer grant XP.
-- Rebalanced the farm-crop price curve to Tomato 5, Corn 7, Eggplant 10, Carrot 15, Radish 22, Aloe 32, Daikon 48, Millet 70, Cactus 100.
-- Rebalanced animal products and upgrades: category income rises with habitat tier, late product prices were raised, and first animal upgrades now have meaningful 10% timer reductions with lower costs.
-- Prevented VIP/IAP cosmetics from entering the random-reward candidate pool.
-- Repriced all 222 ordinary cosmetic items as a 1.52M-coin optional sink based on visual distinctiveness rather than catalog order.
-- Fixed apiary/crab-trap collection so partial production-cycle progress survives collection.
-- Replaced the legacy settings UI with a localized reference-style window containing SFX/music sliders and Low/Medium/High/Ultra graphics presets, authored as an editable `SettingsWindow.prefab` instead of generated at runtime.
-- Added WebGL IndexedDB flushing, 30-second autosave, focus/pause/quit fallbacks, save reentrancy protection, and immediate checkpoints for purchases, construction, rewards, upgrades, orders/sales, and valuable passive/production collections.
-- Added serialized GamePush sync requests and crash-safe consumable delivery/recovery. Permanent IAP remains recoverable through its unconsumed platform entitlement.
-- Added partial collection across production, kitchen bonus portions, animals, passive producers, fruit trees, worker storage, trap collect-all, resource nodes, and fishing. Remaining stored production survives save/load and partial collection shows the existing inventory-full notification.
-- Added a manual GamePush GameReady signal after SDK readiness and final gameplay/UI initialization, with cloud-reload protection and exactly-once behavior.
-- Rebound persistent customization state and scene references after reload so cloud equipment is applied to the new player and later purchases/equips save into the new GameData.
-- Added stable-ID island unlock persistence plus a verified 122-entry migration map for all pre-v6 Level01 saves; the legacy bool list is still written for downgrade compatibility.
-- Removed all project-open/script-reload/import authoring hooks under Assets. Prefab/data/scene builders, decorators, test-scene generation, RBX import settings, and Tutorial layout changes now require an explicit action.
-- Enabled 256x256 WebGL overrides for all 16 oversized building/construction icons. Worst-case RGBA32 footprint at that size is about 4 MiB total before any platform compression, down from the historical ~96 MiB measurement.
-- Connected the four existing graphics buttons to complete runtime URP profiles and made shadow selection survive scene changes.
-- Made local save commits atomic/recoverable and added guarded I/O/serialization error handling.
-- Replaced client-clock-only local/cloud selection with account-aware lineage/revision/progress comparison backed by GamePush server time.
-- Fixed modal HUD restoration so completed quest UI and initially disabled debug/minimap elements stay disabled; blocked navigation to disabled legacy levels; stopped hidden inventory layout rebuilds.
-- Fixed clean-launch RU/EN selection, added the two missing runtime translation keys, centralized reward status fallbacks, and made existing order cards refresh their localized item name when language changes.
-- Replaced technical cosmetic IDs with generated readable RU/EN names while preserving Inspector overrides for distinctive item names.
-- Replaced anonymous inventory/silo save callbacks with named handlers and deterministic teardown; quest and daily-quest save subscriptions now survive disable/enable and unsubscribe from their original IslandManager on destruction.
-- Removed the pre-release kitchen legacy migration and its fixtures because no released player saves exist; the kitchen now loads only the current KitchenSlots representation.
-- Reduced periodic UI work in Kitchen, Production, and Animal Habitat windows; pooled their repeated recipe/animal cards; removed repeated ResourceNode list allocations and full-inventory registry scans.
-- Replaced legacy fishing/tree activity buttons with the localized `E`/tap interaction prompt (`Fish`, `Shake (Apple)` and equivalents for other fruit).
-- Added one shared opening/closing pop animation to all main modal windows without altering their prefab layouts.
-- Adapted monetization to GamePush capabilities with deferred fullscreen ads, centralized rewarded visibility, and configurable premium diamond fallbacks where payments are unavailable.
-- Created `GAMEPUSH_RELEASE_AUDIT.md` from the current official documentation, with prioritized code, dashboard, hosting, platform, promo, and manual acceptance tasks.
-- Replaced arbitrary-window fullscreen triggering with tutorial-gated timer arming and an explicit safe break after successful order completion; production and post-rewarded delays are clamped to at least 180 seconds.
-- Added centralized GamePush `GameplayStart/GameplayStop` signaling and connected all shared animated modal windows through one blocker registry without placing SDK calls in UI classes.
-- Integrated GamePush Sounds with AudioManager and routed the three remaining ungrouped FishingSpot sources through the SFX mixer.
-- Fixed settings persistence/restart behavior for audio and graphics; removed the technical `SFX` row text and simplified English labels to Sounds/Music.
+- Removed the order-board subtitle/timer object from `OrderBoardWindow.prefab` and stopped creating/updating it in code.
+- Rebound the replacement order-board close button in the prefab; `Show` continues to install its close listener.
+- Removed the stray `New Text` object and its broken `emptyStateText` override from the nested order-board instance in `UIManager.prefab`.
+- Added RU/EN localization for the static no-active-orders message.
+- Unity script compilation completed successfully after the changes.
+- Added a versioned order-pool migration so legacy/empty pools regenerate immediately instead of waiting for their old timer.
+- Split the saved pool from the three-item visible list and made both completion and removal reveal the next pooled order.
+- Kept unaffected order cards in place during replacement and added an interruptible per-card scale-out/scale-in animation with input locked until it settles.
+- Previously updated Worker House and Merchant window bindings/layout behavior; their files remain modified in the workspace.
 
 # Next
-- Verify saved 0%/non-zero audio and each graphics preset across an Editor restart and hosted WebGL reload.
+- User should smoke-test all three positions in Play Mode: remove/complete the middle card, verify only that card animates and the other two do not move, then repeat rapidly/while closing the window.
+- Continue to the next UI window requested by the user.
 
 # Issues
-- GamePush controls countdown-overlay configuration in its dashboard; repository code can require the overlay but cannot verify its hosted duration. Hosted runtime verification is still required.
-- Portal callbacks/analytics cannot be validated statically; focus, ad, payment, social-overlay and scene-reload lifecycle sequences still need a hosted smoke test.
-- GamePush mute behavior during real ads, tab changes and platform overlays still needs hosted verification.
+- Runtime interaction was not exercised by Codex; validation was static plus a successful Unity compilation.
