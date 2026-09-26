@@ -114,13 +114,22 @@ namespace CryingSnow.FarmingIsland
         private float nextRefreshTime;
         private bool suppressAutoSellCallback;
         private WindowTab selectedTab = WindowTab.Storage;
+        private Color neutralSurfaceColor = DisabledColor;
 
         private void Awake()
         {
-            EnsureCurrentLayout();
+            if (transform.Find("Panel/Tabs") == null)
+            {
+                Debug.LogError(
+                    "WorkerHouseWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
 
             font = ResolveFont();
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
             SetTab(selectedTab);
 
@@ -173,7 +182,7 @@ namespace CryingSnow.FarmingIsland
             player = currentPlayer;
             Subscribe();
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Close);
             SetTab(WindowTab.Storage);
             Refresh();
         }
@@ -1039,25 +1048,6 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void EnsureCurrentLayout()
-        {
-            Transform panel = transform.Find("Panel");
-            if (panel != null && panel.Find("Tabs") != null)
-                return;
-
-            if (panel != null)
-            {
-                panel.gameObject.SetActive(false);
-                panel.name = "LegacyPanel";
-                if (Application.isPlaying)
-                    Destroy(panel.gameObject);
-                else
-                    DestroyImmediate(panel.gameObject);
-            }
-
-            BuildRuntimeUi();
-        }
-
         private void ShowStorageTab()
         {
             SetTab(WindowTab.Storage);
@@ -1085,7 +1075,7 @@ namespace CryingSnow.FarmingIsland
                 !storageSelected);
         }
 
-        private static void SetTabVisual(
+        private void SetTabVisual(
             Image background,
             TMP_Text label,
             bool selected)
@@ -1094,14 +1084,14 @@ namespace CryingSnow.FarmingIsland
             {
                 background.color = selected
                     ? SecondaryColor
-                    : new Color(0.20f, 0.19f, 0.24f, 1f);
+                    : neutralSurfaceColor;
             }
 
             if (label != null)
                 label.color = Color.white;
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1903,7 +1893,7 @@ namespace CryingSnow.FarmingIsland
             return coin != null ? coin.Icon : null;
         }
 
-        private static void SetButtonState(
+        private void SetButtonState(
             Button button,
             Image image,
             bool interactable,
@@ -1913,7 +1903,13 @@ namespace CryingSnow.FarmingIsland
                 button.interactable = interactable;
             if (image != null)
                 image.color =
-                    interactable ? enabledColor : DisabledColor;
+                    interactable ? enabledColor : neutralSurfaceColor;
+        }
+
+        private void CachePaletteColors()
+        {
+            if (workerTabImage != null)
+                neutralSurfaceColor = workerTabImage.color;
         }
 
         private static T FindComponent<T>(
@@ -1961,7 +1957,7 @@ namespace CryingSnow.FarmingIsland
                     transform.GetChild(i).gameObject);
 
             houseCostViews.Clear();
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
             SetTab(WindowTab.Storage);
         }

@@ -48,6 +48,7 @@ namespace CryingSnow.FarmingIsland
         private PerkId selectedPerk = PerkId.WithTheWind;
         private PerkManager subscribedManager;
         private Coroutine waitForManagerRoutine;
+        private Color neutralSurfaceColor = DisabledButtonColor;
 
 
         private void Awake()
@@ -63,6 +64,18 @@ namespace CryingSnow.FarmingIsland
                 closeButton.onClick.AddListener(Hide);
             if (upgradeButton != null)
                 upgradeButton.onClick.AddListener(UpgradeSelectedPerk);
+
+            if (levelCards != null)
+            {
+                for (int i = 0; i < levelCards.Length; i++)
+                {
+                    if (levelCards[i] == null)
+                        continue;
+
+                    neutralSurfaceColor = levelCards[i].SurfaceColor;
+                    break;
+                }
+            }
 
             BindListClickHandlers();
         }
@@ -103,7 +116,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show()
         {
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Hide);
             transform.SetAsLastSibling();
             RefreshAll();
         }
@@ -423,7 +436,7 @@ namespace CryingSnow.FarmingIsland
             if (upgradeButtonImage != null)
                 upgradeButtonImage.color = interactable
                     ? EnabledButtonColor
-                    : DisabledButtonColor;
+                    : neutralSurfaceColor;
         }
 
         private void HandleLanguageChanged(GameLanguage _)

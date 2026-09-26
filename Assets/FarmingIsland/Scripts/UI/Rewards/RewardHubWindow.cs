@@ -65,7 +65,15 @@ namespace CryingSnow.FarmingIsland
 
         private void Awake()
         {
-            EnsureCurrentLayout();
+            if (transform.Find("Panel/LayoutV7") == null)
+            {
+                Debug.LogError(
+                    "RewardHubWindow prefab layout is missing. Rebuild it in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
+
             CacheUiReferences();
 
             AddButtonListener(closeButton, Hide);
@@ -131,7 +139,7 @@ namespace CryingSnow.FarmingIsland
         {
             openRequested = true;
             currentTab = tab;
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Hide);
             transform.SetAsLastSibling();
             EnsureManagers();
             SelectTab(tab);
@@ -379,21 +387,6 @@ namespace CryingSnow.FarmingIsland
                 dailyQuestManager.OnStateChanged -= RefreshNotifications;
         }
 
-        private void EnsureCurrentLayout()
-        {
-            Transform panel = transform.Find("Panel");
-            bool current = panel != null
-                && panel.Find("LayoutV7") != null
-                && panel.Find("Header/Title") != null
-                && panel.Find("Tabs/PlaytimeTab") != null
-                && transform.childCount == 1;
-            if (current)
-                return;
-
-            ClearChildren(!Application.isPlaying);
-            BuildRuntimeUi();
-        }
-
         private void CacheUiReferences()
         {
             Transform panel = transform.Find("Panel");
@@ -427,7 +420,7 @@ namespace CryingSnow.FarmingIsland
             ApplyGiftVariantsToExistingSlots(dailyPanel, 2);
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1464,7 +1457,7 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

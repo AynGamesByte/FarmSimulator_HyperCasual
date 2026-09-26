@@ -51,14 +51,22 @@ namespace CryingSnow.FarmingIsland
         private TMP_FontAsset font;
         private RectTransform topDivider;
         private RectTransform bottomDivider;
+        private Color neutralSurfaceColor = DisabledColor;
 
         private void Awake()
         {
             if (transform.Find("Panel") == null)
-                BuildRuntimeUi();
+            {
+                Debug.LogError(
+                    "BuildingBuildWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
 
             font = ResolveFont();
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
 
             // The Resources prefab is instantiated inactive and receives its
@@ -85,7 +93,7 @@ namespace CryingSnow.FarmingIsland
             this.site = site;
             this.player = player;
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Close);
             Refresh();
         }
 
@@ -429,7 +437,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -779,7 +787,7 @@ namespace CryingSnow.FarmingIsland
             return coin != null ? coin.Icon : null;
         }
 
-        private static void SetButtonState(
+        private void SetButtonState(
             Button button,
             bool interactable)
         {
@@ -792,8 +800,17 @@ namespace CryingSnow.FarmingIsland
             {
                 image.color = interactable
                     ? AccentColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
+        }
+
+        private void CachePaletteColors()
+        {
+            Image previewBackground = FindComponent<Image>(
+                transform,
+                "Panel/PreviewCard");
+            if (previewBackground != null)
+                neutralSurfaceColor = previewBackground.color;
         }
 
         private static void AddOutline(
@@ -845,7 +862,7 @@ namespace CryingSnow.FarmingIsland
                 DestroyImmediate(transform.GetChild(i).gameObject);
 
             costViews.Clear();
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

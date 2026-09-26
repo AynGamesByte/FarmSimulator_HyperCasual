@@ -21,35 +21,85 @@ MonoBehaviour:
     key: window
     displayName: "1 \u2014 \u041E\u043A\u043D\u043E / \u043E\u0441\u043D\u043E\u0432\u043D\u0430\u044F
       \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u044C"
-    targetColor: {r: 0.427451, g: 0.8078432, b: 0.9960785, a: 1}
+    targetColor: {r: 0.1837665, g: 0.16131185, b: 0.2735849, a: 1}
     sourceColors:
     - {r: 0.13, g: 0.12, b: 0.16, a: 1}
     - {r: 0.12156863, g: 0.11372549, b: 0.15294118, a: 1}
     - {r: 0.09803922, g: 0.11372549, b: 0.15686275, a: 1}
+    - {r: 0.12156863, g: 0.11764706, b: 0.15686275, a: 1}
   sectionSurface:
     key: section
     displayName: "2 \u2014 \u0421\u0435\u043A\u0446\u0438\u0438 / \u0431\u043B\u043E\u043A\u0438
       \u043E\u043A\u043D\u0430"
-    targetColor: {r: 0.8431373, g: 0.9725491, b: 0.9960785, a: 1}
+    targetColor: {r: 0.28342962, g: 0.24830899, b: 0.33962262, a: 1}
     sourceColors:
     - {r: 0.2, g: 0.18, b: 0.23, a: 1}
     - {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+    - {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+    - {r: 0.115, g: 0.105, b: 0.15, a: 1}
+    - {r: 0.14901961, g: 0.13725491, b: 0.18431373, a: 1}
   cellSurface:
     key: cell
     displayName: "3 \u2014 \u042F\u0447\u0435\u0439\u043A\u0438 / \u0441\u0442\u0440\u043E\u043A\u0438
       / \u043C\u0430\u043B\u044B\u0435 \u043F\u043E\u0434\u043B\u043E\u0436\u043A\u0438"
-    targetColor: {r: 0.5764706, g: 0.78823537, b: 0.98823535, a: 1}
+    targetColor: {r: 0.42452833, g: 0.3820755, b: 0.509434, a: 1}
     sourceColors:
     - {r: 0.16, g: 0.15, b: 0.2, a: 1}
     - {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
     - {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
+    - {r: 0.2, g: 0.19, b: 0.24, a: 1}
+    - {r: 0.26, g: 0.23, b: 0.29, a: 1}
+    - {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+    - {r: 0.3, g: 0.28, b: 0.33, a: 1}
+    - {r: 0.34, g: 0.32, b: 0.38, a: 1}
+    - {r: 0.34, g: 0.34, b: 0.38, a: 1}
+    - {r: 0.12, g: 0.11, b: 0.15, a: 1}
+    - {r: 0.1, g: 0.09, b: 0.13, a: 1}
+    - {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+    - {r: 0.17, g: 0.16, b: 0.2, a: 1}
+    - {r: 0.22, g: 0.21, b: 0.24, a: 1}
+    - {r: 0.15, g: 0.14, b: 0.18, a: 1}
+    - {r: 0.3372549, g: 0.31764707, b: 0.37254903, a: 1}
+    - {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+    - {r: 0.23921569, g: 0.22352941, b: 0.27450982, a: 1}
+    - {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+    - {r: 0.32156864, g: 0.3137255, b: 0.34509805, a: 1}
+    - {r: 0.1764706, g: 0.16470589, b: 0.20784314, a: 1}
+    - {r: 0.14509805, g: 0.13725491, b: 0.17254902, a: 1}
+    - {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+    - {r: 0.1, g: 0.1, b: 0.12, a: 1}
+    - {r: 0.1, g: 0.09, b: 0.12, a: 1}
+    - {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+    - {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+    - {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+    - {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+    - {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+    - {r: 0.105, g: 0.095, b: 0.14, a: 1}
+    - {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
+    - {r: 0.24313726, g: 0.21568628, b: 0.28627452, a: 1}
+    - {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+    - {r: 0.33333334, g: 0.31764707, b: 0.3764706, a: 1}
+    - {r: 0.08, g: 0.08, b: 0.08, a: 1}
+    - {r: 0.05, g: 0.05, b: 0.05, a: 1}
+    - {r: 0.13333334, g: 0.1254902, b: 0.16470589, a: 1}
+    - {r: 0.16862746, g: 0.15686275, b: 0.2, a: 1}
   additionalPatterns: []
   bindings:
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CategoryButton.prefab
+    transformPath: 
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CategoryButton.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationItemSlot.prefab
+    transformPath: 
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationItemSlot.prefab
     transformPath: 0
     imageIndex: 0
@@ -60,6 +110,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
+    transformPath: 0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
     transformPath: 0/2
     imageIndex: 0
@@ -76,6 +131,26 @@ MonoBehaviour:
     patternKey: window
     originalColor: {r: 0.13, g: 0.12, b: 0.16, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
+    transformPath: 0/8/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.105, g: 0.095, b: 0.14, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
+    transformPath: 0/9
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.115, g: 0.105, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
+    transformPath: 0/12
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.115, g: 0.105, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
+    transformPath: 0/12/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.105, g: 0.095, b: 0.14, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/Customization/CustomizationWindow.prefab
     transformPath: 0/13
     imageIndex: 0
     patternKey: window
@@ -90,6 +165,16 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.47058824}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardSlotUI.prefab
+    transformPath: 
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08, g: 0.08, b: 0.08, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardSlotUI.prefab
+    transformPath: 0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.05, g: 0.05, b: 0.05, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -106,6 +191,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/1
     imageIndex: 0
     patternKey: section
@@ -115,6 +205,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/1/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/2
     imageIndex: 0
@@ -126,6 +221,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/2/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/3
     imageIndex: 0
     patternKey: section
@@ -135,6 +235,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/3/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/4
     imageIndex: 0
@@ -146,6 +251,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/5
     imageIndex: 0
     patternKey: section
@@ -155,6 +265,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/5/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/6
     imageIndex: 0
@@ -166,6 +281,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/6/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/7
     imageIndex: 0
     patternKey: section
@@ -175,6 +295,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/7/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/8
     imageIndex: 0
@@ -186,6 +311,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/8/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
     transformPath: 0/4/0/9
     imageIndex: 0
     patternKey: section
@@ -195,6 +325,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab
+    transformPath: 0/4/0/9/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -261,6 +396,11 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/1/0/0/0/0
     imageIndex: 0
     patternKey: section
@@ -306,30 +446,265 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/1/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/2/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/2/1
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/1/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/2/2
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/2/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/2/3
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/3/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
     transformPath: 0/2/2/4
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/2/2/4/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab
+    transformPath: 0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0
+    imageIndex: 0
+    patternKey: window
+    originalColor: {r: 0.12156863, g: 0.11764706, b: 0.15686275, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/3
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/3/1/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/3/2/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/4
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab
+    transformPath: 0/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0
+    imageIndex: 0
+    patternKey: window
+    originalColor: {r: 0.12156863, g: 0.11764706, b: 0.15686275, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/3
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/3/1/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/3/2/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/4
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager 1.prefab
+    transformPath: 1/18/0/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0
+    imageIndex: 0
+    patternKey: window
+    originalColor: {r: 0.12156863, g: 0.11764706, b: 0.15686275, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/3
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/3/1/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.20784314, g: 0.2, b: 0.25490198, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/3/2/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16470589, g: 0.15686275, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/4
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.15294118, g: 0.14901961, b: 0.19215687, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/23/0/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24705882, g: 0.23529412, b: 0.2901961, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0
     imageIndex: 0
@@ -346,6 +721,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/1
     imageIndex: 0
     patternKey: section
@@ -355,6 +735,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/1/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/2
     imageIndex: 0
@@ -366,6 +751,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/2/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/3
     imageIndex: 0
     patternKey: section
@@ -375,6 +765,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/3/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/4
     imageIndex: 0
@@ -386,6 +781,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/5
     imageIndex: 0
     patternKey: section
@@ -395,6 +795,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/5/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/6
     imageIndex: 0
@@ -406,6 +811,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/6/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/7
     imageIndex: 0
     patternKey: section
@@ -415,6 +825,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/7/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/8
     imageIndex: 0
@@ -426,6 +841,11 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/8/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/26/0/4/0/9
     imageIndex: 0
     patternKey: section
@@ -435,6 +855,16 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.15686275, g: 0.14509805, b: 0.1882353, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/26/0/4/0/9/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.12, g: 0.11, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/30/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/30/0/2
     imageIndex: 0
@@ -451,6 +881,26 @@ MonoBehaviour:
     patternKey: window
     originalColor: {r: 0.13, g: 0.12, b: 0.16, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/30/0/8/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.105, g: 0.095, b: 0.14, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/30/0/9
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.115, g: 0.105, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/30/0/12
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.115, g: 0.105, b: 0.15, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/30/0/12/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.105, g: 0.095, b: 0.14, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/30/0/13
     imageIndex: 0
     patternKey: window
@@ -465,6 +915,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/0/0/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24313726, g: 0.21568628, b: 0.28627452, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/0/0/0/0/1
     imageIndex: 0
@@ -521,6 +976,46 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/1/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/2/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24313726, g: 0.21568628, b: 0.28627452, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/1/0/0/0/4
     imageIndex: 0
     patternKey: cell
@@ -546,35 +1041,400 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/1/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/2/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/2/1
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/1/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/1/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/2/2
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/2/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/2/3
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/3/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/3/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/31/0/2/2/4
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/4/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/4/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/2/2/4/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/31/0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/33/0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/0
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/1
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/2
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/3
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/4
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/5
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/6
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/7
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/8
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/9
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/10
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/11
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/12
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/13
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/14
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/15
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/16
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/17
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/18
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/19
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/20
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/21
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/22
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/23
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/24
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/25
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/26
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/27
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/28
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/29
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/30
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/31
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/32
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/33
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/34
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/35
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/36
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/37
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/38
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/39
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/40
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/41
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/42
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/43
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/44
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/45
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/46
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/47
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/48
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/49
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/50
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/51
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/52
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/53
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/0/0/54
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/33/0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/37/0
     imageIndex: 0
@@ -596,6 +1456,16 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/6/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/6/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/37/0/7
     imageIndex: 0
     patternKey: section
@@ -606,10 +1476,35 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/13
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
     transformPath: 1/0/37/0/14/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/14/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/14/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/14/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Prefabs/UI/UIManager.prefab
+    transformPath: 1/0/37/0/14/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 0.8}
   - prefabPath: Assets/FarmingIsland/Resources/UI/AnimalHabitatWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -625,6 +1520,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.16, g: 0.15, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/AnimalHabitatWindow.prefab
+    transformPath: 0/2/0/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/AnimalHabitatWindow.prefab
     transformPath: 0/2/1
     imageIndex: 0
@@ -655,6 +1555,11 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12156863, g: 0.11372549, b: 0.15294118, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/AutoSellPurchaseWindow.prefab
+    transformPath: 0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/BuildingBuildWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -665,31 +1570,156 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/BuildingBuildWindow.prefab
+    transformPath: 0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 0.8}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/BuildingBuildWindow.prefab
+    transformPath: 0/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 0.8}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/2/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/2/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0/3/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/3/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.15, g: 0.14, b: 0.18, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/3/0/1/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0/3/1
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/3/1/6/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0/4
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/1/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.1, b: 0.12, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.1, b: 0.12, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/3/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.1, b: 0.12, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/4/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.1, b: 0.12, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0/5/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
+    transformPath: 0/5/0/2/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.32, b: 0.38, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab
     transformPath: 0/5/1
     imageIndex: 0
@@ -711,15 +1741,860 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/10
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/11
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/12
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/13
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/14
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/15
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/16
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/17
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/18
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/19
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/20
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/21
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/22
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/23
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/24
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/25
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/26
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/27
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/28
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/29
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/30
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/31
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/32
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/33
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/34
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/35
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/36
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/37
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/38
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/39
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/40
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/41
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/42
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/43
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/44
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/45
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/46
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/47
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/48
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/49
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/50
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/51
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/52
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/53
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/0/0/54
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/6/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.09, b: 0.12, a: 0.9}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
     transformPath: 0/7
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/10
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/11
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/12
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/13
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/14
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/15
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/16
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/17
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/18
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/19
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/20
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/21
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/22
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/23
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/24
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/25
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/26
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/27
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/28
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/29
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/30
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/31
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/32
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/33
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/34
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/35
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/36
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/37
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/38
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/39
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/40
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/41
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/42
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/43
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/44
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/45
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/46
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/47
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/48
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/49
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/50
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/51
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/52
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/53
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/0/0/54
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.17, g: 0.16, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+    transformPath: 0/7/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.09, b: 0.12, a: 0.9}
   - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12156863, g: 0.11372549, b: 0.15294118, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.14901961, g: 0.13725491, b: 0.18431373, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/1/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/1/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/1/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/2/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/2/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/3/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/3/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/5/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/5/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/5/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/6/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/6/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/6/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/7/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/7/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/7/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/8/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/8/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/8/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/9/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/9/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/9/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/10
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/10/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/10/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/10/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/11
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/11/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/11/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/3/11/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.36078432, g: 0.34901962, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4
+    imageIndex: 0
+    patternKey: section
+    originalColor: {r: 0.14901961, g: 0.13725491, b: 0.18431373, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1764706, g: 0.16470589, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1764706, g: 0.16470589, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/6/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.32156864, g: 0.3137255, b: 0.34509805, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1764706, g: 0.16470589, b: 0.20784314, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/7/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.32156864, g: 0.3137255, b: 0.34509805, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/16
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.16862746, g: 0.15686275, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/PerkWindow.prefab
+    transformPath: 0/4/18
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.13333334, g: 0.1254902, b: 0.16470589, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -741,6 +2616,16 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/6/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/6/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
     transformPath: 0/7
     imageIndex: 0
     patternKey: section
@@ -751,20 +2636,55 @@ MonoBehaviour:
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/13
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
     transformPath: 0/14/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/14/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/14/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/14/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/ProductionWindow.prefab
+    transformPath: 0/14/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 0.8}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardedRewardChoiceWindow.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.09803922, g: 0.11372549, b: 0.15686275, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardedRewardChoiceWindow.prefab
+    transformPath: 0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.33333334, g: 0.31764707, b: 0.3764706, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/0/0/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24313726, g: 0.21568628, b: 0.28627452, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/0/0/0/0/1
     imageIndex: 0
@@ -821,6 +2741,46 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/1/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.18039216, g: 0.16470589, b: 0.21176471, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/2/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.34, g: 0.34, b: 0.38, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/0/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.24313726, g: 0.21568628, b: 0.28627452, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/1/0/0/0/4
     imageIndex: 0
     patternKey: cell
@@ -846,35 +2806,245 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.16470589, g: 0.14901961, b: 0.19215687, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/1/0/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/2/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/2/1
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/1/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/1/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/2/2
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/2/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/2/3
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/3/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/3/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
     transformPath: 0/2/2/4
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18039216, b: 0.23137255, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/4/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/4/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/2/2/4/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.35686275, g: 0.34117648, b: 0.39607844, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/3/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2901961, g: 0.27058825, b: 0.32156864, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/3/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab
+    transformPath: 0/3/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.08627451, g: 0.078431375, b: 0.10980392, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/SpecialGoodsShopWindow.prefab
     transformPath: 0
     imageIndex: 0
     patternKey: window
     originalColor: {r: 0.12156863, g: 0.11372549, b: 0.15294118, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/SpecialGoodsShopWindow.prefab
+    transformPath: 0/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.21960784, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0
+    imageIndex: 0
+    patternKey: window
+    originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/4/7/0
+    imageIndex: 0
+    patternKey: window
+    originalColor: {r: 0.12941177, g: 0.12156863, b: 0.16078432, a: 0.99607843}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/0/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/0/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/1/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/1/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/1/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/1/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/2
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1882353, g: 0.1764706, b: 0.22352941, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/2/0
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/2/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/2/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/TrapWindow.prefab
+    transformPath: 0/5/2/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.29411766, g: 0.28235295, b: 0.3372549, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
     transformPath: 0
     imageIndex: 0
@@ -886,6 +3056,41 @@ MonoBehaviour:
     patternKey: cell
     originalColor: {r: 0.16, g: 0.15, b: 0.2, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.26, g: 0.23, b: 0.29, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.09, b: 0.13, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
     transformPath: 0/9/0
     imageIndex: 0
     patternKey: section
@@ -895,6 +3100,56 @@ MonoBehaviour:
     imageIndex: 0
     patternKey: cell
     originalColor: {r: 0.16, g: 0.15, b: 0.2, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/3
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/5
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/6
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/7
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/8
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/9
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/10
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/11
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
+    transformPath: 0/9/0/12
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/WorkbenchWindow.prefab
     transformPath: 0/9/1
     imageIndex: 0
@@ -926,10 +3181,25 @@ MonoBehaviour:
     patternKey: window
     originalColor: {r: 0.13, g: 0.12, b: 0.16, a: 0.99}
   - prefabPath: Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab
+    transformPath: 0/2/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.2, g: 0.19, b: 0.24, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab
     transformPath: 0/3/0
     imageIndex: 0
     patternKey: section
     originalColor: {r: 0.2, g: 0.18, b: 0.23, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab
+    transformPath: 0/3/0/4
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.1, g: 0.09, b: 0.13, a: 1}
+  - prefabPath: Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab
+    transformPath: 0/3/0/6/1
+    imageIndex: 0
+    patternKey: cell
+    originalColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
   - prefabPath: Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab
     transformPath: 0/3/1
     imageIndex: 0

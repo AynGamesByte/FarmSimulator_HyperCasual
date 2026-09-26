@@ -596,12 +596,6 @@ namespace CryingSnow.FarmingIsland
             }
             currentPlayer = null;
 
-            if (wasOpen && UIManager.Instance != null)
-            {
-                UIManager.Instance.ToggleHUD(true);
-                UIManager.Instance.SetActiveJoystick(true);
-            }
-
             PlayerInteraction.Resume(this);
         }
 
@@ -635,14 +629,12 @@ namespace CryingSnow.FarmingIsland
             currentPlayer.IsControllable = false;
 
             if (UIManager.Instance != null)
-            {
                 UIManager.Instance.ReleaseJoystick();
-                UIManager.Instance.ToggleHUD(false);
-                UIManager.Instance.SetActiveJoystick(false);
-            }
 
             activeWindow.transform.SetAsLastSibling();
             activeWindow.Show(this, currentPlayer);
+            if (currentPlayer != null)
+                currentPlayer.IsControllable = false;
 
             if (!activeWindow.gameObject.activeInHierarchy)
             {

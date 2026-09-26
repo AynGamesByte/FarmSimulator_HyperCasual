@@ -77,11 +77,20 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            if (Application.isPlaying)
+            {
+                Debug.LogError(
+                    "ProductionWindow upgrade layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                return;
+            }
+
+#if UNITY_EDITOR
             if (panel.Find("Tab_Production") != null)
             {
                 upgradeCostViews.Clear();
                 ClearChildren(false);
-                BuildRuntimeUi();
+                BuildEditorLayout();
                 CacheUiReferences();
                 panel = transform.Find("Panel") as RectTransform;
                 if (panel == null) return;
@@ -164,6 +173,7 @@ namespace CryingSnow.FarmingIsland
                 panel);
             BuildUpgradeContent(upgradeContent);
             CacheProductionContentObjects(panel);
+#endif
         }
 
         private void BuildUpgradeContent(RectTransform parent)
@@ -613,13 +623,13 @@ namespace CryingSnow.FarmingIsland
             {
                 productionTabImage.color = showProduction
                     ? AccentColor
-                    : SecondaryColor;
+                    : neutralSurfaceColor;
             }
 
             if (upgradeTabImage != null)
             {
                 upgradeTabImage.color = showProduction
-                    ? SecondaryColor
+                    ? neutralSurfaceColor
                     : AccentColor;
             }
         }
@@ -763,7 +773,7 @@ namespace CryingSnow.FarmingIsland
             {
                 productionUpgradeButtonImage.color = canAfford
                     ? CollectColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
 
             if (selectedTab == ProductionWindowTab.Upgrade)

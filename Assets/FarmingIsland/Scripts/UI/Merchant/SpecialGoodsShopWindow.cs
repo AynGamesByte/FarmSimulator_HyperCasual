@@ -37,8 +37,10 @@ namespace CryingSnow.FarmingIsland
         private SpecialGoodsCatalog catalog;
         private SpecialGoodsOffer purchasingOffer;
         private GamePushService subscribedService;
+        private Color neutralSurfaceColor = new Color32(82, 78, 91, 255);
 
         public bool IsPurchasePending => purchasingOffer != null;
+        internal Color NeutralSurfaceColor => neutralSurfaceColor;
 
         internal bool CanStartDiamondPurchase => player != null
             && inventory != null
@@ -86,6 +88,8 @@ namespace CryingSnow.FarmingIsland
 
         private void Awake()
         {
+            CachePaletteColor();
+
             if (closeButton != null)
                 closeButton.onClick.AddListener(HandleClose);
 
@@ -175,6 +179,16 @@ namespace CryingSnow.FarmingIsland
             offerTemplate = configuredOfferTemplate;
             statusText = configuredStatus;
             panel = transform.Find("Panel") as RectTransform;
+            CachePaletteColor();
+        }
+
+        private void CachePaletteColor()
+        {
+            Image background = diamondBalanceText != null
+                ? diamondBalanceText.transform.parent.GetComponent<Image>()
+                : null;
+            if (background != null)
+                neutralSurfaceColor = background.color;
         }
 
         public void Show(
@@ -188,7 +202,7 @@ namespace CryingSnow.FarmingIsland
             catalog = configuredCatalog;
             purchasingOffer = null;
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             FitPanel();
             SubscribeToPayments();
             RebuildCards();

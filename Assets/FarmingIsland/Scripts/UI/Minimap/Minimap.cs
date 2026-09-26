@@ -49,7 +49,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show(bool allowTravel = false)
         {
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Hide);
             player.IsControllable = false;
 
             CreateIslandTiles();

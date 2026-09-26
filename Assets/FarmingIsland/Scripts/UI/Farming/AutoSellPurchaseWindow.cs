@@ -31,7 +31,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Button closeButton;
 
         private FarmWorkerHouse targetHouse;
+        private PlayerController blockedPlayer;
         private GamePushService subscribedService;
+        private Color neutralSurfaceColor = DisabledColor;
 
         public static bool Show(FarmWorkerHouse house)
         {
@@ -43,7 +45,10 @@ namespace CryingSnow.FarmingIsland
                 return false;
 
             window.targetHouse = house;
-            WindowScaleAnimation.Show(window.gameObject);
+            window.blockedPlayer = house.CurrentWindowPlayer;
+            WindowScaleAnimation.Show(window.gameObject, window.Hide);
+            if (window.blockedPlayer != null)
+                window.blockedPlayer.IsControllable = false;
             window.transform.SetAsLastSibling();
             window.SubscribeToPayments();
             window.Refresh();
@@ -102,6 +107,12 @@ namespace CryingSnow.FarmingIsland
             }
 
             instance = this;
+            Transform productIconPlate = transform.Find("Panel/ProductIconPlate");
+            if (productIconPlate != null
+                && productIconPlate.TryGetComponent(out Image plateImage))
+            {
+                neutralSurfaceColor = plateImage.color;
+            }
 
             if (purchaseButton != null)
                 purchaseButton.onClick.AddListener(Purchase);
@@ -164,6 +175,11 @@ namespace CryingSnow.FarmingIsland
             }
 
             targetHouse = null;
+            if (blockedPlayer != null)
+            {
+                blockedPlayer.IsControllable = true;
+                blockedPlayer = null;
+            }
             WindowScaleAnimation.Hide(gameObject);
         }
 
@@ -366,7 +382,7 @@ namespace CryingSnow.FarmingIsland
                 purchaseButtonImage.color = purchaseButton != null
                     && purchaseButton.interactable
                     ? BuyColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
 
             if (closeButton != null)

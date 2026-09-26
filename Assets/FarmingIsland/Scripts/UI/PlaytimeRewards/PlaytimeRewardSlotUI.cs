@@ -25,12 +25,14 @@ namespace CryingSnow.FarmingIsland
         private readonly StringBuilder rewardBuilder = new StringBuilder(64);
         private PlaytimeRewardManager rewardManager;
         private int milestoneIndex = -1;
+        private Color neutralSurfaceColor = new Color32(42, 38, 49, 255);
 
         private void Awake()
         {
             if (claimButton == null)
                 claimButton = GetComponent<Button>();
 
+            CachePaletteColor();
             BindClaimButton();
         }
 
@@ -79,6 +81,7 @@ namespace CryingSnow.FarmingIsland
             timeText = targetTime;
             rewardText = targetReward;
 
+            CachePaletteColor();
             BindClaimButton();
         }
 
@@ -203,17 +206,15 @@ namespace CryingSnow.FarmingIsland
 
         private void SetTint(bool claimed, bool canClaim, bool timerMilestone)
         {
-            Color backgroundColor = lockedColor;
+            Color backgroundColor = neutralSurfaceColor;
             Color giftColor = new Color(0.42f, 0.42f, 0.46f, 1f);
 
             if (claimed)
             {
-                backgroundColor = claimedColor;
                 giftColor = new Color(0.34f, 0.34f, 0.38f, 1f);
             }
             else if (canClaim || timerMilestone)
             {
-                backgroundColor = readyColor;
                 giftColor = Color.white;
             }
 
@@ -222,6 +223,12 @@ namespace CryingSnow.FarmingIsland
 
             if (giftImage != null)
                 giftImage.color = giftColor;
+        }
+
+        private void CachePaletteColor()
+        {
+            if (backgroundImage != null)
+                neutralSurfaceColor = backgroundImage.color;
         }
 
         private void BindClaimButton()

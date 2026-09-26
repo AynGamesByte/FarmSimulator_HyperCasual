@@ -98,6 +98,7 @@ namespace CryingSnow.FarmingIsland
             public GameObject Root;
             public Transform Target;
             public Vector3 VisibleScale;
+            public Action CloseRequest;
             public Tween Tween;
             public int Version;
             public bool HasBeenShown;
@@ -109,6 +110,7 @@ namespace CryingSnow.FarmingIsland
 
         private static readonly Dictionary<int, WindowState> States =
             new Dictionary<int, WindowState>();
+        private static WindowState activeWindow;
 
         [RuntimeInitializeOnLoadMethod(
             RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -118,14 +120,21 @@ namespace CryingSnow.FarmingIsland
                 state.Tween?.Kill();
 
             States.Clear();
+            activeWindow = null;
         }
 
-        public static void Show(GameObject window)
+        public static void Show(
+            GameObject window,
+            Action closeRequest = null)
         {
             if (window == null)
                 return;
 
             WindowState state = GetState(window);
+            ClosePreviousWindow(state);
+            state.CloseRequest = closeRequest;
+            activeWindow = state;
+
             if (window.activeSelf
                 && state.HasBeenShown
                 && state.RequestedVisible)
@@ -145,6 +154,7 @@ namespace CryingSnow.FarmingIsland
             state.HasBeenShown = true;
             if (!wasActive)
                 window.SetActive(true);
+            window.transform.SetAsLastSibling();
 
             GamePushService.Instance?.SetBlockingGameplayUiVisible(
                 window,
@@ -173,6 +183,9 @@ namespace CryingSnow.FarmingIsland
             if (state.HasBeenShown && !state.RequestedVisible)
                 return;
 
+            if (activeWindow == state)
+                activeWindow = null;
+
             state.Version++;
             state.Tween?.Kill();
             state.Tween = null;
@@ -197,6 +210,22 @@ namespace CryingSnow.FarmingIsland
                     state.Tween = null;
                     CompleteHide(state);
                 });
+        }
+
+        private static void ClosePreviousWindow(WindowState nextWindow)
+        {
+            WindowState previous = activeWindow;
+            if (previous == null || previous == nextWindow)
+                return;
+
+            activeWindow = null;
+            if (previous.Root == null || !previous.Root.activeSelf)
+                return;
+
+            if (previous.CloseRequest != null)
+                previous.CloseRequest.Invoke();
+            else
+                Hide(previous.Root);
         }
 
         private static WindowState GetState(GameObject window)

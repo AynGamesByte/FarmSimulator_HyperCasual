@@ -144,7 +144,7 @@ namespace CryingSnow.FarmingIsland
             HideUnusedFarmerUpgrades(farmers.Count);
 
             // Show the UI after setting up the data.
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Close);
         }
 
         /// <summary>

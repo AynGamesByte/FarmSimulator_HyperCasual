@@ -44,6 +44,12 @@ namespace CryingSnow.FarmingIsland
         private TextAlignmentOptions authoredPriceAlignment;
         private bool priceLayoutCached;
 
+        private void Awake()
+        {
+            if (borderImage != null)
+                normalBorderColor = borderImage.color;
+        }
+
         public void Setup(CustomizationItem item, CustomizationManager manager, CustomizationWindow window)
         {
             if (item == null || manager == null || window == null)

@@ -79,21 +79,26 @@ namespace CryingSnow.FarmingIsland
         private TMP_FontAsset font;
         private float refreshTimer;
         private bool rewardedCollectInProgress;
+        private Color neutralSurfaceColor = SecondaryColor;
 
         private void Awake()
         {
-            // The runtime window may have designer-tuned positions. Rebuild
-            // only a completely missing legacy layout; prefab rebuilding is
-            // handled in the editor, before entering play mode.
-            if (transform.Find("Panel/ProductionCard") == null)
+            RectTransform panel = transform.Find("Panel") as RectTransform;
+            if (panel == null
+                || panel.Find("ProductionCard") == null
+                || panel.Find("UpgradeContent/SummaryCard/SpeedRow/CurrentValue") == null)
             {
-                ClearChildren(false);
-                BuildRuntimeUi();
+                Debug.LogError(
+                    "ProductionWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
             }
 
             CacheUiReferences();
-            EnsureUpgradeUi();
+            CacheProductionContentObjects(panel);
             CacheUpgradeUiReferences();
+            CachePaletteColors();
             BindUiEvents();
             ShowProductionTab();
         }
@@ -156,7 +161,7 @@ namespace CryingSnow.FarmingIsland
             this.player = player;
             refreshTimer = 0f;
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             ShowProductionTab();
             Refresh();
         }
@@ -270,7 +275,7 @@ namespace CryingSnow.FarmingIsland
             if (statusBackground != null)
                 statusBackground.color = active
                     ? AccentColor
-                    : SecondaryColor;
+                    : neutralSurfaceColor;
 
             if (progressText != null)
             {
@@ -353,11 +358,11 @@ namespace CryingSnow.FarmingIsland
             if (addBatchButtonImage != null)
                 addBatchButtonImage.color = canAddBatch
                     ? AccentColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             if (collectButtonImage != null)
                 collectButtonImage.color = canCollect
                     ? CollectColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             if (rewardedCollectButton != null)
             {
                 rewardedCollectButton.gameObject.SetActive(rewardedAvailable);
@@ -369,8 +374,14 @@ namespace CryingSnow.FarmingIsland
                 rewardedCollectButtonImage.color =
                     canCollectWithRewarded
                         ? RewardedColor
-                        : DisabledColor;
+                        : neutralSurfaceColor;
             }
+        }
+
+        private void CachePaletteColors()
+        {
+            if (upgradeTabImage != null)
+                neutralSurfaceColor = upgradeTabImage.color;
         }
 
         private int GetCompletedOutputAmount(ProductionRecipeData recipe)
@@ -614,7 +625,7 @@ namespace CryingSnow.FarmingIsland
                 Hide();
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1261,7 +1272,7 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
             EnsureUpgradeUi();
             CacheUpgradeUiReferences();

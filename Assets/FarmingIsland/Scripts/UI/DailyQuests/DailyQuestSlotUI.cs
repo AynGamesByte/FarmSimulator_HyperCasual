@@ -23,9 +23,11 @@ namespace CryingSnow.FarmingIsland
 
         private DailyQuestManager questManager;
         private int questIndex = -1;
+        private Color neutralSurfaceColor = new Color32(91, 87, 101, 255);
 
         private void Awake()
         {
+            CachePaletteColor();
             BindClaimButton();
         }
 
@@ -72,6 +74,7 @@ namespace CryingSnow.FarmingIsland
             diamondIcon = diamonds;
             fallbackIcon = fallback;
 
+            CachePaletteColor();
             BindClaimButton();
         }
 
@@ -234,8 +237,14 @@ namespace CryingSnow.FarmingIsland
             {
                 claimBackground.color = interactable
                     ? new Color32(52, 190, 80, 255)
-                    : new Color32(91, 87, 101, 255);
+                    : neutralSurfaceColor;
             }
+        }
+
+        private void CachePaletteColor()
+        {
+            if (claimBackground != null)
+                neutralSurfaceColor = claimBackground.color;
         }
 
         private void SetRewardIcon(Sprite sprite)

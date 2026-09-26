@@ -60,6 +60,7 @@ namespace CryingSnow.FarmingIsland
         private bool isReady;
         private bool preferencesDirty;
         private float preferencesSaveTime;
+        private Color neutralButtonColor = ButtonColor;
 
         private void Awake()
         {
@@ -72,13 +73,22 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            for (int i = 0; i < qualityButtonImages.Length; i++)
+            {
+                if (qualityButtonImages[i] == null)
+                    continue;
+
+                neutralButtonColor = qualityButtonImages[i].color;
+                break;
+            }
+
             BindUiEvents();
         }
 
         private void OnEnable()
         {
             transform.SetAsLastSibling();
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Hide);
             LocalizationManager.LanguageChanged += OnLanguageChanged;
 
             if (!isReady)
@@ -580,7 +590,7 @@ namespace CryingSnow.FarmingIsland
                 {
                     qualityButtonImages[i].color = i == (int)selected
                         ? AccentColor
-                        : ButtonColor;
+                        : neutralButtonColor;
                 }
             }
         }

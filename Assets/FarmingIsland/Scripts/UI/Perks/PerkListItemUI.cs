@@ -9,8 +9,6 @@ namespace CryingSnow.FarmingIsland
     {
         private static readonly Color NormalColor =
             new Color32(48, 45, 56, 255);
-        private static readonly Color SelectedColor =
-            new Color32(61, 57, 70, 255);
         private static readonly Color OrangeColor =
             new Color32(244, 142, 24, 255);
         private static readonly Color FilledDotColor =
@@ -29,11 +27,14 @@ namespace CryingSnow.FarmingIsland
 
         private PerkId perkId;
         private Action<PerkId> clicked;
+        private Color neutralSurfaceColor = NormalColor;
 
         private void Awake()
         {
             if (button == null)
                 button = GetComponent<Button>();
+            if (background != null)
+                neutralSurfaceColor = background.color;
 
             if (button != null)
                 button.onClick.AddListener(HandleClick);
@@ -71,7 +72,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (background != null)
-                background.color = selected ? SelectedColor : NormalColor;
+                background.color = neutralSurfaceColor;
             if (selectionOutline != null)
             {
                 selectionOutline.enabled = selected;
@@ -111,6 +112,8 @@ namespace CryingSnow.FarmingIsland
             levelDots = configuredDots;
             costGroup = configuredCostGroup;
             costText = configuredCost;
+            if (background != null)
+                neutralSurfaceColor = background.color;
         }
 
         private void HandleClick()

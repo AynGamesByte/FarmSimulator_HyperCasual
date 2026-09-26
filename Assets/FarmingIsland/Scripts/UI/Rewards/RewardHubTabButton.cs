@@ -15,6 +15,15 @@ namespace CryingSnow.FarmingIsland
 
         public Button Button => button != null ? button : GetComponent<Button>();
 
+        private void Awake()
+        {
+            if (backgroundImage == null)
+                return;
+
+            normalColor = backgroundImage.color;
+            selectedColor = backgroundImage.color;
+        }
+
         public void SetUiReferences(
             Button targetButton,
             TextMeshProUGUI targetLabel,

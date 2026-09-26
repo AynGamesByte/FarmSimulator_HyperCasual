@@ -179,7 +179,9 @@ namespace CryingSnow.FarmingIsland
                 diamondButtonImage.color = diamondButton != null
                     && diamondButton.interactable
                     ? DiamondColor
-                    : DisabledColor;
+                    : owner != null
+                        ? owner.NeutralSurfaceColor
+                        : DisabledColor;
             }
 
             if (diamondPriceText != null)
@@ -211,7 +213,9 @@ namespace CryingSnow.FarmingIsland
                 realMoneyButtonImage.color = realMoneyButton != null
                     && realMoneyButton.interactable
                     ? AvailableColor
-                    : DisabledColor;
+                    : owner != null
+                        ? owner.NeutralSurfaceColor
+                        : DisabledColor;
             }
 
             if (realMoneyPriceText == null)

@@ -25,6 +25,10 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab";
         private const string SettingsPrefabPath =
             "Assets/FarmingIsland/Prefabs/UI/SettingsWindow.prefab";
+        private const string UiManagerPrefabPath =
+            "Assets/FarmingIsland/Prefabs/UI/UIManager.prefab";
+        private const string PaletteManagerPath =
+            "Assets/FarmingIsland/Settings/UIPaletteManager.asset";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
@@ -61,6 +65,7 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildProductionPrefab();
             BuildOrderBoardPrefab();
             BuildSettingsPrefab();
+            BuildInventoryWindowInUiManagerPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -75,6 +80,26 @@ namespace CryingSnow.FarmingIsland.Editor
             BuildProductionPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+        }
+
+        [MenuItem("Tools/Farming Island/UI/Bake Runtime Layouts Into Prefabs")]
+        public static void BakeRuntimeLayoutsIntoPrefabs()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogError("Exit Play Mode before baking UI prefabs.");
+                return;
+            }
+
+            EnsureFolder();
+            BuildMerchantPrefab();
+            BuildInventoryWindowInUiManagerPrefab();
+            ApplyCurrentPalette();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            Debug.Log(
+                "Runtime-generated inventory and merchant cells were baked into their prefabs and the current UI palette was reapplied.");
         }
 
         [MenuItem("Tools/Farming Island/Rebuild Settings Window Prefab")]
@@ -394,6 +419,51 @@ namespace CryingSnow.FarmingIsland.Editor
                 root,
                 MerchantPrefabPath);
             Object.DestroyImmediate(root);
+        }
+
+        private static void BuildInventoryWindowInUiManagerPrefab()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(
+                UiManagerPrefabPath);
+            try
+            {
+                InventoryWindow window =
+                    root.GetComponentInChildren<InventoryWindow>(true);
+                if (window == null)
+                {
+                    Debug.LogError(
+                        $"InventoryWindow was not found in {UiManagerPrefabPath}.");
+                    return;
+                }
+
+                window.SetRoundedSprite(
+                    AssetDatabase.LoadAssetAtPath<Sprite>(
+                        RoundedSpritePath));
+                window.RebuildEditorLayout();
+                SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
+                PrefabUtility.SaveAsPrefabAsset(root, UiManagerPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void ApplyCurrentPalette()
+        {
+            EditorTools.UIPaletteManager palette =
+                AssetDatabase.LoadAssetAtPath<EditorTools.UIPaletteManager>(
+                    PaletteManagerPath);
+            if (palette == null)
+            {
+                Debug.LogWarning(
+                    $"UI palette was not found at {PaletteManagerPath}.");
+                return;
+            }
+
+            EditorTools.UIPalettePrefabUtility.RefreshBindings(palette);
+            EditorTools.UIPalettePrefabUtility.Apply(palette);
+            EditorUtility.SetDirty(palette);
         }
 
         private static void BuildProductionPrefab()

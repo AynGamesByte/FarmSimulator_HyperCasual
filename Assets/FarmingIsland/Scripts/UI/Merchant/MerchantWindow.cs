@@ -8,6 +8,8 @@ namespace CryingSnow.FarmingIsland
     public class MerchantWindow : MonoBehaviour
     {
         private const int MinimumOfferSlots = 12;
+        private const int AuthoredInventorySlots = 55;
+        private const int AuthoredOfferSlots = 55;
 
         private sealed class TradeSlotView
         {
@@ -20,6 +22,7 @@ namespace CryingSnow.FarmingIsland
             public TMP_Text PriceText;
             public Item Stack;
             public bool IsOffer;
+            public Color NeutralColor;
         }
 
         private static readonly Color OverlayColor =
@@ -28,14 +31,10 @@ namespace CryingSnow.FarmingIsland
             new Color(0.13f, 0.12f, 0.16f, 0.995f);
         private static readonly Color SectionColor =
             new Color(0.20f, 0.18f, 0.23f, 1f);
-        private static readonly Color SlotColor =
-            new Color(0.29f, 0.27f, 0.32f, 1f);
         private static readonly Color OfferSlotColor =
             new Color(0.39f, 0.31f, 0.18f, 1f);
         private static readonly Color EmptySlotColor =
             new Color(0.17f, 0.16f, 0.20f, 1f);
-        private static readonly Color DisabledSlotColor =
-            new Color(0.22f, 0.21f, 0.24f, 0.72f);
         private static readonly Color AccentColor =
             new Color(0.92f, 0.58f, 0.17f, 1f);
         private static readonly Color SellColor =
@@ -84,40 +83,20 @@ namespace CryingSnow.FarmingIsland
         private Vector2 saleTotalCenter;
         private Vector2 saleTotalAreaSize;
         private bool saleTotalLayoutCached;
-
-        public static MerchantWindow CreateRuntime()
-        {
-            Canvas canvas = null;
-            if (UIManager.Instance != null)
-                canvas = UIManager.Instance.GetComponentInChildren<Canvas>(true);
-
-            if (canvas == null)
-                canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
-
-            if (canvas == null)
-            {
-                Debug.LogWarning("Merchant window needs a Canvas.");
-                return null;
-            }
-
-            GameObject root = new GameObject(
-                "MerchantWindow",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            root.transform.SetParent(
-                LandscapeCanvasAdapter.ResolveContentRoot(canvas),
-                false);
-
-            MerchantWindow window = root.AddComponent<MerchantWindow>();
-            root.SetActive(false);
-            return window;
-        }
+        private bool slotCapacityErrorLogged;
+        private bool missingTotalIconErrorLogged;
+        private Color neutralSurfaceColor = DisabledButtonColor;
 
         private void Awake()
         {
             if (transform.Find("Panel") == null)
-                BuildRuntimeUi();
+            {
+                Debug.LogError(
+                    "MerchantWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
 
             CacheUiReferences();
             EnsureSaleTotalPresentation();
@@ -170,7 +149,7 @@ namespace CryingSnow.FarmingIsland
             inventory = player != null ? player.Inventory : null;
             selectedStacks.Clear();
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             Refresh();
         }
 
@@ -428,7 +407,7 @@ namespace CryingSnow.FarmingIsland
             {
                 sellButtonImage.color = selectedStacks.Count > 0
                     ? SellColor
-                    : DisabledButtonColor;
+                    : neutralSurfaceColor;
             }
 
             Canvas.ForceUpdateCanvases();
@@ -527,9 +506,13 @@ namespace CryingSnow.FarmingIsland
             bool isOffer)
         {
             if (parent == null) return;
+            if (views.Count >= count || slotCapacityErrorLogged)
+                return;
 
-            while (views.Count < count)
-                views.Add(CreateTradeSlot(parent, isOffer));
+            slotCapacityErrorLogged = true;
+            Debug.LogError(
+                $"MerchantWindow prefab contains {views.Count} {(isOffer ? "offer" : "inventory")} slots, but {count} are required. Rebuild the UI prefabs in Edit Mode.",
+                this);
         }
 
         private TradeSlotView CreateTradeSlot(
@@ -589,7 +572,8 @@ namespace CryingSnow.FarmingIsland
                 CoinIcon = coinIcon,
                 AmountText = amount,
                 PriceText = price,
-                IsOffer = isOffer
+                IsOffer = isOffer,
+                NeutralColor = rect.GetComponent<Image>().color
             };
 
             button.onClick.AddListener(() => HandleSlotClicked(view));
@@ -606,7 +590,7 @@ namespace CryingSnow.FarmingIsland
 
             if (stack == null || stack.Data == null)
             {
-                view.Background.color = EmptySlotColor;
+                view.Background.color = view.NeutralColor;
                 view.Button.interactable = false;
                 view.Icon.sprite = null;
                 view.Icon.enabled = false;
@@ -620,8 +604,8 @@ namespace CryingSnow.FarmingIsland
             view.Background.color = isOffer
                 ? OfferSlotColor
                 : sellable
-                    ? SlotColor
-                    : DisabledSlotColor;
+                    ? view.NeutralColor
+                    : WithAlpha(view.NeutralColor, 0.72f);
             view.Button.interactable = isOffer || sellable;
             view.Icon.sprite = stack.Data.Icon;
             view.Icon.enabled = stack.Data.Icon != null;
@@ -641,7 +625,13 @@ namespace CryingSnow.FarmingIsland
                 stack.Amount);
         }
 
-        private void BuildRuntimeUi()
+        private static Color WithAlpha(Color color, float alphaMultiplier)
+        {
+            color.a *= alphaMultiplier;
+            return color;
+        }
+
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1024,6 +1014,58 @@ namespace CryingSnow.FarmingIsland
             offerContent = offerScroll != null
                 ? offerScroll.Find("Viewport/Content") as RectTransform
                 : null;
+
+            CacheTradeSlotViews(
+                inventorySlotViews,
+                inventoryContent,
+                false);
+            CacheTradeSlotViews(
+                offerSlotViews,
+                offerContent,
+                true);
+
+            if (inventorySlotViews.Count > 0)
+                neutralSurfaceColor = inventorySlotViews[0].NeutralColor;
+        }
+
+        private void CacheTradeSlotViews(
+            List<TradeSlotView> views,
+            RectTransform parent,
+            bool isOffer)
+        {
+            views.Clear();
+            if (parent == null)
+                return;
+
+            string expectedName = isOffer ? "OfferSlot" : "InventorySlot";
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                if (child.name != expectedName)
+                    continue;
+
+                Button button = child.GetComponent<Button>();
+                Image background = child.GetComponent<Image>();
+                if (button == null || background == null)
+                    continue;
+
+                var view = new TradeSlotView
+                {
+                    Rect = child as RectTransform,
+                    Button = button,
+                    Background = background,
+                    Icon = FindComponent<Image>(child, "Icon"),
+                    CoinIcon = FindComponent<Image>(child, "CoinIcon"),
+                    AmountText = FindComponent<TMP_Text>(child, "Amount"),
+                    PriceText = FindComponent<TMP_Text>(child, "Price"),
+                    IsOffer = isOffer,
+                    NeutralColor = background.color
+                };
+                TradeSlotView capturedView = view;
+                button.onClick.AddListener(
+                    () => HandleSlotClicked(capturedView));
+                views.Add(view);
+            }
         }
 
         private void BindUiEvents()
@@ -1160,11 +1202,28 @@ namespace CryingSnow.FarmingIsland
                 Transform existing = parent.Find("TotalCoinIcon");
                 saleTotalCoinIcon = existing != null
                     ? existing.GetComponent<Image>()
-                    : CreateImage(
+                    : null;
+#if UNITY_EDITOR
+                if (saleTotalCoinIcon == null && !Application.isPlaying)
+                {
+                    saleTotalCoinIcon = CreateImage(
                         "TotalCoinIcon",
                         parent,
                         saleTotalCenter,
                         new Vector2(28f, 28f));
+                }
+#endif
+                if (saleTotalCoinIcon == null)
+                {
+                    if (!missingTotalIconErrorLogged)
+                    {
+                        missingTotalIconErrorLogged = true;
+                        Debug.LogError(
+                            "MerchantWindow prefab is missing TotalCoinIcon. Rebuild the UI prefabs in Edit Mode.",
+                            this);
+                    }
+                    return;
+                }
             }
 
             saleTotalCoinIcon.sprite = coinSprite;
@@ -1406,7 +1465,26 @@ namespace CryingSnow.FarmingIsland
 
             inventorySlotViews.Clear();
             offerSlotViews.Clear();
-            BuildRuntimeUi();
+            BuildEditorLayout();
+            CacheUiReferences();
+            EnsureSaleTotalPresentation();
+
+            for (int i = 0; i < AuthoredInventorySlots; i++)
+            {
+                TradeSlotView view = CreateTradeSlot(
+                    inventoryContent,
+                    false);
+                view.Rect.gameObject.SetActive(false);
+            }
+
+            for (int i = 0; i < AuthoredOfferSlots; i++)
+            {
+                TradeSlotView view = CreateTradeSlot(
+                    offerContent,
+                    true);
+                view.Rect.gameObject.SetActive(false);
+            }
+
             CacheUiReferences();
         }
 #endif

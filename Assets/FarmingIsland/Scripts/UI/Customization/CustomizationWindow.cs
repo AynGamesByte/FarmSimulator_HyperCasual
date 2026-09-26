@@ -158,7 +158,7 @@ namespace CryingSnow.FarmingIsland
 
         public void Show()
         {
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, CloseFromAnotherWindow);
             FitPanel();
             SubscribeToPayments();
             PopulateItems();
@@ -168,6 +168,14 @@ namespace CryingSnow.FarmingIsland
         public void Hide()
         {
             WindowScaleAnimation.Hide(gameObject);
+        }
+
+        private void CloseFromAnotherWindow()
+        {
+            if (manager != null)
+                manager.CloseWindow();
+            else
+                Hide();
         }
 
         private void OnDestroy()

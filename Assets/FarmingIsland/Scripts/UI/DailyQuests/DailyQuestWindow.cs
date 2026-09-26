@@ -23,9 +23,12 @@ namespace CryingSnow.FarmingIsland
         private static readonly Color PendingDayColor = new Color32(74, 69, 82, 255);
         private static readonly Color ReadyButtonColor = new Color32(52, 190, 80, 255);
         private static readonly Color DisabledButtonColor = new Color32(91, 87, 101, 255);
+        private Color pendingIndicatorColor = PendingDayColor;
+        private Color neutralSurfaceColor = DisabledButtonColor;
 
         private void Awake()
         {
+            CachePaletteColors();
             if (completionRewardButton != null)
                 completionRewardButton.onClick.AddListener(ClaimCompletionReward);
 
@@ -96,6 +99,7 @@ namespace CryingSnow.FarmingIsland
             completionButtonText = targetCompletionButtonText;
             completionButtonBackground = targetCompletionButtonBackground;
             completionDayIndicators = targetCompletionDayIndicators;
+            CachePaletteColors();
 
             if (completionRewardButton != null)
             {
@@ -259,7 +263,9 @@ namespace CryingSnow.FarmingIsland
             {
                 Image indicator = completionDayIndicators[i];
                 if (indicator != null)
-                    indicator.color = i < completedDays ? CompletedDayColor : PendingDayColor;
+                    indicator.color = i < completedDays
+                        ? CompletedDayColor
+                        : pendingIndicatorColor;
             }
         }
 
@@ -269,7 +275,27 @@ namespace CryingSnow.FarmingIsland
                 completionRewardButton.interactable = interactable;
 
             if (completionButtonBackground != null)
-                completionButtonBackground.color = interactable ? ReadyButtonColor : DisabledButtonColor;
+                completionButtonBackground.color = interactable
+                    ? ReadyButtonColor
+                    : neutralSurfaceColor;
+        }
+
+        private void CachePaletteColors()
+        {
+            if (completionButtonBackground != null)
+                neutralSurfaceColor = completionButtonBackground.color;
+
+            if (completionDayIndicators == null)
+                return;
+
+            for (int i = 0; i < completionDayIndicators.Length; i++)
+            {
+                if (completionDayIndicators[i] == null)
+                    continue;
+
+                pendingIndicatorColor = completionDayIndicators[i].color;
+                break;
+            }
         }
 
         private void SetText(TextMeshProUGUI text, string value)

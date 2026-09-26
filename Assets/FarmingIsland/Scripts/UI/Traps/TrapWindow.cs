@@ -100,16 +100,22 @@ namespace CryingSnow.FarmingIsland
         private PlayerController player;
         private float refreshTimer;
         private bool showingUpgrades;
+        private Color neutralSurfaceColor = SecondaryColor;
+        private Color neutralCardColor = CardColor;
 
         private void Awake()
         {
             if (transform.Find("Panel/CatchContent") == null)
             {
-                ClearChildren(false);
-                BuildRuntimeUi();
+                Debug.LogError(
+                    "TrapWindow prefab layout is missing. Rebuild it in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
             }
 
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
             ShowCatchTab();
         }
@@ -157,7 +163,7 @@ namespace CryingSnow.FarmingIsland
             trap = targetTrap;
             player = targetPlayer;
             refreshTimer = 0f;
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             ShowCatchTab();
             Refresh();
         }
@@ -211,7 +217,7 @@ namespace CryingSnow.FarmingIsland
                 view.RareBadge.SetActive(rare);
                 view.Card.color = rare
                     ? new Color32(57, 46, 35, 255)
-                    : CardColor;
+                    : neutralCardColor;
                 view.Outline.effectColor = rare
                     ? RareColor
                     : SecondaryColor;
@@ -242,7 +248,7 @@ namespace CryingSnow.FarmingIsland
             {
                 collectAllButtonImage.color = canCollect
                     ? CollectColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
         }
 
@@ -299,7 +305,7 @@ namespace CryingSnow.FarmingIsland
             {
                 view.ButtonImage.color = canUpgrade
                     ? CollectColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
             if (view.ButtonText != null)
             {
@@ -467,15 +473,23 @@ namespace CryingSnow.FarmingIsland
             if (catchTabImage != null)
             {
                 catchTabImage.color = showingUpgrades
-                    ? SecondaryColor
+                    ? neutralSurfaceColor
                     : AccentColor;
             }
             if (upgradesTabImage != null)
             {
                 upgradesTabImage.color = showingUpgrades
                     ? AccentColor
-                    : SecondaryColor;
+                    : neutralSurfaceColor;
             }
+        }
+
+        private void CachePaletteColors()
+        {
+            if (upgradesTabImage != null)
+                neutralSurfaceColor = upgradesTabImage.color;
+            if (slotViews.Count > 0 && slotViews[0].Card != null)
+                neutralCardColor = slotViews[0].Card.color;
         }
 
         private void RefreshLocalizedText()
@@ -632,7 +646,7 @@ namespace CryingSnow.FarmingIsland
                 upgradeViews[i].Button.onClick.RemoveAllListeners();
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1360,7 +1374,7 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
             ShowCatchTab();
         }

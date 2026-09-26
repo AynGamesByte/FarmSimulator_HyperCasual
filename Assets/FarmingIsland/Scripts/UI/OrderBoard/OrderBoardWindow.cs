@@ -52,7 +52,15 @@ namespace CryingSnow.FarmingIsland
 
         private void Awake()
         {
-            EnsureCurrentLayout();
+            if (transform.Find("Panel/LayoutV3") == null)
+            {
+                Debug.LogError(
+                    "OrderBoardWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
+
             CacheUiReferences();
         }
 
@@ -87,7 +95,7 @@ namespace CryingSnow.FarmingIsland
             OrderBoard orderBoard,
             List<OrderBoardOrder> orders)
         {
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Close);
             this.orderBoard = orderBoard;
             RefreshStaticText();
             RefreshTimerText();
@@ -243,21 +251,6 @@ namespace CryingSnow.FarmingIsland
             RefreshStaticText();
         }
 
-        private void EnsureCurrentLayout()
-        {
-            Transform panel = transform.Find("Panel");
-            bool current = panel != null
-                && panel.Find("Subtitle") != null
-                && panel.Find("LayoutV3") != null
-                && panel.Find("OrdersViewport/Orders/Slot1/ProgressBar/Fill") != null
-                && transform.childCount == 1;
-            if (current)
-                return;
-
-            ClearChildren(!Application.isPlaying);
-            BuildRuntimeUi();
-        }
-
         private void CacheUiReferences()
         {
             Transform panel = transform.Find("Panel");
@@ -288,7 +281,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -771,7 +764,7 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

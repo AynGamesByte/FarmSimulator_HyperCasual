@@ -77,6 +77,8 @@ namespace CryingSnow.FarmingIsland
         private Button closeButton;
         private Button upgradeButton;
         private Image upgradeButtonImage;
+        private Color neutralSurfaceColor = TabColor;
+        private Color emptyLevelColor = EmptyLevelColor;
 
         [SerializeField] private Sprite roundedSprite;
 
@@ -94,42 +96,19 @@ namespace CryingSnow.FarmingIsland
         private static readonly Color ImprovedValueColor = new Color(0.31f, 0.86f, 0.36f, 1f);
         private static readonly Color MutedTextColor = new Color(0.76f, 0.74f, 0.79f, 1f);
 
-        public static WorkbenchWindow CreateRuntime()
-        {
-            Canvas canvas = null;
-            if (UIManager.Instance != null)
-                canvas = UIManager.Instance.GetComponentInChildren<Canvas>(true);
-
-            if (canvas == null)
-                canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
-
-            if (canvas == null)
-            {
-                Debug.LogWarning("Workbench window needs a Canvas.");
-                return null;
-            }
-
-            GameObject root = new GameObject(
-                "WorkbenchWindow",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-
-            root.transform.SetParent(
-                LandscapeCanvasAdapter.ResolveContentRoot(canvas),
-                false);
-            WorkbenchWindow window = root.AddComponent<WorkbenchWindow>();
-            root.SetActive(false);
-            return window;
-        }
-
         private void Awake()
         {
-            if (transform.Find("Panel") == null)
-                BuildRuntimeUi();
+            if (transform.Find("Panel/Tab_Inventory") == null)
+            {
+                Debug.LogError(
+                    "WorkbenchWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
 
-            EnsureInventoryTab();
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
 
             ToolProgression.Changed += OnToolChanged;
@@ -152,7 +131,7 @@ namespace CryingSnow.FarmingIsland
         {
             this.owner = owner;
             this.player = player;
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             Refresh();
         }
 
@@ -263,7 +242,9 @@ namespace CryingSnow.FarmingIsland
                 upgradeButton.interactable = hasNextLevel;
 
             if (upgradeButtonImage != null)
-                upgradeButtonImage.color = canAfford ? UpgradeColor : DisabledColor;
+                upgradeButtonImage.color = canAfford
+                    ? UpgradeColor
+                    : neutralSurfaceColor;
 
             if (upgradeButtonText != null)
             {
@@ -304,7 +285,9 @@ namespace CryingSnow.FarmingIsland
                 ToolDefinition definition = ToolProgression.GetDefinition(tab.ToolType);
                 int level = selected ? selectedLevel : ToolProgression.GetLevel(tab.ToolType);
 
-                tab.Background.color = selected ? SelectedTabColor : TabColor;
+                tab.Background.color = selected
+                    ? SelectedTabColor
+                    : neutralSurfaceColor;
                 tab.Label.text = $"{GetShortToolName(tab.ToolType)}  {level}";
                 tab.Icon.sprite = definition != null ? definition.Icon : null;
                 tab.Icon.enabled = tab.Icon.sprite != null;
@@ -318,7 +301,9 @@ namespace CryingSnow.FarmingIsland
                 bool used = i < maxLevel;
                 levelSegments[i].gameObject.SetActive(used);
                 if (used)
-                    levelSegments[i].color = i < level ? FilledLevelColor : EmptyLevelColor;
+                    levelSegments[i].color = i < level
+                        ? FilledLevelColor
+                        : emptyLevelColor;
             }
         }
 
@@ -481,7 +466,7 @@ namespace CryingSnow.FarmingIsland
             return result;
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -964,6 +949,24 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void CachePaletteColors()
+        {
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                if (tabs[i].ToolType == ToolType.Axe
+                    || tabs[i].Background == null)
+                {
+                    continue;
+                }
+
+                neutralSurfaceColor = tabs[i].Background.color;
+                break;
+            }
+
+            if (levelSegments.Count > 0 && levelSegments[0] != null)
+                emptyLevelColor = levelSegments[0].color;
+        }
+
         private static T FindComponent<T>(Transform parent, string childPath) where T : Component
         {
             if (parent == null) return null;
@@ -986,7 +989,7 @@ namespace CryingSnow.FarmingIsland
             tabs.Clear();
             levelSegments.Clear();
             statRows.Clear();
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

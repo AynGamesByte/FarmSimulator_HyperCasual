@@ -78,15 +78,23 @@ namespace CryingSnow.FarmingIsland
         private Button closeButton;
         private Sprite coinIcon;
         private bool coinIconResolved;
+        private Color neutralSurfaceColor = DisabledColor;
 
         [SerializeField] private Sprite roundedSprite;
 
         private void Awake()
         {
             if (transform.Find("Panel") == null)
-                BuildRuntimeUi();
+            {
+                Debug.LogError(
+                    "AnimalHabitatWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
 
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
             LocalizationManager.LanguageChanged += OnLanguageChanged;
         }
@@ -129,7 +137,7 @@ namespace CryingSnow.FarmingIsland
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnCoinChanged += HandleCoinChanged;
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             SelectInitialAnimal();
             RebuildCards();
             Refresh();
@@ -317,7 +325,7 @@ namespace CryingSnow.FarmingIsland
             if (habitatUpgradeButtonImage != null)
             {
                 habitatUpgradeButtonImage.color =
-                    canUpgrade ? AccentColor : DisabledColor;
+                    canUpgrade ? AccentColor : neutralSurfaceColor;
             }
 
             if (habitatUpgradeButtonText != null)
@@ -386,7 +394,7 @@ namespace CryingSnow.FarmingIsland
             if (actionButtonImage != null)
             {
                 actionButtonImage.color =
-                    interactable ? ActionColor : DisabledColor;
+                    interactable ? ActionColor : neutralSurfaceColor;
             }
 
             if (actionButtonText != null)
@@ -760,6 +768,15 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void CachePaletteColors()
+        {
+            Image templateImage = animalCardTemplate != null
+                ? animalCardTemplate.GetComponent<Image>()
+                : null;
+            if (templateImage != null)
+                neutralSurfaceColor = templateImage.color;
+        }
+
         private void SetDetailsVisible(bool visible)
         {
             if (animalNameText != null)
@@ -784,7 +801,7 @@ namespace CryingSnow.FarmingIsland
                 actionButton.gameObject.SetActive(visible);
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -1404,7 +1421,7 @@ namespace CryingSnow.FarmingIsland
                 DestroyImmediate(transform.GetChild(i).gameObject);
 
             cards.Clear();
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

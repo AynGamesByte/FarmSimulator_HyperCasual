@@ -7,6 +7,7 @@ namespace CryingSnow.FarmingIsland
 {
     public class InventoryWindow : MonoBehaviour
     {
+        private const int AuthoredSlotCapacity = 55;
         private static readonly Color OverlayColor =
             new Color(0.04f, 0.04f, 0.06f, 0.56f);
         private static readonly Color PanelColor =
@@ -44,10 +45,19 @@ namespace CryingSnow.FarmingIsland
         private List<Item> pendingItems;
         private int pendingSlotCount;
         private bool refreshDirty;
+        private bool slotCapacityErrorLogged;
 
         private void Awake()
         {
-            EnsureCurrentLayout();
+            if (transform.Find("Panel/LayoutV2") == null)
+            {
+                Debug.LogError(
+                    "InventoryWindow prefab layout is missing. Rebuild it in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
+
             CacheUiReferences();
         }
 
@@ -80,7 +90,7 @@ namespace CryingSnow.FarmingIsland
         public void Show(List<Item> items, int slotCount)
         {
             QueueRefresh(items, slotCount);
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, Hide);
             ApplyPendingRefresh();
         }
 
@@ -143,24 +153,13 @@ namespace CryingSnow.FarmingIsland
         {
             InitializeSlots();
 
-            while (activeSlots.Count < slotCount)
-            {
-                InventorySlotUI slot = useGeneratedSlots
-                    ? CreateStyledSlot(activeSlots.Count)
-                    : InstantiateLegacySlot();
-                if (slot == null)
-                    break;
+            if (activeSlots.Count >= slotCount || slotCapacityErrorLogged)
+                return;
 
-                activeSlots.Add(slot);
-            }
-        }
-
-        private InventorySlotUI InstantiateLegacySlot()
-        {
-            if (slotPrefab == null || slotContainer == null)
-                return null;
-
-            return Instantiate(slotPrefab, slotContainer);
+            slotCapacityErrorLogged = true;
+            Debug.LogError(
+                $"InventoryWindow prefab contains {activeSlots.Count} slots, but {slotCount} are required. Rebuild the UI prefabs in Edit Mode.",
+                this);
         }
 
         private void InitializeSlots()
@@ -184,21 +183,6 @@ namespace CryingSnow.FarmingIsland
             }
 
             slotsInitialized = true;
-        }
-
-        private void EnsureCurrentLayout()
-        {
-            Transform panel = transform.Find("Panel");
-            bool current = panel != null
-                && panel.Find("LayoutV2") != null
-                && panel.Find("CapacityBadge/Value") != null
-                && panel.Find("ScrollView/Viewport/Content") != null
-                && transform.childCount == 1;
-            if (current)
-                return;
-
-            ClearChildren(!Application.isPlaying);
-            BuildRuntimeUi();
         }
 
         private void CacheUiReferences()
@@ -226,7 +210,7 @@ namespace CryingSnow.FarmingIsland
             activeSlots.Clear();
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero;
@@ -699,7 +683,17 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
+            CacheUiReferences();
+
+            slots = new InventorySlotUI[AuthoredSlotCapacity];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = CreateStyledSlot(i);
+                if (slots[i] != null)
+                    slots[i].gameObject.SetActive(false);
+            }
+
             CacheUiReferences();
         }
 #endif

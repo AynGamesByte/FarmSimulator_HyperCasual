@@ -21,6 +21,14 @@ namespace CryingSnow.FarmingIsland
 
         public string Category { get; private set; }
 
+        private void Awake()
+        {
+            if (background != null)
+                normalColor = background.color;
+            if (border != null)
+                normalBorderColor = border.color;
+        }
+
         public void Setup(string name, Action onClick, Sprite icon = null)
         {
             Category = name;

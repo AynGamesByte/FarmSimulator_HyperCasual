@@ -14,8 +14,6 @@ namespace CryingSnow.FarmingIsland
             new Color32(82, 80, 88, 255);
         private static readonly Color BodyColor =
             new Color32(45, 42, 53, 255);
-        private static readonly Color LockedBodyColor =
-            new Color32(37, 35, 44, 255);
 
         [SerializeField] private Image background;
         [SerializeField] private Outline outline;
@@ -24,6 +22,18 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private TMP_Text valueText;
         [SerializeField] private Image checkmark;
         [SerializeField] private Image lockIcon;
+
+        private Color neutralBodyColor = BodyColor;
+
+        public Color SurfaceColor => background != null
+            ? background.color
+            : neutralBodyColor;
+
+        private void Awake()
+        {
+            if (background != null)
+                neutralBodyColor = background.color;
+        }
 
         public void Bind(
             PerkLevelDefinition levelData,
@@ -48,7 +58,9 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (background != null)
-                background.color = locked ? LockedBodyColor : BodyColor;
+                background.color = locked
+                    ? WithAlpha(neutralBodyColor, 0.78f)
+                    : neutralBodyColor;
             if (header != null)
             {
                 header.color = purchased
@@ -86,6 +98,14 @@ namespace CryingSnow.FarmingIsland
             valueText = configuredValue;
             checkmark = configuredCheckmark;
             lockIcon = configuredLock;
+            if (background != null)
+                neutralBodyColor = background.color;
+        }
+
+        private static Color WithAlpha(Color color, float alphaMultiplier)
+        {
+            color.a *= alphaMultiplier;
+            return color;
         }
     }
 }

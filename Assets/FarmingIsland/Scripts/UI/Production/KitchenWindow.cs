@@ -21,6 +21,7 @@ namespace CryingSnow.FarmingIsland
             public Image Background;
             public Image Icon;
             public TMP_Text Label;
+            public Color NormalColor;
         }
 
         private sealed class IngredientEntry
@@ -31,6 +32,7 @@ namespace CryingSnow.FarmingIsland
             public Image Icon;
             public TMP_Text NameText;
             public TMP_Text AmountText;
+            public Color NormalColor;
         }
 
         private sealed class CookingSlotView
@@ -44,6 +46,7 @@ namespace CryingSnow.FarmingIsland
             public Image ProgressFill;
             public Button CollectButton;
             public TMP_Text CollectButtonText;
+            public Color NormalColor;
         }
 
         private sealed class CostView
@@ -139,11 +142,22 @@ namespace CryingSnow.FarmingIsland
         private Button upgradeButton;
         private Image upgradeButtonImage;
         private TMP_Text upgradeButtonText;
+        private Color neutralSurfaceColor = EntryColor;
+        private Color emptyLevelColor = DisabledColor;
 
         private void Awake()
         {
-            EnsureCurrentLayout();
+            if (transform.Find("Panel/ProgressContent/Slot1/LockIcon") == null)
+            {
+                Debug.LogError(
+                    "KitchenWindow prefab layout is missing. Rebuild the UI prefabs in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
+            }
+
             CacheUiReferences();
+            CachePaletteColors();
             BindUiEvents();
             LocalizationManager.LanguageChanged +=
                 OnLanguageChanged;
@@ -206,7 +220,7 @@ namespace CryingSnow.FarmingIsland
             refreshTimer = 0f;
             Subscribe();
 
-            WindowScaleAnimation.Show(gameObject);
+            WindowScaleAnimation.Show(gameObject, HandleClose);
             SelectInitialRecipe();
             RebuildRecipeList();
             Refresh();
@@ -349,7 +363,9 @@ namespace CryingSnow.FarmingIsland
                             "Icon"),
                         Label = FindComponent<TMP_Text>(
                             newEntryObject.transform,
-                            "Label")
+                            "Label"),
+                        NormalColor = newEntryObject
+                            .GetComponent<Image>().color
                     };
                     RecipeEntry capturedEntry = entry;
                     newButton.onClick.AddListener(
@@ -409,7 +425,7 @@ namespace CryingSnow.FarmingIsland
                 {
                     entry.Background.color = selected
                         ? SelectedColor
-                        : EntryColor;
+                        : entry.NormalColor;
                 }
 
                 if (entry.Icon != null)
@@ -496,7 +512,7 @@ namespace CryingSnow.FarmingIsland
                 bool enough = owned >= input.Amount;
 
                 if (entry.Background != null)
-                    entry.Background.color = EntryColor;
+                    entry.Background.color = entry.NormalColor;
 
                 if (entry.Icon != null)
                     entry.Icon.sprite = input.Item.Icon;
@@ -562,7 +578,8 @@ namespace CryingSnow.FarmingIsland
                         "Name"),
                     AmountText = FindComponent<TMP_Text>(
                         root.transform,
-                        "Amount")
+                        "Amount"),
+                    NormalColor = root.GetComponent<Image>().color
                 });
             }
         }
@@ -585,7 +602,7 @@ namespace CryingSnow.FarmingIsland
             {
                 cookButtonImage.color = canCook
                     ? CookColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
 
             if (cookButtonText == null) return;
@@ -636,14 +653,14 @@ namespace CryingSnow.FarmingIsland
                 if (view.Background != null)
                 {
                     view.Background.color = !unlocked
-                        ? LockedColor
+                        ? GetLockedColor(view.NormalColor)
                         : ready
                             ? new Color(
                                 0.20f,
                                 0.38f,
                                 0.23f,
                                 1f)
-                            : EntryColor;
+                            : view.NormalColor;
                 }
 
                 if (view.LockIcon != null)
@@ -757,7 +774,7 @@ namespace CryingSnow.FarmingIsland
                 levelSegments[i].color =
                     i < kitchen.Level
                         ? SelectedColor
-                        : DisabledColor;
+                        : emptyLevelColor;
             }
 
             if (currentStatsText != null)
@@ -824,7 +841,7 @@ namespace CryingSnow.FarmingIsland
             {
                 upgradeButtonImage.color = canUpgrade
                     ? CookColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
             if (upgradeButtonText != null)
             {
@@ -960,7 +977,7 @@ namespace CryingSnow.FarmingIsland
                 : Color.white;
         }
 
-        private static void SetTabState(
+        private void SetTabState(
             Button button,
             Image image,
             bool selected)
@@ -971,8 +988,14 @@ namespace CryingSnow.FarmingIsland
             {
                 image.color = selected
                     ? SelectedColor
-                    : EntryColor;
+                    : neutralSurfaceColor;
             }
+        }
+
+        private static Color GetLockedColor(Color normalColor)
+        {
+            normalColor.a *= 0.72f;
+            return normalColor;
         }
 
         private void ShowRecipesTab()
@@ -1264,7 +1287,8 @@ namespace CryingSnow.FarmingIsland
                                     ? collect
                                         .GetComponentInChildren<
                                             TMP_Text>(true)
-                                    : null
+                                    : null,
+                            NormalColor = slot.GetComponent<Image>().color
                         });
                 }
             }
@@ -1351,33 +1375,16 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void EnsureCurrentLayout()
+        private void CachePaletteColors()
         {
-            // Keep any positions tuned directly in the prefab or scene.
-            // New layouts are generated by GameplayUiPrefabBuilder in edit
-            // mode, not each time the window opens in play mode.
-            if (transform.Find(
-                    "Panel/ProgressContent/Slot1/LockIcon") != null)
-                return;
+            if (progressTabImage != null)
+                neutralSurfaceColor = progressTabImage.color;
 
-            for (int i = transform.childCount - 1;
-                 i >= 0;
-                 i--)
-            {
-                DestroyImmediate(
-                    transform.GetChild(i).gameObject);
-            }
-
-            recipeEntries.Clear();
-            ingredientEntries.Clear();
-            cookingSlotViews.Clear();
-            upgradeCostViews.Clear();
-            levelSegments.Clear();
-            displayedIngredientRecipe = null;
-            BuildRuntimeUi();
+            if (levelSegments.Count > 0 && levelSegments[0] != null)
+                emptyLevelColor = levelSegments[0].color;
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root =
                 GetComponent<RectTransform>();
@@ -2393,7 +2400,7 @@ namespace CryingSnow.FarmingIsland
             upgradeCostViews.Clear();
             levelSegments.Clear();
             displayedIngredientRecipe = null;
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 #endif

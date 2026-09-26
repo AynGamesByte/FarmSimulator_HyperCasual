@@ -81,7 +81,13 @@ namespace CryingSnow.FarmingIsland.EditorTools
             {
                 new Color(0.16f, 0.15f, 0.2f, 1f),
                 new Color(0.15686275f, 0.14509805f, 0.1882353f, 1f),
-                new Color(0.16470589f, 0.14901961f, 0.19215687f, 1f)
+                new Color(0.16470589f, 0.14901961f, 0.19215687f, 1f),
+                new Color(0.2f, 0.19f, 0.24f, 1f),
+                new Color(0.26f, 0.23f, 0.29f, 1f),
+                new Color(0.2901961f, 0.27058825f, 0.32156864f, 1f),
+                new Color(0.3f, 0.28f, 0.33f, 1f),
+                new Color(0.34f, 0.32f, 0.38f, 1f),
+                new Color(0.34f, 0.34f, 0.38f, 1f)
             }
         };
 
@@ -124,6 +130,55 @@ namespace CryingSnow.FarmingIsland.EditorTools
             sectionSurface.key = SectionKey;
             cellSurface.key = CellKey;
 
+            EnsureSourceColors(
+                windowSurface,
+                new Color32(31, 30, 40, 255));
+
+            EnsureSourceColors(
+                sectionSurface,
+                new Color32(39, 38, 49, 255),
+                new Color(0.115f, 0.105f, 0.15f, 1f),
+                new Color32(38, 35, 47, 255));
+
+            EnsureSourceColors(
+                cellSurface,
+                new Color(0.2f, 0.19f, 0.24f, 1f),
+                new Color(0.26f, 0.23f, 0.29f, 1f),
+                new Color(0.2901961f, 0.27058825f, 0.32156864f, 1f),
+                new Color(0.3f, 0.28f, 0.33f, 1f),
+                new Color(0.34f, 0.32f, 0.38f, 1f),
+                new Color(0.34f, 0.34f, 0.38f, 1f),
+                new Color(0.12f, 0.11f, 0.15f, 1f),
+                new Color(0.1f, 0.09f, 0.13f, 1f),
+                new Color32(22, 20, 28, 255),
+                new Color(0.17f, 0.16f, 0.2f, 1f),
+                new Color(0.22f, 0.21f, 0.24f, 1f),
+                new Color(0.15f, 0.14f, 0.18f, 1f),
+                new Color32(86, 81, 95, 255),
+                new Color32(48, 45, 56, 255),
+                new Color32(61, 57, 70, 255),
+                new Color32(92, 89, 101, 255),
+                new Color32(82, 80, 88, 255),
+                new Color32(45, 42, 53, 255),
+                new Color32(37, 35, 44, 255),
+                new Color32(91, 87, 101, 255),
+                new Color(0.1f, 0.1f, 0.12f, 1f),
+                new Color(0.1f, 0.09f, 0.12f, 1f),
+                new Color32(75, 72, 86, 255),
+                new Color32(48, 45, 57, 255),
+                new Color32(63, 60, 74, 255),
+                new Color32(53, 51, 65, 255),
+                new Color32(42, 40, 53, 255),
+                new Color(0.105f, 0.095f, 0.14f, 1f),
+                new Color32(42, 38, 49, 255),
+                new Color32(62, 55, 73, 255),
+                new Color32(46, 42, 54, 255),
+                new Color32(85, 81, 96, 255),
+                new Color(0.08f, 0.08f, 0.08f, 1f),
+                new Color(0.05f, 0.05f, 0.05f, 1f),
+                new Color32(34, 32, 42, 255),
+                new Color32(43, 40, 51, 255));
+
             HashSet<string> usedKeys = new HashSet<string>
             {
                 WindowKey,
@@ -141,6 +196,23 @@ namespace CryingSnow.FarmingIsland.EditorTools
 
                 usedKeys.Add(pattern.key);
                 pattern.sourceColors ??= new List<Color>();
+            }
+        }
+
+        private static void EnsureSourceColors(
+            UIPalettePattern pattern,
+            params Color[] requiredColors)
+        {
+            pattern.sourceColors ??= new List<Color>();
+            for (int i = 0; i < requiredColors.Length; i++)
+            {
+                Color required = requiredColors[i];
+                bool exists = pattern.sourceColors.Any(existing =>
+                    Mathf.Abs(existing.r - required.r) < 0.0001f
+                    && Mathf.Abs(existing.g - required.g) < 0.0001f
+                    && Mathf.Abs(existing.b - required.b) < 0.0001f);
+                if (!exists)
+                    pattern.sourceColors.Add(required);
             }
         }
 
@@ -163,9 +235,17 @@ namespace CryingSnow.FarmingIsland.EditorTools
             serializedObject.Update();
 
             EditorGUILayout.HelpBox(
-                "Editor-only палитра. Она меняет только цвета Image, распознанные " +
-                "по спискам оттенков ниже; текст, иконки, кнопки действий и layout не затрагиваются.",
+                "Editor-only палитра. Она меняет только цвета Image в готовых UI-префабах, " +
+                "распознанные по спискам оттенков ниже; текст, иконки, кнопки действий " +
+                "и layout не затрагиваются.",
                 MessageType.Info);
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorGUILayout.HelpBox(
+                    "Применяйте палитру вне Play Mode, затем запустите игру заново.",
+                    MessageType.Warning);
+            }
 
             EditorGUILayout.PropertyField(
                 serializedObject.FindProperty("prefabFolders"),
@@ -198,9 +278,15 @@ namespace CryingSnow.FarmingIsland.EditorTools
                 $"Сохранено привязок: {manager.bindings?.Count ?? 0}",
                 EditorStyles.miniLabel);
 
-            if (GUILayout.Button("Применить палитру ко всем UI-префабам", GUILayout.Height(32f)))
-                RunApply(manager);
+            using (new EditorGUI.DisabledScope(
+                EditorApplication.isPlayingOrWillChangePlaymode))
+            {
+                if (GUILayout.Button("Применить палитру ко всем UI-префабам", GUILayout.Height(32f)))
+                    RunApply(manager);
+            }
 
+            using (new EditorGUI.DisabledScope(
+                EditorApplication.isPlayingOrWillChangePlaymode))
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("Сканировать / обновить привязки"))

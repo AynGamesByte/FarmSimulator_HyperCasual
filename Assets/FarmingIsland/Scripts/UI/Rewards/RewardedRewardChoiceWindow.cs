@@ -61,6 +61,7 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Image centerRewardIcon;
         [SerializeField] private Button closeButton;
 
+        private Color neutralSurfaceColor = DisabledColor;
         private readonly StringBuilder rewardsBuilder =
             new StringBuilder(128);
 
@@ -102,7 +103,7 @@ namespace CryingSnow.FarmingIsland
             window.normalClaim = onNormalClaim;
             window.doubledClaim = onDoubledClaim;
             window.rewardedRequestInProgress = false;
-            WindowScaleAnimation.Show(window.gameObject);
+            WindowScaleAnimation.Show(window.gameObject, window.Hide);
             window.transform.SetAsLastSibling();
             window.Refresh();
             return true;
@@ -126,11 +127,16 @@ namespace CryingSnow.FarmingIsland
 
             GameObject prefab = Resources.Load<GameObject>(
                 PrefabResourcePath);
+            if (prefab == null)
+            {
+                Debug.LogError(
+                    $"Missing Resources prefab: {PrefabResourcePath}.");
+                return null;
+            }
+
             Transform parent =
                 LandscapeCanvasAdapter.ResolveContentRoot(canvas);
-            GameObject root = prefab != null
-                ? Instantiate(prefab, parent, false)
-                : CreateFallbackRoot(parent);
+            GameObject root = Instantiate(prefab, parent, false);
             root.name = nameof(RewardedRewardChoiceWindow);
             instance = root.GetComponent<RewardedRewardChoiceWindow>();
 
@@ -146,18 +152,6 @@ namespace CryingSnow.FarmingIsland
             return instance;
         }
 
-        private static GameObject CreateFallbackRoot(Transform parent)
-        {
-            GameObject root = new GameObject(
-                nameof(RewardedRewardChoiceWindow),
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            root.transform.SetParent(parent, false);
-            root.AddComponent<RewardedRewardChoiceWindow>();
-            return root;
-        }
-
         private void Awake()
         {
             if (instance != null && instance != this)
@@ -167,16 +161,19 @@ namespace CryingSnow.FarmingIsland
             }
 
             instance = this;
-            CacheUiReferences();
-
-            // A fallback is retained for a missing prefab only. Existing
-            // prefab children are never recreated at runtime.
             if (transform.Find("Panel") == null)
             {
-                BuildRuntimeUi();
-                CacheUiReferences();
+                Debug.LogError(
+                    "RewardedRewardChoiceWindow prefab layout is missing. Rebuild it in Edit Mode.",
+                    this);
+                enabled = false;
+                return;
             }
 
+            CacheUiReferences();
+            Image divider = FindComponent<Image>(transform, "Panel/Divider");
+            if (divider != null)
+                neutralSurfaceColor = divider.color;
             AddListeners();
         }
 
@@ -378,7 +375,7 @@ namespace CryingSnow.FarmingIsland
                 videoButtonImage.color = !rewardedRequestInProgress
                         && canShowVideo
                     ? VideoColor
-                    : DisabledColor;
+                    : neutralSurfaceColor;
             }
 
             RefreshRewardIcons();
@@ -654,7 +651,7 @@ namespace CryingSnow.FarmingIsland
             closeButton = FindComponent<Button>(panel, "CloseButton");
         }
 
-        private void BuildRuntimeUi()
+        private void BuildEditorLayout()
         {
             RectTransform root = transform as RectTransform;
             root.anchorMin = Vector2.zero;
@@ -972,7 +969,7 @@ namespace CryingSnow.FarmingIsland
         public void RebuildEditorLayout()
         {
             ClearChildren(true);
-            BuildRuntimeUi();
+            BuildEditorLayout();
             CacheUiReferences();
         }
 
