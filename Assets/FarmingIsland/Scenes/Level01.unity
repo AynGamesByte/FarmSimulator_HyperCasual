@@ -58417,7 +58417,7 @@ MonoBehaviour:
   targetOffset: {x: 0, y: 0.8, z: 0}
   yaw: 0
   pitch: 25
-  minPitch: -45
+  minPitch: -38
   maxPitch: 60
   rotateOnlyWhileRightMouseHeld: 1
   mouseSensitivity: 0.12

@@ -33,10 +33,10 @@ namespace CryingSnow.FarmingIsland
         {
             this.farm = farm;
 
-            // Get the integer X and Z coordinates of the soil's position by flooring the values.
-            // This converts the soil's position to a grid-like system.
-            int x = Mathf.FloorToInt(transform.position.x);
-            int z = Mathf.FloorToInt(transform.position.z);
+            // An island can still have zero scale when its tiles initialize.
+            // Use the farm's grid coordinates so unlock animation cannot flatten the checkerboard.
+            int x = Mathf.FloorToInt(transform.localPosition.x);
+            int z = Mathf.FloorToInt(transform.localPosition.z);
 
             // Calculate a grid index based on the sum of the X and Z coordinates.
             // Take the absolute value of the sum and then apply modulo 2 to create a checkerboard pattern.

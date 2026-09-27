@@ -505,6 +505,8 @@ namespace CryingSnow.FarmingIsland
             if (islandManager == null || database == null) return;
 
             progressData = islandManager.LoadCustomizationProgressData();
+            bool isNewCustomization = progressData.OwnedItemIds.Count == 0
+                && progressData.EquippedItems.Count == 0;
 
             for (int i = 0; i < progressData.OwnedItemIds.Count; i++)
             {
@@ -537,6 +539,18 @@ namespace CryingSnow.FarmingIsland
                 else if (!string.IsNullOrEmpty(groupId))
                 {
                     equippedItemsByGroup[groupId] = equippedItem.ItemId;
+                }
+            }
+
+            if (isNewCustomization && database.defaultEquippedItemIds != null)
+            {
+                for (int i = 0; i < database.defaultEquippedItemIds.Count; i++)
+                {
+                    CustomizationItem item = database.GetItemById(database.defaultEquippedItemIds[i]);
+                    if (item == null) continue;
+
+                    ownedItems.Add(item.id);
+                    SetEquippedItem(item);
                 }
             }
 

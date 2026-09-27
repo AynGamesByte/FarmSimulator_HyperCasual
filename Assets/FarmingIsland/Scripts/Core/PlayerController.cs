@@ -91,6 +91,7 @@ namespace CryingSnow.FarmingIsland
         // Public Getters
         public bool IsWorking => isFarmActionActive || isResourceActionActive;
         public bool IsSwimming => isSwimming;
+        internal bool IsShakingTree => animator != null && animator.GetBool("IsShaking");
         public bool IsControllable { get; set; } = true;
         public Inventory Inventory { get; private set; }
         public GameObject FishingRod => fishingRod;

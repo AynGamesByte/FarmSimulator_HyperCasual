@@ -139,9 +139,8 @@ namespace CryingSnow.FarmingIsland
         void CreateVirtualCamera()
         {
             var vCamObj = new GameObject("Fruit Tree vCam");
-            vCamObj.transform.position = cameraTarget.position;
-            vCamObj.transform.rotation = cameraTarget.rotation;
-            vCamObj.transform.SetParent(transform.parent);
+            vCamObj.SetActive(false);
+            vCamObj.transform.SetParent(transform.parent, false);
 
             virtualCamera = vCamObj.AddComponent<CinemachineVirtualCamera>();
             virtualCamera.gameObject.SetActive(false);
@@ -218,9 +217,12 @@ namespace CryingSnow.FarmingIsland
             ProgressBar progressBar = UIManager.Instance.ProgressBar;
             if (progressBar != null)
             {
-                progressBar.Toggle(LocalizationManager.Tr(
-                    "ui.fruit_tree.shake_hint",
-                    "Тряси дерево!"));
+                string hint = GameplayInput.UsesMobileControls
+                    ? LocalizationManager.Tr("ui.fruit_tree.shake_hint", "Тряси дерево!")
+                    : LocalizationManager.Tr(
+                        "ui.fruit_tree.shake_hint_desktop",
+                        "Удерживай ЛКМ и двигай мышь влево-вправо!");
+                progressBar.Toggle(hint);
             }
 
             // Continue shaking until the required shake amount is reached.
@@ -342,6 +344,9 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            // Awake may run while the island is collapsed for its unlock animation.
+            // Read the authored camera target only now, once the island has its actual pose.
+            virtualCamera.transform.SetPositionAndRotation(cameraTarget.position, cameraTarget.rotation);
             virtualCamera.gameObject.SetActive(true);
             StartCoroutine(ShakeTree(player));
         }

@@ -49,13 +49,16 @@ namespace CryingSnow.FarmingIsland
         private bool hadControl;
         private bool pendingActionUp;
 
-        internal bool CanUseControls => GameplayInput.UsesMobileControls
-            && player != null && player.isActiveAndEnabled && player.IsControllable
+        private bool CanAcceptInput => GameplayInput.UsesMobileControls
+            && player != null && player.isActiveAndEnabled
             && joystick != null && joystick.isActiveAndEnabled
             && Time.timeScale > 0f && Application.isFocused
             && (GamePushService.Instance == null
                 || (!GamePushService.Instance.IsPausedByGamePush
                     && !GamePushService.Instance.HasBlockingGameplayUi));
+
+        internal bool CanUseControls => CanAcceptInput && player.IsControllable;
+        internal bool CanUseJoystick => CanAcceptInput && (player.IsControllable || player.IsShakingTree);
 
         public static void Create(MobileControlsUI prefab, Transform parent, Joystick movementJoystick)
         {

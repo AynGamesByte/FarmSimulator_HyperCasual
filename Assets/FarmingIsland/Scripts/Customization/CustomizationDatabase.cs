@@ -97,6 +97,9 @@ namespace CryingSnow.FarmingIsland
             "Ears"
         };
 
+        [Tooltip("Catalog item IDs equipped when customization progress is first created.")]
+        public List<string> defaultEquippedItemIds = new List<string>();
+
         public List<CustomizationItem> items = new List<CustomizationItem>();
 
         public List<string> GetCategories()

@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e6e45ee6093c9d4497ba450ca747205, type: 3}
   m_Name: CustomizationDatabase
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.CustomizationDatabase
+  defaultEquippedItemIds:
+  - Male_Emotion_Neutral_02
+  - Hairstyle_Male_13
+  - Outwear_54
+  - Pants_01
+  - Shoe_Sneakers_05
   items:
   - id: Male_Emotion_Anger_01
     name: Male_Emotion_Anger_01
@@ -189,7 +195,7 @@ MonoBehaviour:
     prefab: {fileID: 8545950657948132323, guid: a5d49e8d8e929f84b82cef915598c205,
       type: 3}
     icon: {fileID: 21300000, guid: 66a7ebba5ae4fed42bda4a6a21724881, type: 3}
-    unlockedByDefault: 0
+    unlockedByDefault: 1
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
@@ -1025,7 +1031,7 @@ MonoBehaviour:
     prefab: {fileID: 7866383973143180424, guid: 78323fdf821536048a166a8998825350,
       type: 3}
     icon: {fileID: 21300000, guid: 577d2c7855fe4ed47a3f6bf49c633d5e, type: 3}
-    unlockedByDefault: 0
+    unlockedByDefault: 1
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
@@ -2650,7 +2656,7 @@ MonoBehaviour:
     prefab: {fileID: 8686579637939799580, guid: 2e88952b4f754644595bbfd59642f853,
       type: 3}
     icon: {fileID: 21300000, guid: 8c7fd48a0d157e149971fca5e1b620be, type: 3}
-    unlockedByDefault: 0
+    unlockedByDefault: 1
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
@@ -2680,7 +2686,7 @@ MonoBehaviour:
     prefab: {fileID: 6043871273008133896, guid: e6775011b1bc4f742aad074533f6e8d0,
       type: 3}
     icon: {fileID: 21300000, guid: cbf0e9a1d01387043a562307ae376f7d, type: 3}
-    unlockedByDefault: 0
+    unlockedByDefault: 1
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
@@ -3066,7 +3072,7 @@ MonoBehaviour:
     prefab: {fileID: 3548462392922132659, guid: e29ade31126ed124aaaab110af23d846,
       type: 3}
     icon: {fileID: 21300000, guid: f000106a23e6f204b9697c5affd13f9b, type: 3}
-    unlockedByDefault: 0
+    unlockedByDefault: 1
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP

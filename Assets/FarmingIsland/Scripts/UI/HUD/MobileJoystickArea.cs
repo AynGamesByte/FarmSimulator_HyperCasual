@@ -8,7 +8,7 @@ namespace CryingSnow.FarmingIsland
         {
             return !GameplayInput.UsesMobileControls
                 || (point.x < Screen.width * 0.5f && MobileControlsUI.Instance != null
-                    && MobileControlsUI.Instance.CanUseControls);
+                    && MobileControlsUI.Instance.CanUseJoystick);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField, Tooltip("The virtual joystick used for movement input.")]
         private Joystick joystick;
+        private bool joystickRequestedActive = true;
 
         [SerializeField, Tooltip("Authored mobile controls with editable button images and action sprites.")]
         private MobileControlsUI mobileControlsPrefab;
@@ -224,10 +225,28 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
+            RefreshJoystickVisibility();
             MobileControlsUI.Create(mobileControlsPrefab, UiRoot, joystick);
             SubscribeToCoreResourceEvents();
             RefreshCoreResourceHud();
             IsInitialized = true;
+        }
+
+        private void Update()
+        {
+            RefreshJoystickVisibility();
+        }
+
+        private void RefreshJoystickVisibility()
+        {
+            if (joystick == null) return;
+            bool visible = joystickRequestedActive && GameplayInput.UsesMobileControls;
+            if (joystick.gameObject.activeSelf != visible)
+                joystick.gameObject.SetActive(visible);
+            // The floating joystick's hit area is a separate sibling of its visuals.
+            if (joystick.DynamicMovementArea != null
+                && joystick.DynamicMovementArea.gameObject.activeSelf != visible)
+                joystick.DynamicMovementArea.gameObject.SetActive(visible);
         }
 
         void OnEnable()
@@ -664,14 +683,14 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Calculates the intensity of joystick shake based on the current and previous joystick positions.
-        /// This method computes the distance between the current joystick position and the last recorded
-        /// position to determine the shake intensity. The last joystick position is then updated to the
-        /// current position for the next calculation.
+        /// Reads mouse shaking while LMB is held on Desktop, or joystick movement on Mobile.
         /// </summary>
         /// <returns>The intensity of the joystick shake as a float value.</returns>
         public float GetJoystickShakeIntensity()
         {
+            if (!GameplayInput.UsesMobileControls)
+                return Input.GetMouseButton(0) ? Mathf.Abs(Input.GetAxisRaw("Mouse X")) : 0f;
+
             // Get the current joystick position.
             Vector2 currentJoystickPosition = joystick.Value;
 
@@ -720,8 +739,8 @@ namespace CryingSnow.FarmingIsland
         /// <param name="active">True to show the joystick; false to hide it.</param>
         public void SetActiveJoystick(bool active)
         {
-            // Set the joystick's active state based on the 'active' parameter.
-            joystick.gameObject.SetActive(active);
+            joystickRequestedActive = active;
+            RefreshJoystickVisibility();
         }
 
         /// <summary>
