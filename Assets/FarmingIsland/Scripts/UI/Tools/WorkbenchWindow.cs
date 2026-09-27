@@ -82,7 +82,7 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField] private Sprite roundedSprite;
 
-        private static readonly Color OverlayColor = new Color(0.04f, 0.04f, 0.06f, 0.78f);
+        private static readonly Color OverlayColor = new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor = new Color(0.13f, 0.12f, 0.16f, 0.99f);
         private static readonly Color CardColor = new Color(0.20f, 0.18f, 0.23f, 1f);
         private static readonly Color TabColor = new Color(0.26f, 0.23f, 0.29f, 1f);
@@ -1177,13 +1177,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            if (target == null)
-                return;
-
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
         private static void AddTextShadow(TMP_Text text)

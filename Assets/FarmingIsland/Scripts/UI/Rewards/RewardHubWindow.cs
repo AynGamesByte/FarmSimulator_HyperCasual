@@ -7,7 +7,7 @@ namespace CryingSnow.FarmingIsland
     public class RewardHubWindow : MonoBehaviour
     {
         private static readonly Color OverlayColor =
-            new Color(0.035f, 0.04f, 0.055f, 0.58f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color32(33, 31, 41, 254);
         private static readonly Color CardColor =
@@ -1347,10 +1347,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
         private void ClearChildren(bool immediate)

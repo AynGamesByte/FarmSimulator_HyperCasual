@@ -623,7 +623,6 @@ GameObject:
   - component: {fileID: 159834532244510237}
   - component: {fileID: 2928315431362555887}
   - component: {fileID: 641370710071563004}
-  - component: {fileID: 904462394613897768}
   m_Layer: 5
   m_Name: StorageLevelBadge
   m_TagString: Untagged
@@ -688,21 +687,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &904462394613897768
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1046094613498454591}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1149394533796927448
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,7 +773,6 @@ GameObject:
   - component: {fileID: 3133735688789708131}
   - component: {fileID: 7825804253606933652}
   - component: {fileID: 4064334729028961756}
-  - component: {fileID: 5049347735953567873}
   m_Layer: 5
   m_Name: StorageUpgrade
   m_TagString: Untagged
@@ -860,21 +843,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5049347735953567873
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1355885821401639628}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1511880517838447274
 GameObject:
   m_ObjectHideFlags: 0
@@ -886,7 +854,6 @@ GameObject:
   - component: {fileID: 6043341762847996358}
   - component: {fileID: 4060383852584868170}
   - component: {fileID: 4641103419912084346}
-  - component: {fileID: 7220295762570952633}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -956,21 +923,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7220295762570952633
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1511880517838447274}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.9}
-  m_EffectDistance: {x: 2, y: -2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1565646796482334319
 GameObject:
   m_ObjectHideFlags: 0
@@ -1120,7 +1072,6 @@ GameObject:
   - component: {fileID: 1355448852730898246}
   - component: {fileID: 6150192296920909925}
   - component: {fileID: 8673243242796073692}
-  - component: {fileID: 5932048960902620822}
   m_Layer: 5
   m_Name: HarvestRadiusCard
   m_TagString: Untagged
@@ -1187,21 +1138,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5932048960902620822
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1612904457374705558}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1666417380746183545
 GameObject:
   m_ObjectHideFlags: 0
@@ -1681,7 +1617,6 @@ GameObject:
   - component: {fileID: 8213930484526190189}
   - component: {fileID: 3135464441825096303}
   - component: {fileID: 4056000552944444033}
-  - component: {fileID: 6303745508301422254}
   m_Layer: 5
   m_Name: WorkSpeedCard
   m_TagString: Untagged
@@ -1748,21 +1683,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6303745508301422254
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2185027341650659722}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2208994561181433880
 GameObject:
   m_ObjectHideFlags: 0
@@ -1774,7 +1694,6 @@ GameObject:
   - component: {fileID: 678405741871635756}
   - component: {fileID: 2934352349590622565}
   - component: {fileID: 1977016650802104599}
-  - component: {fileID: 2218969345622511314}
   m_Layer: 5
   m_Name: Worker
   m_TagString: Untagged
@@ -1847,21 +1766,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2218969345622511314
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2208994561181433880}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2210246482673654631
 GameObject:
   m_ObjectHideFlags: 0
@@ -1873,7 +1777,6 @@ GameObject:
   - component: {fileID: 8446584927964656982}
   - component: {fileID: 588787747462722519}
   - component: {fileID: 67774710492768048}
-  - component: {fileID: 2380754834099584149}
   m_Layer: 5
   m_Name: WorkerLevelBadge
   m_TagString: Untagged
@@ -1939,21 +1842,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2380754834099584149
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2210246482673654631}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2396407012869848334
 GameObject:
   m_ObjectHideFlags: 0
@@ -2091,7 +1979,6 @@ GameObject:
   - component: {fileID: 5502071532247408257}
   - component: {fileID: 6550738031074173088}
   - component: {fileID: 4060964398912020806}
-  - component: {fileID: 5148136910039840528}
   m_Layer: 5
   m_Name: HarvestYieldCard
   m_TagString: Untagged
@@ -2158,21 +2045,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5148136910039840528
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2447263470246196150}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2693392167928149708
 GameObject:
   m_ObjectHideFlags: 0
@@ -4349,7 +4221,6 @@ GameObject:
   - component: {fileID: 7310698547047183337}
   - component: {fileID: 6497947722596878145}
   - component: {fileID: 7911130224045437997}
-  - component: {fileID: 2936412103490566422}
   m_Layer: 5
   m_Name: PriceCard
   m_TagString: Untagged
@@ -4416,21 +4287,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2936412103490566422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6213023128648163068}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &6350183930081647596
 GameObject:
   m_ObjectHideFlags: 0
@@ -6218,7 +6074,6 @@ GameObject:
   - component: {fileID: 5239833930971951085}
   - component: {fileID: 2603198192948301095}
   - component: {fileID: 2870156868540726055}
-  - component: {fileID: 3482642518058357171}
   m_Layer: 5
   m_Name: StorageSummary
   m_TagString: Untagged
@@ -6289,21 +6144,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &3482642518058357171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8404629663386210879}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.3, g: 0.28, b: 0.33, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &8508205680721213373
 GameObject:
   m_ObjectHideFlags: 0

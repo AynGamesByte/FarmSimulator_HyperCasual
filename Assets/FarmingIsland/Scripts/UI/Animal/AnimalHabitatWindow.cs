@@ -18,7 +18,7 @@ namespace CryingSnow.FarmingIsland
         private const float RefreshInterval = 0.2f;
 
         private static readonly Color OverlayColor =
-            new Color(0.04f, 0.04f, 0.06f, 0.78f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color(0.13f, 0.12f, 0.16f, 0.99f);
         private static readonly Color CardColor =
@@ -1369,13 +1369,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            if (target == null)
-                return;
-
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
         private static void AddTextShadow(TMP_Text text)

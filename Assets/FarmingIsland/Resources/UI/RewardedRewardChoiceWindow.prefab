@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 9035410986056856006}
   - component: {fileID: 8022638947403066917}
   - component: {fileID: 3587018738181286902}
-  - component: {fileID: 5036073172725709313}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -84,21 +83,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5036073172725709313
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1418178173131815034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.9}
-  m_EffectDistance: {x: 4, y: -4}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1431619035134879863
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,7 +557,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.035, g: 0.04, b: 0.055, a: 0.76}
+  m_Color: {r: 0.035, g: 0.04, b: 0.055, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1344,7 +1328,6 @@ GameObject:
   - component: {fileID: 4274608285657380561}
   - component: {fileID: 6398896890285329998}
   - component: {fileID: 799707124006532328}
-  - component: {fileID: 6425115609923338382}
   - component: {fileID: 4619659274015099453}
   m_Layer: 5
   m_Name: CloseButton
@@ -1411,21 +1394,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6425115609923338382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7230258000690011800}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.45}
-  m_EffectDistance: {x: 1, y: 1}
-  m_UseGraphicAlpha: 1
 --- !u!114 &4619659274015099453
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1481,7 +1449,6 @@ GameObject:
   - component: {fileID: 7454601845789915049}
   - component: {fileID: 4510316455739814670}
   - component: {fileID: 4561187549409531287}
-  - component: {fileID: 8362550602258367227}
   - component: {fileID: 1476880777570537931}
   m_Layer: 5
   m_Name: VideoX2Button
@@ -1551,21 +1518,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &8362550602258367227
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7459407260677054758}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.45}
-  m_EffectDistance: {x: 1, y: 1}
-  m_UseGraphicAlpha: 1
 --- !u!114 &1476880777570537931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1834,7 +1786,6 @@ GameObject:
   - component: {fileID: 7575562634506385156}
   - component: {fileID: 2747287398867312845}
   - component: {fileID: 491617605160130002}
-  - component: {fileID: 6123657857878272762}
   - component: {fileID: 180492744434918390}
   m_Layer: 5
   m_Name: CollectButton
@@ -1903,21 +1854,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6123657857878272762
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8844206662435906616}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.45}
-  m_EffectDistance: {x: 1, y: 1}
-  m_UseGraphicAlpha: 1
 --- !u!114 &180492744434918390
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -29,6 +29,7 @@ namespace CryingSnow.FarmingIsland
 
         private Animator animator;
         private AudioSource audioSource;
+        private FarmerAppearance appearance;
 
         private FarmerData legacyData;
         private FarmWorkerHouse workerHouse;
@@ -89,12 +90,23 @@ namespace CryingSnow.FarmingIsland
         {
             legacyData = data;
             workerHouse = null;
+            appearance?.ApplyForFarm(
+                data?.Farm != null
+                    ? GetStableTransformPath(data.Farm.transform)
+                    : gameObject.name,
+                FarmerAppearanceVariant.Automatic);
         }
 
         public void Initialize(FarmWorkerHouse house)
         {
             workerHouse = house;
             legacyData = null;
+            appearance?.ApplyForFarm(
+                house != null ? house.HouseId : gameObject.name,
+                house != null
+                    ? house.AppearanceVariant
+                    : FarmerAppearanceVariant.Automatic,
+                house != null ? house.CustomAppearance : null);
         }
 
         private void Awake()
@@ -102,6 +114,22 @@ namespace CryingSnow.FarmingIsland
             animator = GetComponent<Animator>();
             audioSource = GetComponent<AudioSource>();
             inventory = GetComponent<Inventory>();
+            appearance = GetComponent<FarmerAppearance>();
+        }
+
+        private static string GetStableTransformPath(Transform target)
+        {
+            if (target == null) return string.Empty;
+
+            string path = target.name;
+            Transform parent = target.parent;
+            while (parent != null)
+            {
+                path = parent.name + "/" + path;
+                parent = parent.parent;
+            }
+
+            return path;
         }
 
         private IEnumerator Start()

@@ -10,7 +10,7 @@ namespace CryingSnow.FarmingIsland
         private const float PreferencesSaveDelay = 0.25f;
 
         private static readonly Color OverlayColor =
-            new Color(0.02f, 0.02f, 0.04f, 0.58f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color32(31, 30, 40, 255);
         private static readonly Color SectionColor =
@@ -760,11 +760,7 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
-            return outline;
+            return null;
         }
 #endif
 

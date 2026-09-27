@@ -32,6 +32,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Transform workerSpawnPoint;
         [SerializeField] private Transform workerHomePoint;
 
+        [Header("Worker Appearance")]
+        [SerializeField] private FarmerAppearanceVariant appearanceVariant =
+            FarmerAppearanceVariant.Automatic;
+        [SerializeField] private FarmerAppearancePreset customAppearance =
+            new FarmerAppearancePreset();
+
         [Header("UI")]
         [SerializeField] private WorkerHouseWindow windowPrefab;
         [SerializeField] private WorkerHouseWindow existingWindow;
@@ -99,6 +105,12 @@ namespace CryingSnow.FarmingIsland
             IsWorkerHired ? workerStatus : WorkerStatus.NotHired;
         public CropData CropData => farm != null ? farm.CropData : null;
         public Farmer SpawnedWorker => spawnedWorker;
+        public FarmerAppearanceVariant AppearanceVariant =>
+            appearanceVariant;
+        public FarmerAppearancePreset CustomAppearance =>
+            appearanceVariant == FarmerAppearanceVariant.Custom
+                ? customAppearance
+                : null;
         internal PlayerController CurrentWindowPlayer => currentPlayer;
 
         private void Awake()

@@ -477,7 +477,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 RowColor);
             Image background = button.GetComponent<Image>();
             Outline outline = AddOutline(button.gameObject, OrangeColor, 1.8f);
-            outline.enabled = index == 0;
+            if (outline != null)
+                outline.enabled = index == 0;
 
             Image icon = CreateImage(
                 "Icon",
@@ -561,7 +562,8 @@ namespace CryingSnow.FarmingIsland.Editor
                 background.gameObject,
                 OrangeColor,
                 1.8f);
-            outline.enabled = level == 1;
+            if (outline != null)
+                outline.enabled = level == 1;
 
             Image header = CreateImage(
                 "Header",
@@ -877,11 +879,7 @@ namespace CryingSnow.FarmingIsland.Editor
             Color color,
             float distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(distance, -distance);
-            outline.useGraphicAlpha = true;
-            return outline;
+            return null;
         }
 
         private static void SetStretch(RectTransform rect)

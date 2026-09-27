@@ -539,11 +539,7 @@ namespace CryingSnow.FarmingIsland.Editor
             Color color,
             float distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(distance, -distance);
-            outline.useGraphicAlpha = true;
-            return outline;
+            return null;
         }
 
         private static void SetStretch(RectTransform rect)

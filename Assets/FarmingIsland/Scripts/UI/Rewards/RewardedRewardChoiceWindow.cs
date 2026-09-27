@@ -29,7 +29,7 @@ namespace CryingSnow.FarmingIsland
             };
 
         private static readonly Color OverlayColor =
-            new Color(0.035f, 0.04f, 0.055f, 0.76f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color CollectColor =
             new Color32(52, 190, 80, 255);
         private static readonly Color VideoColor =
@@ -948,10 +948,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
 #if UNITY_EDITOR

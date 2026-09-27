@@ -512,7 +512,6 @@ GameObject:
   - component: {fileID: 7788980402137350860}
   - component: {fileID: 1796951284689687300}
   - component: {fileID: 1588411105079782740}
-  - component: {fileID: 7139615976429545970}
   m_Layer: 5
   m_Name: UpgradeCost
   m_TagString: Untagged
@@ -579,21 +578,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7139615976429545970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 328319914888080181}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.29803923, g: 0.2784314, b: 0.3372549, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &372568553922941358
 GameObject:
   m_ObjectHideFlags: 0
@@ -680,7 +664,6 @@ GameObject:
   - component: {fileID: 7776427724986559612}
   - component: {fileID: 4264329593029250727}
   - component: {fileID: 6139686307403262908}
-  - component: {fileID: 2119505601666404065}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -736,21 +719,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &2119505601666404065
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 380239144629236227}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &406962011147868553
 GameObject:
   m_ObjectHideFlags: 0
@@ -762,7 +730,6 @@ GameObject:
   - component: {fileID: 8102544314545069918}
   - component: {fileID: 6219869930180731309}
   - component: {fileID: 2969226198089752105}
-  - component: {fileID: 555582511427373323}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -818,21 +785,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &555582511427373323
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 406962011147868553}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &436564998889337508
 GameObject:
   m_ObjectHideFlags: 0
@@ -844,7 +796,6 @@ GameObject:
   - component: {fileID: 5820426507586944244}
   - component: {fileID: 7525454313325832360}
   - component: {fileID: 7884633632236425926}
-  - component: {fileID: 554991090016662466}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -900,21 +851,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &554991090016662466
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 436564998889337508}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &463670922990232278
 GameObject:
   m_ObjectHideFlags: 0
@@ -1415,7 +1351,6 @@ GameObject:
   - component: {fileID: 2697114417981687351}
   - component: {fileID: 3445048745036950764}
   - component: {fileID: 7851169055192192191}
-  - component: {fileID: 6589614005349906120}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -1471,21 +1406,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &6589614005349906120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 583987194101496049}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &594347547968716164
 GameObject:
   m_ObjectHideFlags: 0
@@ -1572,7 +1492,6 @@ GameObject:
   - component: {fileID: 1936252996384626947}
   - component: {fileID: 5491596004658852306}
   - component: {fileID: 2200065842332480617}
-  - component: {fileID: 6517795072782785835}
   m_Layer: 5
   m_Name: SelectedIconFrame
   m_TagString: Untagged
@@ -1638,21 +1557,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6517795072782785835
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 600387480684191033}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.29803923, g: 0.2784314, b: 0.3372549, a: 1}
-  m_EffectDistance: {x: 2, y: -2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &773509393474376083
 GameObject:
   m_ObjectHideFlags: 0
@@ -1914,7 +1818,6 @@ GameObject:
   - component: {fileID: 8059693747034807652}
   - component: {fileID: 3543516241060508142}
   - component: {fileID: 1550206337064802010}
-  - component: {fileID: 1761922497967324044}
   m_Layer: 5
   m_Name: InfoPanel
   m_TagString: Untagged
@@ -1980,21 +1883,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1761922497967324044
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 923093758722921311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.29803923, g: 0.2784314, b: 0.3372549, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1041858538985898394
 GameObject:
   m_ObjectHideFlags: 0
@@ -2220,7 +2108,6 @@ GameObject:
   - component: {fileID: 494286649924629727}
   - component: {fileID: 2279429895688411102}
   - component: {fileID: 2318180262848025404}
-  - component: {fileID: 4217425029569718801}
   - component: {fileID: 5487678427729491454}
   m_Layer: 5
   m_Name: Perk_09
@@ -2336,21 +2223,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4217425029569718801
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1148725939919964611}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &5487678427729491454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2365,7 +2237,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 2318180262848025404}
   background: {fileID: 2279429895688411102}
-  selectionOutline: {fileID: 4217425029569718801}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 2266322109938282965}
   nameText: {fileID: 7151452511702428289}
   levelDots:
@@ -2985,7 +2857,6 @@ GameObject:
   - component: {fileID: 2236572220078536079}
   - component: {fileID: 4518978105531884078}
   - component: {fileID: 2815751469413671850}
-  - component: {fileID: 8468910565268979269}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -3041,21 +2912,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &8468910565268979269
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789688763538015754}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1865561433363038807
 GameObject:
   m_ObjectHideFlags: 0
@@ -3281,7 +3137,6 @@ GameObject:
   - component: {fileID: 2963764986243836829}
   - component: {fileID: 9143784909045341784}
   - component: {fileID: 7817934573888761091}
-  - component: {fileID: 3940434743927422806}
   - component: {fileID: 3392254756375977774}
   m_Layer: 5
   m_Name: Perk_10
@@ -3397,21 +3252,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3940434743927422806
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2020208035492759829}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &3392254756375977774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3426,7 +3266,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 7817934573888761091}
   background: {fileID: 9143784909045341784}
-  selectionOutline: {fileID: 3940434743927422806}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 1079279474269919683}
   nameText: {fileID: 8465037242475170172}
   levelDots:
@@ -3659,7 +3499,6 @@ GameObject:
   - component: {fileID: 4372076086385076599}
   - component: {fileID: 408866201997223761}
   - component: {fileID: 2531164805493286968}
-  - component: {fileID: 4216854989548118251}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -3715,21 +3554,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &4216854989548118251
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2205076944985449604}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2277554605768604469
 GameObject:
   m_ObjectHideFlags: 0
@@ -3879,7 +3703,6 @@ GameObject:
   - component: {fileID: 2377321912254402340}
   - component: {fileID: 1398973937354239346}
   - component: {fileID: 376223279947736760}
-  - component: {fileID: 3429224335935183136}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -3935,21 +3758,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &3429224335935183136
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2301766775921210369}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &2319792412110459068
 GameObject:
   m_ObjectHideFlags: 0
@@ -4175,7 +3983,6 @@ GameObject:
   - component: {fileID: 5770201551450644305}
   - component: {fileID: 7922527437756776051}
   - component: {fileID: 8964399258115677291}
-  - component: {fileID: 4794931596055846501}
   - component: {fileID: 728901558960681207}
   m_Layer: 5
   m_Name: Perk_04
@@ -4291,21 +4098,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4794931596055846501
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2393057638816848596}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &728901558960681207
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4320,7 +4112,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 8964399258115677291}
   background: {fileID: 7922527437756776051}
-  selectionOutline: {fileID: 4794931596055846501}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 1015901013452392213}
   nameText: {fileID: 2968263509645185417}
   levelDots:
@@ -5153,7 +4945,6 @@ GameObject:
   - component: {fileID: 6672573233103515700}
   - component: {fileID: 6754371743495707641}
   - component: {fileID: 1335207580801005004}
-  - component: {fileID: 5531779496448720598}
   - component: {fileID: 1969570576358893490}
   m_Layer: 5
   m_Name: Perk_02
@@ -5269,21 +5060,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &5531779496448720598
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3030038580980277805}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &1969570576358893490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5298,7 +5074,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 1335207580801005004}
   background: {fileID: 6754371743495707641}
-  selectionOutline: {fileID: 5531779496448720598}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 5419393619107485952}
   nameText: {fileID: 7429041609835929438}
   levelDots:
@@ -5456,7 +5232,6 @@ GameObject:
   - component: {fileID: 4742686993586445791}
   - component: {fileID: 444958730573373213}
   - component: {fileID: 7626493290302336253}
-  - component: {fileID: 8858220079007658061}
   m_Layer: 5
   m_Name: Header
   m_TagString: Untagged
@@ -5522,21 +5297,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &8858220079007658061
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3169992685520916930}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &3178394443059362456
 GameObject:
   m_ObjectHideFlags: 0
@@ -5828,7 +5588,6 @@ GameObject:
   - component: {fileID: 154148290211150300}
   - component: {fileID: 2303395955962467759}
   - component: {fileID: 1955147082309239624}
-  - component: {fileID: 4147395932904207251}
   - component: {fileID: 4860208148947548}
   m_Layer: 5
   m_Name: Perk_01
@@ -5944,21 +5703,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4147395932904207251
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3364015331575691660}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &4860208148947548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5973,7 +5717,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 1955147082309239624}
   background: {fileID: 2303395955962467759}
-  selectionOutline: {fileID: 4147395932904207251}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 7255448073313467108}
   nameText: {fileID: 37169129035321982}
   levelDots:
@@ -6069,7 +5813,6 @@ GameObject:
   - component: {fileID: 7175574652101294706}
   - component: {fileID: 3485118240364265536}
   - component: {fileID: 6408003278364947586}
-  - component: {fileID: 864497503727905113}
   - component: {fileID: 890198655817639131}
   m_Layer: 5
   m_Name: Perk_11
@@ -6185,21 +5928,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &864497503727905113
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3432894088675765484}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &890198655817639131
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6214,7 +5942,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 6408003278364947586}
   background: {fileID: 3485118240364265536}
-  selectionOutline: {fileID: 864497503727905113}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 1859284145314640819}
   nameText: {fileID: 66243624347155108}
   levelDots:
@@ -6309,7 +6037,6 @@ GameObject:
   - component: {fileID: 4500493725766646109}
   - component: {fileID: 579698726417823743}
   - component: {fileID: 87203052652541148}
-  - component: {fileID: 3816797360549935892}
   m_Layer: 5
   m_Name: Details
   m_TagString: Untagged
@@ -6393,21 +6120,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &3816797360549935892
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3538413996780438681}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.29803923, g: 0.2784314, b: 0.3372549, a: 1}
-  m_EffectDistance: {x: 1.5, y: -1.5}
-  m_UseGraphicAlpha: 1
 --- !u!1 &3539257631470398168
 GameObject:
   m_ObjectHideFlags: 0
@@ -6419,7 +6131,6 @@ GameObject:
   - component: {fileID: 3712357432388391949}
   - component: {fileID: 3083065775226418327}
   - component: {fileID: 5409739790488297022}
-  - component: {fileID: 615931527795592124}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -6475,21 +6186,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &615931527795592124
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3539257631470398168}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &3624323387161654173
 GameObject:
   m_ObjectHideFlags: 0
@@ -6835,7 +6531,6 @@ GameObject:
   - component: {fileID: 5708401612573432882}
   - component: {fileID: 4475750388897817272}
   - component: {fileID: 7795722120137077517}
-  - component: {fileID: 3196882923918388421}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -6891,21 +6586,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &3196882923918388421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3816600596367440594}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &3878570120188831388
 GameObject:
   m_ObjectHideFlags: 0
@@ -6918,7 +6598,6 @@ GameObject:
   - component: {fileID: 3530316018430315379}
   - component: {fileID: 2173627707281590006}
   - component: {fileID: 7482064534550617879}
-  - component: {fileID: 4368872813147061049}
   - component: {fileID: 7706486832854913567}
   m_Layer: 5
   m_Name: Perk_06
@@ -7034,21 +6713,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4368872813147061049
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3878570120188831388}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &7706486832854913567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7063,7 +6727,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 7482064534550617879}
   background: {fileID: 2173627707281590006}
-  selectionOutline: {fileID: 4368872813147061049}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 5837070766036459076}
   nameText: {fileID: 2388585144395249781}
   levelDots:
@@ -7233,7 +6897,6 @@ GameObject:
   - component: {fileID: 3259899242184403906}
   - component: {fileID: 5164572178477043935}
   - component: {fileID: 4967004587743609471}
-  - component: {fileID: 1460203455826132657}
   - component: {fileID: 5353335065333370028}
   m_Layer: 5
   m_Name: Level_2
@@ -7303,21 +6966,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1460203455826132657
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4338898182530038737}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &5353335065333370028
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7331,7 +6979,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkLevelCardUI
   background: {fileID: 4967004587743609471}
-  outline: {fileID: 1460203455826132657}
+  outline: {fileID: 0}
   header: {fileID: 7626493290302336253}
   romanText: {fileID: 7722881674558357280}
   valueText: {fileID: 1288522753175050174}
@@ -7423,7 +7071,6 @@ GameObject:
   - component: {fileID: 4277680977030096579}
   - component: {fileID: 4049639051901617226}
   - component: {fileID: 6172465698282881425}
-  - component: {fileID: 6293775200609628806}
   m_Layer: 5
   m_Name: Header
   m_TagString: Untagged
@@ -7489,21 +7136,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6293775200609628806
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4528253685402291538}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &4569666214493955097
 GameObject:
   m_ObjectHideFlags: 0
@@ -7590,7 +7222,6 @@ GameObject:
   - component: {fileID: 709192763181336803}
   - component: {fileID: 8555134187252824246}
   - component: {fileID: 7537737073201316494}
-  - component: {fileID: 5475380708554580223}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -7646,21 +7277,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &5475380708554580223
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4622412380107916290}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &4657588634569357539
 GameObject:
   m_ObjectHideFlags: 0
@@ -8363,7 +7979,6 @@ GameObject:
   - component: {fileID: 8294983056327626573}
   - component: {fileID: 7762452763466460815}
   - component: {fileID: 6823218680076987649}
-  - component: {fileID: 3998482319663216778}
   - component: {fileID: 8778813821302162166}
   m_Layer: 5
   m_Name: Perk_12
@@ -8479,21 +8094,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3998482319663216778
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4866563981379661014}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &8778813821302162166
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8508,7 +8108,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 6823218680076987649}
   background: {fileID: 7762452763466460815}
-  selectionOutline: {fileID: 3998482319663216778}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 1391837278165836036}
   nameText: {fileID: 640392835780729059}
   levelDots:
@@ -8603,7 +8203,6 @@ GameObject:
   - component: {fileID: 7812115935282011228}
   - component: {fileID: 2257182645763346253}
   - component: {fileID: 8935426583582127362}
-  - component: {fileID: 4708333273929891754}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -8659,21 +8258,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &4708333273929891754
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4952598784361943271}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &5080525412889526631
 GameObject:
   m_ObjectHideFlags: 0
@@ -8685,7 +8269,6 @@ GameObject:
   - component: {fileID: 8816620560378724246}
   - component: {fileID: 2862876292408831096}
   - component: {fileID: 8210297275090223032}
-  - component: {fileID: 6233023495425891036}
   m_Layer: 5
   m_Name: PerkList
   m_TagString: Untagged
@@ -8762,21 +8345,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6233023495425891036
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5080525412889526631}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.29803923, g: 0.2784314, b: 0.3372549, a: 1}
-  m_EffectDistance: {x: 1.5, y: -1.5}
-  m_UseGraphicAlpha: 1
 --- !u!1 &5090388758921531603
 GameObject:
   m_ObjectHideFlags: 0
@@ -9388,7 +8956,6 @@ GameObject:
   - component: {fileID: 8213423859327329288}
   - component: {fileID: 3120643477801392063}
   - component: {fileID: 2459985135685628698}
-  - component: {fileID: 6403626562347607269}
   - component: {fileID: 295817864337459197}
   m_Layer: 5
   m_Name: Level_3
@@ -9458,21 +9025,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6403626562347607269
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5766851975205568245}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &295817864337459197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9486,7 +9038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkLevelCardUI
   background: {fileID: 2459985135685628698}
-  outline: {fileID: 6403626562347607269}
+  outline: {fileID: 0}
   header: {fileID: 6172465698282881425}
   romanText: {fileID: 5819235680521351384}
   valueText: {fileID: 8418273568622346567}
@@ -10253,7 +9805,6 @@ GameObject:
   - component: {fileID: 7017148450015406692}
   - component: {fileID: 5328500786560726359}
   - component: {fileID: 3927717565043623982}
-  - component: {fileID: 2182908956980376434}
   m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
@@ -10323,21 +9874,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2182908956980376434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6243272917311366073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
-  m_EffectDistance: {x: 3, y: -3}
-  m_UseGraphicAlpha: 1
 --- !u!1 &6351500467127822153
 GameObject:
   m_ObjectHideFlags: 0
@@ -10649,7 +10185,6 @@ GameObject:
   - component: {fileID: 2813386248814684934}
   - component: {fileID: 4860336605587432457}
   - component: {fileID: 4510328426434753089}
-  - component: {fileID: 4991470360929442517}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -10705,21 +10240,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &4991470360929442517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6549973241076917024}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &6552719748040476873
 GameObject:
   m_ObjectHideFlags: 0
@@ -10731,7 +10251,6 @@ GameObject:
   - component: {fileID: 994578075776218296}
   - component: {fileID: 2971595180959357564}
   - component: {fileID: 5721967023295726160}
-  - component: {fileID: 4622881149919161387}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -10787,21 +10306,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &4622881149919161387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6552719748040476873}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &6558087778026556640
 GameObject:
   m_ObjectHideFlags: 0
@@ -10951,7 +10455,6 @@ GameObject:
   - component: {fileID: 8266260223147741091}
   - component: {fileID: 6992324597317406205}
   - component: {fileID: 7931884100465916006}
-  - component: {fileID: 6026649090591076742}
   m_Layer: 5
   m_Name: PointIcon
   m_TagString: Untagged
@@ -11007,21 +10510,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   innerRadius: 0.48
---- !u!114 &6026649090591076742
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6560867350284535494}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.6039216, g: 0.36862746, b: 0, a: 1}
-  m_EffectDistance: {x: 1.2, y: -1.2}
-  m_UseGraphicAlpha: 1
 --- !u!1 &6611706300632892166
 GameObject:
   m_ObjectHideFlags: 0
@@ -11172,7 +10660,6 @@ GameObject:
   - component: {fileID: 2764305711815362705}
   - component: {fileID: 3284163629014929901}
   - component: {fileID: 6622169436556338665}
-  - component: {fileID: 8956355532510483898}
   - component: {fileID: 219641323917009915}
   m_Layer: 5
   m_Name: Perk_08
@@ -11288,21 +10775,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &8956355532510483898
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6666410331144252134}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &219641323917009915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11317,7 +10789,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 6622169436556338665}
   background: {fileID: 3284163629014929901}
-  selectionOutline: {fileID: 8956355532510483898}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 8029161604946064098}
   nameText: {fileID: 8982975320618055525}
   levelDots:
@@ -12953,7 +12425,6 @@ GameObject:
   - component: {fileID: 8076775182335898946}
   - component: {fileID: 4288849883143016413}
   - component: {fileID: 1198900949940258108}
-  - component: {fileID: 5293511587625464746}
   - component: {fileID: 2931041665143914065}
   m_Layer: 5
   m_Name: Perk_05
@@ -13069,21 +12540,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &5293511587625464746
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7404897000784232082}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &2931041665143914065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13098,7 +12554,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 1198900949940258108}
   background: {fileID: 4288849883143016413}
-  selectionOutline: {fileID: 5293511587625464746}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 3003759252748683440}
   nameText: {fileID: 5090253750469701707}
   levelDots:
@@ -13731,7 +13187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.02, g: 0.025, b: 0.04, a: 0.67}
+  m_Color: {r: 0.02, g: 0.025, b: 0.04, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14031,7 +13487,6 @@ GameObject:
   - component: {fileID: 5388217262326584220}
   - component: {fileID: 4090208759169534412}
   - component: {fileID: 8043417999196589585}
-  - component: {fileID: 5494442291262041546}
   - component: {fileID: 2391721913428959321}
   m_Layer: 5
   m_Name: Level_1
@@ -14101,21 +13556,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5494442291262041546
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8296689239051099370}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &2391721913428959321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14129,7 +13569,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkLevelCardUI
   background: {fileID: 8043417999196589585}
-  outline: {fileID: 5494442291262041546}
+  outline: {fileID: 0}
   header: {fileID: 5176420147051356498}
   romanText: {fileID: 2365974019173463959}
   valueText: {fileID: 3523227122694188465}
@@ -14498,7 +13938,6 @@ GameObject:
   - component: {fileID: 7048327574056581517}
   - component: {fileID: 6187036177144665989}
   - component: {fileID: 793362433701360082}
-  - component: {fileID: 2676114187902780018}
   - component: {fileID: 4899435841707513212}
   m_Layer: 5
   m_Name: Perk_03
@@ -14614,21 +14053,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &2676114187902780018
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8434815983469017085}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &4899435841707513212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14643,7 +14067,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 793362433701360082}
   background: {fileID: 6187036177144665989}
-  selectionOutline: {fileID: 2676114187902780018}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 7159374520424385876}
   nameText: {fileID: 49414915742899757}
   levelDots:
@@ -14701,7 +14125,6 @@ GameObject:
   - component: {fileID: 8658416874182288114}
   - component: {fileID: 7747415323819867090}
   - component: {fileID: 4658576519429675517}
-  - component: {fileID: 5661127974734905869}
   m_Layer: 5
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -14811,21 +14234,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &5661127974734905869
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8580647046504804635}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
-  m_EffectDistance: {x: 1.5, y: -1.5}
-  m_UseGraphicAlpha: 1
 --- !u!1 &8610620084982470358
 GameObject:
   m_ObjectHideFlags: 0
@@ -14988,7 +14396,6 @@ GameObject:
   - component: {fileID: 3093747388445579807}
   - component: {fileID: 888614825804288158}
   - component: {fileID: 657341832440786039}
-  - component: {fileID: 6426534880450587127}
   - component: {fileID: 6791978763583929240}
   m_Layer: 5
   m_Name: Perk_07
@@ -15104,21 +14511,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &6426534880450587127
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8778811254004532967}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95686275, g: 0.5568628, b: 0.09411765, a: 1}
-  m_EffectDistance: {x: 1.8, y: -1.8}
-  m_UseGraphicAlpha: 1
 --- !u!114 &6791978763583929240
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15133,7 +14525,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PerkListItemUI
   button: {fileID: 657341832440786039}
   background: {fileID: 888614825804288158}
-  selectionOutline: {fileID: 6426534880450587127}
+  selectionOutline: {fileID: 0}
   icon: {fileID: 1192496915494172068}
   nameText: {fileID: 4925042490673230861}
   levelDots:
@@ -15567,7 +14959,6 @@ GameObject:
   - component: {fileID: 2163205798286990518}
   - component: {fileID: 1187569879606537224}
   - component: {fileID: 5176420147051356498}
-  - component: {fileID: 7051594630703103275}
   m_Layer: 5
   m_Name: Header
   m_TagString: Untagged
@@ -15633,18 +15024,3 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7051594630703103275
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9072066760038692956}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1

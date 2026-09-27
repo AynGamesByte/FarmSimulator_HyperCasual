@@ -11,7 +11,6 @@ namespace CryingSnow.FarmingIsland
         {
             public GameObject Root;
             public Image Card;
-            public Outline Outline;
             public Image Icon;
             public GameObject RareBadge;
             public TMP_Text RareText;
@@ -42,7 +41,7 @@ namespace CryingSnow.FarmingIsland
         }
 
         private static readonly Color OverlayColor =
-            new Color(0.04f, 0.04f, 0.06f, 0.78f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color32(33, 31, 41, 254);
         private static readonly Color CardColor =
@@ -218,12 +217,6 @@ namespace CryingSnow.FarmingIsland
                 view.Card.color = rare
                     ? new Color32(57, 46, 35, 255)
                     : neutralCardColor;
-                view.Outline.effectColor = rare
-                    ? RareColor
-                    : SecondaryColor;
-                view.Outline.effectDistance = rare
-                    ? new Vector2(2f, -2f)
-                    : Vector2.one;
             }
 
             if (storedCountText != null)
@@ -823,10 +816,6 @@ namespace CryingSnow.FarmingIsland
                 CardColor,
                 new Vector2(185f, 194f));
             card.anchoredPosition = position;
-            Outline outline = AddOutline(
-                card.gameObject,
-                SecondaryColor,
-                Vector2.one);
             Button slotButton = card.gameObject.AddComponent<Button>();
             slotButton.targetGraphic = card.GetComponent<Image>();
             slotButton.transition = Selectable.Transition.None;
@@ -880,7 +869,6 @@ namespace CryingSnow.FarmingIsland
             {
                 Root = card.gameObject,
                 Card = card.GetComponent<Image>(),
-                Outline = outline,
                 Icon = icon,
                 RareBadge = rareBadge.gameObject,
                 RareText = rareText,
@@ -1053,7 +1041,6 @@ namespace CryingSnow.FarmingIsland
                     {
                         Root = slot.gameObject,
                         Card = slot.GetComponent<Image>(),
-                        Outline = slot.GetComponent<Outline>(),
                         Icon = FindComponent<Image>(slot, "Icon"),
                         RareBadge = rareBadge != null
                             ? rareBadge.gameObject
@@ -1343,11 +1330,7 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
-            return outline;
+            return null;
         }
 
         private static T FindComponent<T>(

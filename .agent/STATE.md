@@ -1,49 +1,47 @@
 # Goal
-Finish the order-board behavior so it maintains a 20-minute hidden order pool while showing exactly three orders, then continue adapting remaining UI windows to prefab edits.
+Give the three merchant roles fixed, prefab-authored outfits and expand deterministic farmer appearances to six distinct tops.
 
 # Relevant Files
-- `Assets/FarmingIsland/Prefabs/UI/OrderBoardWindow.prefab`
-- `Assets/FarmingIsland/Prefabs/UI/UIManager.prefab`
-- `Assets/FarmingIsland/Scripts/UI/OrderBoard/OrderBoardWindow.cs`
-- `Assets/FarmingIsland/Scripts/Localization/LocalizationDefaults.cs`
-- `Assets/FarmingIsland/Scripts/Orders/OrderBoard.cs`
-- `Assets/FarmingIsland/Scripts/Data/GameData.cs`
-- `Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab`
-- `Assets/FarmingIsland/Scripts/UI/Merchant/MerchantWindow.cs`
-- `Assets/FarmingIsland/Resources/UI/WorkerHouseWindow.prefab`
-- `Assets/FarmingIsland/Scripts/UI/Farming/WorkerHouseWindow.cs`
+- `Assets/FarmingIsland/Prefabs/Farming/Farmer.prefab`
+- `Assets/FarmingIsland/Prefabs/Characters/Merchant.prefab`
+- `Assets/FarmingIsland/Prefabs/Characters/Skipper.prefab`
+- `Assets/FarmingIsland/Prefabs/Buildings/Dock.prefab`
+- `Assets/FarmingIsland/Prefabs/Buildings/Stall01.prefab` through `Stall11.prefab`
+- `Assets/FarmingIsland/Scenes/Level01.unity`
+- `Assets/FarmingIsland/Scripts/Farming/FarmerAppearance.cs`
+- `Assets/FarmingIsland/Scripts/Farming/Farmer.cs`
+- `Assets/FarmingIsland/Scripts/Farming/FarmWorkerHouse.cs`
+- `Assets/FarmingIsland/Scripts/Customization/PlayerCustomizationView.cs`
+- `Assets/FarmingIsland/Scripts/Editor/CustomizationItemIdDrawer.cs`
 
 # Established Facts
-- UI windows are authored in prefabs; runtime scripts should bind and update them, not reconstruct their hierarchy.
-- The stray `New Text` on the order board was an added child override on the nested `OrderBoardWindow` instance in `UIManager.prefab`, not part of an order slot.
-- The user's replacement order-board close button is still named `Panel/CloseButton` and contains a `Button` component.
-- Order refresh remains gameplay-driven by `OrderBoard.RefreshIfDue`; removing the visible countdown does not remove batch refresh behavior.
-- The old implementation used `activeOrders` as both the saved batch and the visible list, exposed up to ten orders, generated replacements only after completion, and left an empty slot after removal.
-- The workspace has unrelated/user-authored changes in several UI prefabs, `CloseButton.prefab`, and `Level01.unity`; preserve them.
+- All characters use the Cute Characters `Base_Model`; its source has visible test renderers in many equipment slots.
+- The project has a compatible 229-item customization catalog and renderer/bone remapping in `PlayerCustomizationView`.
+- `FarmWorkerHouse.HouseId` is the stable per-farm identifier used for deterministic farmer appearance.
+- Ordinary merchants are embedded separately in 11 Stall prefabs; the clothing merchant uses Dock/Skipper; `SpecialGoodsMerchant` is a Level01 override of Dock.
+- The workspace contains unrelated/user-authored changes; preserve them and do not commit.
 
 # Decisions
-- Remove all visible order-board countdown output, including the empty-state countdown, while retaining periodic order refresh.
-- Use a localized static `No available orders` empty state when resources are available but no orders are shown.
-- Keep the user's current order-card layout unchanged.
-- A refreshed pool contains one randomized order for every currently available eligible item type; only its first three entries are sent to the window.
-- Completing or removing an order consumes that pool entry and reveals the next saved entry. The pool is regenerated only when its 20-minute refresh is due.
-- A queued replacement overwrites the vacated visible index instead of shifting the other two cards.
-- Card replacement uses the window animation timings/eases: scale out over 0.14s with `InBack`, rebind, then scale in over 0.24s with `OutBack` on unscaled time.
+- Farmers share `Pants_06`, `Shoe_Sneakers_12`, and `Gloves_07`; six built-in variants use `Outwear_34`, `14`, `13`, `42`, `35`, or `27`.
+- `Automatic` uses a stable FNV-1a hash of `HouseId`; no runtime randomness.
+- Each `FarmWorkerHouse` exposes `Automatic`, six named variants, and `Custom`.
+- Ordinary merchant: brown coat/trousers/boots and top hat.
+- Clothing merchant: blue-white sailor outfit and cap.
+- Special-goods merchant: purple outfit and crown.
+- Fixed NPC outfits are baked as serialized renderers, with no runtime appearance component.
 
 # Completed
-- Removed the order-board subtitle/timer object from `OrderBoardWindow.prefab` and stopped creating/updating it in code.
-- Rebound the replacement order-board close button in the prefab; `Show` continues to install its close listener.
-- Removed the stray `New Text` object and its broken `emptyStateText` override from the nested order-board instance in `UIManager.prefab`.
-- Added RU/EN localization for the static no-active-orders message.
-- Unity script compilation completed successfully after the changes.
-- Added a versioned order-pool migration so legacy/empty pools regenerate immediately instead of waiting for their old timer.
-- Split the saved pool from the three-item visible list and made both completion and removal reveal the next pooled order.
-- Kept unaffected order cards in place during replacement and added an interruptible per-card scale-out/scale-in animation with input locked until it settles.
-- Previously updated Worker House and Merchant window bindings/layout behavior; their files remain modified in the workspace.
+- Added `FarmerAppearance`, deterministic selection, custom presets, and Inspector item dropdowns.
+- Integrated farmer appearance into worker-house and legacy initialization.
+- Rebuilt `Farmer.prefab`, preserving the user's Body mesh override; its authored preview uses the yellow farmer top.
+- Baked fixed five-piece outfits into Merchant, Skipper, Dock, and all 11 Stall prefabs; each has 13 base test renderers disabled.
+- Baked a distinct five-piece special-goods outfit as a Level01 prefab-instance override and disabled its inherited Dock outfit.
+- Expanded farmer selection to six complete variants with six different tops.
+- Unity compilation succeeded after all temporary migration code was removed.
 
 # Next
-- User should smoke-test all three positions in Play Mode: remove/complete the middle card, verify only that card animates and the other two do not move, then repeat rapidly/while closing the window.
-- Continue to the next UI window requested by the user.
+- User can inspect the three NPC roles in Level01 and choose `Worker Appearance > Appearance Variant` per farm.
+- For `Custom`, expand `Custom Appearance` and select each item from its dropdown.
 
 # Issues
-- Runtime interaction was not exercised by Codex; validation was static plus a successful Unity compilation.
+- Full gameplay movement/animation was not run after the final bake; serialization, renderer binding, item counts, scene overrides, and compilation were validated in Edit Mode.

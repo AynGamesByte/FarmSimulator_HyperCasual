@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -60,7 +61,7 @@ namespace CryingSnow.FarmingIsland
         private const int VisibleCookingSlots = 4;
 
         private static readonly Color OverlayColor =
-            new Color(0.04f, 0.04f, 0.06f, 0.78f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color32(33, 31, 41, 254);
         private static readonly Color CardColor =
@@ -120,6 +121,7 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text upgradeTabText;
 
         private GameObject recipesRoot;
+        private ScrollRect recipeScrollRect;
         private RectTransform recipeListContent;
         private GameObject recipeButtonTemplate;
         private TMP_Text emptyRecipesText;
@@ -144,6 +146,7 @@ namespace CryingSnow.FarmingIsland
         private TMP_Text upgradeButtonText;
         private Color neutralSurfaceColor = EntryColor;
         private Color emptyLevelColor = DisabledColor;
+        private Coroutine recipeScrollResetRoutine;
 
         private void Awake()
         {
@@ -168,6 +171,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDestroy()
         {
+            StopRecipeScrollReset();
             Unsubscribe();
             LocalizationManager.LanguageChanged -=
                 OnLanguageChanged;
@@ -224,10 +228,12 @@ namespace CryingSnow.FarmingIsland
             SelectInitialRecipe();
             RebuildRecipeList();
             Refresh();
+            ScheduleRecipeScrollReset();
         }
 
         public void Hide()
         {
+            StopRecipeScrollReset();
             Unsubscribe();
             WindowScaleAnimation.Hide(gameObject);
             kitchen = null;
@@ -1186,10 +1192,16 @@ namespace CryingSnow.FarmingIsland
                 recipes != null ? recipes.gameObject : null;
             if (recipes != null)
             {
+                Transform recipeScroll = recipes.Find(
+                    "RecipeList/RecipeScroll");
+                recipeScrollRect = recipeScroll != null
+                    ? recipeScroll.GetComponent<ScrollRect>()
+                    : null;
                 recipeListContent =
-                    recipes.Find(
-                        "RecipeList/RecipeScroll/Viewport/Content")
-                    as RectTransform;
+                    recipeScroll != null
+                        ? recipeScroll.Find("Viewport/Content")
+                            as RectTransform
+                        : null;
                 recipeButtonTemplate =
                     recipeListContent != null
                         ? recipeListContent
@@ -1373,6 +1385,52 @@ namespace CryingSnow.FarmingIsland
                                 TMP_Text>(true)
                         : null;
             }
+        }
+
+        private void ScheduleRecipeScrollReset()
+        {
+            StopRecipeScrollReset();
+            ResetRecipeScrollPosition();
+            if (isActiveAndEnabled)
+            {
+                recipeScrollResetRoutine = StartCoroutine(
+                    ResetRecipeScrollPositionAfterLayout());
+            }
+        }
+
+        private IEnumerator ResetRecipeScrollPositionAfterLayout()
+        {
+            yield return null;
+            ResetRecipeScrollPosition();
+            yield return null;
+            ResetRecipeScrollPosition();
+            recipeScrollResetRoutine = null;
+        }
+
+        private void ResetRecipeScrollPosition()
+        {
+            if (recipeScrollRect == null)
+                return;
+
+            if (recipeListContent != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(
+                    recipeListContent);
+            }
+
+            Canvas.ForceUpdateCanvases();
+            recipeScrollRect.StopMovement();
+            recipeScrollRect.velocity = Vector2.zero;
+            recipeScrollRect.verticalNormalizedPosition = 1f;
+        }
+
+        private void StopRecipeScrollReset()
+        {
+            if (recipeScrollResetRoutine == null)
+                return;
+
+            StopCoroutine(recipeScrollResetRoutine);
+            recipeScrollResetRoutine = null;
         }
 
         private void CachePaletteColors()
@@ -2331,12 +2389,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            if (target == null) return;
-
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
         private static Sprite ResolveCoinIcon()

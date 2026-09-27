@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace CryingSnow.FarmingIsland
         }
 
         private static readonly Color OverlayColor =
-            new Color(0.04f, 0.04f, 0.06f, 0.80f);
+            new Color(0f, 0f, 0f, 0f);
         private static readonly Color PanelColor =
             new Color(0.13f, 0.12f, 0.16f, 0.995f);
         private static readonly Color SectionColor =
@@ -63,6 +64,7 @@ namespace CryingSnow.FarmingIsland
         private RectTransform offerContent;
         private ScrollRect inventoryScrollRect;
         private ScrollRect offerScrollRect;
+        private Coroutine scrollResetRoutine;
         private RectTransform coinBalanceTarget;
         private TMP_Text titleText;
         private TMP_Text inventoryTitleText;
@@ -124,6 +126,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            StopScrollReset();
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
 
             if (PerkManager.Instance != null)
@@ -135,6 +138,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDestroy()
         {
+            StopScrollReset();
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
 
             if (PerkManager.Instance != null)
@@ -153,7 +157,7 @@ namespace CryingSnow.FarmingIsland
 
             WindowScaleAnimation.Show(gameObject, HandleClose);
             Refresh();
-            ResetScrollPositions();
+            ScheduleScrollReset();
         }
 
         public void Hide()
@@ -1077,11 +1081,39 @@ namespace CryingSnow.FarmingIsland
             ResetScrollPosition(offerScrollRect);
         }
 
+        private void ScheduleScrollReset()
+        {
+            StopScrollReset();
+            ResetScrollPositions();
+            if (isActiveAndEnabled)
+                scrollResetRoutine = StartCoroutine(
+                    ResetScrollPositionsAfterLayout());
+        }
+
+        private IEnumerator ResetScrollPositionsAfterLayout()
+        {
+            yield return null;
+            ResetScrollPositions();
+            yield return null;
+            ResetScrollPositions();
+            scrollResetRoutine = null;
+        }
+
+        private void StopScrollReset()
+        {
+            if (scrollResetRoutine == null)
+                return;
+
+            StopCoroutine(scrollResetRoutine);
+            scrollResetRoutine = null;
+        }
+
         private static void ResetScrollPosition(ScrollRect scroll)
         {
             if (scroll == null) return;
 
             scroll.StopMovement();
+            scroll.velocity = Vector2.zero;
             scroll.verticalNormalizedPosition = 1f;
         }
 
@@ -1490,12 +1522,6 @@ namespace CryingSnow.FarmingIsland
             Color color,
             Vector2 distance)
         {
-            if (target == null) return;
-
-            Outline outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = distance;
-            outline.useGraphicAlpha = true;
         }
 
         private static T FindComponent<T>(

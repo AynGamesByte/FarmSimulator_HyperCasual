@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -129,6 +130,15 @@ namespace CryingSnow.FarmingIsland
         {
             if (window == null)
                 return;
+
+            Image blocker = window.GetComponent<Image>();
+            if (blocker != null)
+            {
+                Color color = blocker.color;
+                color.a = 0f;
+                blocker.color = color;
+                blocker.raycastTarget = true;
+            }
 
             WindowState state = GetState(window);
             ClosePreviousWindow(state);

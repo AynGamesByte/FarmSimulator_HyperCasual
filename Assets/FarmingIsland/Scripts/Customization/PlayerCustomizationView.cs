@@ -5,6 +5,8 @@ namespace CryingSnow.FarmingIsland
 {
     public class PlayerCustomizationView : MonoBehaviour
     {
+        private const string EquippedSuffix = "_Equipped";
+
         [SerializeField] private Transform modelRoot;
         [SerializeField] private bool hideBaseSlotRenderers = true;
 
@@ -71,6 +73,18 @@ namespace CryingSnow.FarmingIsland
             ApplyItem(item);
         }
 
+        public void SetBaseSlotsVisible(
+            IEnumerable<string> slotNames,
+            bool visible)
+        {
+            if (slotNames == null) return;
+
+            ResolveModelRoot();
+            CacheBones();
+            foreach (string slotName in slotNames)
+                SetBaseGroupVisible(slotName, visible);
+        }
+
         private void ApplyItem(CustomizationItem item)
         {
             if (item == null) return;
@@ -99,7 +113,7 @@ namespace CryingSnow.FarmingIsland
             ClearGroup(groupId);
             SetBaseGroupVisible(groupId, false);
 
-            GameObject itemRoot = new GameObject(item.id + "_Equipped");
+            GameObject itemRoot = new GameObject(item.id + EquippedSuffix);
             itemRoot.transform.SetParent(modelRoot, false);
             spawnedItems[groupId] = itemRoot;
 
@@ -208,10 +222,29 @@ namespace CryingSnow.FarmingIsland
 
         private void ClearSpawnedItems()
         {
-            foreach (var pair in spawnedItems)
+            ResolveModelRoot();
+            if (modelRoot != null)
             {
-                if (pair.Value != null)
-                    Destroy(pair.Value);
+                for (int i = modelRoot.childCount - 1; i >= 0; i--)
+                {
+                    GameObject child = modelRoot.GetChild(i).gameObject;
+                    if (!child.name.EndsWith(
+                            EquippedSuffix,
+                            System.StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    if (Application.isPlaying)
+                    {
+                        child.SetActive(false);
+                        Destroy(child);
+                    }
+                    else
+                    {
+                        DestroyImmediate(child);
+                    }
+                }
             }
 
             spawnedItems.Clear();
