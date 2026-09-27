@@ -28,7 +28,15 @@ namespace CryingSnow.FarmingIsland
         public void TestDiamonds()
         {
             PresentReward(diamondsReward, RewardType.Diamonds, nameof(TestDiamonds));
-            IslandManager.Instance?.SaveGameNow();
+            IslandManager islandManager = IslandManager.Instance;
+            if (islandManager == null) return;
+
+            islandManager.Coin += 1000;
+            islandManager.AddCoreResource(CoreResourceCatalog.Wood, 500);
+            islandManager.AddCoreResource(CoreResourceCatalog.Stone, 500);
+            islandManager.AddCoreResource(CoreResourceCatalog.Plank, 500);
+            islandManager.AddCoreResource(CoreResourceCatalog.Brick, 500);
+            islandManager.SaveGameNow();
         }
 
         public void TestItem()
