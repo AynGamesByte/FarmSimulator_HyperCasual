@@ -267,6 +267,31 @@ MonoBehaviour:
   minimumFarmActionSeconds: 0.45
   wateringTickSeconds: 0.5
   fishingRod: {fileID: 2299312368957860897}
+  toolMeshVariants:
+  - baseMesh: {fileID: 5280488190515564000, guid: b4d98757d5ce537499cc22374cc299e4,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: a7fe73a7096f4a94eb82d93393918fe1, type: 2}
+    premiumMesh: {fileID: 4300000, guid: fb39d850c55dafc4c9ce6eeef39ce664, type: 2}
+  - baseMesh: {fileID: -4044437974157047871, guid: 919afc8e901da51429c90dabf9d41024,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: ec95bb91c86f7e64fa1864cdf081b941, type: 2}
+    premiumMesh: {fileID: 4300000, guid: 31efe1b90d0fde544828dee715413346, type: 2}
+  - baseMesh: {fileID: 5465514262115943386, guid: 61df6d87f57cff24c88b45f7675e9041,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: 5f240d76d5f5d784d806cd6a5612cc83, type: 2}
+    premiumMesh: {fileID: 4300000, guid: a4e0634a0b311564f8991e3620c14f22, type: 2}
+  - baseMesh: {fileID: 6909717940152044710, guid: 488caab56fb74c64c8bb919b2bb3ce23,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: 04f35aa904e55054384ac148ba2b0dc0, type: 2}
+    premiumMesh: {fileID: 4300000, guid: dcb949b708743094889ba3b5263e8cac, type: 2}
+  - baseMesh: {fileID: 4965616353481632650, guid: 299f205abe3cc3d4c87d285cc53f44f5,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: 5b31e0c2db04def45a96c03ab61dc868, type: 2}
+    premiumMesh: {fileID: 4300000, guid: dbe240caeb7eb564683d4e90c44da16b, type: 2}
+  - baseMesh: {fileID: 2097018127674751445, guid: 7ee7f35ad5498ad44bf18f0a5b21bb13,
+      type: 3}
+    rareMesh: {fileID: 4300000, guid: b584adf0704ba1740adb4d15477c25a9, type: 2}
+    premiumMesh: {fileID: 4300000, guid: 3fa07a4c30fd9de4fb947f11fa428b13, type: 2}
   opaqueMaterial: {fileID: 2100000, guid: 4adfce9253b18954ab9ef1e93111db39, type: 2}
   transparentMaterial: {fileID: 2100000, guid: c720851763a9bf84fa46c7b80eefcaaf, type: 2}
   seedsParticle: {fileID: 1380816983923257874}

@@ -1,0 +1,16 @@
+Unity Edit Mode tool tier validation
+SeedBag_Rare: 678 vertices, 226 triangles; one Palette material; attachment preserved.
+SeedBag_Premium: 1062 vertices, 354 triangles; one Palette material; attachment preserved.
+WateringCan_Rare: 954 vertices, 318 triangles; one Palette material; attachment preserved.
+WateringCan_Premium: 1146 vertices, 382 triangles; one Palette material; attachment preserved.
+axe_Rare: 984 vertices, 328 triangles; one Palette material; attachment preserved.
+axe_Premium: 1092 vertices, 364 triangles; one Palette material; attachment preserved.
+pickaxe_Rare: 1080 vertices, 360 triangles; one Palette material; attachment preserved.
+pickaxe_Premium: 1116 vertices, 372 triangles; one Palette material; attachment preserved.
+FarmScythe_Rare: 804 vertices, 268 triangles; one Palette material; attachment preserved.
+FarmScythe_Premium: 828 vertices, 276 triangles; one Palette material; attachment preserved.
+FishingRod_Rare: 1968 vertices, 656 triangles; one Palette material; attachment preserved.
+FishingRod_Premium: 2028 vertices, 676 triangles; one Palette material; attachment preserved.
+PASS: 42 mesh-switch assertions (including repeat style and restoration), inactive state, transforms, shared materials and absence of legacy tint.
+PASS: open scene Level01 inherits all six mappings, including scene-only axe/pickaxe.
+No scene/save progress was changed. Gameplay purchase UI and full animation playback were not exercised.

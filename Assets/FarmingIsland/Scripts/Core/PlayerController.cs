@@ -60,6 +60,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Fishing rod GameObject for fishing mini game")]
         private GameObject fishingRod;
 
+        [SerializeField, Tooltip("Visual mesh variants matched to each tool's original mesh. Attachment transforms and materials are preserved.")]
+        private SpecialGoodsToolAppearance.MeshVariants[] toolMeshVariants;
+
         [Header("Visual & Sound Effects")]
         [SerializeField, Tooltip("Material for the player when fully visible")]
         private Material opaqueMaterial;
@@ -172,7 +175,7 @@ namespace CryingSnow.FarmingIsland
             CacheVisualRenderers();
             ResolveWaterCollider();
             SetGatherToolActive(ToolType.Axe, false);
-            specialGoodsToolAppearance = new SpecialGoodsToolAppearance();
+            specialGoodsToolAppearance = new SpecialGoodsToolAppearance(toolMeshVariants);
             if (farmTools != null)
             {
                 foreach (GameObject tool in farmTools)

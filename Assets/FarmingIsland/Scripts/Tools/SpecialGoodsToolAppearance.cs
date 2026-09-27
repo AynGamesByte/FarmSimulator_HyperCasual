@@ -3,9 +3,33 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
-    /// <summary>Recolours only this player's tool renderers, including inactive tools.</summary>
+    /// <summary>Swaps this player's tool meshes, including inactive tools, without changing their attachments.</summary>
     internal sealed class SpecialGoodsToolAppearance
     {
+        [System.Serializable]
+        public sealed class MeshVariants
+        {
+            public Mesh baseMesh;
+            public Mesh rareMesh;
+            public Mesh premiumMesh;
+        }
+
+        private sealed class MeshBinding
+        {
+            public MeshFilter Filter;
+            public Mesh Original;
+            public MeshVariants Variants;
+        }
+
+        private readonly MeshVariants[] variants;
+        private readonly List<MeshBinding> meshBindings = new List<MeshBinding>();
+        private readonly HashSet<MeshFilter> meshFilters = new HashSet<MeshFilter>();
+
+        public SpecialGoodsToolAppearance(MeshVariants[] variants)
+        {
+            this.variants = variants;
+        }
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly Color RareTint = new Color(0.40f, 0.76f, 1f, 1f);
@@ -28,6 +52,27 @@ namespace CryingSnow.FarmingIsland
         public void AddTool(GameObject tool)
         {
             if (tool == null) return;
+
+            if (variants != null)
+            {
+                foreach (MeshFilter filter in tool.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (meshFilters.Contains(filter)) continue;
+                    foreach (MeshVariants variant in variants)
+                    {
+                        if (variant == null || variant.baseMesh == null ||
+                            variant.baseMesh != filter.sharedMesh ||
+                            variant.rareMesh == null || variant.premiumMesh == null) continue;
+
+                        meshFilters.Add(filter);
+                        meshBindings.Add(new MeshBinding { Filter = filter, Original = filter.sharedMesh, Variants = variant });
+                        // Authored palette colours must not receive the legacy multiplicative tint.
+                        Renderer renderer = filter.GetComponent<Renderer>();
+                        if (renderer != null) renderers.Add(renderer);
+                        break;
+                    }
+                }
+            }
 
             foreach (Renderer renderer in tool.GetComponentsInChildren<Renderer>(true))
             {
@@ -58,6 +103,14 @@ namespace CryingSnow.FarmingIsland
         public void Apply(SpecialGoodsToolStyle style)
         {
             if (style == appliedStyle) return;
+
+            foreach (MeshBinding binding in meshBindings)
+            {
+                if (binding.Filter == null) continue;
+                binding.Filter.sharedMesh = style == SpecialGoodsToolStyle.Premium
+                    ? binding.Variants.premiumMesh
+                    : style == SpecialGoodsToolStyle.Rare ? binding.Variants.rareMesh : binding.Original;
+            }
 
             foreach (Binding binding in bindings)
             {

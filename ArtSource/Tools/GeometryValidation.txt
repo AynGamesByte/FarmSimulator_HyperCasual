@@ -1,0 +1,12 @@
+SeedBag_Rare: 66 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+WateringCan_Rare: 94 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+axe_Rare: 96 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+pickaxe_Rare: 96 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+FarmScythe_Rare: 80 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+FishingRod_Rare: 308 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+SeedBag_Premium: 66 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+WateringCan_Premium: 94 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+axe_Premium: 96 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+pickaxe_Premium: 96 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+FarmScythe_Premium: 80 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
+FishingRod_Premium: 308 original triangles retained; maximum coordinate error 0; finite non-degenerate mesh.
