@@ -18,6 +18,7 @@ MonoBehaviour:
   - Outwear_54
   - Pants_01
   - Shoe_Sneakers_05
+  - None_Gloves
   items:
   - id: Male_Emotion_Anger_01
     name: Male_Emotion_Anger_01
