@@ -22,18 +22,11 @@ namespace CryingSnow.FarmingIsland
         [Header("Visual")]
         [SerializeField] private RectTransform promptRoot;
         [SerializeField] private CanvasGroup promptCanvasGroup;
-        [SerializeField] private Image inputBackground;
         [SerializeField] private TMP_Text keyText;
         [SerializeField] private Image tapIcon;
         [SerializeField] private Button inputButton;
         [SerializeField] private RectTransform labelBackground;
         [SerializeField] private TMP_Text labelText;
-
-        [Header("Appearance")]
-        [SerializeField] private Color desktopBackgroundColor =
-            new Color(1f, 1f, 1f, 0.96f);
-        [SerializeField] private Color mobileBackgroundColor =
-            new Color(0.08f, 0.11f, 0.16f, 0.96f);
 
         [Header("Position and animation")]
         [SerializeField, Min(0f)] private float playerVerticalOffset = 0.75f;
@@ -54,10 +47,7 @@ namespace CryingSnow.FarmingIsland
         private bool visualShown;
         private bool attachedToUi;
 
-        private static bool UsesTouchPrompt =>
-            Application.isMobilePlatform
-            || SystemInfo.deviceType == DeviceType.Handheld
-            || (Input.touchSupported && !Input.mousePresent);
+        private static bool UsesTouchPrompt => GameplayInput.UsesMobileControls;
 
         public static string ResolveLabel(string customLabel, string fallback)
         {
@@ -184,6 +174,7 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             RefreshActiveEntry();
+            RefreshPlatformVisual();
             if (activeEntry == null || !player.gameObject.activeInHierarchy)
             {
                 HideVisual(immediate: false);
@@ -423,12 +414,6 @@ namespace CryingSnow.FarmingIsland
                 keyText.gameObject.SetActive(!mobile);
             if (tapIcon != null)
                 tapIcon.gameObject.SetActive(mobile);
-            if (inputBackground != null)
-            {
-                inputBackground.color = mobile
-                    ? mobileBackgroundColor
-                    : desktopBackgroundColor;
-            }
         }
 
         private void RefreshLabel()

@@ -12,6 +12,7 @@ namespace CryingSnow.FarmingIsland
     public class ResourceNode : MonoBehaviour, IQuestContentSource
     {
         private static readonly HashSet<ResourceNode> ActiveNodes = new HashSet<ResourceNode>();
+        private static readonly HashSet<ResourceNode> NearbyNodes = new HashSet<ResourceNode>();
         private static readonly HashSet<PlayerController> GatheringPlayers = new HashSet<PlayerController>();
 
         private enum NodeState
@@ -111,6 +112,7 @@ namespace CryingSnow.FarmingIsland
         private static void ResetStaticState()
         {
             ActiveNodes.Clear();
+            NearbyNodes.Clear();
             GatheringPlayers.Clear();
         }
 
@@ -141,6 +143,7 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             ActiveNodes.Remove(this);
+            NearbyNodes.Remove(this);
             ReleaseGatheringClaim();
             partialRecoveryCoroutine = null;
             ResetHitShake();
@@ -185,7 +188,10 @@ namespace CryingSnow.FarmingIsland
 
             currentPlayer = other.GetComponent<PlayerController>();
             if (currentPlayer != null)
+            {
+                NearbyNodes.Add(this);
                 currentPlayer.SetResourceToolContext(requiredTool);
+            }
         }
 
         private void OnTriggerExit(Collider other)
@@ -194,7 +200,30 @@ namespace CryingSnow.FarmingIsland
             if (currentPlayer == null) return;
 
             currentPlayer.ClearResourceToolContext(requiredTool);
+            NearbyNodes.Remove(this);
             currentPlayer = null;
+        }
+
+        internal static bool TryGetAvailableAction(PlayerController player, out MobileControlsUI.ActionKind icon)
+        {
+            icon = MobileControlsUI.ActionKind.Axe;
+            foreach (ResourceNode node in NearbyNodes)
+            {
+                if (node == null || node.currentPlayer != player || !node.isActiveAndEnabled
+                    || node.state != NodeState.Active || node.resourceItem == null
+                    || player.Inventory == null
+                    || player.Inventory.GetAddableAmount(node.resourceItem.ItemId, 1) <= 0)
+                    continue;
+                switch (node.requiredTool)
+                {
+                    case ToolType.Pickaxe: icon = MobileControlsUI.ActionKind.Pickaxe; break;
+                    case ToolType.Scythe: icon = MobileControlsUI.ActionKind.Scythe; break;
+                    case ToolType.WateringCan: icon = MobileControlsUI.ActionKind.WateringCan; break;
+                    default: icon = MobileControlsUI.ActionKind.Axe; break;
+                }
+                return true;
+            }
+            return false;
         }
 
         private void Update()
@@ -202,7 +231,7 @@ namespace CryingSnow.FarmingIsland
             if (currentPlayer == null || !currentPlayer.IsControllable)
                 return;
 
-            if (!Input.GetMouseButton(0) || IsPointerOverUI())
+            if (!GameplayInput.ActionHeld || IsPointerOverUI())
                 return;
 
             if (!isGathering)
@@ -868,6 +897,7 @@ namespace CryingSnow.FarmingIsland
 
         private bool IsPointerOverUI()
         {
+            if (GameplayInput.UsesMobileControls) return false;
             if (EventSystem.current == null) return false;
             if (EventSystem.current.IsPointerOverGameObject()) return true;
 

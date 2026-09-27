@@ -62,6 +62,7 @@ namespace CryingSnow.FarmingIsland
 
         public bool IsReady { get; private set; }
         public bool IsPausedByGamePush => pausedByService;
+        internal bool HasBlockingGameplayUi => blockingGameplayWindows.Count > 0;
         public bool IsPaymentCatalogReady { get; private set; }
         public bool IsPurchaseInProgress { get; private set; }
         public bool HasVerifiedAutoSellPurchase { get; private set; }

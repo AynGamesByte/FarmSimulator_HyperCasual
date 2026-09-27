@@ -344,6 +344,45 @@ namespace CryingSnow.FarmingIsland
             );
         }
 
+        internal bool CanPerformAction(Transform farmer)
+        {
+            if (nearbySoilBuffer == null || nearbySoilBuffer.Length == 0) return false;
+            Soil.State targetState;
+            float distance;
+            float radius;
+            switch (state)
+            {
+                case State.Planted:
+                    targetState = Soil.State.Sprout;
+                    distance = wateringDistance;
+                    radius = ToolProgression.GetStats(ToolType.WateringCan).SafeRadius;
+                    break;
+                case State.Grown:
+                    if (cropData == null) return false;
+                    Inventory inventory = farmer.GetComponent<Inventory>();
+                    if (inventory != null && !inventory.CanAddItem(cropData.ItemId)) return false;
+                    targetState = Soil.State.Harvest;
+                    distance = harvestingDistance;
+                    radius = ToolProgression.GetStats(ToolType.Scythe).SafeRadius;
+                    break;
+                default:
+                    targetState = Soil.State.None;
+                    distance = plantingDistance;
+                    radius = plantingRadius * PerkEffects.GetMultiplier(
+                        PerkEffectType.PlayerPlantingRadiusMultiplier);
+                    break;
+            }
+            int count = Physics.OverlapSphereNonAlloc(
+                farmer.TransformPoint(Vector3.forward * distance), Mathf.Max(0.1f, radius),
+                nearbySoilBuffer, soilLayer, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                Soil soil = nearbySoilBuffer[i].GetComponent<Soil>();
+                if (soil != null && soil.GetSoilState() == targetState) return true;
+            }
+            return false;
+        }
+
         private int WorkOnNearbySoils(Transform farmer, Soil.State currentState, Soil.State newState, float workDistance, float workRadius)
         {
             if (currentState == Soil.State.Harvest && !CanReceiveHarvestedCrop(farmer))

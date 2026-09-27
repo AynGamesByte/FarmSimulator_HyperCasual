@@ -21,6 +21,9 @@ namespace SimpleInputNamespace
 
 		public void OnPointerDown( PointerEventData eventData )
 		{
+			// A second finger must not steal a held joystick's pointer.
+			if( pointerId != SimpleInputUtils.NON_EXISTING_TOUCH )
+				return;
 			Listener.OnPointerDown( eventData );
 			pointerId = eventData.pointerId;
 		}

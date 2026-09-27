@@ -52,6 +52,41 @@ namespace SimpleInputNamespace
 
 		private Vector2 m_value = Vector2.zero;
 		public Vector2 Value { get { return m_value; } }
+		public RectTransform DynamicMovementArea => dynamicJoystickMovementArea;
+		private SimpleInputDragListener eventReceiver;
+		private bool mobileMovementAreaConfigured;
+		private Vector2 originalAreaAnchorMin, originalAreaAnchorMax;
+		private Vector2 originalAreaOffsetMin, originalAreaOffsetMax;
+
+		public void ConfigureMobileMovementArea( bool mobile = true )
+		{
+			if( !isDynamicJoystick || !dynamicJoystickMovementArea ) return;
+			if( mobileMovementAreaConfigured == mobile ) return;
+			if( !mobile )
+			{
+				dynamicJoystickMovementArea.anchorMin = originalAreaAnchorMin;
+				dynamicJoystickMovementArea.anchorMax = originalAreaAnchorMax;
+				dynamicJoystickMovementArea.offsetMin = originalAreaOffsetMin;
+				dynamicJoystickMovementArea.offsetMax = originalAreaOffsetMax;
+				mobileMovementAreaConfigured = false;
+				return;
+			}
+			originalAreaAnchorMin = dynamicJoystickMovementArea.anchorMin;
+			originalAreaAnchorMax = dynamicJoystickMovementArea.anchorMax;
+			originalAreaOffsetMin = dynamicJoystickMovementArea.offsetMin;
+			originalAreaOffsetMax = dynamicJoystickMovementArea.offsetMax;
+			dynamicJoystickMovementArea.anchorMin = Vector2.zero;
+			dynamicJoystickMovementArea.anchorMax = new Vector2( 0.5f, 1f );
+			dynamicJoystickMovementArea.offsetMin = Vector2.zero;
+			dynamicJoystickMovementArea.offsetMax = Vector2.zero;
+			mobileMovementAreaConfigured = true;
+		}
+
+		public void ReleasePointer()
+		{
+			if( eventReceiver ) eventReceiver.Stop();
+			OnPointerUp( null );
+		}
 
 		private void Awake()
 		{
@@ -85,7 +120,6 @@ namespace SimpleInputNamespace
 
 		private void Start()
 		{
-			SimpleInputDragListener eventReceiver;
 			if( !isDynamicJoystick )
 			{
 				if( background )
@@ -122,7 +156,7 @@ namespace SimpleInputNamespace
 
 		private void OnDisable()
 		{
-			OnPointerUp( null );
+			ReleasePointer();
 
 			xAxis.StopTracking();
 			yAxis.StopTracking();

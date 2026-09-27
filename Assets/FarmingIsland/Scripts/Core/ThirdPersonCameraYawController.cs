@@ -74,6 +74,14 @@ namespace CryingSnow.FarmingIsland
 
         private void ReadLookInput()
         {
+            if (GameplayInput.UsesMobileControls)
+            {
+                ReleaseCursorLock();
+                if (enableTouchLook && MobileControlsUI.Instance != null)
+                    ApplyLook(MobileControlsUI.Instance.LookDelta, touchSensitivity);
+                return;
+            }
+
             if (enableTouchLook && TryReadTouchLook(out Vector2 touchDelta))
             {
                 ApplyLook(touchDelta, touchSensitivity);

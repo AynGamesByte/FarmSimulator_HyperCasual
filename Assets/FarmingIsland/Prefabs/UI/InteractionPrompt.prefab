@@ -177,7 +177,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 220}
-  m_SizeDelta: {x: 138, y: 138}
+  m_SizeDelta: {x: 158, y: 158}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6920499702478443620
 CanvasRenderer:
@@ -200,7 +200,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.92}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.47058824}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -238,11 +238,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.82, g: 0.82, b: 0.82, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.18431373, g: 0.16078432, b: 0.27450982, a: 0.47058824}
+    m_HighlightedColor: {r: 0.18431373, g: 0.16078432, b: 0.27450982, a: 0.47058824}
+    m_PressedColor: {r: 0.15076843, g: 0.12611249, b: 0.24528301, a: 0.47058824}
+    m_SelectedColor: {r: 0.18431373, g: 0.16078432, b: 0.27450982, a: 0.47058824}
+    m_DisabledColor: {r: 0.18431373, g: 0.16078432, b: 0.27450982, a: 0.47058824}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.08
   m_SpriteState:
@@ -327,14 +327,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PlayerInteraction
   promptRoot: {fileID: 7499841672373083971}
   promptCanvasGroup: {fileID: 3107487425294165330}
-  inputBackground: {fileID: 1164349999979568610}
   keyText: {fileID: 714635289646366696}
   tapIcon: {fileID: 8241976360612301936}
   inputButton: {fileID: 5293490272030996634}
   labelBackground: {fileID: 7698707191333957979}
   labelText: {fileID: 8903399381305407289}
-  desktopBackgroundColor: {r: 1, g: 1, b: 1, a: 0.92}
-  mobileBackgroundColor: {r: 0.08, g: 0.11, b: 0.16, a: 0.94}
   playerVerticalOffset: 0.75
   showDuration: 0.24
   hideDuration: 0.14
@@ -373,7 +370,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 62, y: 62}
+  m_SizeDelta: {x: 180, y: 180}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5620151839301968967
 CanvasRenderer:
@@ -396,14 +393,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.99607843}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b8f4e8a4cc9340f9a389d2bf41b3f1f2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0813903954c28a040a93e05c26638b3a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -488,8 +485,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4269167707
-  m_fontColor: {r: 0.35585624, g: 0.3292542, b: 0.46226418, a: 0.99607843}
+    rgba: 4278190079
+  m_fontColor: {r: 1, g: 1, b: 1, a: 0.99607843}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

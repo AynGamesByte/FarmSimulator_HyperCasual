@@ -16,6 +16,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("The virtual joystick used for movement input.")]
         private Joystick joystick;
 
+        [SerializeField, Tooltip("Authored mobile controls with editable button images and action sprites.")]
+        private MobileControlsUI mobileControlsPrefab;
+
         [SerializeField, Tooltip("Button used for triggering activity-related actions.")]
         private Button activityButton;
 
@@ -221,6 +224,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
+            MobileControlsUI.Create(mobileControlsPrefab, UiRoot, joystick);
             SubscribeToCoreResourceEvents();
             RefreshCoreResourceHud();
             IsInitialized = true;
@@ -653,7 +657,7 @@ namespace CryingSnow.FarmingIsland
         public void ReleaseJoystick()
         {
             // Trigger the joystick's pointer up event to release any ongoing input.
-            joystick.OnPointerUp(null);
+            joystick.ReleasePointer();
 
             // Reset the last known joystick position to zero.
             lastJoystickPosition = Vector3.zero;

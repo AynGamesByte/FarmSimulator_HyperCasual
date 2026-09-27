@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using DG.Tweening;
@@ -94,6 +94,23 @@ namespace CryingSnow.FarmingIsland
         public bool IsControllable { get; set; } = true;
         public Inventory Inventory { get; private set; }
         public GameObject FishingRod => fishingRod;
+
+        internal bool TryGetActionIcon(out MobileControlsUI.ActionKind icon)
+        {
+            icon = MobileControlsUI.ActionKind.Seed;
+            if (!IsControllable) return false;
+            if (farm != null && !isSwimming && controller.isGrounded
+                && farm.CanPerformAction(transform))
+            {
+                switch (farm.GetState())
+                {
+                    case Farm.State.Planted: icon = MobileControlsUI.ActionKind.WateringCan; break;
+                    case Farm.State.Grown: icon = MobileControlsUI.ActionKind.Scythe; break;
+                }
+                return true;
+            }
+            return ResourceNode.TryGetAvailableAction(this, out icon);
+        }
 
         // Component References
         private Animator animator;
@@ -262,7 +279,7 @@ namespace CryingSnow.FarmingIsland
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, lookRotation, Time.deltaTime * turnSpeed); // Smoothly rotate towards target direction
             }
 
-            bool jumpPressed = IsControllable && SimpleInput.GetButtonDown("Jump");
+            bool jumpPressed = IsControllable && GameplayInput.JumpDown;
 
             if (isSwimming)
             {
@@ -618,23 +635,26 @@ namespace CryingSnow.FarmingIsland
 
             if (IsPointerOverUI())
             {
-                if (!Input.GetMouseButton(0))
+                if (!GameplayInput.ActionHeld)
                     isFarmActionHeld = false;
 
-                if (!Input.GetMouseButton(0) && isFarmActionActive && Time.time >= farmActionCanStopTime)
+                if (!GameplayInput.ActionHeld && isFarmActionActive && Time.time >= farmActionCanStopTime)
                     StopFarmAction();
 
                 return;
             }
 
-            if (Input.GetMouseButtonDown(0))
+            if (GameplayInput.ActionDown)
             {
+                if (GameplayInput.UsesMobileControls && !farm.CanPerformAction(transform))
+                    return;
                 isFarmActionHeld = true;
                 farmActionCanStopTime = Time.time + Mathf.Max(0.05f, minimumFarmActionSeconds);
                 StartFarmAction();
             }
 
-            if (Input.GetMouseButtonUp(0))
+            if (GameplayInput.ActionUp
+                || (GameplayInput.UsesMobileControls && !GameplayInput.ActionHeld))
                 isFarmActionHeld = false;
 
             if (isFarmActionActive && !isFarmActionHeld && Time.time >= farmActionCanStopTime)
@@ -719,6 +739,8 @@ namespace CryingSnow.FarmingIsland
 
         private bool IsPointerOverUI()
         {
+            // Mobile Action was explicitly captured on its button, independently of other fingers.
+            if (GameplayInput.UsesMobileControls) return false;
             if (EventSystem.current == null) return false;
             if (EventSystem.current.IsPointerOverGameObject()) return true;
 
