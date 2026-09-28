@@ -34,7 +34,8 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Zoom")]
         [SerializeField] private bool enableMouseWheelZoom = true;
-        [SerializeField, Min(0.1f)] private float minZoomDistance = 5f;
+        [SerializeField, Range(4f, 10f)] private float startingZoomDistance = 8f;
+        [SerializeField, Min(0.1f)] private float minZoomDistance = 4f;
         [SerializeField, Min(0.1f)] private float maxZoomDistance = 10f;
         [SerializeField, Min(0.1f)] private float mouseWheelZoomSpeed = 1.2f;
         [SerializeField, Min(0.1f)] private float buttonZoomStep = 1f;
@@ -144,17 +145,11 @@ namespace CryingSnow.FarmingIsland
         private void EnsureZoomInitialized()
         {
             float followDistance = followOffset.magnitude;
-            if (followDistance <= 0.001f)
-            {
-                followOffsetDirection = Vector3.back;
-                InitializeZoomDistance(Mathf.Clamp(maxZoomDistance, minZoomDistance, maxZoomDistance));
-                return;
-            }
-
-            followOffsetDirection = followOffset / followDistance;
+            followOffsetDirection = followDistance > 0.001f
+                ? followOffset / followDistance : Vector3.back;
 
             if (zoomDistance <= 0.001f)
-                InitializeZoomDistance(Mathf.Clamp(followDistance, minZoomDistance, maxZoomDistance));
+                InitializeZoomDistance(Mathf.Clamp(startingZoomDistance, minZoomDistance, maxZoomDistance));
             else if (targetZoomDistance <= 0.001f)
                 targetZoomDistance = zoomDistance;
         }

@@ -3876,13 +3876,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.GamePushLeaderboardButton
   button: {fileID: 8697896349152729863}
   submitCurrentLevelBeforeOpen: 1
-  orderBy: score
+  orderBy: score,experience
   order: DESC
   withMe: first
   limit: 10
   showNearest: 5
   includeFields: 
-  displayFields: 
+  displayFields: score,experience
 --- !u!1 &979320589031915437
 GameObject:
   m_ObjectHideFlags: 0

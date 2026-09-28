@@ -14,11 +14,11 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Prefab UI")]
         [SerializeField] private RectTransform safeArea;
-        [SerializeField] private RectTransform buttonsRoot;
         [SerializeField] private Image actionFace;
         [SerializeField] private Image jumpFace;
         [SerializeField] private Image actionIcon;
-        [SerializeField, Min(1f)] private float referenceHeight = 960f;
+        [SerializeField] private Button zoomInButton;
+        [SerializeField] private Button zoomOutButton;
 
         [Header("Action Sprites")]
         [SerializeField] private Sprite axeIcon;
@@ -44,10 +44,16 @@ namespace CryingSnow.FarmingIsland
         private int lookFinger = NoFinger;
         private Rect previousSafeArea;
         private Vector2 previousScreenSize;
-        private Rect previousRootBounds;
         private bool joystickConfigured;
         private bool hadControl;
         private bool pendingActionUp;
+        private ThirdPersonVirtualCameraProfile cameraProfile;
+
+        private void Awake()
+        {
+            zoomInButton.onClick.AddListener(ZoomIn);
+            zoomOutButton.onClick.AddListener(ZoomOut);
+        }
 
         private bool CanAcceptInput => GameplayInput.UsesMobileControls
             && player != null && player.isActiveAndEnabled
@@ -142,6 +148,11 @@ namespace CryingSnow.FarmingIsland
                         && lookFinger == NoFinger)
                     {
                         lookFinger = touch.fingerId;
+                        if (actionFinger == NoFinger)
+                        {
+                            actionFinger = touch.fingerId;
+                            ActionHeld = ActionDown = true;
+                        }
                     }
                 }
 
@@ -209,19 +220,30 @@ namespace CryingSnow.FarmingIsland
 
         private void ApplyLayout()
         {
-            Rect bounds = ((RectTransform)transform).rect;
             Vector2 size = new Vector2(Screen.width, Screen.height);
             if (size.x <= 0f || size.y <= 0f) return;
-            if (previousSafeArea == Screen.safeArea && previousScreenSize == size
-                && previousRootBounds == bounds) return;
+            if (previousSafeArea == Screen.safeArea && previousScreenSize == size) return;
             previousSafeArea = Screen.safeArea;
             previousScreenSize = size;
-            previousRootBounds = bounds;
             safeArea.anchorMin = new Vector2(previousSafeArea.xMin / size.x, previousSafeArea.yMin / size.y);
             safeArea.anchorMax = new Vector2(previousSafeArea.xMax / size.x, previousSafeArea.yMax / size.y);
-            // Scale the authored group; button positions, sizes and artwork belong to the prefab.
-            float scale = bounds.height * previousSafeArea.height / size.y / Mathf.Max(1f, referenceHeight);
-            buttonsRoot.localScale = Vector3.one * scale;
+        }
+
+        private void ZoomIn()
+        {
+            if (CanUseControls) GetCameraProfile()?.ZoomIn();
+        }
+
+        private void ZoomOut()
+        {
+            if (CanUseControls) GetCameraProfile()?.ZoomOut();
+        }
+
+        private ThirdPersonVirtualCameraProfile GetCameraProfile()
+        {
+            if (cameraProfile == null)
+                cameraProfile = FindFirstObjectByType<ThirdPersonVirtualCameraProfile>();
+            return cameraProfile;
         }
 
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera) => CanUseControls;
@@ -255,6 +277,12 @@ namespace CryingSnow.FarmingIsland
             ReleaseTouches();
             if (joystick != null && GameplayInput.UsesMobileControls) joystick.ReleasePointer();
             if (Instance == this) Instance = null;
+        }
+
+        private void OnDestroy()
+        {
+            zoomInButton.onClick.RemoveListener(ZoomIn);
+            zoomOutButton.onClick.RemoveListener(ZoomOut);
         }
 
         private void OnEnable() { Instance = this; }

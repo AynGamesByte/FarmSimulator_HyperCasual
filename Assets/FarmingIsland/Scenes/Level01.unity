@@ -58416,7 +58416,7 @@ MonoBehaviour:
   target: {fileID: 1000163504}
   targetOffset: {x: 0, y: 0.8, z: 0}
   yaw: 0
-  pitch: 25
+  pitch: -15
   minPitch: -38
   maxPitch: 60
   rotateOnlyWhileRightMouseHeld: 1
@@ -186507,6 +186507,7 @@ MonoBehaviour:
   fieldOfView: 58
   priority: 5
   enableMouseWheelZoom: 1
+  startingZoomDistance: 5
   minZoomDistance: 4
   maxZoomDistance: 10
   mouseWheelZoomSpeed: 0.7
@@ -223963,7 +223964,7 @@ PrefabInstance:
     - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_SizeDelta.x
-      value: 3413.333
+      value: 3413.3333
       objectReference: {fileID: 0}
     - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
@@ -224212,13 +224213,33 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 20
+      value: 1725
       objectReference: {fileID: 0}
     - target: {fileID: 2620352728353443016, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 50
+      value: 1010
       objectReference: {fileID: 0}
     - target: {fileID: 4451856481355820126, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}

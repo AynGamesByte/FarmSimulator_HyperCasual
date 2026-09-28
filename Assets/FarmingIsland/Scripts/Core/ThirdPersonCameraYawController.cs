@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
+    [DefaultExecutionOrder(-100)]
     public class ThirdPersonCameraYawController : MonoBehaviour
     {
         [Header("Target")]
@@ -13,7 +14,7 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Rotation")]
         [SerializeField] private float yaw;
-        [SerializeField] private float pitch = 25f;
+        [SerializeField] private float pitch = -15f;
         [SerializeField] private float minPitch = -80f;
         [SerializeField] private float maxPitch = 80f;
 
@@ -45,6 +46,8 @@ namespace CryingSnow.FarmingIsland
 
             if (target != null && Mathf.Approximately(yaw, 0f))
                 yaw = target.eulerAngles.y;
+
+            if (target != null) ApplyPose();
         }
 
         private void LateUpdate()
@@ -53,6 +56,11 @@ namespace CryingSnow.FarmingIsland
 
             ReadLookInput();
 
+            ApplyPose();
+        }
+
+        private void ApplyPose()
+        {
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             transform.SetPositionAndRotation(
                 target.position + targetOffset,

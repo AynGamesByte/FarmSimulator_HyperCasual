@@ -16,6 +16,8 @@ namespace CryingSnow.FarmingIsland
         private const float FailedTimerRetryDelay = 5f;
         private const float MinimumInterstitialInterval = 180f;
         private const string DefaultCloudSaveFieldKey = "progress";
+        // Must be a Number field in the GamePush Players settings.
+        private const string LeaderboardExperienceFieldKey = "experience";
         public const string AutoSellProductTag = "AUTO_SELL";
 
         public readonly struct PaymentProductInfo
@@ -888,13 +890,13 @@ namespace CryingSnow.FarmingIsland
         }
 
         public void OpenLeaderboard(
-            string orderBy = "score",
+            string orderBy = "score,experience",
             string order = "DESC",
             string withMe = "none",
             int limit = 10,
             int showNearest = 5,
             string includeFields = "",
-            string displayFields = "")
+            string displayFields = "score,experience")
         {
 #if UNITY_WEBGL || UNITY_EDITOR
             if (!IsReady) return;
@@ -997,6 +999,15 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        public void SetLeaderboardExperience(int experience)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!IsReady) return;
+
+            GP_Player.Set(LeaderboardExperienceFieldKey, Mathf.Max(0, experience));
+#endif
+        }
+
         public void AddScore(int score)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
@@ -1006,16 +1017,23 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
-        public void SyncPlayer(bool forceOverride = false)
+        public void SyncPlayer(bool forceOverride = false, Action<bool> onCompleted = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady) return;
+            if (!IsReady)
+            {
+                onCompleted?.Invoke(false);
+                return;
+            }
 
             EnqueuePlayerSync(new PlayerSyncRequest
             {
                 ForceOverride = forceOverride,
-                CloudOnly = false
+                CloudOnly = true,
+                OnCompleted = onCompleted
             });
+#else
+            onCompleted?.Invoke(false);
 #endif
         }
 

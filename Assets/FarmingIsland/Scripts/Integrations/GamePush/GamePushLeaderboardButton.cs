@@ -8,13 +8,15 @@ namespace CryingSnow.FarmingIsland
     {
         [SerializeField] private Button button;
         [SerializeField] private bool submitCurrentLevelBeforeOpen = true;
-        [SerializeField] private string orderBy = "score";
+        [SerializeField] private string orderBy = "score,experience";
         [SerializeField] private string order = "DESC";
         [SerializeField] private string withMe = "first";
         [SerializeField, Min(1)] private int limit = 10;
         [SerializeField, Min(0)] private int showNearest = 5;
         [SerializeField] private string includeFields = "";
-        [SerializeField] private string displayFields = "";
+        [SerializeField] private string displayFields = "score,experience";
+
+        private bool opening;
 
         private void Awake()
         {
@@ -36,12 +38,33 @@ namespace CryingSnow.FarmingIsland
 
         public void OpenLeaderboard()
         {
+            GamePushService service = GamePushService.Instance;
+            if (opening || service == null || !service.IsReady) return;
+
             if (submitCurrentLevelBeforeOpen && ExperienceManager.Instance != null)
-                ExperienceManager.Instance.PublishLeaderboardLevel(true);
+            {
+                opening = true;
+                ExperienceManager.Instance.PublishLeaderboardLevel(true, success =>
+                {
+                    opening = false;
+                    if (!success)
+                    {
+                        Debug.LogWarning("Leaderboard progress sync failed.");
+                        return;
+                    }
 
-            if (GamePushService.Instance == null) return;
+                    if (this != null && isActiveAndEnabled)
+                        OpenConfiguredLeaderboard(service);
+                });
+                return;
+            }
 
-            GamePushService.Instance.OpenLeaderboard(
+            OpenConfiguredLeaderboard(service);
+        }
+
+        private void OpenConfiguredLeaderboard(GamePushService service)
+        {
+            service.OpenLeaderboard(
                 orderBy,
                 order,
                 withMe,
