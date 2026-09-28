@@ -243,6 +243,26 @@ Avoid:
 
 Filter command output whenever practical.
 
+## UI Authoring
+
+- Do not construct complete UI windows, panels, dialogs, or HUD elements from code at runtime.
+- UI structure must be authored as Unity prefabs / scene objects and remain visible and editable in the Unity Editor.
+- Scripts should control UI behavior and dynamic content, not build the static visual hierarchy.
+
+Runtime creation is appropriate only for genuinely dynamic content, for example:
+- ScrollRect/list/grid entries created from item prefabs.
+- Inventory slots or cards with a variable count.
+- Other repeated elements whose amount is determined at runtime.
+
+For normal UI:
+- Create and configure the GameObject/RectTransform hierarchy in a prefab or scene.
+- Assign references through serialized fields in the Inspector.
+- Prefer reusable prefabs for repeated UI elements.
+- Do not generate Images, Text/TMP objects, buttons, layouts, anchors, fonts, sprites, or complete panels in Awake/Start unless there is a specific technical reason.
+- Do not use runtime UI construction merely to avoid creating/editing a prefab.
+
+If a task requires a new UI window or HUD element, create the prefab/editor hierarchy first, then implement its behavior in code.
+
 ---
 
 ## Communication

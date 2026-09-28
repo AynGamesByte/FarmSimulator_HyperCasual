@@ -171,6 +171,7 @@ namespace CryingSnow.FarmingIsland
             Subscribe();
 
             WindowScaleAnimation.Show(gameObject, Close);
+            RefreshStaticLabels();
             SetTab(WindowTab.Storage);
             Refresh();
         }
@@ -689,7 +690,26 @@ namespace CryingSnow.FarmingIsland
             for (int i = 0; i < texts.Length; i++)
                 LocalizationManager.ApplyCurrentFont(texts[i]);
 
+            RefreshStaticLabels();
             Refresh();
+        }
+
+        private void RefreshStaticLabels()
+        {
+            SetStaticLabel("Panel/Tabs/StorageTab/Label", "ui.worker_house.storage", "STORAGE");
+            SetStaticLabel("Panel/Tabs/WorkerTab/Label", "ui.worker_house.worker", "WORKER");
+            SetStaticLabel("Panel/Storage/StorageUpgrade/StorageUpgradeTitle", "ui.worker_house.next_upgrade_title", "NEXT UPGRADE:");
+            SetStaticLabel("Panel/Worker/WorkerUpgradeTitle", "ui.worker_house.worker_upgrade_title", "WORKER UPGRADE");
+            SetStaticLabel("Panel/Worker/WorkSpeedCard/Label", "ui.worker_house.stat_work", "Work speed");
+            SetStaticLabel("Panel/Worker/HarvestRadiusCard/Label", "ui.worker_house.stat_harvest_radius", "Harvest radius");
+            SetStaticLabel("Panel/Worker/HarvestYieldCard/Label", "ui.worker_house.stat_yield", "Yield");
+        }
+
+        private void SetStaticLabel(string path, string key, string fallback)
+        {
+            TMP_Text label = transform.Find(path)?.GetComponent<TMP_Text>();
+            if (label != null)
+                label.text = LocalizationManager.Tr(key, fallback);
         }
 
         private void CacheUiReferences()

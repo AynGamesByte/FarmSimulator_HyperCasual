@@ -13255,6 +13255,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1591379634981724165}
+  - component: {fileID: 8250000000000000000}
   m_Layer: 5
   m_Name: Root
   m_TagString: Untagged
@@ -13283,6 +13284,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8250000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3932384232112721563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfb1d01baa258304184b59d8cac48902, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ScaleVisibility
+  target: {fileID: 1591379634981724165}
+  canvasGroup: {fileID: 0}
+  showDuration: 0.24
+  hideDuration: 0.18
+  showEase: 27
+  hideEase: 8
+  useUnscaledTime: 1
+  startHidden: 1
 --- !u!1 &3952577764202473795
 GameObject:
   m_ObjectHideFlags: 0
@@ -19005,6 +19026,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   joystick: {fileID: 5301309884336948199}
   mobileControlsPrefab: {fileID: 1002, guid: a68dfe5f09ee43a6a2f56a0607bce2f9, type: 3}
+  controlHintsPrefab: {fileID: 1002, guid: b67b3b48519545e1b4eb4b940f856ee0, type: 3}
+  contextActionHintPrefab: {fileID: 1002, guid: 0d5fe6a233574b919b5e4399a3f45e5e, type: 3}
   activityButton: {fileID: 5189283810524542828}
   progressBar: {fileID: 5189283810476862027}
   lineTension: {fileID: 5189283810874447702}
@@ -30057,10 +30080,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.DailyQuestHud
   dailyQuestManager: {fileID: 0}
   root: {fileID: 3932384232112721563}
+  rootVisibility: {fileID: 8250000000000000000}
   titleText: {fileID: 1075654790857821481}
   questsText: {fileID: 9094265420068494431}
   maxVisibleQuests: 5
   hideWhenUnavailable: 1
+  initialShowDelay: 5
 --- !u!1 &8249684390650851789
 GameObject:
   m_ObjectHideFlags: 0

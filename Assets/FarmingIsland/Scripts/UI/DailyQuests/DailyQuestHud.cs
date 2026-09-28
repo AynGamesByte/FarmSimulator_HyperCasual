@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -8,13 +9,25 @@ namespace CryingSnow.FarmingIsland
     {
         [SerializeField] private DailyQuestManager dailyQuestManager;
         [SerializeField] private GameObject root;
+        [SerializeField] private ScaleVisibility rootVisibility;
         [SerializeField] private TextMeshProUGUI titleText;
         [SerializeField] private TextMeshProUGUI questsText;
         [SerializeField, Min(1)] private int maxVisibleQuests = 5;
         [SerializeField] private bool hideWhenUnavailable = true;
+        [SerializeField, Min(0f)] private float initialShowDelay = 5f;
 
         private readonly StringBuilder builder = new StringBuilder(192);
         private bool subscribed;
+        private bool delayElapsed;
+        private bool rootRequestedVisible;
+        private float showAtRealtime;
+        private Coroutine showDelayCoroutine;
+
+        private void Awake()
+        {
+            showAtRealtime = Time.realtimeSinceStartup + initialShowDelay;
+            delayElapsed = initialShowDelay <= 0f;
+        }
 
         private void OnEnable()
         {
@@ -22,6 +35,9 @@ namespace CryingSnow.FarmingIsland
             Subscribe();
             LocalizationManager.LanguageChanged += OnLanguageChanged;
             Refresh();
+
+            if (!delayElapsed)
+                showDelayCoroutine = StartCoroutine(ShowAfterInitialDelay());
         }
 
         private void Start()
@@ -33,6 +49,12 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            if (showDelayCoroutine != null)
+            {
+                StopCoroutine(showDelayCoroutine);
+                showDelayCoroutine = null;
+            }
+
             Unsubscribe();
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
         }
@@ -144,10 +166,29 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
+        private IEnumerator ShowAfterInitialDelay()
+        {
+            float remaining = showAtRealtime - Time.realtimeSinceStartup;
+            if (remaining > 0f)
+                yield return new WaitForSecondsRealtime(remaining);
+
+            delayElapsed = true;
+            showDelayCoroutine = null;
+            SetRootVisible(rootRequestedVisible);
+        }
+
         private void SetRootVisible(bool visible)
         {
-            if (root != null && root != gameObject)
-                root.SetActive(visible);
+            rootRequestedVisible = visible;
+
+            if (rootVisibility != null)
+            {
+                rootVisibility.SetVisible(delayElapsed && visible, !delayElapsed || !visible);
+            }
+            else if (root != null && root != gameObject)
+            {
+                root.SetActive(delayElapsed && visible);
+            }
         }
 
         private void SetText(TextMeshProUGUI text, string value)

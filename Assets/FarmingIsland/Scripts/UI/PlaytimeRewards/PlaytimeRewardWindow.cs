@@ -119,7 +119,7 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             bool shown = RewardedRewardChoiceWindow.Show(
-                milestone.Title,
+                () => milestone.Title,
                 milestone.Rewards,
                 "playtime_reward_x2",
                 () => playtimeRewardManager.TryClaimMilestone(

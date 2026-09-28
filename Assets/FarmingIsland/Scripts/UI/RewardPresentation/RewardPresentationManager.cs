@@ -81,9 +81,7 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            int safeGrantCount = Mathf.Max(1, grantCount);
-            for (int i = 0; i < safeGrantCount; i++)
-                RewardService.Grant(rewards);
+            GrantRewards(rewards, grantCount, null);
         }
 
         public void RegisterTarget(RewardFlyTarget target)
@@ -153,17 +151,7 @@ namespace CryingSnow.FarmingIsland
             if (rewards == null) return;
 
             var resolvedRewards = new List<RewardData>();
-            int safeGrantCount = Mathf.Max(1, grantCount);
-            for (int pass = 0; pass < safeGrantCount; pass++)
-            {
-                for (int i = 0; i < rewards.Count; i++)
-                {
-                    RewardData reward = RewardService.GrantAndResolve(
-                        rewards[i]);
-                    if (reward != null)
-                        resolvedRewards.Add(reward);
-                }
-            }
+            GrantRewards(rewards, grantCount, resolvedRewards);
 
             if (resolvedRewards.Count == 0)
                 return;
@@ -186,6 +174,40 @@ namespace CryingSnow.FarmingIsland
             }
 
             StartPlaying();
+        }
+
+        private static void GrantRewards(
+            IReadOnlyList<RewardData> rewards,
+            int grantCount,
+            List<RewardData> resolvedRewards)
+        {
+            if (rewards == null) return;
+
+            int safeGrantCount = Mathf.Max(1, grantCount);
+            for (int pass = 0; pass < safeGrantCount; pass++)
+            {
+                for (int i = 0; i < rewards.Count; i++)
+                {
+                    RewardData reward = rewards[i];
+                    if (reward == null) continue;
+
+                    // Quantity rewards are granted and presented once at the
+                    // multiplied amount. Cosmetic rewards remain separate:
+                    // a second grant may become duplicate compensation.
+                    bool quantityReward = reward.Type == RewardType.Coins
+                        || reward.Type == RewardType.Diamonds
+                        || reward.Type == RewardType.Item
+                        || reward.Type == RewardType.Experience;
+                    if (quantityReward && pass > 0) continue;
+
+                    RewardData toGrant = quantityReward && safeGrantCount > 1
+                        ? reward.WithMultipliedAmount(safeGrantCount)
+                        : reward;
+                    RewardData resolved = RewardService.GrantAndResolve(toGrant);
+                    if (resolved != null)
+                        resolvedRewards?.Add(resolved);
+                }
+            }
         }
 
         private void StartPlaying()

@@ -67,5 +67,15 @@ namespace CryingSnow.FarmingIsland
             this.cosmeticItemId = cosmeticItemId;
             this.duplicateCompensationDiamonds = Mathf.Max(0, duplicateCompensationDiamonds);
         }
+
+        internal RewardData WithMultipliedAmount(int multiplier)
+        {
+            var copy = (RewardData)MemberwiseClone();
+            long multipliedAmount = (long)amount * Mathf.Max(1, multiplier);
+            copy.amount = multipliedAmount >= int.MaxValue
+                ? int.MaxValue
+                : (int)multipliedAmount;
+            return copy;
+        }
     }
 }

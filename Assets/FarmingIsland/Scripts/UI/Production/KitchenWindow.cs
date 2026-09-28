@@ -225,6 +225,7 @@ namespace CryingSnow.FarmingIsland
             Subscribe();
 
             WindowScaleAnimation.Show(gameObject, HandleClose);
+            RefreshStaticLabels();
             SelectInitialRecipe();
             RebuildRecipeList();
             Refresh();
@@ -2422,7 +2423,25 @@ namespace CryingSnow.FarmingIsland
                     texts[i]);
             }
 
+            RefreshStaticLabels();
             Refresh();
+        }
+
+        private void RefreshStaticLabels()
+        {
+            SetStaticLabel("Panel/Title", "ui.kitchen.title", "KITCHEN");
+            SetStaticLabel("Panel/RecipesContent/RecipeList/Header", "ui.kitchen.recipes", "RECIPES");
+            SetStaticLabel("Panel/RecipesContent/RecipeDetails/IngredientsHeader", "ui.kitchen.ingredients", "INGREDIENTS");
+            SetStaticLabel("Panel/UpgradeContent/Current/Header", "ui.kitchen.current_kitchen", "CURRENT KITCHEN");
+            SetStaticLabel("Panel/UpgradeContent/Next/Header", "ui.kitchen.next_upgrade", "NEXT UPGRADE");
+            SetStaticLabel("Panel/UpgradeContent/Next/CostHeader", "ui.kitchen.upgrade_cost", "COST");
+        }
+
+        private void SetStaticLabel(string path, string key, string fallback)
+        {
+            TMP_Text label = transform.Find(path)?.GetComponent<TMP_Text>();
+            if (label != null)
+                label.text = LocalizationManager.Tr(key, fallback);
         }
 
 #if UNITY_EDITOR

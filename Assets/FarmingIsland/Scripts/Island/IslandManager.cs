@@ -155,6 +155,14 @@ namespace CryingSnow.FarmingIsland
         #region Public Properties
         public int IslandSize => islandSize;
         public bool IsGameDataLoaded => data != null;
+        public bool HasPendingControlHints => data != null && data.ControlHintsState == 1;
+
+        public void CompleteControlHints()
+        {
+            if (!HasPendingControlHints) return;
+            data.ControlHintsState = 2;
+            SaveGameNow();
+        }
 
         public List<Island> UnlockedIslands { get; private set; } = new List<Island>();
         public List<PurchaserData> Purchasers { get; private set; } = new List<PurchaserData>();
@@ -1410,6 +1418,7 @@ namespace CryingSnow.FarmingIsland
             var createdData = new GameData(
                 startingMoney,
                 new List<bool>(authoredIslandUnlocks));
+            createdData.ControlHintsState = 1;
             EnsureSaveIdentity(createdData);
             return createdData;
         }

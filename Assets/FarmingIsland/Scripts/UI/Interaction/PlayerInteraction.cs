@@ -32,6 +32,8 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Min(0f)] private float playerVerticalOffset = 0.75f;
         [SerializeField, Min(0f)] private float showDuration = 0.24f;
         [SerializeField, Min(0f)] private float hideDuration = 0.14f;
+        [SerializeField, Range(1f, 1.15f)] private float inputPulseScale = 1.06f;
+        [SerializeField, Min(0.05f)] private float inputPulseHalfDuration = 0.55f;
 
         private static PlayerInteraction instance;
 
@@ -43,6 +45,8 @@ namespace CryingSnow.FarmingIsland
         private PlayerController player;
         private Entry activeEntry;
         private Vector3 visibleScale = Vector3.one;
+        private Vector3 inputBaseScale = Vector3.one;
+        private Tween inputPulseTween;
         private int animationVersion;
         private bool visualShown;
         private bool attachedToUi;
@@ -135,7 +139,10 @@ namespace CryingSnow.FarmingIsland
                 visibleScale = promptRoot.localScale;
 
             if (inputButton != null)
+            {
+                inputBaseScale = inputButton.transform.localScale;
                 inputButton.onClick.AddListener(InvokeActiveInteraction);
+            }
 
             RefreshPlatformVisual();
             HideVisual(immediate: true);
@@ -462,6 +469,7 @@ namespace CryingSnow.FarmingIsland
             animationVersion++;
             screenRoot.SetAsLastSibling();
             promptRoot.gameObject.SetActive(true);
+            StartInputPulse();
             promptRoot.DOKill();
             promptCanvasGroup.DOKill();
             promptRoot.localScale = Vector3.zero;
@@ -484,6 +492,7 @@ namespace CryingSnow.FarmingIsland
 
             visualShown = false;
             int version = ++animationVersion;
+            StopInputPulse();
             promptRoot.DOKill();
             promptCanvasGroup.DOKill();
 
@@ -506,6 +515,26 @@ namespace CryingSnow.FarmingIsland
             promptCanvasGroup.DOFade(0f, hideDuration)
                 .SetEase(Ease.InQuad)
                 .SetUpdate(true);
+        }
+
+        private void StartInputPulse()
+        {
+            if (inputButton == null) return;
+
+            StopInputPulse();
+            inputPulseTween = inputButton.transform
+                .DOScale(inputBaseScale * inputPulseScale, inputPulseHalfDuration)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetUpdate(true);
+        }
+
+        private void StopInputPulse()
+        {
+            inputPulseTween?.Kill();
+            inputPulseTween = null;
+            if (inputButton != null)
+                inputButton.transform.localScale = inputBaseScale;
         }
     }
 }

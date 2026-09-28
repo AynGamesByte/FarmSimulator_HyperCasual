@@ -55,6 +55,8 @@ MonoBehaviour:
   actionIcon: {fileID: 1403}
   zoomInButton: {fileID: 1704}
   zoomOutButton: {fileID: 1904}
+  actionPulseScale: 1.045
+  actionPulseHalfDuration: 0.42
   axeIcon: {fileID: 21300000, guid: 36622afc7e8f496c902004c77ae4e9ac, type: 3}
   pickaxeIcon: {fileID: 21300000, guid: aa3118d9dcb94b29bc2ec4561f93cad3, type: 3}
   scytheIcon: {fileID: 21300000, guid: 917b56c41aac4b03b7b97d123064301d, type: 3}

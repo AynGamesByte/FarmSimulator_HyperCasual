@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using SimpleInputNamespace;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,6 +20,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Image actionIcon;
         [SerializeField] private Button zoomInButton;
         [SerializeField] private Button zoomOutButton;
+
+        [Header("Action Pulse")]
+        [SerializeField, Range(1f, 1.15f)] private float actionPulseScale = 1.045f;
+        [SerializeField, Min(0.05f)] private float actionPulseHalfDuration = 0.42f;
 
         [Header("Action Sprites")]
         [SerializeField] private Sprite axeIcon;
@@ -48,9 +53,12 @@ namespace CryingSnow.FarmingIsland
         private bool hadControl;
         private bool pendingActionUp;
         private ThirdPersonVirtualCameraProfile cameraProfile;
+        private Tween actionPulseTween;
+        private Vector3 actionBaseScale;
 
         private void Awake()
         {
+            actionBaseScale = actionFace.rectTransform.localScale;
             zoomInButton.onClick.AddListener(ZoomIn);
             zoomOutButton.onClick.AddListener(ZoomOut);
         }
@@ -107,6 +115,7 @@ namespace CryingSnow.FarmingIsland
             safeArea.gameObject.SetActive(canControl);
             if (!canControl)
             {
+                SetActionPulse(false);
                 ReleaseTouches();
                 if (hadControl) joystick.ReleasePointer();
                 if (hadControl && !mobile && player != null) player.StopFarmAction();
@@ -118,6 +127,7 @@ namespace CryingSnow.FarmingIsland
 
             bool available = player.TryGetActionIcon(out ActionKind context);
             actionFace.gameObject.SetActive(available);
+            SetActionPulse(available);
             if (available)
             {
                 Sprite sprite = GetActionSprite(context);
@@ -197,6 +207,30 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
+        private void SetActionPulse(bool shouldPulse)
+        {
+            if (!shouldPulse)
+            {
+                if (actionPulseTween == null) return;
+
+                actionPulseTween.Kill();
+                actionPulseTween = null;
+                actionFace.rectTransform.localScale = actionBaseScale;
+                return;
+            }
+
+            if (actionPulseTween != null && actionPulseTween.IsActive())
+                return;
+
+            RectTransform target = actionFace.rectTransform;
+            target.localScale = actionBaseScale;
+            actionPulseTween = target
+                .DOScale(actionBaseScale * actionPulseScale, actionPulseHalfDuration)
+                .SetEase(Ease.InOutSine)
+                .SetLoops(-1, LoopType.Yoyo)
+                .SetUpdate(true);
+        }
+
         private GameObject GetTouchTarget(Touch touch)
         {
             EventSystem events = EventSystem.current;
@@ -273,6 +307,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            SetActionPulse(false);
             pendingActionUp |= ActionHeld;
             ReleaseTouches();
             if (joystick != null && GameplayInput.UsesMobileControls) joystick.ReleasePointer();

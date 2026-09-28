@@ -16,6 +16,8 @@ namespace CryingSnow.FarmingIsland
         // Legacy/client timestamp. Kept for old saves and as a final
         // tie-breaker only; it is no longer the primary conflict authority.
         public long LastSavedUtcTicks;
+        // 0 = save predates control hints, 1 = first-play hint pending, 2 = shown.
+        public int ControlHintsState;
         public int Coin;
         public int Diamonds;
         public CoreResourceWalletData CoreResources;

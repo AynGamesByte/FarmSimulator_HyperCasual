@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-#if !UNITY_EDITOR && UNITY_WEBGL
+#if UNITY_EDITOR || UNITY_WEBGL
 using GamePush;
 #endif
 
@@ -19,15 +19,12 @@ namespace CryingSnow.FarmingIsland
         public static event Action<GameLanguage> LanguageChanged;
 
         [SerializeField] private LocalizationTable table;
-        [SerializeField] private GameLanguage defaultLanguage = GameLanguage.English;
-        [SerializeField] private bool useSystemLanguageOnFirstLaunch = true;
         [SerializeField] private TMP_FontAsset russianTmpFont;
         [SerializeField] private TMP_FontAsset englishTmpFont;
         [SerializeField] private Font russianLegacyFont;
         [SerializeField] private Font englishLegacyFont;
 
         private GameLanguage currentLanguage;
-        private bool hasSavedLanguage;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private static readonly HashSet<string> ReportedMissingKeys =
@@ -47,24 +44,25 @@ namespace CryingSnow.FarmingIsland
             }
 
             Instance = this;
-            hasSavedLanguage = TryGetSavedLanguage(out _);
             currentLanguage = LoadLanguage();
             LanguageChanged?.Invoke(currentLanguage);
         }
 
         private void OnEnable()
         {
-#if !UNITY_EDITOR && UNITY_WEBGL
-            GP_Init.OnReady += ApplyGamePushLanguageOnFirstLaunch;
+#if UNITY_EDITOR || UNITY_WEBGL
+            GP_Init.OnReady += ApplyGamePushLanguage;
+            GP_Language.OnChangeLanguage += OnGamePushLanguageChanged;
             if (GP_Init.isReady)
-                ApplyGamePushLanguageOnFirstLaunch();
+                ApplyGamePushLanguage();
 #endif
         }
 
         private void OnDisable()
         {
-#if !UNITY_EDITOR && UNITY_WEBGL
-            GP_Init.OnReady -= ApplyGamePushLanguageOnFirstLaunch;
+#if UNITY_EDITOR || UNITY_WEBGL
+            GP_Init.OnReady -= ApplyGamePushLanguage;
+            GP_Language.OnChangeLanguage -= OnGamePushLanguageChanged;
 #endif
         }
 
@@ -89,18 +87,24 @@ namespace CryingSnow.FarmingIsland
             bool changed = currentLanguage != language;
 
             currentLanguage = language;
-            hasSavedLanguage = true;
             PlayerPrefs.SetString(LanguagePrefsKey, language.ToString());
             PlayerPrefs.Save();
 
             if (changed)
                 LanguageChanged?.Invoke(currentLanguage);
+
+#if UNITY_EDITOR || UNITY_WEBGL
+            if (GP_Init.isReady)
+                GP_Language.Change(language == GameLanguage.Russian
+                    ? Language.Russian
+                    : Language.English);
+#endif
         }
 
         public string Get(string key, string fallback = null)
         {
             if (string.IsNullOrWhiteSpace(key))
-                return fallback ?? string.Empty;
+                return SafeFallback(fallback, string.Empty, currentLanguage);
 
             if (table != null && table.TryGet(key, currentLanguage, out string tableValue))
                 return tableValue;
@@ -109,7 +113,7 @@ namespace CryingSnow.FarmingIsland
                 return builtinValue;
 
             ReportMissingKey(key);
-            return fallback ?? key;
+            return SafeFallback(fallback, key, currentLanguage);
         }
 
         public string Format(string key, params object[] args)
@@ -148,7 +152,7 @@ namespace CryingSnow.FarmingIsland
                 return builtinValue;
 
             ReportMissingKey(key);
-            return fallback ?? key ?? string.Empty;
+            return SafeFallback(fallback, key ?? string.Empty, language);
         }
 
         public static string Select(
@@ -162,10 +166,10 @@ namespace CryingSnow.FarmingIsland
             if (!string.IsNullOrEmpty(value))
                 return value;
 
-            value = CurrentLanguage == GameLanguage.Russian
-                ? english
-                : russian;
-            return string.IsNullOrEmpty(value) ? fallback ?? string.Empty : value;
+            if (CurrentLanguage == GameLanguage.Russian && !string.IsNullOrEmpty(english))
+                return english;
+
+            return SafeFallback(fallback, string.Empty, CurrentLanguage);
         }
 
         public static string TrFormat(string key, params object[] args)
@@ -241,10 +245,7 @@ namespace CryingSnow.FarmingIsland
             if (TryGetSavedLanguage(out GameLanguage savedLanguage))
                 return savedLanguage;
 
-            if (useSystemLanguageOnFirstLaunch)
-                return ResolveSystemLanguage(Application.systemLanguage);
-
-            return defaultLanguage;
+            return GameLanguage.English;
         }
 
         private static GameLanguage GetSavedOrDefaultLanguage()
@@ -252,7 +253,7 @@ namespace CryingSnow.FarmingIsland
             if (TryGetSavedLanguage(out GameLanguage savedLanguage))
                 return savedLanguage;
 
-            return ResolveSystemLanguage(Application.systemLanguage);
+            return GameLanguage.English;
         }
 
         private static bool TryGetSavedLanguage(out GameLanguage language)
@@ -266,26 +267,40 @@ namespace CryingSnow.FarmingIsland
                 && Enum.IsDefined(typeof(GameLanguage), language);
         }
 
-        private static GameLanguage ResolveSystemLanguage(SystemLanguage language)
+        private static string SafeFallback(string fallback, string key, GameLanguage language)
         {
-            return language == SystemLanguage.Russian
-                ? GameLanguage.Russian
-                : GameLanguage.English;
+            if (string.IsNullOrEmpty(fallback))
+                return key;
+
+            if (language == GameLanguage.English)
+            {
+                for (int i = 0; i < fallback.Length; i++)
+                {
+                    if (fallback[i] >= '\u0400' && fallback[i] <= '\u052F')
+                        return key;
+                }
+            }
+
+            return fallback;
         }
 
-#if !UNITY_EDITOR && UNITY_WEBGL
-        private void ApplyGamePushLanguageOnFirstLaunch()
+#if UNITY_EDITOR || UNITY_WEBGL
+        private void ApplyGamePushLanguage()
         {
-            if (hasSavedLanguage || !useSystemLanguageOnFirstLaunch)
-                return;
+            OnGamePushLanguageChanged(GP_Language.Current());
+        }
 
-            GameLanguage platformLanguage = GP_Language.Current() == Language.Russian
+        private void OnGamePushLanguageChanged(Language language)
+        {
+            GameLanguage platformLanguage = language == Language.Russian
                 ? GameLanguage.Russian
                 : GameLanguage.English;
             if (currentLanguage == platformLanguage)
                 return;
 
             currentLanguage = platformLanguage;
+            PlayerPrefs.SetString(LanguagePrefsKey, platformLanguage.ToString());
+            PlayerPrefs.Save();
             LanguageChanged?.Invoke(currentLanguage);
         }
 #endif

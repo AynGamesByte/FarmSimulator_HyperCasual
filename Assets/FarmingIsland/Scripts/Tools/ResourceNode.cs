@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
         private static readonly HashSet<ResourceNode> ActiveNodes = new HashSet<ResourceNode>();
         private static readonly HashSet<ResourceNode> NearbyNodes = new HashSet<ResourceNode>();
         private static readonly HashSet<PlayerController> GatheringPlayers = new HashSet<PlayerController>();
+        internal static event System.Action<PlayerController, ToolType> OnPlayerGatherHit;
 
         private enum NodeState
         {
@@ -114,6 +115,7 @@ namespace CryingSnow.FarmingIsland
             ActiveNodes.Clear();
             NearbyNodes.Clear();
             GatheringPlayers.Clear();
+            OnPlayerGatherHit = null;
         }
 
         private void OnEnable()
@@ -350,6 +352,7 @@ namespace CryingSnow.FarmingIsland
 
             CancelPartialRecovery();
             ApplyHit(player, appliedDamage, rewardAmount, playSharedFeedback);
+            OnPlayerGatherHit?.Invoke(player, requiredTool);
             return true;
         }
 

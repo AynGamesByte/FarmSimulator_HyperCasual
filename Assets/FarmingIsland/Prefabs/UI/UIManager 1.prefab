@@ -3543,6 +3543,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   joystick: {fileID: 5301309884336948199}
   mobileControlsPrefab: {fileID: 1002, guid: a68dfe5f09ee43a6a2f56a0607bce2f9, type: 3}
+  controlHintsPrefab: {fileID: 1002, guid: b67b3b48519545e1b4eb4b940f856ee0, type: 3}
   activityButton: {fileID: 5189283810524542828}
   progressBar: {fileID: 5189283810476862027}
   lineTension: {fileID: 5189283810874447702}

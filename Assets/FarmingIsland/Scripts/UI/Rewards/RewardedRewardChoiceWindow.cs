@@ -65,7 +65,7 @@ namespace CryingSnow.FarmingIsland
         private readonly StringBuilder rewardsBuilder =
             new StringBuilder(128);
 
-        private string rewardTitle;
+        private Func<string> rewardTitleProvider;
         private IReadOnlyList<RewardData> rewards;
         private string rewardTag;
         private Func<bool> normalClaim;
@@ -74,7 +74,7 @@ namespace CryingSnow.FarmingIsland
         private bool listenersAdded;
 
         public static bool Show(
-            string title,
+            Func<string> titleProvider,
             IReadOnlyList<RewardData> rewardList,
             string tag,
             Func<bool> onNormalClaim,
@@ -95,7 +95,7 @@ namespace CryingSnow.FarmingIsland
             if (window == null)
                 return false;
 
-            window.rewardTitle = title;
+            window.rewardTitleProvider = titleProvider;
             window.rewards = rewardList;
             window.rewardTag = string.IsNullOrWhiteSpace(tag)
                 ? "reward_x2"
@@ -305,6 +305,7 @@ namespace CryingSnow.FarmingIsland
         private void Hide()
         {
             rewardedRequestInProgress = false;
+            rewardTitleProvider = null;
             normalClaim = null;
             doubledClaim = null;
             WindowScaleAnimation.Hide(gameObject);
@@ -317,6 +318,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Refresh()
         {
+            string rewardTitle = rewardTitleProvider?.Invoke();
             if (titleText != null)
             {
                 titleText.text = string.IsNullOrWhiteSpace(rewardTitle)

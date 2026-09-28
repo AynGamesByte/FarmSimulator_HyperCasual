@@ -302,7 +302,7 @@ RectTransform:
   m_GameObject: {fileID: 3639391234940919374}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7499841672373083971}
@@ -335,6 +335,8 @@ MonoBehaviour:
   playerVerticalOffset: 0.75
   showDuration: 0.24
   hideDuration: 0.14
+  inputPulseScale: 1.06
+  inputPulseHalfDuration: 0.55
 --- !u!1 &4336717238625925913
 GameObject:
   m_ObjectHideFlags: 0

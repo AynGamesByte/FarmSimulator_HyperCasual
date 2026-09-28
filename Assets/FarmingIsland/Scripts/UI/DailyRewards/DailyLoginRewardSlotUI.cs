@@ -138,7 +138,7 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             bool shown = RewardedRewardChoiceWindow.Show(
-                rewardDay.Title,
+                () => rewardDay.Title,
                 rewardDay.Rewards,
                 "daily_login_reward_x2",
                 () => dailyLoginManager.TryClaimDay(

@@ -12,6 +12,8 @@ namespace CryingSnow.FarmingIsland
     {
         public static UIManager Instance { get; private set; }
         public bool IsInitialized { get; private set; }
+        public bool IsScreenFaderActive => screenFader != null
+            && screenFader.gameObject.activeInHierarchy;
 
         [SerializeField, Tooltip("The virtual joystick used for movement input.")]
         private Joystick joystick;
@@ -19,6 +21,12 @@ namespace CryingSnow.FarmingIsland
 
         [SerializeField, Tooltip("Authored mobile controls with editable button images and action sprites.")]
         private MobileControlsUI mobileControlsPrefab;
+
+        [SerializeField, Tooltip("First-play visual control hints prefab.")]
+        private ControlTutorialHints controlHintsPrefab;
+
+        [SerializeField, Tooltip("Contextual primary-action hint prefab.")]
+        private ContextActionHint contextActionHintPrefab;
 
         [SerializeField, Tooltip("Button used for triggering activity-related actions.")]
         private Button activityButton;
@@ -227,6 +235,12 @@ namespace CryingSnow.FarmingIsland
         {
             RefreshJoystickVisibility();
             MobileControlsUI.Create(mobileControlsPrefab, UiRoot, joystick);
+            ControlTutorialHints controlHints = null;
+            if (controlHintsPrefab != null)
+                controlHints = Instantiate(controlHintsPrefab, UiRoot, false);
+            if (contextActionHintPrefab != null)
+                Instantiate(contextActionHintPrefab, UiRoot, false)
+                    .BindTutorial(controlHints);
             SubscribeToCoreResourceEvents();
             RefreshCoreResourceHud();
             IsInitialized = true;
@@ -258,6 +272,7 @@ namespace CryingSnow.FarmingIsland
                 inventoryButton.onClick.AddListener(OpenInventory);
 
             LocalizationManager.LanguageChanged += OnLanguageChanged;
+            RefreshLocalizedStaticText();
             SubscribeToCoreResourceEvents();
         }
 
@@ -505,6 +520,19 @@ namespace CryingSnow.FarmingIsland
 
             if (inventoryButtonText != null)
                 inventoryButtonText.text = LocalizationManager.Tr("ui.inventory.title", "Inventory");
+
+            Transform root = UiRoot;
+            SetLocalizedHudLabel(root, "PlaytimeRewardButton/Text", "ui.hud.playtime", "Playtime");
+            SetLocalizedHudLabel(root, "DailyQuestButton/Text", "ui.hud.quests", "Quests");
+            SetLocalizedHudLabel(root, "DailyRewardButton/Text", "ui.hud.gift", "Gift");
+            SetLocalizedHudLabel(root, "RewardTestPanel/Test Diamonds/Text", "ui.reward_test.diamonds", "+100 DIAMONDS");
+        }
+
+        private static void SetLocalizedHudLabel(Transform root, string path, string key, string fallback)
+        {
+            TMP_Text label = root != null ? root.Find(path)?.GetComponent<TMP_Text>() : null;
+            if (label != null)
+                label.text = LocalizationManager.Tr(key, fallback);
         }
 
         private void RefreshCoreResourceHud()
