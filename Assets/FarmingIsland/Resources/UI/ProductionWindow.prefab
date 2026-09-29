@@ -786,7 +786,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4dbb8d54bb8e4264f94f3ba1f53cff6e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: aa90b7e9f94f599499744010511ff4d3, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5730,7 +5730,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.ProductionWindow
   roundedSprite: {fileID: 21300000, guid: b4e914402a2894a4ab2b0fb15617483e, type: 3}
   arrowSprite: {fileID: 21300000, guid: f19b0f013d7a25b4bbe11a11521c8205, type: 3}
-  videoAdSprite: {fileID: 21300000, guid: 4dbb8d54bb8e4264f94f3ba1f53cff6e, type: 3}
+  videoAdSprite: {fileID: 21300000, guid: aa90b7e9f94f599499744010511ff4d3, type: 3}
   titleText: {fileID: 1846449384371095239}
   subtitleText: {fileID: 3255281517342705135}
   inputAmountText: {fileID: 16570824693366499}

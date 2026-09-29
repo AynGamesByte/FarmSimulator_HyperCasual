@@ -19085,6 +19085,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.QuestManager
   questHUD: {fileID: 1653074339056175285}
+  arrowGuidePrefab: {fileID: 4897899395947495163, guid: 8fb33da22f5c8e14d90a0dc509bed222, type: 3}
   useDynamicProgression: 0
   maxUnlockQuestTarget: 5
   baseDynamicReward: 50
@@ -19094,102 +19095,192 @@ MonoBehaviour:
     type: 0
     title: Plant tomatoes
     localizedTitle:
-      key: 
-      russian: 
-      english: 
-    itemId: 
-    targetAmount: 6
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
     rewardCoins: 50
   - id: tutorial_water_tomatoes
     type: 1
     title: Water tomatoes
     localizedTitle:
-      key: 
-      russian: 
-      english: 
-    itemId: 
-    targetAmount: 6
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
     rewardCoins: 50
   - id: tutorial_collect_tomatoes
-    type: 9
+    type: 2
     title: Collect tomatoes
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: Tomato
-    targetAmount: 6
+    targetAmount: 1
     rewardCoins: 100
   - id: tutorial_sell_tomatoes
     type: 3
     title: Sell tomatoes
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: Tomato
-    targetAmount: 6
+    targetAmount: 1
     rewardCoins: 100
   - id: tutorial_unlock_island
     type: 4
     title: Unlock a new island
     localizedTitle:
-      key: 
-      russian: 
-      english: 
-    itemId: 
+      key:
+      russian:
+      english:
+    itemId:
     targetAmount: 1
     rewardCoins: 100
+  - id: tutorial_unlock_second_island
+    type: 4
+    title: Unlock a new island
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
+    rewardCoins: 0
   - id: tutorial_gather_wood
     type: 9
     title: Gather wood
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: Wood
-    targetAmount: 50
-    rewardCoins: 50
+    targetAmount: 1
+    rewardCoins: 0
   - id: tutorial_mine_stone
     type: 9
     title: Mine stone
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: Stone
-    targetAmount: 20
-    rewardCoins: 50
+    targetAmount: 1
+    rewardCoins: 0
+  - id: tutorial_house_coins
+    type: 11
+    title: Save coins for the farmer house
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
+    rewardCoins: 0
+  - id: tutorial_build_house
+    type: 14
+    title: Build the farmer house
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId: worker_house_island_3
+    targetAmount: 1
+    rewardCoins: 200
+  - id: tutorial_worker_coins
+    type: 11
+    title: Save coins to hire a worker
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
+    rewardCoins: 0
+  - id: tutorial_hire_worker
+    type: 6
+    title: Hire a worker
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId: worker_house_island_3
+    targetAmount: 1
+    rewardCoins: 200
+  - id: tutorial_unlock_sawmill_island
+    type: 4
+    title: Unlock the sawmill island
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId:
+    targetAmount: 1
+    rewardCoins: 100
   - id: tutorial_build_sawmill
     type: 14
     title: Build the sawmill
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: sawmill_01
     targetAmount: 1
     rewardCoins: 200
+  - id: tutorial_sawmill_wood
+    type: 9
+    title: Gather five wood
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId: Wood
+    targetAmount: 5
+    rewardCoins: 0
   - id: tutorial_queue_sawmill
     type: 15
-    title: Queue wood at the sawmill
+    title: Produce planks
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: sawmill_01_production
     targetAmount: 1
     rewardCoins: 100
+  - id: tutorial_wait_planks
+    type: 16
+    title: Wait for planks to finish
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId: sawmill_01_production
+    targetAmount: 1
+    rewardCoins: 0
   - id: tutorial_produce_planks
     type: 12
-    title: Produce planks
+    title: Collect the finished planks
     localizedTitle:
-      key: 
-      russian: 
-      english: 
+      key:
+      russian:
+      english:
     itemId: Plank
-    targetAmount: 10
+    targetAmount: 1
     rewardCoins: 250
+  - id: tutorial_collect_house_crop
+    type: 17
+    title: Collect the harvest from the farmer house
+    localizedTitle:
+      key:
+      russian:
+      english:
+    itemId: worker_house_island_3
+    targetAmount: 1
+    rewardCoins: 0
 --- !u!114 &760000000000000101
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24788,7 +24879,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4dbb8d54bb8e4264f94f3ba1f53cff6e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: aa90b7e9f94f599499744010511ff4d3, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

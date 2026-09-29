@@ -92,6 +92,11 @@ namespace CryingSnow.FarmingIsland
         public int HirePrice =>
             config != null ? config.HirePrice : 0;
         public bool IsWorkerHired => WorkerLevel > 0;
+        public bool HasHiredWorker()
+        {
+            LoadProgress();
+            return IsWorkerHired;
+        }
         public bool HasStorageSpace => StorageAmount < StorageCapacity;
         public bool IsAutoSellUnlocked =>
             IslandManager.Instance != null
@@ -289,6 +294,7 @@ namespace CryingSnow.FarmingIsland
 
             SpawnWorker();
             PlaySuccess();
+            QuestEvents.ReportPlayerAction(QuestType.HireFarmer);
             Changed?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -384,6 +390,8 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             progressData.StoredAmount -= collected;
+            QuestEvents.ReportPlayerItemProgress(
+                QuestType.CollectHouseCrop, HouseId, collected);
             if (collected < storedBeforeCollection)
                 UIManager.Instance?.ShowInventoryFullMessage();
             PlayCollectionFeedback(collected);

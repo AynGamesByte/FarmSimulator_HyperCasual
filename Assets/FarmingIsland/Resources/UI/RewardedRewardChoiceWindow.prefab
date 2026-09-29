@@ -587,7 +587,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.RewardedRewardChoiceWindow
   roundedSprite: {fileID: 21300000, guid: b4e914402a2894a4ab2b0fb15617483e, type: 3}
-  videoAdSprite: {fileID: 21300000, guid: 4dbb8d54bb8e4264f94f3ba1f53cff6e, type: 3}
+  videoAdSprite: {fileID: 21300000, guid: aa90b7e9f94f599499744010511ff4d3, type: 3}
   closeSprite: {fileID: 21300000, guid: f7db7a3bf047f5441bd131505a715513, type: 3}
   titleText: {fileID: 4241276460603608773}
   descriptionText: {fileID: 5551406200992929166}

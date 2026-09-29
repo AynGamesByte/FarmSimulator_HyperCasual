@@ -98,6 +98,28 @@ namespace CryingSnow.FarmingIsland
 
         public State GetSoilState() => state;
 
+        public void RestoreTutorialState(State restoredState)
+        {
+            state = restoredState;
+            farmer = null;
+            if (restoredState == State.Sprout)
+            {
+                GameObject sprout = Instantiate(farm.CropData.SproutPrefab, transform);
+                sprout.transform.localScale = Vector3.one;
+                ApplySoilColor(dryColor);
+            }
+            else if (restoredState == State.Harvest)
+            {
+                GameObject plant = Instantiate(farm.CropData.PlantPrefab, transform);
+                plant.transform.localScale = Vector3.one;
+                originalPlantRotation = plant.transform.rotation;
+                foreach (Transform crop in plant.transform)
+                    crop.localScale = Vector3.one;
+                ApplySoilColor(wetColor);
+            }
+            OnStateChanged?.Invoke();
+        }
+
         public void SetSoilState(State state, Transform farmer)
         {
             this.state = state;

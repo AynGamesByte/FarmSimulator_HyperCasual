@@ -12,10 +12,11 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private string itemId;
         [SerializeField, Min(1)] private int targetAmount = 1;
         [SerializeField, Min(0)] private int rewardCoins;
+        [System.NonSerialized] private string runtimeTitle;
 
         public string Id => string.IsNullOrEmpty(id) ? BuildDefaultId() : id;
         public QuestType Type => type;
-        public string Title => GetTitle();
+        public string Title => string.IsNullOrEmpty(runtimeTitle) ? GetTitle() : runtimeTitle;
         public string RawTitle => title;
         public string ItemId => itemId;
         public int TargetAmount => targetAmount;
@@ -39,7 +40,29 @@ namespace CryingSnow.FarmingIsland
         {
             QuestStep copy = new QuestStep(type, title, targetAmount, rewardCoins, itemId, id);
             copy.localizedTitle = localizedTitle;
+            copy.runtimeTitle = runtimeTitle;
             return copy;
+        }
+
+        public QuestStep WithTargetAmount(int amount)
+        {
+            QuestStep copy = new QuestStep(type, title, amount, rewardCoins, itemId, id);
+            copy.localizedTitle = localizedTitle;
+            copy.runtimeTitle = runtimeTitle;
+            return copy;
+        }
+
+        public QuestStep WithDisplayTitle(string displayTitle)
+        {
+            QuestStep copy = WithTargetAmount(targetAmount);
+            copy.runtimeTitle = displayTitle;
+            return copy;
+        }
+
+        public QuestStep WithResourceItem(string resourceItemId)
+        {
+            return new QuestStep(type, "Gather resource", targetAmount,
+                rewardCoins, resourceItemId, id);
         }
 
         public static QuestStep CreateCollectItem(ItemData item, int targetAmount, int rewardCoins)
@@ -168,7 +191,25 @@ namespace CryingSnow.FarmingIsland
                 case "Queue wood at the sawmill":
                     return "quest.tutorial.queue_sawmill";
                 case "Produce planks":
+                    return "quest.tutorial.make_planks";
+                case "Wait for planks to finish":
+                    return "quest.tutorial.wait_planks";
+                case "Collect the finished planks":
                     return "quest.tutorial.produce_planks";
+                case "Collect the harvest from the farmer house":
+                    return "quest.tutorial.collect_house_crop";
+                case "Save coins for the farmer house":
+                    return "quest.tutorial.save_house_coins";
+                case "Build the farmer house":
+                    return "quest.tutorial.build_house";
+                case "Save coins to hire a worker":
+                    return "quest.tutorial.save_worker_coins";
+                case "Hire a worker":
+                    return "quest.tutorial.hire_worker";
+                case "Unlock the sawmill island":
+                    return "quest.tutorial.unlock_sawmill_island";
+                case "Gather five wood":
+                    return "quest.tutorial.gather_five_wood";
                 default:
                     return string.Empty;
             }
@@ -181,7 +222,9 @@ namespace CryingSnow.FarmingIsland
                    questType == QuestType.ProduceItem ||
                    questType == QuestType.CookRecipe ||
                    questType == QuestType.BuildBuilding ||
-                   questType == QuestType.QueueProduction;
+                   questType == QuestType.QueueProduction ||
+                   questType == QuestType.WaitProduction ||
+                   questType == QuestType.CollectHouseCrop;
         }
 
         private string BuildDefaultId()

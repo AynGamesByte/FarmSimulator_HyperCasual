@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89dbd408fcef4c6c9ec88804ecf62a23, type: 3}
   m_Name: GP_PlatformSettings
   m_EditorClassIdentifier: 
-  PlatformToEmulate: 1
+  PlatformToEmulate: 0
   Language: 0
   IsMobile: 0
   IsPortrait: 0
@@ -42,7 +42,7 @@ MonoBehaviour:
     IsPreloaderAvailable: 1
     IsAdblockEnabled: 1
     CanReview: 1
-    IsAlreadyReviewed: 0
+    IsAlreadyReviewed: 1
   - Platform: 1
     IsSupportsShare: 1
     IsSupportsNativeShare: 1

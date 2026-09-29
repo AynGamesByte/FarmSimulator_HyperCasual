@@ -101,6 +101,7 @@ namespace CryingSnow.FarmingIsland
 
         private float nextRefreshTime;
         private bool suppressAutoSellCallback;
+        private bool collectGuideShown;
         private WindowTab selectedTab = WindowTab.Storage;
         private Color neutralSurfaceColor = DisabledColor;
 
@@ -168,16 +169,23 @@ namespace CryingSnow.FarmingIsland
             Unsubscribe();
             house = workerHouse;
             player = currentPlayer;
+            collectGuideShown = false;
             Subscribe();
 
             WindowScaleAnimation.Show(gameObject, Close);
             RefreshStaticLabels();
             SetTab(WindowTab.Storage);
+            QuestManager.Instance?.RefreshTutorialState();
             Refresh();
+            if (QuestManager.Instance != null && QuestManager.Instance.IsHiringWorker &&
+                workerTabButton != null)
+                TutorialOverlay.Show(workerTabButton.transform as RectTransform);
         }
 
         public void Hide()
         {
+            collectGuideShown = false;
+            TutorialOverlay.HideCurrent();
             Unsubscribe();
             house = null;
             player = null;
@@ -191,6 +199,25 @@ namespace CryingSnow.FarmingIsland
             RefreshStorage();
             RefreshHouseUpgrade();
             RefreshWorker();
+            RefreshCollectionGuide();
+        }
+
+        private void RefreshCollectionGuide()
+        {
+            bool shouldGuide = selectedTab == WindowTab.Storage &&
+                QuestManager.Instance != null &&
+                QuestManager.Instance.IsCollectingHouseCropAt(house) &&
+                collectButton != null && collectButton.interactable;
+            if (shouldGuide && !collectGuideShown)
+            {
+                TutorialOverlay.Show(collectButton.transform as RectTransform);
+                collectGuideShown = true;
+            }
+            else if (!shouldGuide && collectGuideShown)
+            {
+                TutorialOverlay.HideCurrent();
+                collectGuideShown = false;
+            }
         }
 
         private void RefreshStorage()
@@ -858,11 +885,15 @@ namespace CryingSnow.FarmingIsland
         private void ShowStorageTab()
         {
             SetTab(WindowTab.Storage);
+            RefreshCollectionGuide();
         }
 
         private void ShowWorkerTab()
         {
             SetTab(WindowTab.Worker);
+            if (QuestManager.Instance != null && QuestManager.Instance.IsHiringWorker &&
+                workerActionButton != null)
+                TutorialOverlay.Show(workerActionButton.transform as RectTransform);
         }
 
         private void SetTab(WindowTab tab)

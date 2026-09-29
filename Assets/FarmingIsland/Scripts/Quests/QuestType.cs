@@ -17,6 +17,8 @@ namespace CryingSnow.FarmingIsland
         ProduceItem,
         CookRecipe,
         BuildBuilding,
-        QueueProduction
+        QueueProduction,
+        WaitProduction,
+        CollectHouseCrop
     }
 }

@@ -36,11 +36,15 @@ namespace CryingSnow.FarmingIsland
         private int farmerIndex;
         private System.Action<int> onUpgradeClicked;
         private System.Action<int> onRewardedUpgradeClicked;
+        private Vector2 upgradeButtonOriginalSize;
 
         private void Awake()
         {
             if (upgradeButton != null)
+            {
                 upgradeButton.onClick.AddListener(HandleUpgradeClicked);
+                upgradeButtonOriginalSize = ((RectTransform)upgradeButton.transform).sizeDelta;
+            }
 
             if (rewardedUpgradeButton != null)
                 rewardedUpgradeButton.onClick.AddListener(HandleRewardedUpgradeClicked);
@@ -108,6 +112,7 @@ namespace CryingSnow.FarmingIsland
 
                 rewardedUpgradeButton.gameObject.SetActive(visible);
                 rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
+                UpdateUpgradeButtonLayout(visible);
             }
 
             upgradeText.text = level > 0
@@ -117,6 +122,20 @@ namespace CryingSnow.FarmingIsland
             priceText.text = price > 0
                 ? price.ToAbbreviatedString()
                 : LocalizationManager.Tr("ui.label.max", "\u041c\u0410\u041a\u0421");
+        }
+
+        private void UpdateUpgradeButtonLayout(bool rewardedVisible)
+        {
+            if (upgradeButton == null || rewardedUpgradeButton == null) return;
+
+            RectTransform upgradeRect = (RectTransform)upgradeButton.transform;
+            RectTransform rewardedRect = (RectTransform)rewardedUpgradeButton.transform;
+            float width = rewardedVisible
+                ? upgradeButtonOriginalSize.x
+                : Mathf.Max(upgradeButtonOriginalSize.x,
+                    upgradeRect.anchoredPosition.x -
+                    (rewardedRect.anchoredPosition.x - rewardedRect.rect.width));
+            upgradeRect.sizeDelta = new Vector2(width, upgradeButtonOriginalSize.y);
         }
 
         public void Clear()

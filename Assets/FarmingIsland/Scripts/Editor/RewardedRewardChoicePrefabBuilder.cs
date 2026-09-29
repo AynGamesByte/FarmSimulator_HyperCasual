@@ -16,7 +16,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string VideoAdSpritePath =
-            "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
+            "Assets/FarmingIsland/Sprites/UI/videoadsIcon.png";
         private const string CloseSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Cross.png";
 

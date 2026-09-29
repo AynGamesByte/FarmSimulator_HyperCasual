@@ -158,10 +158,12 @@ namespace CryingSnow.FarmingIsland
             WindowScaleAnimation.Show(gameObject, HandleClose);
             Refresh();
             ScheduleScrollReset();
+            ShowTutorialGuide();
         }
 
         public void Hide()
         {
+            TutorialOverlay.HideCurrent();
             selectedStacks.Clear();
             inventory = null;
             player = null;
@@ -191,6 +193,7 @@ namespace CryingSnow.FarmingIsland
             {
                 selectedStacks.Remove(stack);
                 Refresh();
+                ShowTutorialGuide();
                 AnimateTransfer(stack, data, sourcePosition, inventorySlotViews);
                 return;
             }
@@ -200,6 +203,7 @@ namespace CryingSnow.FarmingIsland
 
             selectedStacks.Add(stack);
             Refresh();
+            ShowTutorialGuide();
             AnimateTransfer(stack, data, sourcePosition, offerSlotViews);
         }
 
@@ -217,6 +221,7 @@ namespace CryingSnow.FarmingIsland
 
             AudioManager.Instance?.PlaySFX(AudioID.UI_Select);
             Refresh();
+            ShowTutorialGuide();
         }
 
         private void HandleClear()
@@ -226,6 +231,34 @@ namespace CryingSnow.FarmingIsland
             selectedStacks.Clear();
             AudioManager.Instance?.PlaySFX(AudioID.UI_Select);
             Refresh();
+            ShowTutorialGuide();
+        }
+
+        private void ShowTutorialGuide()
+        {
+            if (QuestManager.Instance == null || !QuestManager.Instance.IsSellingTomatoes)
+                return;
+
+            for (int i = 0; i < selectedStacks.Count; i++)
+            {
+                ItemData data = selectedStacks[i].Data;
+                if (data == null || data.ItemId != "Tomato") continue;
+                TutorialOverlay.Show(sellButton != null
+                    ? sellButton.transform as RectTransform : null);
+                return;
+            }
+
+            var targets = new List<RectTransform>();
+            if (selectAllButton != null && selectAllButton.interactable)
+                targets.Add(selectAllButton.transform as RectTransform);
+            for (int i = 0; i < inventorySlotViews.Count; i++)
+            {
+                TradeSlotView view = inventorySlotViews[i];
+                if (view.Stack != null && view.Stack.ItemId == "Tomato" &&
+                    view.Rect.gameObject.activeInHierarchy)
+                    targets.Add(view.Rect);
+            }
+            TutorialOverlay.Show(targets);
         }
 
         private void HandleSell()
@@ -236,6 +269,7 @@ namespace CryingSnow.FarmingIsland
                 || IslandManager.Instance == null)
             {
                 Refresh();
+                ShowTutorialGuide();
                 return;
             }
 
@@ -259,6 +293,7 @@ namespace CryingSnow.FarmingIsland
             if (soldItemCount <= 0 || earnedCoins <= 0)
             {
                 Refresh();
+                ShowTutorialGuide();
                 return;
             }
 
@@ -299,6 +334,7 @@ namespace CryingSnow.FarmingIsland
                 coinBalanceTarget);
 
             Refresh();
+            ShowTutorialGuide();
         }
 
         private void Refresh()

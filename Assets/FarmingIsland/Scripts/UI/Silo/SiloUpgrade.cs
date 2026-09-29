@@ -32,11 +32,15 @@ namespace CryingSnow.FarmingIsland
         private System.Action onSiloUpgrade;
         private System.Action onRewardedSiloUpgrade;
         private System.Action onClose;
+        private Vector2 upgradeButtonOriginalSize;
 
         void Awake()
         {
             if (upgradeButton != null)
+            {
                 upgradeButton.onClick.AddListener(HandleSiloUpgradeClicked);
+                upgradeButtonOriginalSize = ((RectTransform)upgradeButton.transform).sizeDelta;
+            }
 
             if (rewardedUpgradeButton != null)
                 rewardedUpgradeButton.onClick.AddListener(HandleRewardedSiloUpgradeClicked);
@@ -112,6 +116,7 @@ namespace CryingSnow.FarmingIsland
 
                 rewardedUpgradeButton.gameObject.SetActive(visible);
                 rewardedUpgradeButton.interactable = canShowRewardedUpgrade;
+                UpdateUpgradeButtonLayout(visible);
             }
 
             // Show the upgrade price or "MAX" if the upgrade is unavailable.
@@ -145,6 +150,20 @@ namespace CryingSnow.FarmingIsland
 
             // Show the UI after setting up the data.
             WindowScaleAnimation.Show(gameObject, Close);
+        }
+
+        private void UpdateUpgradeButtonLayout(bool rewardedVisible)
+        {
+            if (upgradeButton == null || rewardedUpgradeButton == null) return;
+
+            RectTransform upgradeRect = (RectTransform)upgradeButton.transform;
+            RectTransform rewardedRect = (RectTransform)rewardedUpgradeButton.transform;
+            float width = rewardedVisible
+                ? upgradeButtonOriginalSize.x
+                : Mathf.Max(upgradeButtonOriginalSize.x,
+                    upgradeRect.anchoredPosition.x -
+                    (rewardedRect.anchoredPosition.x - rewardedRect.rect.width));
+            upgradeRect.sizeDelta = new Vector2(width, upgradeButtonOriginalSize.y);
         }
 
         /// <summary>

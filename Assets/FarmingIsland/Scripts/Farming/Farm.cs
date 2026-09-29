@@ -83,6 +83,33 @@ namespace CryingSnow.FarmingIsland
 
         #region Public Getters
         public CropData CropData => cropData;
+        public int SoilCount => soils.Count;
+
+        public int CountSoilsInState(Soil.State targetState)
+        {
+            int count = 0;
+            for (int i = 0; i < soils.Count; i++)
+                if (soils[i].GetSoilState() == targetState)
+                    count++;
+            return count;
+        }
+
+        public int CountPlantedSoils()
+        {
+            return SoilCount - CountSoilsInState(Soil.State.None);
+        }
+
+        public int CountWateredSoils()
+        {
+            int count = 0;
+            for (int i = 0; i < soils.Count; i++)
+            {
+                Soil.State soilState = soils[i].GetSoilState();
+                if (soilState == Soil.State.Ripe || soilState == Soil.State.Harvest || soilState == Soil.State.Dead)
+                    count++;
+            }
+            return count;
+        }
         public int GridLength => length;
         public int GridWidth => width;
 
@@ -104,13 +131,14 @@ namespace CryingSnow.FarmingIsland
 
         public State GetState() => state;
 
-        public bool IsReady => farmTrigger.enabled;
+        public bool IsReady => farmTrigger != null && farmTrigger.enabled;
 
         public Location Location => Location.Farm;
         #endregion
 
         public enum State { None, Planted, Grown }  // Different states the farm can be in
         private State state;  // Current state of the farm
+        private bool restoringTutorialField;
 
         private BoxCollider farmTrigger;  // Collider for farm interaction
 
@@ -121,6 +149,32 @@ namespace CryingSnow.FarmingIsland
         private Collider[] nearbySoilBuffer;
 
         private PlayerController player;  // Reference to the player or farmer interacting with the farm
+
+        public void RestoreTutorialField(QuestType step, int completedCells)
+        {
+            if ((step != QuestType.PlantCrop && step != QuestType.WaterCrop &&
+                 step != QuestType.HarvestCrop)
+                || !IsReady || soils.Count == 0 || CountPlantedSoils() != 0)
+                return;
+
+            restoringTutorialField = true;
+            state = step == QuestType.HarvestCrop ? State.Grown :
+                step == QuestType.WaterCrop ? State.Planted : State.None;
+            int count = Mathf.Clamp(completedCells, 0, soils.Count);
+            for (int i = 0; i < soils.Count; i++)
+            {
+                Soil.State soilState = step == QuestType.PlantCrop
+                    ? (i < count ? Soil.State.Sprout : Soil.State.None)
+                    : step == QuestType.WaterCrop
+                        ? (i < count ? Soil.State.Harvest : Soil.State.Sprout)
+                        : (i < count ? Soil.State.None : Soil.State.Harvest);
+                soils[i].RestoreTutorialState(soilState);
+            }
+            restoringTutorialField = false;
+            UpdateFarmState();
+            if (player != null && player.IsControllable)
+                player.SetFarmContext(this);
+        }
 
         void Awake()
         {
@@ -202,6 +256,7 @@ namespace CryingSnow.FarmingIsland
 
         void UpdateFarmState()
         {
+            if (restoringTutorialField) return;
             // Update the state of the farm based on the states of the soil tiles
             switch (state)
             {

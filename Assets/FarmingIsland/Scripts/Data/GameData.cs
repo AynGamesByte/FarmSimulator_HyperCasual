@@ -333,6 +333,10 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class QuestProgressData
     {
+        public int TutorialVersion;
+        public bool TomatoesSold;
+        public bool PlanksCollected;
+        public bool HouseCropCollected;
         public int CurrentQuestIndex;
         public int CurrentProgress;
         public int NextUnlockQuestTarget = 1;

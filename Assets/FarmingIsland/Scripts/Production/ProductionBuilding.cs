@@ -64,6 +64,7 @@ namespace CryingSnow.FarmingIsland
         public int FreeQueueSlots => Mathf.Max(0, QueueCapacity - LoadedBatchCount);
         public float Progress01 => GetProgress01();
         public string ProductionId => GetProductionId();
+        public void EnsureProgressLoaded() => LoadProgress();
 
         private void Awake()
         {
@@ -179,6 +180,7 @@ namespace CryingSnow.FarmingIsland
 
             StartNextBatchIfNeeded();
             RefreshWindow();
+            IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
         }
 

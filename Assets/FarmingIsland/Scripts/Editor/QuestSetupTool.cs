@@ -124,19 +124,7 @@ namespace CryingSnow.FarmingIsland.Editor
 
         private static List<QuestStep> CreateDefaultQuests()
         {
-            return new List<QuestStep>
-            {
-                new QuestStep(QuestType.PlantCrop, "Plant tomatoes", 6, 50, id: "tutorial_plant_tomatoes"),
-                new QuestStep(QuestType.WaterCrop, "Water tomatoes", 6, 50, id: "tutorial_water_tomatoes"),
-                new QuestStep(QuestType.CollectItem, "Collect tomatoes", 6, 100, "Tomato", "tutorial_collect_tomatoes"),
-                new QuestStep(QuestType.SellItem, "Sell tomatoes", 6, 100, "Tomato", "tutorial_sell_tomatoes"),
-                new QuestStep(QuestType.UnlockIsland, "Unlock a new island", 1, 100, id: "tutorial_unlock_island"),
-                new QuestStep(QuestType.CollectItem, "Gather wood", 50, 50, "Wood", "tutorial_gather_wood"),
-                new QuestStep(QuestType.CollectItem, "Mine stone", 20, 50, "Stone", "tutorial_mine_stone"),
-                new QuestStep(QuestType.BuildBuilding, "Build the sawmill", 1, 200, "sawmill_01", "tutorial_build_sawmill"),
-                new QuestStep(QuestType.QueueProduction, "Queue wood at the sawmill", 1, 100, "sawmill_01_production", "tutorial_queue_sawmill"),
-                new QuestStep(QuestType.ProduceItem, "Produce planks", 10, 250, "Plank", "tutorial_produce_planks")
-            };
+            return QuestManager.CreateTutorialQuests();
         }
 
         private static void AddToHUDList(UIManager uiManager, GameObject hud)

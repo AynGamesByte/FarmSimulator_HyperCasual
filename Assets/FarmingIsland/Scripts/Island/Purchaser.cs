@@ -19,6 +19,8 @@ namespace CryingSnow.FarmingIsland
         private int price; // The current price to be deducted during the purchase.
         private PurchaserData purchaserData;
 
+        public Island TargetIsland => island;
+
         /// <summary>
         /// Initializes the Purchaser with the target island and its purchase price.
         /// </summary>

@@ -165,6 +165,36 @@ namespace CryingSnow.FarmingIsland
         }
 
         public List<Island> UnlockedIslands { get; private set; } = new List<Island>();
+        public int InitiallyUnlockedIslandCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < authoredIslandUnlocks.Count; i++)
+                    if (authoredIslandUnlocks[i] && !islands[i].IsBridge)
+                        count++;
+                return count;
+            }
+        }
+
+        public int UnlockedIslandCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < UnlockedIslands.Count; i++)
+                    if (!UnlockedIslands[i].IsBridge)
+                        count++;
+                return count;
+            }
+        }
+
+        public bool WasInitiallyUnlocked(Island island)
+        {
+            int index = islands.IndexOf(island);
+            return index >= 0 && index < authoredIslandUnlocks.Count
+                && authoredIslandUnlocks[index];
+        }
         public List<PurchaserData> Purchasers { get; private set; } = new List<PurchaserData>();
         public List<(Vector3Int, Location)> PropLocations { get; private set; } = new List<(Vector3Int, Location)>();
 

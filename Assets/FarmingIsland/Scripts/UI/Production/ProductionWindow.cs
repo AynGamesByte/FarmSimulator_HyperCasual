@@ -80,6 +80,9 @@ namespace CryingSnow.FarmingIsland
         private float refreshTimer;
         private bool rewardedCollectInProgress;
         private Color neutralSurfaceColor = SecondaryColor;
+        private Vector2 collectButtonOriginalPosition;
+        private Vector2 collectButtonOriginalSize;
+        private bool? collectLayoutWithRewarded;
 
         private void Awake()
         {
@@ -96,6 +99,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             CacheUiReferences();
+            CacheCollectButtonLayout();
             CacheProductionContentObjects(panel);
             CacheUpgradeUiReferences();
             CachePaletteColors();
@@ -164,11 +168,30 @@ namespace CryingSnow.FarmingIsland
             WindowScaleAnimation.Show(gameObject, HandleClose);
             ShowProductionTab();
             Refresh();
+            QuestManager.Instance?.RefreshTutorialState();
+            ShowTutorialGuide();
         }
 
         public void Hide()
         {
+            TutorialOverlay.HideCurrent();
             WindowScaleAnimation.Hide(gameObject);
+        }
+
+        private void ShowTutorialGuide()
+        {
+            if (productionBuilding == null ||
+                productionBuilding.ProductionId != "sawmill_01_production" ||
+                QuestManager.Instance == null)
+                return;
+
+            if (QuestManager.Instance.IsMakingPlanks &&
+                productionBuilding.LoadedBatchCount == 0 &&
+                addBatchButton != null && addBatchButton.interactable)
+                TutorialOverlay.Show(addBatchButton.transform as RectTransform);
+            else if (QuestManager.Instance.IsCollectingPlanks &&
+                collectButton != null && collectButton.interactable)
+                TutorialOverlay.Show(collectButton.transform as RectTransform);
         }
 
         public void Refresh()
@@ -345,6 +368,7 @@ namespace CryingSnow.FarmingIsland
             GamePushService service = GamePushService.Instance;
             bool rewardedAvailable = service != null
                 && service.AreRewardedAdsAvailable();
+            UpdateCollectButtonLayout(rewardedAvailable);
             bool canShowRewarded = rewardedAvailable
                 && service.CanShowRewardedAd();
             bool canCollectWithRewarded = canCollectDouble
@@ -376,6 +400,37 @@ namespace CryingSnow.FarmingIsland
                         ? RewardedColor
                         : neutralSurfaceColor;
             }
+        }
+
+        private void CacheCollectButtonLayout()
+        {
+            if (collectButton == null) return;
+
+            RectTransform rect = collectButton.transform as RectTransform;
+            if (rect == null) return;
+
+            collectButtonOriginalPosition = rect.anchoredPosition;
+            collectButtonOriginalSize = rect.sizeDelta;
+            collectLayoutWithRewarded = null;
+        }
+
+        private void UpdateCollectButtonLayout(bool rewardedAvailable)
+        {
+            if (collectLayoutWithRewarded == rewardedAvailable ||
+                collectButton == null || addBatchButton == null)
+                return;
+
+            RectTransform collectRect = collectButton.transform as RectTransform;
+            RectTransform addRect = addBatchButton.transform as RectTransform;
+            if (collectRect == null || addRect == null) return;
+
+            collectRect.anchoredPosition = rewardedAvailable
+                ? collectButtonOriginalPosition
+                : new Vector2(collectButtonOriginalPosition.x, addRect.anchoredPosition.y);
+            collectRect.sizeDelta = rewardedAvailable
+                ? collectButtonOriginalSize
+                : addRect.sizeDelta;
+            collectLayoutWithRewarded = rewardedAvailable;
         }
 
         private void CachePaletteColors()
@@ -511,7 +566,8 @@ namespace CryingSnow.FarmingIsland
         {
             if (productionBuilding == null || player == null) return;
 
-            productionBuilding.TryQueueBatch(player.Inventory);
+            if (productionBuilding.TryQueueBatch(player.Inventory))
+                TutorialOverlay.HideCurrent();
             Refresh();
         }
 
@@ -519,7 +575,8 @@ namespace CryingSnow.FarmingIsland
         {
             if (productionBuilding == null || player == null) return;
 
-            productionBuilding.TryCollect(player.Inventory);
+            if (productionBuilding.TryCollect(player.Inventory))
+                TutorialOverlay.HideCurrent();
             Refresh();
         }
 
@@ -1270,6 +1327,7 @@ namespace CryingSnow.FarmingIsland
             CacheUiReferences();
             EnsureUpgradeUi();
             CacheUpgradeUiReferences();
+            CacheCollectButtonLayout();
             ShowProductionTab();
         }
 #endif

@@ -46,7 +46,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string DishGlowSpritePath =
             "Assets/TEXTURES/UI_FX/Particle/Texture/fx_glow_small.png";
         private const string VideoAdSpritePath =
-            "Assets/TEXTURES/Icon_ImageIcon_Ad_00_l.png";
+            "Assets/FarmingIsland/Sprites/UI/videoadsIcon.png";
         private const string FontPath =
             "Assets/LilitaOne_BSS SDF.asset";
         private const string BuildSessionKey =
