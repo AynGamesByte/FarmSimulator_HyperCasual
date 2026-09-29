@@ -208,13 +208,25 @@ namespace CryingSnow.FarmingIsland
 
         internal static bool TryGetAvailableAction(PlayerController player, out MobileControlsUI.ActionKind icon)
         {
+            return TryGetNearbyAction(player, true, out icon);
+        }
+
+        internal static bool TryGetNearbyHintAction(PlayerController player, out MobileControlsUI.ActionKind icon)
+        {
+            return TryGetNearbyAction(player, false, out icon);
+        }
+
+        private static bool TryGetNearbyAction(PlayerController player, bool requireInventorySpace,
+            out MobileControlsUI.ActionKind icon)
+        {
             icon = MobileControlsUI.ActionKind.Axe;
+            if (player == null) return false;
             foreach (ResourceNode node in NearbyNodes)
             {
                 if (node == null || node.currentPlayer != player || !node.isActiveAndEnabled
                     || node.state != NodeState.Active || node.resourceItem == null
-                    || player.Inventory == null
-                    || player.Inventory.GetAddableAmount(node.resourceItem.ItemId, 1) <= 0)
+                    || (requireInventorySpace && (player.Inventory == null
+                        || player.Inventory.GetAddableAmount(node.resourceItem.ItemId, 1) <= 0)))
                     continue;
                 switch (node.requiredTool)
                 {

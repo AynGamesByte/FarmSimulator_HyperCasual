@@ -83,7 +83,7 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            if (!player.TryGetActionIcon(out MobileControlsUI.ActionKind action))
+            if (!player.TryGetActionHint(out MobileControlsUI.ActionKind action))
             {
                 actionAvailable = false;
                 dismissed = false;

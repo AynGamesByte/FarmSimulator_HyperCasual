@@ -103,14 +103,33 @@ namespace CryingSnow.FarmingIsland
             if (farm != null && !isSwimming && controller.isGrounded
                 && farm.CanPerformAction(transform))
             {
-                switch (farm.GetState())
-                {
-                    case Farm.State.Planted: icon = MobileControlsUI.ActionKind.WateringCan; break;
-                    case Farm.State.Grown: icon = MobileControlsUI.ActionKind.Scythe; break;
-                }
+                icon = GetFarmActionKind(farm.GetState());
                 return true;
             }
             return ResourceNode.TryGetAvailableAction(this, out icon);
+        }
+
+        internal bool TryGetActionHint(out MobileControlsUI.ActionKind icon)
+        {
+            if (farm != null && farm.isActiveAndEnabled && farm.IsReady)
+            {
+                icon = GetFarmActionKind(farm.GetState());
+                return true;
+            }
+
+            if (ResourceNode.TryGetAvailableAction(this, out icon))
+                return true;
+            return ResourceNode.TryGetNearbyHintAction(this, out icon);
+        }
+
+        private static MobileControlsUI.ActionKind GetFarmActionKind(Farm.State state)
+        {
+            switch (state)
+            {
+                case Farm.State.Planted: return MobileControlsUI.ActionKind.WateringCan;
+                case Farm.State.Grown: return MobileControlsUI.ActionKind.Scythe;
+                default: return MobileControlsUI.ActionKind.Seed;
+            }
         }
 
         // Component References

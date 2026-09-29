@@ -139536,6 +139536,18 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1314648972}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1314648974 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1434665500203731426, guid: 0dad17f685b06494dae6e622586b081c,
+    type: 3}
+  m_PrefabInstance: {fileID: 1314648972}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41d5dee21a9053346ad5efc0266e6f4b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!43 &1314797462
 Mesh:
   m_ObjectHideFlags: 0
@@ -216672,6 +216684,11 @@ PrefabInstance:
       propertyPath: IsUnlocked
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1434665500203731426, guid: 0dad17f685b06494dae6e622586b081c,
+        type: 3}
+      propertyPath: constraint
+      value: 
+      objectReference: {fileID: 1314648974}
     - target: {fileID: 1434665500203731427, guid: 0dad17f685b06494dae6e622586b081c,
         type: 3}
       propertyPath: m_Name
@@ -223962,7 +223979,7 @@ PrefabInstance:
     - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_SizeDelta.x
-      value: 3413.3333
+      value: 3413.333
       objectReference: {fileID: 0}
     - target: {fileID: 177902484849207172, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
