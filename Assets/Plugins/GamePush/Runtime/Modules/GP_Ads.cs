@@ -39,13 +39,18 @@ namespace GamePush
 
         [DllImport("__Internal")]
         private static extern void GP_Ads_ShowFullscreen();
-        public static void ShowFullscreen(Action onFullscreenStart = null, Action<bool> onFullscreenClose = null)
+        [DllImport("__Internal")]
+        private static extern void GP_Ads_ShowFullscreenWithCountdown();
+        public static void ShowFullscreen(Action onFullscreenStart = null, Action<bool> onFullscreenClose = null, bool showCountdownOverlay = false)
         {
             _onFullscreenStart = onFullscreenStart;
             _onFullscreenClose = onFullscreenClose;
 
 #if !UNITY_EDITOR && UNITY_WEBGL
-             GP_Ads_ShowFullscreen();
+             if (showCountdownOverlay)
+                 GP_Ads_ShowFullscreenWithCountdown();
+             else
+                 GP_Ads_ShowFullscreen();
 #else
             ConsoleLog("FULL SCREEN AD: SHOW");
 #endif

@@ -13,8 +13,9 @@ namespace CryingSnow.FarmingIsland
 {
     public sealed class GamePushService : MonoBehaviour
     {
-        private const float FailedTimerRetryDelay = 5f;
         private const float MinimumInterstitialInterval = 180f;
+        // Number variable in the GamePush dashboard; the Inspector value is a fallback.
+        private const string InterstitialIntervalVariableKey = "fullscreen_interval_seconds";
         private const string DefaultCloudSaveFieldKey = "progress";
         // Must be a Number field in the GamePush Players settings.
         private const string LeaderboardExperienceFieldKey = "experience";
@@ -102,8 +103,6 @@ namespace CryingSnow.FarmingIsland
 #endif
 
         private float nextAutoInterstitialTime;
-        private float nextAutoInterstitialRetryTime;
-        private bool deferredInterstitialReady;
         private bool fullscreenRequestInProgress;
         private bool normalGameplayStarted;
         private float previousTimeScale = 1f;
@@ -295,13 +294,12 @@ namespace CryingSnow.FarmingIsland
             if (!autoInterstitialEnabled || !IsReady || !normalGameplayStarted)
                 return;
 
-            if (deferredInterstitialReady || fullscreenRequestInProgress) return;
-            if (Time.unscaledTime < nextAutoInterstitialTime) return;
-            if (Time.unscaledTime < nextAutoInterstitialRetryTime) return;
+            if (fullscreenRequestInProgress
+                || Time.unscaledTime < nextAutoInterstitialTime
+                || !gameplaySignalActive)
+                return;
 
-            // Expiring the timer only arms an ad. Gameplay code must report an
-            // explicit safe break before the fullscreen request is made.
-            deferredInterstitialReady = true;
+            TryShowTimerInterstitial();
         }
 
         private void OnApplicationFocus(bool hasFocus)
@@ -354,8 +352,6 @@ namespace CryingSnow.FarmingIsland
             else
             {
                 nextAutoInterstitialTime = float.PositiveInfinity;
-                deferredInterstitialReady = false;
-                nextAutoInterstitialRetryTime = 0f;
             }
         }
 
@@ -370,8 +366,6 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             normalGameplayStarted = started;
-            deferredInterstitialReady = false;
-            nextAutoInterstitialRetryTime = 0f;
 
             if (started && autoInterstitialEnabled && IsReady)
                 ScheduleNextAutoInterstitial();
@@ -381,12 +375,24 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryShowTimerInterstitial()
         {
-            return NotifySafeInterstitialBreak();
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (!autoInterstitialEnabled
+                || !normalGameplayStarted
+                || !gameplaySignalActive
+                || fullscreenRequestInProgress
+                || Time.unscaledTime < nextAutoInterstitialTime
+                || !CanShowTimerInterstitial())
+                return false;
+
+            return BeginFullscreenRequest(showCountdownOverlay: true);
+#else
+            return false;
+#endif
         }
 
         public bool TryShowInterstitial()
         {
-            return NotifySafeInterstitialBreak();
+            return TryShowTimerInterstitial();
         }
 
         public bool TryShowRewarded(string rewardTag, Action<string> onReward, Action<bool> onClose = null)
@@ -452,39 +458,11 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Requests an armed timer interstitial at an authored break between
-        /// gameplay actions. Timer ads are allowed only with GamePush's
-        /// countdown overlay. Its dashboard warning must be configured for at
-        /// least five seconds.
+        /// Retained for callers that report a safe break in gameplay.
         /// </summary>
         public bool NotifySafeInterstitialBreak()
         {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!autoInterstitialEnabled
-                || !normalGameplayStarted
-                || fullscreenRequestInProgress)
-            {
-                return false;
-            }
-
-            if (!deferredInterstitialReady)
-            {
-                if (Time.unscaledTime < nextAutoInterstitialTime)
-                    return false;
-
-                deferredInterstitialReady = true;
-            }
-
-            if (Time.unscaledTime < nextAutoInterstitialRetryTime
-                || !CanShowTimerInterstitial())
-            {
-                return false;
-            }
-
-            return BeginFullscreenRequest();
-#else
-            return false;
-#endif
+            return TryShowTimerInterstitial();
         }
 
         public bool TryGetAutoSellProduct(out PaymentProductInfo info)
@@ -1129,7 +1107,7 @@ namespace CryingSnow.FarmingIsland
         public bool CanShowTimerInterstitial()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return CanShowFullscreenNow() && IsCountdownOverlayEnabled();
+            return CanShowFullscreenNow();
 #else
             return false;
 #endif
@@ -1573,16 +1551,7 @@ namespace CryingSnow.FarmingIsland
         private void HandleInterstitialClose(bool success)
         {
             fullscreenRequestInProgress = false;
-            if (success)
-            {
-                ScheduleNextAutoInterstitial();
-            }
-            else
-            {
-                nextAutoInterstitialRetryTime =
-                    Time.unscaledTime + FailedTimerRetryDelay;
-            }
-
+            ScheduleNextAutoInterstitial();
             ResumeGame();
         }
 
@@ -1657,8 +1626,6 @@ namespace CryingSnow.FarmingIsland
             if (!autoInterstitialEnabled || !normalGameplayStarted)
             {
                 nextAutoInterstitialTime = float.PositiveInfinity;
-                nextAutoInterstitialRetryTime = 0f;
-                deferredInterstitialReady = false;
                 return;
             }
 
@@ -1666,8 +1633,6 @@ namespace CryingSnow.FarmingIsland
                 ? delaySeconds
                 : GetAutoInterstitialInterval();
             nextAutoInterstitialTime = Time.unscaledTime + delay;
-            nextAutoInterstitialRetryTime = 0f;
-            deferredInterstitialReady = false;
         }
 
         private float GetAutoInterstitialInterval()
@@ -1678,6 +1643,9 @@ namespace CryingSnow.FarmingIsland
                 return editorInterstitialInterval;
             }
 #endif
+
+            if (TryGetGamePushInterstitialInterval(out float interval))
+                return interval;
 
             return Mathf.Max(
                 MinimumInterstitialInterval,
@@ -1691,9 +1659,30 @@ namespace CryingSnow.FarmingIsland
                 return editorInterstitialInterval;
 #endif
 
+            if (TryGetGamePushInterstitialInterval(out float interval))
+                return interval;
+
             return Mathf.Max(
                 MinimumInterstitialInterval,
                 rewardedInterstitialCooldown);
+        }
+
+        private bool TryGetGamePushInterstitialInterval(out float interval)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (IsReady && GP_Variables.Has(InterstitialIntervalVariableKey))
+            {
+                int configuredSeconds = GP_Variables.GetInt(InterstitialIntervalVariableKey);
+                if (configuredSeconds > 0)
+                {
+                    interval = configuredSeconds;
+                    return true;
+                }
+            }
+#endif
+
+            interval = 0f;
+            return false;
         }
 
         private bool CanShowFullscreenNow()
@@ -1707,14 +1696,16 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
-        private bool BeginFullscreenRequest()
+        private bool BeginFullscreenRequest(bool showCountdownOverlay = false)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
             if (fullscreenRequestInProgress)
                 return false;
 
             fullscreenRequestInProgress = true;
-            GP_Ads.ShowFullscreen(onFullscreenClose: HandleInterstitialClose);
+            GP_Ads.ShowFullscreen(
+                onFullscreenClose: HandleInterstitialClose,
+                showCountdownOverlay: showCountdownOverlay);
             SimulateEditorInterstitial();
             return true;
 #else
@@ -1818,7 +1809,7 @@ namespace CryingSnow.FarmingIsland
             Debug.Log(
                 $"GamePushService: ready={IsReady}, platform={GetPlatformType()}, " +
                 $"fullscreen={CanShowFullscreenNow()}, timerInterstitial={CanShowTimerInterstitial()}, " +
-                $"countdown={IsCountdownOverlayEnabled()}, deferred={deferredInterstitialReady}, " +
+                $"countdown={IsCountdownOverlayEnabled()}, " +
                 $"paused={IsPausedByGamePush}");
         }
 

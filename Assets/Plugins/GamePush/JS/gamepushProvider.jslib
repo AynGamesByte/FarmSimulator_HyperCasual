@@ -354,6 +354,9 @@ mergeInto(LibraryManager.library, {
     GP_Ads_ShowFullscreen: function () {
         _GP().AdsShowFullscreen();
     },
+    GP_Ads_ShowFullscreenWithCountdown: function () {
+        _GP().gp.ads.showFullscreen({ showCountdownOverlay: true });
+    },
     GP_Ads_ShowRewarded: function (Tag) {
         _GP().AdsShowRewarded(UTF8ToString(Tag));
     },

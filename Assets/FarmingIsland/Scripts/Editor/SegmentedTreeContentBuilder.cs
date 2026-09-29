@@ -1,4 +1,5 @@
-#if UNITY_EDITOR
+// Legacy generator. Enable only after restoring the ProBuilder package.
+#if UNITY_EDITOR && FARMING_ISLAND_PROBUILDER_BUILDERS
 using System;
 using System.Collections.Generic;
 using System.IO;

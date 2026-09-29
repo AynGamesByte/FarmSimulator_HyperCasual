@@ -73,7 +73,7 @@ MonoBehaviour:
   showDelay: 0
   visibleDuration: 9
   lookInputThreshold: 0.05
-  simulateFirstEntryInEditor: 1
+  simulateFirstEntryInEditor: 0
   thumbAmplitude: 52
   thumbPeriod: 1.5
   lookStartDelay: 0.35
