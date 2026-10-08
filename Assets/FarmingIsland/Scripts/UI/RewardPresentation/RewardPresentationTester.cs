@@ -13,13 +13,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private RewardData experienceReward = new RewardData(RewardType.Experience, 25);
         [SerializeField] private RewardData cosmeticReward = new RewardData();
 
-        private void Awake()
-        {
-#if !UNITY_EDITOR && !DEVELOPMENT_BUILD
-            gameObject.SetActive(false);
-#endif
-        }
-
         public void TestCoins()
         {
             PresentReward(coinsReward, RewardType.Coins, nameof(TestCoins));
@@ -31,7 +24,7 @@ namespace CryingSnow.FarmingIsland
             IslandManager islandManager = IslandManager.Instance;
             if (islandManager == null) return;
 
-            islandManager.Coin += 1000;
+            islandManager.Coin += 1000000;
             islandManager.AddCoreResource(CoreResourceCatalog.Wood, 500);
             islandManager.AddCoreResource(CoreResourceCatalog.Stone, 500);
             islandManager.AddCoreResource(CoreResourceCatalog.Plank, 500);

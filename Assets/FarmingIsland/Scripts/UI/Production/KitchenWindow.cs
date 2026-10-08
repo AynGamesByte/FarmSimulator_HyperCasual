@@ -1149,7 +1149,8 @@ namespace CryingSnow.FarmingIsland
 
             font = ResolveFont();
             closeButton =
-                FindComponent<Button>(panel, "CloseButton");
+                FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
 
             Transform tabs = panel.Find("Tabs");
             if (tabs != null)
@@ -2431,8 +2432,11 @@ namespace CryingSnow.FarmingIsland
         {
             SetStaticLabel("Panel/Title", "ui.kitchen.title", "KITCHEN");
             SetStaticLabel("Panel/RecipesContent/RecipeList/Header", "ui.kitchen.recipes", "RECIPES");
+            SetStaticLabel("Panel/RecipesContent/RecipeList/EmptyRecipes", "ui.kitchen.empty", "NO RECIPES CONFIGURED");
             SetStaticLabel("Panel/RecipesContent/RecipeDetails/IngredientsHeader", "ui.kitchen.ingredients", "INGREDIENTS");
+            SetStaticLabel("Panel/ProgressContent/Header", "ui.kitchen.production_slots", "COOKING SLOTS");
             SetStaticLabel("Panel/UpgradeContent/Current/Header", "ui.kitchen.current_kitchen", "CURRENT KITCHEN");
+            SetStaticLabel("Panel/UpgradeContent/Current/Hint", "ui.kitchen.upgrade_hint", "More slots and faster cooking");
             SetStaticLabel("Panel/UpgradeContent/Next/Header", "ui.kitchen.next_upgrade", "NEXT UPGRADE");
             SetStaticLabel("Panel/UpgradeContent/Next/CostHeader", "ui.kitchen.upgrade_cost", "COST");
         }

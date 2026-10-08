@@ -396,7 +396,8 @@ namespace CryingSnow.FarmingIsland
             font = ResolveFont();
             titleText = FindComponent<TextMeshProUGUI>(panel, "Header/Title");
             subtitleText = FindComponent<TextMeshProUGUI>(panel, "Header/Subtitle");
-            closeButton = FindComponent<Button>(panel, "Header/CloseButton");
+            closeButton = FindComponent<Button>(panel, "Header/CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "Header/CloseButton");
             playtimePanel = FindComponent<PlaytimeRewardWindow>(
                 panel,
                 "Content/PlaytimePanel");

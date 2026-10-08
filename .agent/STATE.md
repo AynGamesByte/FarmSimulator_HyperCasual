@@ -1,20 +1,20 @@
 # Goal
-Check every UI rewarded-ad button for layout gaps when the platform cannot show rewarded ads, and fix any clear gaps.
+Finish six UI issues: reward day language, worker icon/yield, special goods scrollbar, habitat close button, kitchen language/flour icon, and workbench spacing.
 
 # Relevant Files
-Assets/FarmingIsland/Scripts/UI/Production/ProductionWindow.cs; UI/Silo/SiloUpgrade.cs, FarmerUpgrade.cs; UI/Rewards/RewardedRewardChoiceWindow.cs; Prefabs/UI/UIManager.prefab, FarmerUpgrade.prefab.
+DailyLoginRewardConfig.asset; WorkerHouseWindow.cs/.prefab; GameplayUiPrefabBuilder.cs; SpecialGoodsShopWindow.prefab; SpecialGoodsShopPrefabBuilder.cs; AnimalHabitatWindow.cs; KitchenWindow.cs; Flour.asset and Flour.png; WorkbenchWindow.cs.
 
 # Established Facts
-Rewarded buttons are used by ProductionWindow, the silo upgrade row, farmer upgrade rows, and RewardedRewardChoiceWindow. ProductionWindow already enlarges/repositions Collect when rewards are unsupported. Silo and farmer rows place rewarded and regular upgrade buttons side by side; when the rewarded button hides, the regular button stays narrow at the right. RewardedRewardChoiceWindow.Show returns false when unsupported, and daily/playtime callers directly award the normal reward.
+Daily reward asset titles were hardcoded Russian. Kitchen static progress header and upgrade hint were not refreshed on language change. Flour used Millet.png; windmill output and kitchen ingredients both read the shared Flour ItemData icon. Worker UI used blue Portrait_Farmer.png although workersPerk.png already exists. Special goods ScrollRect had no scrollbar. Workbench stat row positions are set in RefreshStatRows at runtime. Habitat's new button is nested under CloseButton/CloseButton.
 
 # Decisions
-Reuse existing silo and farmer upgrade buttons. Stretch each regular button to occupy the hidden rewarded button's horizontal slot, restoring authored width when rewarded ads are available. Leave RewardedRewardChoiceWindow untouched because it is not shown on unsupported platforms.
+Keep UI structure in prefabs. Reuse workersPerk.png. Add a generated transparent flour sprite to the shared Flour ItemData. Add a serialized Scrollbar to SpecialGoodsShopWindow and mirror it in its editor builder.
 
 # Completed
-Updated SiloUpgrade.cs and FarmerUpgrade.cs. Editor and WebGL C# compilation and diff check pass.
+Added English/Russian localized daily titles; simplified worker yield; replaced worker portrait; linked nested habitat CloseButton; localized kitchen static progress header, empty state, and upgrade hint; added Flour.png and linked Flour.asset; lowered workbench stat rows; added shop scrollbar and updated prefab builder.
 
 # Next
-User can inspect silo/farmer windows visually in Play Mode on supported and unsupported platforms. No commit or push.
+Open a WebGL build in Unity to confirm visuals, English labels, scrolling, and button response. No commit or push.
 
 # Issues
-Play Mode visual verification was not run from this environment.
+Targeted diff check, scrollbar YAML references, 10 catalog offers, daily labels, flour GUID, and PNG alpha passed. Unity Editor has not been run; prior MSBuild attempt was blocked before game compilation by missing Unity PackageCache source-generator DLLs.

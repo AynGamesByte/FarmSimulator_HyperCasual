@@ -414,7 +414,8 @@ namespace CryingSnow.FarmingIsland
             buildButtonText = buildButton != null
                 ? buildButton.GetComponentInChildren<TextMeshProUGUI>(true)
                 : null;
-            closeButton = FindComponent<Button>(panel, "CloseButton");
+            closeButton = FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
 
             costViews.Clear();
             if (costContainer == null)

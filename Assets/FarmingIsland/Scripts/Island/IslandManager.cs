@@ -68,6 +68,8 @@ namespace CryingSnow.FarmingIsland
         private bool isReloadingFromCloudSave;
         private bool saveCheckpointPending;
         private bool isSaving;
+        private string lastSyncedGameplayJson;
+        private int pendingCloudSyncCount;
         private Coroutine autosaveCoroutine;
 
         private readonly Dictionary<int, int> tileIndexMap = new Dictionary<int, int>
@@ -777,6 +779,7 @@ namespace CryingSnow.FarmingIsland
         {
             GameData localData = SaveSystem.LoadData<GameData>(saveFileName);
             GameData cloudData = LoadCloudGameData();
+            lastSyncedGameplayJson = GetGameplayJson(cloudData);
             data = SelectPreferredData(localData, cloudData);
 
             if (data == null)
@@ -953,6 +956,7 @@ namespace CryingSnow.FarmingIsland
                 EnsureSaveIdentity(data);
                 bool canUploadToCurrentPlayer =
                     UpdateCurrentCloudMetadata(data);
+                string gameplayJson = GetGameplayJson(data);
                 data.SaveRevision = data.SaveRevision < long.MaxValue
                     ? data.SaveRevision + 1L
                     : long.MaxValue;
@@ -965,13 +969,28 @@ namespace CryingSnow.FarmingIsland
                     return false;
                 }
 
-                bool cloudSyncStarted = canUploadToCurrentPlayer
-                    && GamePushService.Instance != null
-                    && GamePushService.Instance.SaveCloudJson(
+                bool shouldSyncCloud = onCloudSyncCompleted != null
+                    || pendingCloudSyncCount > 0
+                    || !string.Equals(
+                        gameplayJson,
+                        lastSyncedGameplayJson,
+                        StringComparison.Ordinal);
+                bool cloudSyncStarted = false;
+                if (shouldSyncCloud
+                    && canUploadToCurrentPlayer
+                    && GamePushService.Instance != null)
+                {
+                    pendingCloudSyncCount++;
+                    cloudSyncStarted = GamePushService.Instance.SaveCloudJson(
                         json,
                         onCompleted: success =>
                         {
-                            if (!success)
+                            pendingCloudSyncCount--;
+                            if (success)
+                            {
+                                lastSyncedGameplayJson = gameplayJson;
+                            }
+                            else
                             {
                                 Debug.LogWarning(
                                     "Cloud save sync failed. The atomic local "
@@ -981,6 +1000,9 @@ namespace CryingSnow.FarmingIsland
 
                             onCloudSyncCompleted?.Invoke(success);
                         });
+                    if (!cloudSyncStarted)
+                        pendingCloudSyncCount--;
+                }
                 if (!cloudSyncStarted)
                     onCloudSyncCompleted?.Invoke(false);
 
@@ -1006,6 +1028,7 @@ namespace CryingSnow.FarmingIsland
         private void HandleGamePushReady()
         {
             GameData cloudData = LoadCloudGameData();
+            lastSyncedGameplayJson = GetGameplayJson(cloudData);
             GameData preferredData = SelectPreferredData(data, cloudData);
 
             if (preferredData == null)
@@ -1050,21 +1073,30 @@ namespace CryingSnow.FarmingIsland
             }
 
             string localJson = SaveSystem.SerializeData(data, true);
-            if (!SaveSystem.SaveJson(saveFileName, localJson))
-                return;
+            SaveSystem.SaveJson(saveFileName, localJson);
+        }
 
-            GamePushService.Instance.SaveCloudJson(
-                localJson,
-                onCompleted: success =>
-                {
-                    if (!success)
-                    {
-                        Debug.LogWarning(
-                            "Initial cloud reconciliation failed. Local "
-                            + "progress was kept and a later checkpoint will "
-                            + "retry the sync.");
-                    }
-                });
+        private static string GetGameplayJson(GameData save)
+        {
+            if (save == null)
+                return null;
+
+            long revision = save.SaveRevision;
+            long savedAt = save.LastSavedUtcTicks;
+            long serverTime = save.LastServerUtcTicks;
+            try
+            {
+                save.SaveRevision = 0L;
+                save.LastSavedUtcTicks = 0L;
+                save.LastServerUtcTicks = 0L;
+                return SaveSystem.SerializeData(save);
+            }
+            finally
+            {
+                save.SaveRevision = revision;
+                save.LastSavedUtcTicks = savedAt;
+                save.LastServerUtcTicks = serverTime;
+            }
         }
 
         private GameData LoadCloudGameData()

@@ -235,7 +235,7 @@ MonoBehaviour:
   hideDuration: 0.18
   showEase: 27
   hideEase: 8
-  useUnscaledTime: 1
+  useUnscaledTime: 0
   startHidden: 1
 --- !u!1 &4023180526831305178
 GameObject:
@@ -597,4 +597,4 @@ MonoBehaviour:
   pulseAmplitude: 0.08
   pulseSpeed: 1.8
   randomizePhaseOnEnable: 1
-  useUnscaledTime: 1
+  useUnscaledTime: 0

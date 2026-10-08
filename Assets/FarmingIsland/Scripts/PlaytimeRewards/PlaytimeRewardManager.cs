@@ -12,6 +12,7 @@ namespace CryingSnow.FarmingIsland
 
         private PlaytimeRewardProgressData progress;
         private float activeSeconds;
+        private float nextDateCheckTime;
         private int lastReportedSecond = -1;
         private bool initialized;
 
@@ -57,13 +58,26 @@ namespace CryingSnow.FarmingIsland
         {
             if (!initialized || rewardConfig == null || rewardConfig.MilestoneCount == 0) return;
 
-            activeSeconds += Time.unscaledDeltaTime;
+            if (Time.unscaledTime >= nextDateCheckTime)
+            {
+                nextDateCheckTime = Time.unscaledTime + 1f;
+                string previousDate = progress.CurrentDate;
+                ResetIfNewDay();
+                if (progress.CurrentDate != previousDate)
+                    OnStateChanged?.Invoke();
+            }
+
+            GamePushService gamePush = GamePushService.Instance;
+            if ((gamePush != null && gamePush.IsGameplayPaused)
+                || !Application.isFocused)
+                return;
+
+            activeSeconds += Time.deltaTime;
 
             int currentSecond = Mathf.FloorToInt(activeSeconds);
             if (currentSecond == lastReportedSecond) return;
 
             lastReportedSecond = currentSecond;
-            ResetIfNewDay();
             OnStateChanged?.Invoke();
         }
 
@@ -193,7 +207,8 @@ namespace CryingSnow.FarmingIsland
 
         private string GetTodayKey()
         {
-            return DateTime.Now.ToString(DateFormat, CultureInfo.InvariantCulture);
+            return GamePushService.GetCurrentUtcTime().ToString(
+                DateFormat, CultureInfo.InvariantCulture);
         }
 
         private void SaveProgress(GameData gameData)

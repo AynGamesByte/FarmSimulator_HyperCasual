@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.DailyLoginRewardConfig
   days:
   - title: "\u0414\u0435\u043D\u044C 1"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 1", english: Day 1}
     rewards:
     - type: 0
       rarity: 0
@@ -22,6 +23,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 2"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 2", english: Day 2}
     rewards:
     - type: 5
       rarity: 0
@@ -48,6 +50,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 3"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 3", english: Day 3}
     rewards:
     - type: 4
       rarity: 2
@@ -56,6 +59,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 4"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 4", english: Day 4}
     rewards:
     - type: 0
       rarity: 1
@@ -64,6 +68,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 5"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 5", english: Day 5}
     rewards:
     - type: 6
       rarity: 3
@@ -72,6 +77,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 6"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 6", english: Day 6}
     rewards:
     - type: 1
       rarity: 3
@@ -80,6 +86,7 @@ MonoBehaviour:
       cosmeticItemId: 
       duplicateCompensationDiamonds: 10
   - title: "\u0414\u0435\u043D\u044C 7"
+    localizedTitle: {key: , russian: "\u0414\u0435\u043D\u044C 7", english: Day 7}
     rewards:
     - type: 4
       rarity: 4

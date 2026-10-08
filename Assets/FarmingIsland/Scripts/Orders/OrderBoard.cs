@@ -62,7 +62,7 @@ namespace CryingSnow.FarmingIsland
                     return 0;
 
                 return OrderBoardRules.GetSecondsUntilRefresh(
-                    DateTime.UtcNow.Ticks,
+                    GamePushService.GetCurrentUtcTime().Ticks,
                     progress.NextRefreshUtcTicks);
             }
         }
@@ -343,7 +343,7 @@ namespace CryingSnow.FarmingIsland
         private bool IsBatchRefreshDue()
         {
             return progress == null
-                || progress.NextRefreshUtcTicks <= DateTime.UtcNow.Ticks;
+                || progress.NextRefreshUtcTicks <= GamePushService.GetCurrentUtcTime().Ticks;
         }
 
         private void GenerateBatch()
@@ -362,7 +362,7 @@ namespace CryingSnow.FarmingIsland
             progress.PoolVersion = CurrentPoolVersion;
             progress.NextRefreshUtcTicks =
                 OrderBoardRules.GetNextRefreshUtcTicks(
-                    DateTime.UtcNow.Ticks,
+                    GamePushService.GetCurrentUtcTime().Ticks,
                     boardRefreshSeconds);
         }
 

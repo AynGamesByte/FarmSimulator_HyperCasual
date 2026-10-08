@@ -338,11 +338,11 @@ namespace CryingSnow.FarmingIsland
                     spacing = 0f;
                     break;
                 case 2:
-                    firstY = 23f;
+                    firstY = 13f;
                     spacing = 70f;
                     break;
                 default:
-                    firstY = 50f;
+                    firstY = 40f;
                     spacing = 62f;
                     break;
             }
@@ -837,7 +837,8 @@ namespace CryingSnow.FarmingIsland
             font = ResolveFont();
             titleText = FindComponent<TMP_Text>(panel, "Title");
             coinText = FindComponent<TMP_Text>(panel, "CoinBadge/Amount");
-            closeButton = FindComponent<Button>(panel, "CloseButton");
+            closeButton = FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
             upgradeButton = FindComponent<Button>(panel, "UpgradeButton");
             upgradeButtonImage = upgradeButton != null ? upgradeButton.GetComponent<Image>() : null;
             upgradeButtonText = FindComponent<TMP_Text>(

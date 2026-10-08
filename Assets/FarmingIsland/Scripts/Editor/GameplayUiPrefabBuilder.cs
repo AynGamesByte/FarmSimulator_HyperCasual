@@ -36,7 +36,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string WorkerHouseIconPath =
             "Assets/FarmingIsland/Sprites/Buildings/WorkerHouse.png";
         private const string WorkerPortraitPath =
-            "Assets/FarmingIsland/Sprites/Portrait_Farmer.png";
+            "Assets/TEXTURES/Perks/workersPerk.png";
         private const string WorkerSpeedIconPath =
             "Assets/TEXTURES/Pictoicon_Speed.Png";
         private const string WorkerRadiusIconPath =

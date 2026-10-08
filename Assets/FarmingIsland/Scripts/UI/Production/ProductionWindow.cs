@@ -1072,7 +1072,8 @@ namespace CryingSnow.FarmingIsland
             font = ResolveFont();
             titleText = FindComponent<TMP_Text>(panel, "Title");
             subtitleText = FindComponent<TMP_Text>(panel, "Subtitle");
-            closeButton = FindComponent<Button>(panel, "CloseButton");
+            closeButton = FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
 
             inputIcon = FindComponent<Image>(panel, "InputCard/Icon");
             inputAmountText = FindComponent<TMP_Text>(panel, "InputCard/Amount");

@@ -66,6 +66,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 spinData.FindProperty("scaleRoot").objectReferenceValue = fx;
                 spinData.FindProperty("rotationSpeed").floatValue = 28f;
                 spinData.FindProperty("pulseAmplitude").floatValue = 0.08f;
+                spinData.FindProperty("useUnscaledTime").boolValue = false;
                 spinData.ApplyModifiedPropertiesWithoutUndo();
 
                 var icon = Rect(body, "Resource icon", new Vector2(230f, 230f), new Vector2(0f, -205f)).gameObject.AddComponent<Image>();
@@ -77,6 +78,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 var transition = new SerializedObject(appearance);
                 transition.FindProperty("target").objectReferenceValue = body;
                 transition.FindProperty("canvasGroup").objectReferenceValue = group;
+                transition.FindProperty("useUnscaledTime").boolValue = false;
                 transition.ApplyModifiedPropertiesWithoutUndo();
                 var data = new SerializedObject(toast);
                 data.FindProperty("appearance").objectReferenceValue = appearance;

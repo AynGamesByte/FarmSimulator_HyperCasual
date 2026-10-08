@@ -34,12 +34,12 @@ namespace CryingSnow.FarmingIsland
             transform.SetAsLastSibling();
             appearance.SetVisible(true);
             while (appearance != null && appearance.IsAnimating) yield return null;
-            yield return new WaitForSecondsRealtime(holdDuration);
+            yield return new WaitForSeconds(holdDuration);
             if (appearance == null) yield break;
             appearance.SetVisible(false);
             while (appearance != null && appearance.IsAnimating) yield return null;
             currentItem = null;
-            yield return new WaitForSecondsRealtime(gapDuration);
+            yield return new WaitForSeconds(gapDuration);
         }
 
         public void HideImmediate()

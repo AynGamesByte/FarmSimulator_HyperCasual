@@ -14,6 +14,7 @@ namespace CryingSnow.FarmingIsland
     public sealed class GamePushService : MonoBehaviour
     {
         private const float MinimumInterstitialInterval = 180f;
+        private const float InitialFullscreenDelay = 30f;
         // Number variable in the GamePush dashboard; the Inspector value is a fallback.
         private const string InterstitialIntervalVariableKey = "fullscreen_interval_seconds";
         private const string DefaultCloudSaveFieldKey = "progress";
@@ -65,6 +66,9 @@ namespace CryingSnow.FarmingIsland
 
         public bool IsReady { get; private set; }
         public bool IsPausedByGamePush => pausedByService;
+        public bool IsGameplayPaused => pausedByService || platformPaused
+            || applicationPaused || !applicationHasFocus
+            || activeAdvertisementCount > 0;
         internal bool HasBlockingGameplayUi => blockingGameplayWindows.Count > 0;
         public bool IsPaymentCatalogReady { get; private set; }
         public bool IsPurchaseInProgress { get; private set; }
@@ -103,6 +107,7 @@ namespace CryingSnow.FarmingIsland
 #endif
 
         private float nextAutoInterstitialTime;
+        private float firstFullscreenAllowedTime;
         private bool fullscreenRequestInProgress;
         private bool normalGameplayStarted;
         private float previousTimeScale = 1f;
@@ -168,6 +173,7 @@ namespace CryingSnow.FarmingIsland
 
             Instance = this;
             applicationHasFocus = Application.isFocused;
+            firstFullscreenAllowedTime = Time.unscaledTime + InitialFullscreenDelay;
             DontDestroyOnLoad(gameObject);
         }
 
@@ -306,12 +312,14 @@ namespace CryingSnow.FarmingIsland
         {
             applicationHasFocus = hasFocus;
             RefreshGameplayLifecycle();
+            RefreshGamePause();
         }
 
         private void OnApplicationPause(bool pauseStatus)
         {
             applicationPaused = pauseStatus;
             RefreshGameplayLifecycle();
+            RefreshGamePause();
         }
 
         /// <summary>
@@ -367,8 +375,17 @@ namespace CryingSnow.FarmingIsland
 
             normalGameplayStarted = started;
 
+            if (started)
+            {
+                firstFullscreenAllowedTime = Mathf.Max(
+                    firstFullscreenAllowedTime,
+                    Time.unscaledTime + InitialFullscreenDelay);
+            }
+
             if (started && autoInterstitialEnabled && IsReady)
+            {
                 ScheduleNextAutoInterstitial();
+            }
             else
                 nextAutoInterstitialTime = float.PositiveInfinity;
         }
@@ -986,6 +1003,18 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        public bool IsLeaderboardProgressCurrent(int level, int experience)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            return IsReady
+                && Mathf.Approximately(GP_Player.GetScore(), level)
+                && GP_Player.GetInt(LeaderboardExperienceFieldKey)
+                    == Mathf.Max(0, experience);
+#else
+            return false;
+#endif
+        }
+
         public void AddScore(int score)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
@@ -1056,10 +1085,21 @@ namespace CryingSnow.FarmingIsland
 
         public bool TryGetServerUtcTicks(out long utcTicks)
         {
+            if (!CanUseCloudSave())
+            {
+                utcTicks = 0L;
+                return false;
+            }
+
+            return TryGetGamePushUtcTicks(out utcTicks);
+        }
+
+        private bool TryGetGamePushUtcTicks(out long utcTicks)
+        {
             utcTicks = 0L;
 
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanUseCloudSave()) return false;
+            if (!IsReady) return false;
 
             try
             {
@@ -1081,6 +1121,14 @@ namespace CryingSnow.FarmingIsland
 #else
             return false;
 #endif
+        }
+
+        public static DateTime GetCurrentUtcTime()
+        {
+            GamePushService service = Instance;
+            return service != null && service.TryGetGamePushUtcTicks(out long utcTicks)
+                ? new DateTime(utcTicks, DateTimeKind.Utc)
+                : DateTime.UtcNow;
         }
 
         public bool SaveCloudJson(
@@ -1508,21 +1556,21 @@ namespace CryingSnow.FarmingIsland
         {
             platformPaused = true;
             RefreshGameplayLifecycle();
-            PauseGame();
+            RefreshGamePause();
         }
 
         private void HandlePlatformResume()
         {
             platformPaused = false;
             RefreshGameplayLifecycle();
-            ResumeGame();
+            RefreshGamePause();
         }
 
         private void HandleAdvertisementStart()
         {
             activeAdvertisementCount++;
             RefreshGameplayLifecycle();
-            PauseGame();
+            RefreshGamePause();
         }
 
         private void HandlePlatformOverlayOpen()
@@ -1552,7 +1600,7 @@ namespace CryingSnow.FarmingIsland
         {
             fullscreenRequestInProgress = false;
             ScheduleNextAutoInterstitial();
-            ResumeGame();
+            RefreshGamePause();
         }
 
         private void HandleAdClose(bool success)
@@ -1561,7 +1609,7 @@ namespace CryingSnow.FarmingIsland
                 0,
                 activeAdvertisementCount - 1);
             RefreshGameplayLifecycle();
-            ResumeGame();
+            RefreshGamePause();
         }
 
         private void RefreshGameplayLifecycle()
@@ -1688,7 +1736,8 @@ namespace CryingSnow.FarmingIsland
         private bool CanShowFullscreenNow()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return AreFullscreenAdsAvailable()
+            return Time.unscaledTime >= firstFullscreenAllowedTime
+                && AreFullscreenAdsAvailable()
                 && !fullscreenRequestInProgress
                 && !IsAnyAdPlaying();
 #else
@@ -1753,6 +1802,15 @@ namespace CryingSnow.FarmingIsland
 #else
             return false;
 #endif
+        }
+
+        private void RefreshGamePause()
+        {
+            if (platformPaused || applicationPaused || !applicationHasFocus
+                || activeAdvertisementCount > 0)
+                PauseGame();
+            else
+                ResumeGame();
         }
 
         private void PauseGame()

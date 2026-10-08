@@ -478,7 +478,8 @@ namespace CryingSnow.FarmingIsland
 
         private string GetTodayKey()
         {
-            return DateTime.Now.ToString(DateFormat, CultureInfo.InvariantCulture);
+            return GamePushService.GetCurrentUtcTime().ToString(
+                DateFormat, CultureInfo.InvariantCulture);
         }
 
         private void SaveProgress(GameData gameData)

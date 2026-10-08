@@ -4323,7 +4323,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -10, y: -50}
+  m_AnchoredPosition: {x: -15, y: -50}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &9001649553951513235
@@ -5506,7 +5506,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.WorkerHouseWindow
   roundedSprite: {fileID: 21300000, guid: b4e914402a2894a4ab2b0fb15617483e, type: 3}
   storageIconSprite: {fileID: 21300000, guid: eaa091d40de340c8b3cd3dccf3a95e1d, type: 3}
-  workerPortraitSprite: {fileID: 21300000, guid: 0786ac1cd748cc5459d2ccc0968092ae,
+  workerPortraitSprite: {fileID: 21300000, guid: 410d1faf370249b43975e80e9905c6b1,
     type: 3}
   workSpeedIconSprite: {fileID: 21300000, guid: e153c8f5acec01247b72a8a99e6315b6,
     type: 3}

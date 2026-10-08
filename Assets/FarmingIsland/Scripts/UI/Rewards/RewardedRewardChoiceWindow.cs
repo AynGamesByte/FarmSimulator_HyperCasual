@@ -650,7 +650,8 @@ namespace CryingSnow.FarmingIsland
                 panel, "VideoX2Button/Amount");
 
             centerRewardIcon = FindComponent<Image>(panel, "RewardIcon");
-            closeButton = FindComponent<Button>(panel, "CloseButton");
+            closeButton = FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
         }
 
         private void BuildEditorLayout()

@@ -152,7 +152,7 @@ namespace CryingSnow.FarmingIsland
 
         public float GetSecondsUntilDailyReset()
         {
-            DateTime now = DateTime.Now;
+            DateTime now = GamePushService.GetCurrentUtcTime();
             TimeSpan remaining = now.Date.AddDays(1d) - now;
             return Mathf.Max(0f, (float)remaining.TotalSeconds);
         }
@@ -192,7 +192,8 @@ namespace CryingSnow.FarmingIsland
 
         private string GetTodayKey()
         {
-            return DateTime.Now.ToString(DateFormat, CultureInfo.InvariantCulture);
+            return GamePushService.GetCurrentUtcTime().ToString(
+                DateFormat, CultureInfo.InvariantCulture);
         }
 
         private void SaveProgress(GameData gameData)

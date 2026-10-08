@@ -233,6 +233,32 @@ namespace CryingSnow.FarmingIsland.Editor
                 scroll.viewport = viewport;
                 scroll.content = content;
 
+                Image scrollbarTrack = CreateImage(
+                    "Scrollbar",
+                    scrollRoot,
+                    new Vector2(462f, 0f),
+                    new Vector2(12f, 525f),
+                    new Color(0.4245f, 0.3821f, 0.5094f, 1f),
+                    roundedSprite);
+                Scrollbar verticalScrollbar = scrollbarTrack.gameObject
+                    .AddComponent<Scrollbar>();
+                verticalScrollbar.direction = Scrollbar.Direction.BottomToTop;
+                RectTransform slidingArea = CreateRect(
+                    "SlidingArea",
+                    scrollbarTrack.rectTransform);
+                SetStretchWithPadding(slidingArea, 2f);
+                Image scrollbarHandle = CreateImage(
+                    "Handle",
+                    slidingArea,
+                    Vector2.zero,
+                    Vector2.zero,
+                    new Color(0.9451f, 0.5608f, 0.098f, 1f),
+                    roundedSprite);
+                SetStretch(scrollbarHandle.rectTransform);
+                verticalScrollbar.targetGraphic = scrollbarHandle;
+                verticalScrollbar.handleRect = scrollbarHandle.rectTransform;
+                scroll.verticalScrollbar = verticalScrollbar;
+
                 SpecialGoodsOfferCard offerTemplate = CreateOfferTemplate(
                     content);
 

@@ -166,6 +166,17 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            if (!force
+                && service.IsLeaderboardProgressCurrent(
+                    Level,
+                    CurrentExperience))
+            {
+                lastSubmittedLeaderboardLevel = Level;
+                lastSubmittedLeaderboardExperience = CurrentExperience;
+                onCompleted?.Invoke(true);
+                return;
+            }
+
             int submittedLevel = Level;
             int submittedExperience = CurrentExperience;
             service.SetScore(submittedLevel);

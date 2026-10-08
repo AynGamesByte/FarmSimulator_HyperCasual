@@ -19,6 +19,6 @@ MonoBehaviour:
     russian: "\u041C\u0443\u043A\u0430"
     english: Flour
   price: 40
-  icon: {fileID: 21300000, guid: 5c37346786eb2be47a305628c4d6fd2e, type: 3}
+  icon: {fileID: 21300000, guid: 98b6e9f55a194f8bbf116c8e012f17b4, type: 3}
   drop: {fileID: 0}
   maxStackSize: 64

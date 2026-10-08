@@ -431,8 +431,8 @@ namespace CryingSnow.FarmingIsland
                 hasNextLevel);
             SetWorkerStatView(
                 harvestYieldView,
-                $"{currentStats.MinHarvestYield}–{currentStats.MaxHarvestYield}",
-                $"{nextStats.MinHarvestYield}–{nextStats.MaxHarvestYield}",
+                currentStats.MinHarvestYield.ToString(),
+                nextStats.MinHarvestYield.ToString(),
                 hasNextLevel);
 
             int actionCost;
