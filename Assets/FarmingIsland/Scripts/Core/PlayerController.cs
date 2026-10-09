@@ -90,6 +90,17 @@ namespace CryingSnow.FarmingIsland
 
         // Public Getters
         public bool IsWorking => isFarmActionActive || isResourceActionActive;
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            if (!Application.isPlaying || farm == null) return;
+            farm.DrawWorkAreas(
+                transform,
+                farm.PlantingRadius * PerkEffects.GetMultiplier(PerkEffectType.PlayerPlantingRadiusMultiplier),
+                ToolProgression.GetStats(ToolType.WateringCan).SafeRadius,
+                ToolProgression.GetStats(ToolType.Scythe).SafeRadius);
+        }
+#endif
         public bool IsSwimming => isSwimming;
         internal bool IsShakingTree => animator != null && animator.GetBool("IsShaking");
         public bool IsControllable { get; set; } = true;

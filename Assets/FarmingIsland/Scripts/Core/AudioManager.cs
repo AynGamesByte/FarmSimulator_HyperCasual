@@ -35,6 +35,9 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Duration (in seconds) used for fading BGM in and out.")]
         private float fadeDuration = 0.75f;
 
+        [SerializeField, Tooltip("Background tracks played in order. Add or remove clips here to change the playlist.")]
+        private List<AudioClip> bgmPlaylist = new List<AudioClip>();
+
         [Header("SFX Settings")]
         [SerializeField, Tooltip("Minimum time between playing sound effects.")]
         private float minPlayRate = 0.05f;
@@ -57,6 +60,8 @@ namespace CryingSnow.FarmingIsland
         private readonly Dictionary<SFXVariantGroup, int> _lastVariantIndices =
             new Dictionary<SFXVariantGroup, int>();
         private AudioClip currentBGM;
+        private Coroutine bgmPlaylistRoutine;
+        private bool bgmPausedForSFX;
         private float originalBGMVolume;
         private float cooldown;
         private bool platformAllMuted;
@@ -294,10 +299,62 @@ namespace CryingSnow.FarmingIsland
         /// <param name="fade">Whether to apply fading effects when changing clips.</param>
         public void PlayBGM(AudioClip clip, bool loop = true, bool fade = true)
         {
+            if (bgmPlaylistRoutine != null)
+            {
+                StopCoroutine(bgmPlaylistRoutine);
+                bgmPlaylistRoutine = null;
+                currentBGM = null;
+            }
+
             if (clip == null || clip == currentBGM) return;
 
             currentBGM = clip;
             StartCoroutine(PlayBGMAsync(clip, loop, fade));
+        }
+
+        public void PlayBGMPlaylist()
+        {
+            if (bgmPlaylistRoutine != null) return;
+
+            if (bgmPlaylist == null || !HasPlaylistClips())
+            {
+                _BGMPlayer.Stop();
+                currentBGM = null;
+                return;
+            }
+
+            bgmPlaylistRoutine = StartCoroutine(PlayBGMPlaylistAsync());
+        }
+
+        private IEnumerator PlayBGMPlaylistAsync()
+        {
+            int index = 0;
+            var playbackCheck = new WaitForSeconds(0.1f);
+
+            while (true)
+            {
+                AudioClip clip = bgmPlaylist[index];
+                index = (index + 1) % bgmPlaylist.Count;
+
+                if (clip == null)
+                    continue;
+
+                currentBGM = clip;
+                yield return PlayBGMAsync(clip, false, false);
+                do
+                {
+                    yield return playbackCheck;
+                }
+                while (_BGMPlayer.isPlaying || bgmPausedForSFX);
+            }
+        }
+
+        private bool HasPlaylistClips()
+        {
+            foreach (AudioClip clip in bgmPlaylist)
+                if (clip != null) return true;
+
+            return false;
         }
 
         /// <summary>
@@ -320,6 +377,7 @@ namespace CryingSnow.FarmingIsland
 
             if (pauseBGM)
             {
+                bgmPausedForSFX = true;
                 _BGMPlayer.Pause();
                 StartCoroutine(UnPauseBGM(clip.length));
             }
@@ -480,6 +538,7 @@ namespace CryingSnow.FarmingIsland
             yield return new WaitForSeconds(delay);
             _BGMPlayer.volume = 0;
             _BGMPlayer.UnPause();
+            bgmPausedForSFX = false;
             _BGMPlayer.DOFade(originalBGMVolume, fadeDuration);
         }
     }
@@ -503,7 +562,8 @@ namespace CryingSnow.FarmingIsland
         Sawmill,
         StoneCutter,
         Swimming,
-        Windmill
+        Windmill,
+        TutorialQuestPopup
     }
 
     public enum SFXVariantGroup

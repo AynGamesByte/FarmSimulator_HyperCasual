@@ -50,11 +50,11 @@ MonoBehaviour:
     type: 3}
   cropData: {fileID: 11400000, guid: 2f1c44ab0555d3a4bb2d0f7100e40d56, type: 2}
   drawFarmTiles: 1
-  plantingDistance: 2
+  plantingDistance: 0.6
   plantingRadius: 1.2
-  wateringDistance: 1.8
+  wateringDistance: 0.5
   wateringRadius: 1
-  harvestingDistance: 1.5
+  harvestingDistance: 0.45
   harvestingRadius: 0.9
   soilDryColor1: {r: 0.7725, g: 0.5647, b: 0.3176, a: 1}
   soilWetColor1: {r: 0.6031, g: 0.4109, b: 0.2737, a: 1}

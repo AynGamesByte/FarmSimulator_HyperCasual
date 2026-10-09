@@ -14,9 +14,6 @@ namespace CryingSnow.FarmingIsland
         [Tooltip("The image used for screen fading effects.")]
         [SerializeField] private Image screenFader;
 
-        [Tooltip("Audio clip to play when the title screen is displayed upon first opening the game.")]
-        [SerializeField] private AudioClip titleSong;
-
         private void Awake()
         {
             // Hide the start button until the fade effect is complete
@@ -37,8 +34,7 @@ namespace CryingSnow.FarmingIsland
                     InitializeStartButton(); // Set up the start button behavior
                 });
 
-            // Play the title screen background music when the game is first opened.
-            AudioManager.Instance.PlayBGM(titleSong);
+            AudioManager.Instance.PlayBGMPlaylist();
         }
 
         private void InitializeStartButton()

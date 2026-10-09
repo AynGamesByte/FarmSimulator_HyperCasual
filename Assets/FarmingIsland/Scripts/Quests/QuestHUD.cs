@@ -22,6 +22,7 @@ namespace CryingSnow.FarmingIsland
         private Tween pulseTween;
         private QuestStep pendingQuest;
         private int pendingProgress;
+        private bool pendingTutorialQuest;
         private string displayedQuestId;
         private bool exiting;
         private bool activatingSelf;
@@ -67,7 +68,7 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        public void Show(QuestStep quest, int progress)
+        public void Show(QuestStep quest, int progress, bool isTutorialQuest)
         {
             if (quest == null)
             {
@@ -77,6 +78,7 @@ namespace CryingSnow.FarmingIsland
 
             pendingQuest = quest;
             pendingProgress = progress;
+            pendingTutorialQuest = isTutorialQuest;
             if (exiting) return;
 
             if (displayedQuestId == quest.Id)
@@ -154,6 +156,8 @@ namespace CryingSnow.FarmingIsland
             activatingSelf = false;
             displayedQuestId = pendingQuest.Id;
             SetContent(pendingQuest, pendingProgress);
+            if (pendingTutorialQuest)
+                AudioManager.Instance?.PlaySFX(AudioID.TutorialQuestPopup, waitForCooldown: false);
             transform.localScale = Vector3.zero;
             transitionTween = transform.DOScale(visibleScale, ShowDuration)
                 .SetEase(Ease.OutBack)

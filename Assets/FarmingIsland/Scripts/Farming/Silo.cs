@@ -196,7 +196,7 @@ namespace CryingSnow.FarmingIsland
                 nextInteractionCheckTime = 0f;
 
                 // Display the silo information UI (SiloInfo) at the current position of the silo.
-                UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
+                UIManager.Instance?.SiloInfo?.Show(transform.position, inventory.Items, capacity);
             }
         }
 
@@ -214,7 +214,7 @@ namespace CryingSnow.FarmingIsland
                 playerTransform = null;
 
                 // Hide the silo information UI, as the player has exited the trigger area.
-                UIManager.Instance.SiloInfo.Hide();
+                UIManager.Instance?.SiloInfo?.Hide();
             }
         }
 
@@ -288,7 +288,8 @@ namespace CryingSnow.FarmingIsland
 
         private void RegisterUpgradeInteraction()
         {
-            if (player == null) return;
+            if (player == null || UIManager.Instance == null || UIManager.Instance.SiloUpgrade == null)
+                return;
 
             PlayerInteraction.Register(
                 this,
@@ -308,6 +309,9 @@ namespace CryingSnow.FarmingIsland
 
         void ShowUpgrade()
         {
+            if (UIManager.Instance == null || UIManager.Instance.SiloUpgrade == null)
+                return;
+
             // Define an action for upgrading the silo.
             // This will be called when the player confirms the silo upgrade.
             System.Action onSiloUpgrade = TryUpgradeSiloWithCoins;
@@ -328,7 +332,7 @@ namespace CryingSnow.FarmingIsland
             isUpgrading = true;
 
             // Hide the silo information UI (SiloInfo) since the upgrade UI is now visible.
-            UIManager.Instance.SiloInfo.Hide();
+            UIManager.Instance.SiloInfo?.Hide();
         }
 
         private void TryUpgradeSiloWithCoins()
@@ -452,7 +456,7 @@ namespace CryingSnow.FarmingIsland
 
         void HideUpgrade(bool showInfo = true)
         {
-            UIManager.Instance.SiloUpgrade.Hide();
+            UIManager.Instance?.SiloUpgrade?.Hide();
 
             // Set the upgrading flag to false to indicate that the upgrade UI is no longer active.
             isUpgrading = false;
@@ -460,7 +464,7 @@ namespace CryingSnow.FarmingIsland
             // Show the silo information UI (SiloInfo) at the silo position,
             // This re-displays the silo information now that the upgrade UI is hidden.
             if (showInfo && player != null)
-                UIManager.Instance.SiloInfo.Show(transform.position, inventory.Items, capacity);
+                UIManager.Instance?.SiloInfo?.Show(transform.position, inventory.Items, capacity);
         }
 
         IEnumerator SpawnFarmer(int index)
@@ -533,7 +537,7 @@ namespace CryingSnow.FarmingIsland
 
             // If there is a player present, update the silo information UI with the current inventory items and capacity.
             if (player != null)
-                UIManager.Instance.SiloInfo.UpdateCropInfos(inventory.Items, capacity);
+                UIManager.Instance?.SiloInfo?.UpdateCropInfos(inventory.Items, capacity);
 
             // Return true to indicate that the crop was successfully deposited.
             return true;
@@ -572,7 +576,7 @@ namespace CryingSnow.FarmingIsland
                 inventory.SubtractItem(cropItem.ItemId, actualDeduction, false);
 
                 // Update the silo information UI with the current inventory state.
-                UIManager.Instance.SiloInfo.UpdateCropInfos(inventory.Items, capacity);
+                UIManager.Instance?.SiloInfo?.UpdateCropInfos(inventory.Items, capacity);
 
                 // Calculate the current pitch for the sound effect based on the time ratio.
                 float currentPitch = Mathf.Lerp(initialPitch, finalPitch, timeRatio);

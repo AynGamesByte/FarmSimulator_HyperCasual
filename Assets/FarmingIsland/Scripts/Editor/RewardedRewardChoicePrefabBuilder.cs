@@ -19,6 +19,10 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Sprites/UI/videoadsIcon.png";
         private const string CloseSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Cross.png";
+        private const string RotatingPulseSpritePath =
+            "Assets/TEXTURES/UI_FX/Particle/Texture/fx_rotate_line_small.png";
+        private const string PreviewRewardSpritePath =
+            "Assets/FarmingIsland/Sprites/Coin.png";
 
         [MenuItem("Tools/Farming Island/Rebuild Rewarded Reward Choice Prefab")]
         public static void RebuildPrefab()
@@ -60,7 +64,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 window.SetStyleSprites(
                     AssetDatabase.LoadAssetAtPath<Sprite>(RoundedSpritePath),
                     AssetDatabase.LoadAssetAtPath<Sprite>(VideoAdSpritePath),
-                    AssetDatabase.LoadAssetAtPath<Sprite>(CloseSpritePath));
+                    AssetDatabase.LoadAssetAtPath<Sprite>(CloseSpritePath),
+                    AssetDatabase.LoadAssetAtPath<Sprite>(RotatingPulseSpritePath),
+                    AssetDatabase.LoadAssetAtPath<Sprite>(PreviewRewardSpritePath));
                 window.RebuildEditorLayout();
 
                 SetLayerRecursively(root, LayerMask.NameToLayer("UI"));

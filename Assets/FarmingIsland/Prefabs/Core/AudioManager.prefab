@@ -51,6 +51,17 @@ MonoBehaviour:
     type: 2}
   defaultBGMVolume: 0.5
   fadeDuration: 0.75
+  bgmPlaylist:
+  - {fileID: 8300000, guid: c13d943167b7d8742a6259252ba19798, type: 3}
+  - {fileID: 8300000, guid: 0a4349a973974c34d9616c89e357c711, type: 3}
+  - {fileID: 8300000, guid: 1d2bd7b76351b3548a59d2dabc032f12, type: 3}
+  - {fileID: 8300000, guid: 2d49a2667a9b7564491a5202a384ba9d, type: 3}
+  - {fileID: 8300000, guid: 515931f95d2190244b2849daa8c90238, type: 3}
+  - {fileID: 8300000, guid: 614ecb4ee1a309245812f4325d1851f7, type: 3}
+  - {fileID: 8300000, guid: aaf54ea5e24ac7e43bebae0c3a219add, type: 3}
+  - {fileID: 8300000, guid: ad55cf48c9df42042b924d94ff0a971b, type: 3}
+  - {fileID: 8300000, guid: 80a20a81336d0494fba71d72204ad00b, type: 3}
+  - {fileID: 8300000, guid: 8f45c697300e103488f0d6c1fe2b9a5c, type: 3}
   minPlayRate: 0.05
   SFXList:
   - id: 0
@@ -89,3 +100,5 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 203d61bc1a1ef834fbbc9c646bb44382, type: 3}
   - id: 17
     clip: {fileID: 8300000, guid: 912de72d734969e4c8ce1165495aabff, type: 3}
+  - id: 18
+    clip: {fileID: 8300000, guid: b8b92ae9687960e4681c09f7f13dc37d, type: 3}

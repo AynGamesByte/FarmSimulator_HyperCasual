@@ -46,9 +46,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Prefab used to display purchasing option when an island is available for unlocking.")]
         private Purchaser purchaserPrefab;
 
-        [SerializeField, Tooltip("Theme song that will be played for current level.")]
-        private AudioClip themeSong;
-
 #if UNITY_EDITOR
         [Header("Editor Tool")]
         [SerializeField, Tooltip("Whether to draw road connections between islands in the editor for debugging.")]
@@ -269,7 +266,7 @@ namespace CryingSnow.FarmingIsland
             // Islands Initialization
             islands.ForEach(island => RefreshIsland(island));
 
-            AudioManager.Instance.PlayBGM(themeSong);
+            AudioManager.Instance.PlayBGMPlaylist();
             autosaveCoroutine = StartCoroutine(AutosaveRoutine());
         }
 
@@ -1542,18 +1539,6 @@ namespace CryingSnow.FarmingIsland
         {
             return Mathf.RoundToInt(Mathf.Round(baseUnlockPrice * Mathf.Pow(unlockGrowthFactor, islandIndex)) / 5f) * 5;
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private void Update()
-        {
-            if (!SimpleInput.GetButtonDown("One Million Coins")) return;
-
-            Coin += 1000000;
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-        }
-#endif
 
 #if UNITY_EDITOR
         private void OnDrawGizmos()

@@ -174,12 +174,13 @@ namespace CryingSnow.FarmingIsland
 
             WindowScaleAnimation.Show(gameObject, Close);
             RefreshStaticLabels();
-            SetTab(WindowTab.Storage);
+            SetTab(house != null && house.IsWorkerHired
+                ? WindowTab.Storage : WindowTab.Worker);
             QuestManager.Instance?.RefreshTutorialState();
             Refresh();
             if (QuestManager.Instance != null && QuestManager.Instance.IsHiringWorker &&
-                workerTabButton != null)
-                TutorialOverlay.Show(workerTabButton.transform as RectTransform);
+                workerActionButton != null)
+                ShowTutorialTarget(workerActionButton);
         }
 
         public void Hide()
@@ -210,7 +211,7 @@ namespace CryingSnow.FarmingIsland
                 collectButton != null && collectButton.interactable;
             if (shouldGuide && !collectGuideShown)
             {
-                TutorialOverlay.Show(collectButton.transform as RectTransform);
+                ShowTutorialTarget(collectButton);
                 collectGuideShown = true;
             }
             else if (!shouldGuide && collectGuideShown)
@@ -893,7 +894,16 @@ namespace CryingSnow.FarmingIsland
             SetTab(WindowTab.Worker);
             if (QuestManager.Instance != null && QuestManager.Instance.IsHiringWorker &&
                 workerActionButton != null)
-                TutorialOverlay.Show(workerActionButton.transform as RectTransform);
+                ShowTutorialTarget(workerActionButton);
+        }
+
+        private void ShowTutorialTarget(Button target)
+        {
+            TutorialOverlay.Show(new[]
+            {
+                target.transform as RectTransform,
+                closeButton != null ? closeButton.transform as RectTransform : null
+            });
         }
 
         private void SetTab(WindowTab tab)

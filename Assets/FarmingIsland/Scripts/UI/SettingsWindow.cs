@@ -9,20 +9,20 @@ namespace CryingSnow.FarmingIsland
     {
         private const float PreferencesSaveDelay = 0.25f;
 
-        private static readonly Color OverlayColor =
-            new Color(0f, 0f, 0f, 0f);
+        private static readonly Color DefaultOverlayColor =
+            new Color(0.03f, 0.02f, 0.06f, 0f);
         private static readonly Color PanelColor =
-            new Color32(31, 30, 40, 255);
+            new Color32(43, 39, 63, 255);
         private static readonly Color SectionColor =
-            new Color32(39, 38, 49, 255);
+            new Color32(69, 62, 85, 255);
         private static readonly Color RowColor =
-            new Color32(53, 51, 65, 255);
+            new Color32(105, 95, 126, 255);
         private static readonly Color TrackColor =
-            new Color32(42, 40, 53, 255);
+            new Color32(48, 44, 66, 255);
         private static readonly Color ButtonColor =
-            new Color32(63, 60, 74, 255);
+            new Color32(105, 95, 126, 255);
         private static readonly Color AccentColor =
-            new Color32(255, 148, 20, 255);
+            new Color32(242, 147, 26, 255);
         private static readonly Color CloseColor =
             new Color32(207, 47, 50, 255);
         private static readonly Color BorderColor =
@@ -88,7 +88,10 @@ namespace CryingSnow.FarmingIsland
         private void OnEnable()
         {
             transform.SetAsLastSibling();
+            Image overlay = GetComponent<Image>();
+            Color authoredOverlayColor = overlay.color;
             WindowScaleAnimation.Show(gameObject, Hide);
+            overlay.color = authoredOverlayColor;
             LocalizationManager.LanguageChanged += OnLanguageChanged;
 
             if (!isReady)
@@ -154,7 +157,7 @@ namespace CryingSnow.FarmingIsland
             root.localScale = Vector3.one;
 
             Image overlay = GetComponent<Image>();
-            overlay.color = OverlayColor;
+            overlay.color = DefaultOverlayColor;
             overlay.raycastTarget = true;
 
             roundedSprite = Resources.Load<Sprite>("FishingRounded");
@@ -164,7 +167,7 @@ namespace CryingSnow.FarmingIsland
                 "Panel",
                 root,
                 PanelColor,
-                new Vector2(980f, 850f));
+                new Vector2(1480f, 1460f));
             AddOutline(panel.gameObject, OutlineColor, new Vector2(4f, -4f));
 
             RectTransform marker = CreateRect("SettingsLayoutV1", panel);
@@ -174,62 +177,61 @@ namespace CryingSnow.FarmingIsland
                 "Title",
                 panel,
                 "SETTINGS",
-                62f,
+                86f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(0f, 363f),
-                new Vector2(680f, 82f));
+                new Vector2(0f, 620f),
+                new Vector2(850f, 104f));
             titleText.enableAutoSizing = true;
-            titleText.fontSizeMin = 38f;
-            titleText.fontSizeMax = 62f;
+            titleText.fontSizeMin = 54f;
+            titleText.fontSizeMax = 86f;
 
             closeButton = CreateButton(
                 "CloseButton",
                 panel,
-                new Vector2(418f, 360f),
-                new Vector2(90f, 90f),
+                new Vector2(620f, 620f),
+                new Vector2(160f, 160f),
                 CloseColor);
             TMP_Text closeLabel = CreateText(
                 "Label",
                 closeButton.transform as RectTransform,
                 "X",
-                54f,
+                88f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
                 Vector2.zero,
-                new Vector2(78f, 76f));
+                new Vector2(140f, 136f));
             closeLabel.characterSpacing = -3f;
 
             RectTransform soundSection = CreatePanel(
                 "SoundSection",
                 panel,
                 SectionColor,
-                new Vector2(850f, 290f));
-            soundSection.anchoredPosition = new Vector2(0f, 135f);
+                new Vector2(1320f, 480f));
+            soundSection.anchoredPosition = new Vector2(0f, 270f);
             AddOutline(soundSection.gameObject, BorderColor, Vector2.one);
 
             soundSectionText = CreateText(
                 "Header",
                 soundSection,
                 "SOUND",
-                35f,
+                56f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(0f, 108f),
-                new Vector2(770f, 48f));
+                new Vector2(0f, 190f),
+                new Vector2(1210f, 66f));
+            soundSectionText.color = new Color32(255, 189, 94, 255);
 
             sfxSlider = CreateAudioRow(
                 soundSection,
                 "SfxRow",
-                string.Empty,
-                35f,
+                55f,
                 out sfxLabelText,
                 out sfxPercentText);
             bgmSlider = CreateAudioRow(
                 soundSection,
                 "BgmRow",
-                "\u266b",
-                -70f,
+                -105f,
                 out bgmLabelText,
                 out bgmPercentText);
             sfxLabelText.text = "Sounds";
@@ -239,19 +241,20 @@ namespace CryingSnow.FarmingIsland
                 "GraphicsSection",
                 panel,
                 SectionColor,
-                new Vector2(850f, 320f));
-            graphicsSection.anchoredPosition = new Vector2(0f, -205f);
+                new Vector2(1320f, 505f));
+            graphicsSection.anchoredPosition = new Vector2(0f, -325f);
             AddOutline(graphicsSection.gameObject, BorderColor, Vector2.one);
 
             graphicsSectionText = CreateText(
                 "Header",
                 graphicsSection,
                 "GRAPHICS",
-                35f,
+                56f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(0f, 123f),
-                new Vector2(770f, 48f));
+                new Vector2(0f, 198f),
+                new Vector2(1210f, 66f));
+            graphicsSectionText.color = new Color32(255, 189, 94, 255);
 
             CreateQualityButtons(graphicsSection);
         }
@@ -259,7 +262,6 @@ namespace CryingSnow.FarmingIsland
         private Slider CreateAudioRow(
             RectTransform parent,
             string objectName,
-            string icon,
             float y,
             out TMP_Text label,
             out TMP_Text percent)
@@ -268,47 +270,37 @@ namespace CryingSnow.FarmingIsland
                 objectName,
                 parent,
                 RowColor,
-                new Vector2(790f, 90f));
+                new Vector2(1220f, 142f));
             row.anchoredPosition = new Vector2(0f, y);
-
-            TMP_Text iconText = CreateText(
-                "Icon",
-                row,
-                icon,
-                48f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(-345f, 0f),
-                new Vector2(70f, 64f));
-            iconText.color = Color.white;
 
             label = CreateText(
                 "Name",
                 row,
                 string.Empty,
-                31f,
+                52f,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft,
-                new Vector2(-210f, 0f),
-                new Vector2(190f, 58f));
+                new Vector2(-450f, 0f),
+                new Vector2(290f, 76f));
             label.enableAutoSizing = true;
-            label.fontSizeMin = 20f;
-            label.fontSizeMax = 31f;
+            label.fontSizeMin = 34f;
+            label.fontSizeMax = 52f;
 
             Slider slider = CreateSlider(
                 row,
-                new Vector2(95f, 0f),
-                new Vector2(365f, 58f));
+                new Vector2(80f, 0f),
+                new Vector2(650f, 120f));
 
             percent = CreateText(
                 "Percent",
                 row,
                 "0%",
-                30f,
+                52f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
-                new Vector2(337f, 0f),
-                new Vector2(92f, 58f));
+                new Vector2(520f, 0f),
+                new Vector2(140f, 76f));
+            percent.color = new Color32(255, 238, 202, 255);
             return slider;
         }
 
@@ -320,23 +312,28 @@ namespace CryingSnow.FarmingIsland
             GameObject sliderObject = new GameObject(
                 "Slider",
                 typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
                 typeof(Slider));
             sliderObject.transform.SetParent(parent, false);
             RectTransform rect = sliderObject.GetComponent<RectTransform>();
             SetCenteredRect(rect, position, size);
+            Image hitArea = sliderObject.GetComponent<Image>();
+            hitArea.color = Color.clear;
+            hitArea.raycastTarget = true;
 
             RectTransform background = CreatePanel(
                 "Background",
                 rect,
                 TrackColor,
-                new Vector2(size.x, 24f));
-            background.GetComponent<Image>().raycastTarget = false;
+                new Vector2(size.x, 36f));
+            background.GetComponent<Image>().raycastTarget = true;
 
             RectTransform fillArea = CreateRect("Fill Area", rect);
             fillArea.anchorMin = new Vector2(0f, 0.5f);
             fillArea.anchorMax = new Vector2(1f, 0.5f);
             fillArea.pivot = new Vector2(0.5f, 0.5f);
-            fillArea.sizeDelta = new Vector2(-18f, 24f);
+            fillArea.sizeDelta = new Vector2(-24f, 36f);
 
             RectTransform fill = CreatePanel(
                 "Fill",
@@ -349,14 +346,14 @@ namespace CryingSnow.FarmingIsland
             RectTransform handleArea = CreateRect("Handle Slide Area", rect);
             handleArea.anchorMin = new Vector2(0f, 0f);
             handleArea.anchorMax = new Vector2(1f, 1f);
-            handleArea.offsetMin = new Vector2(14f, 0f);
-            handleArea.offsetMax = new Vector2(-14f, 0f);
+            handleArea.offsetMin = new Vector2(20f, 0f);
+            handleArea.offsetMax = new Vector2(-20f, 0f);
 
             RectTransform handle = CreatePanel(
                 "Handle",
                 handleArea,
-                new Color32(245, 245, 247, 255),
-                new Vector2(48f, 48f));
+                new Color32(250, 248, 242, 255),
+                new Vector2(80f, 80f));
             AddOutline(
                 handle.gameObject,
                 new Color(0f, 0f, 0f, 0.25f),
@@ -378,10 +375,10 @@ namespace CryingSnow.FarmingIsland
         {
             Vector2[] positions =
             {
-                new Vector2(-197f, 42f),
-                new Vector2(197f, 42f),
-                new Vector2(-197f, -75f),
-                new Vector2(197f, -75f)
+                new Vector2(-295f, 63f),
+                new Vector2(295f, 63f),
+                new Vector2(-295f, -110f),
+                new Vector2(295f, -110f)
             };
 
             for (int i = 0; i < positions.Length; i++)
@@ -391,7 +388,7 @@ namespace CryingSnow.FarmingIsland
                     $"Quality{preset}",
                     parent,
                     positions[i],
-                    new Vector2(378f, 92f),
+                    new Vector2(570f, 142f),
                     ButtonColor);
 
                 qualityButtons[i] = button;
@@ -400,14 +397,14 @@ namespace CryingSnow.FarmingIsland
                     "Label",
                     button.transform as RectTransform,
                     preset.ToString().ToUpperInvariant(),
-                    31f,
+                    52f,
                     FontStyles.Bold,
                     TextAlignmentOptions.Center,
                     Vector2.zero,
-                    new Vector2(350f, 70f));
+                    new Vector2(540f, 100f));
                 qualityButtonLabels[i].enableAutoSizing = true;
-                qualityButtonLabels[i].fontSizeMin = 21f;
-                qualityButtonLabels[i].fontSizeMax = 31f;
+                qualityButtonLabels[i].fontSizeMin = 34f;
+                qualityButtonLabels[i].fontSizeMax = 52f;
             }
         }
 #endif

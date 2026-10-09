@@ -180,8 +180,8 @@ MonoBehaviour:
   - {fileID: 5335870982893292468, guid: d5d1e35f3ec615746a905596a4e51bf9, type: 3}
   - {fileID: 3534796349458801688, guid: d8e9fa79a401f9246b2aab957b52c362, type: 3}
   fishingRodSound: {fileID: 8300000, guid: baced44b0dcb37742b14a0c5cd4e84ad, type: 3}
-  fishHookedSound: {fileID: 8300000, guid: a67461220992365459c95e90a5ffe02e, type: 3}
-  fishEscapedSound: {fileID: 8300000, guid: fb745d65afbe3f042a4344c1e3cad888, type: 3}
+  fishHookedSound: {fileID: 8300000, guid: 37f6f80a62c39ef408d52c67d5acef26, type: 3}
+  fishEscapedSound: {fileID: 8300000, guid: ad2b580b69caa8e44ba1c059f5a6ee4d, type: 3}
   reelingInSound: {fileID: 8300000, guid: 5856a0669cd833741a6e51b71d956ea1, type: 3}
   reelingOutSound: {fileID: 8300000, guid: 6b4e04710fdc47b4d8d4d696d32ad6b4, type: 3}
   fishCaughtSound: {fileID: 8300000, guid: 2fecb68c367e355469a3ae0a93e1eb5e, type: 3}

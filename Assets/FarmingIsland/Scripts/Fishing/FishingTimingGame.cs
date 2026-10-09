@@ -5,6 +5,8 @@ namespace CryingSnow.FarmingIsland
     /// <summary>Frame-rate independent fishing rules, shared by the UI and gameplay.</summary>
     public sealed class FishingTimingGame
     {
+        private const double SweepDurationAfterStrike = 0.95;
+
         public enum StrikeResult { Ignored, Hit, Miss }
 
         public readonly struct CatchZone
@@ -18,7 +20,8 @@ namespace CryingSnow.FarmingIsland
         private readonly CatchZone[] zones = new CatchZone[4];
         private readonly bool[] usedZones = new bool[4];
         private readonly double passiveSeconds;
-        private readonly double sweepSeconds;
+        private readonly double minimumSweepSeconds;
+        private double sweepSeconds;
         private readonly float hitGain;
         private readonly float missLoss;
         private double progress;
@@ -37,13 +40,14 @@ namespace CryingSnow.FarmingIsland
         public float HitGain => hitGain;
         public float MissLoss => missLoss;
 
-        public FishingTimingGame(int seed, float passiveCatchSeconds = 120f,
+        public FishingTimingGame(int seed, float passiveCatchSeconds = 24f,
             float sweepDuration = 3.2f, float successfulStrikeGain = 0.12f,
             float missedStrikeLoss = 0.08f)
         {
             random = new Random(seed);
             passiveSeconds = Math.Max(1f, passiveCatchSeconds);
             sweepSeconds = Math.Max(1f, sweepDuration);
+            minimumSweepSeconds = Math.Max(1.0, sweepSeconds * 0.5);
             hitGain = Clamp01(successfulStrikeGain);
             missLoss = Clamp01(missedStrikeLoss);
             GenerateZones();
@@ -78,11 +82,21 @@ namespace CryingSnow.FarmingIsland
                 if (usedZones[i]) return StrikeResult.Ignored;
                 usedZones[i] = true;
                 progress = Math.Min(1.0, progress + hitGain);
+                SpeedUpCursor();
                 return StrikeResult.Hit;
             }
 
             progress = Math.Max(0.0, progress - missLoss);
+            SpeedUpCursor();
             return StrikeResult.Miss;
+        }
+
+        private void SpeedUpCursor()
+        {
+            double nextSweepSeconds = Math.Max(minimumSweepSeconds,
+                sweepSeconds * SweepDurationAfterStrike);
+            sweepTime *= nextSweepSeconds / sweepSeconds;
+            sweepSeconds = nextSweepSeconds;
         }
 
         private void GenerateZones()

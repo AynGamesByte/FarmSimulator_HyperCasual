@@ -160,7 +160,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startButton: {fileID: 1457175030}
   screenFader: {fileID: 615391258}
-  titleSong: {fileID: 8300000, guid: b7d96fec2b87ba449b64140c98ef5506, type: 3}
 --- !u!4 &133300463
 Transform:
   m_ObjectHideFlags: 0

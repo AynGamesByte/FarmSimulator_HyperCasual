@@ -30,22 +30,22 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Plant Settings")]
 
-        [Tooltip("Distance at which planting can occur")]
-        [SerializeField] private float plantingDistance = 2f;
+        [Tooltip("Forward offset of the planting area, capped at half its radius to include soil under the farmer")]
+        [SerializeField, Min(0f)] private float plantingDistance = 0.6f;
 
-        [Tooltip("Radius from the center of the area (farmer's forward direction + planting distance) within which planting occurs")]
+        [Tooltip("Base planting radius for the player before perks and for legacy farmers. Worker-house farmers use Worker House Config")]
         [SerializeField] private float plantingRadius = 1.2f;
 
-        [Tooltip("Distance at which watering can occur")]
-        [SerializeField] private float wateringDistance = 1.8f;
+        [Tooltip("Forward offset of the watering area, capped at half its radius to include soil under the farmer")]
+        [SerializeField, Min(0f)] private float wateringDistance = 0.5f;
 
-        [Tooltip("Radius from the center of the area (farmer's forward direction + watering distance) within which watering occurs")]
+        [Tooltip("Watering radius for legacy farmers. The player uses Watering Can upgrades and worker-house farmers use Worker House Config")]
         [SerializeField] private float wateringRadius = 1f;
 
-        [Tooltip("Distance at which harvesting can occur")]
-        [SerializeField] private float harvestingDistance = 1.5f;
+        [Tooltip("Forward offset of the harvesting area, capped at half its radius to include soil under the farmer")]
+        [SerializeField, Min(0f)] private float harvestingDistance = 0.45f;
 
-        [Tooltip("Radius from the center of the area (farmer's forward direction + harvesting distance) within which harvesting occurs")]
+        [Tooltip("Harvest radius for legacy farmers. The player uses Scythe upgrades and worker-house farmers use Worker House Config")]
         [SerializeField] private float harvestingRadius = 0.9f;
 
 
@@ -288,13 +288,9 @@ namespace CryingSnow.FarmingIsland
 
         void HandleStateTransition(System.Func<bool> stopWorkingCondition, System.Func<bool> transitionCondition, State nextFarmState)
         {
-            // Handle the transition between farm states and update UI accordingly
+            // Handle the transition between farm states.
             if (stopWorkingCondition())
             {
-                // Disable farming button if player was not initially inside the trigger zone
-                if (player != null)
-                    UIManager.Instance.DisableFarmingButton();
-
                 player?.StopFarmAction();
             }
 
@@ -314,10 +310,8 @@ namespace CryingSnow.FarmingIsland
             {
                 player = other.GetComponent<PlayerController>();
 
-                UIManager.Instance.DisableFarmingButton();
                 player.SetFarmContext(this);
 
-                // Ensure the Farming Button is up-to-date with the farm state upon player entry
                 UpdateFarmState();
             }
         }
@@ -327,7 +321,6 @@ namespace CryingSnow.FarmingIsland
             // Handle player exiting the farm trigger zone
             if (other.CompareTag("Player"))
             {
-                UIManager.Instance.DisableFarmingButton();
                 player.ClearFarmContext(this);
                 player = null;
             }
@@ -427,8 +420,9 @@ namespace CryingSnow.FarmingIsland
                         PerkEffectType.PlayerPlantingRadiusMultiplier);
                     break;
             }
+            radius = Mathf.Max(0.1f, radius);
             int count = Physics.OverlapSphereNonAlloc(
-                farmer.TransformPoint(Vector3.forward * distance), Mathf.Max(0.1f, radius),
+                GetWorkCenter(farmer, distance, radius), radius,
                 nearbySoilBuffer, soilLayer, QueryTriggerInteraction.Collide);
             for (int i = 0; i < count; i++)
             {
@@ -444,7 +438,7 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             // Work on nearby soil tiles based on their state and update their state
-            Vector3 workPosition = farmer.TransformPoint(Vector3.forward * workDistance);
+            Vector3 workPosition = GetWorkCenter(farmer, workDistance, workRadius);
 
             int nearbySoilCount = Physics.OverlapSphereNonAlloc(
                 workPosition,
@@ -467,6 +461,51 @@ namespace CryingSnow.FarmingIsland
 
             return validSoils;
         }
+
+        private static Vector3 GetWorkCenter(Transform farmer, float distance, float radius)
+        {
+            return farmer.TransformPoint(Vector3.forward * Mathf.Clamp(distance, 0f, radius * 0.5f));
+        }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            if (Application.isPlaying && player != null)
+            {
+                DrawWorkAreas(
+                    player.transform,
+                    plantingRadius * PerkEffects.GetMultiplier(PerkEffectType.PlayerPlantingRadiusMultiplier),
+                    ToolProgression.GetStats(ToolType.WateringCan).SafeRadius,
+                    ToolProgression.GetStats(ToolType.Scythe).SafeRadius);
+                return;
+            }
+
+            Vector3 origin = transform.TransformPoint(new Vector3(length * 0.5f, 0f, width * 0.5f));
+            DrawWorkAreas(origin, transform.forward, plantingRadius, wateringRadius, harvestingRadius);
+        }
+
+        internal void DrawWorkAreas(Transform farmer, float planting, float watering, float harvesting)
+        {
+            DrawWorkAreas(farmer.position, farmer.TransformVector(Vector3.forward), planting, watering, harvesting);
+        }
+
+        private void DrawWorkAreas(Vector3 origin, Vector3 forward, float planting, float watering, float harvesting)
+        {
+            Color previousColor = Gizmos.color;
+            DrawWorkArea(origin, forward, plantingDistance, planting, Color.green);
+            DrawWorkArea(origin, forward, wateringDistance, watering, Color.cyan);
+            DrawWorkArea(origin, forward, harvestingDistance, harvesting, Color.yellow);
+            Gizmos.color = previousColor;
+            UnityEditor.Handles.Label(origin + Vector3.up * 2f, "Plant: green  Water: cyan  Harvest: yellow");
+        }
+
+        private static void DrawWorkArea(Vector3 origin, Vector3 forward, float distance, float radius, Color color)
+        {
+            radius = Mathf.Max(0.1f, radius);
+            Gizmos.color = color;
+            Gizmos.DrawWireSphere(origin + forward * Mathf.Clamp(distance, 0f, radius * 0.5f), radius);
+        }
+#endif
 
         private bool CanReceiveHarvestedCrop(Transform farmer)
         {

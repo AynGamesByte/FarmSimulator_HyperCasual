@@ -61,7 +61,7 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Timing Fishing")]
         [SerializeField, Min(1f), Tooltip("Passive catch duration after the bite, in seconds.")]
-        private float passiveCatchSeconds = 120f;
+        private float passiveCatchSeconds = 24f;
 
         [SerializeField, Min(1f), Tooltip("Time for the cursor to cross the timing bar.")]
         private float sweepSeconds = 3.2f;
@@ -162,8 +162,6 @@ namespace CryingSnow.FarmingIsland
                 ui.ReleaseJoystick();
                 ui.SetActiveJoystick(false);
                 ui.ToggleHUD(false);
-                // Hide the legacy tension widget on scenes authored with the old fishing UI.
-                if (ui.LineTension != null) ui.LineTension.Toggle(false);
                 player.StopFarmAction();
                 player.IsControllable = false;
                 virtualCamera.gameObject.SetActive(true);

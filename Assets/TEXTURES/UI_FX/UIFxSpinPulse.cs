@@ -90,6 +90,17 @@ public sealed class UIFxSpinPulse : MonoBehaviour
         _rotationZ = _baseRotation.eulerAngles.z;
     }
 
+    public void Configure(bool rotate, float speed, float amplitude, float frequency, bool unscaledTime)
+    {
+        enableRotation = rotate;
+        rotationSpeed = speed;
+        enablePulse = amplitude > 0f;
+        pulseAmplitude = amplitude;
+        pulseSpeed = frequency;
+        randomizePhaseOnEnable = false;
+        useUnscaledTime = unscaledTime;
+    }
+
     public void ResetVisualState()
     {
         if (rotateRoot != null)

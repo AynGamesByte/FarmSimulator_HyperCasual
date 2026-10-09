@@ -1,20 +1,20 @@
 # Goal
-Finish six UI issues: reward day language, worker icon/yield, special goods scrollbar, habitat close button, kitchen language/flour icon, and workbench spacing.
+Restore the kitchen and stone cutter visuals preceding the rejected new models.
 
 # Relevant Files
-DailyLoginRewardConfig.asset; WorkerHouseWindow.cs/.prefab; GameplayUiPrefabBuilder.cs; SpecialGoodsShopWindow.prefab; SpecialGoodsShopPrefabBuilder.cs; AnimalHabitatWindow.cs; KitchenWindow.cs; Flour.asset and Flour.png; WorkbenchWindow.cs.
+Assets/FarmingIsland/Prefabs/MyBuildings/kitchen.prefab; Assets/FarmingIsland/Prefabs/MyBuildings/stoneCutter.prefab.
 
 # Established Facts
-Daily reward asset titles were hardcoded Russian. Kitchen static progress header and upgrade hint were not refreshed on language change. Flour used Millet.png; windmill output and kitchen ingredients both read the shared Flour ItemData icon. Worker UI used blue Portrait_Farmer.png although workersPerk.png already exists. Special goods ScrollRect had no scrollbar. Workbench stat row positions are set in RefreshStatRows at runtime. Habitat's new button is nested under CloseButton/CloseButton.
+These two prefabs were unchanged before the model replacement. Root settings were verified unchanged before restoring their previous serialized data. Previous kitchen and stone cutter model assets and meta files were preserved throughout.
 
 # Decisions
-Keep UI structure in prefabs. Reuse workersPerk.png. Add a generated transparent flour sprite to the shared Flour ItemData. Add a serialized Scrollbar to SpecialGoodsShopWindow and mirror it in its editor builder.
+Undo only the rejected model work. Keep earlier audio, farming and other user edits. No commits, branches or destructive Git commands.
 
 # Completed
-Added English/Russian localized daily titles; simplified worker yield; replaced worker portrait; linked nested habitat CloseButton; localized kitchen static progress header, empty state, and upgrade hint; added Flour.png and linked Flour.asset; lowered workbench stat rows; added shop scrollbar and updated prefab builder.
+Restored both previous prefabs and removed the new model assets, standalone prefabs, authoring source, previews and editor builder created for the rejected variant.
 
 # Next
-Open a WebGL build in Unity to confirm visuals, English labels, scrolling, and button response. No commit or push.
+No remaining work. Unity Assets Refresh invoked; both prefab files verified identical to their previous versions.
 
 # Issues
-Targeted diff check, scrollbar YAML references, 10 catalog offers, daily labels, flour GUID, and PNG alpha passed. Unity Editor has not been run; prior MSBuild attempt was blocked before game compilation by missing Unity PackageCache source-generator DLLs.
+None.

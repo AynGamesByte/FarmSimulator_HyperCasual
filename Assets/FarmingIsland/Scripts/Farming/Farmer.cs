@@ -42,6 +42,16 @@ namespace CryingSnow.FarmingIsland
 
         public Inventory Inventory => inventory;
 
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            if (!Application.isPlaying || ActiveFarm == null) return;
+            FarmWorkerStats stats = CurrentStats;
+            ActiveFarm.DrawWorkAreas(
+                transform, stats.PlantingRadius, stats.WateringRadius, stats.HarvestRadius);
+        }
+#endif
+
         private Farm ActiveFarm =>
             workerHouse != null
                 ? workerHouse.Farm

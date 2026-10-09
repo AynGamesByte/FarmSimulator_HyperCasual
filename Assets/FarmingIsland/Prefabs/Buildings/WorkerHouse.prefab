@@ -108,6 +108,11 @@ MonoBehaviour:
   previewRoot: {fileID: 436063685340593501}
   builtRoot: {fileID: 4583669988469145823}
   buildCompleteParticlePrefab: {fileID: 0}
+  constructionMarkerPrefab: {fileID: 0}
+  markerFootprintOverride: {x: 0, y: 0}
+  markerCenterOffset: {x: 0, y: 0, z: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!1 &4583669988469145823
 GameObject:
   m_ObjectHideFlags: 0
@@ -160,8 +165,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5, y: 2, z: 2.15}
-  m_Center: {x: 0, y: 1, z: 0.15}
+  m_Size: {x: 1.4, y: 3, z: 1.4}
+  m_Center: {x: 0, y: 1.46, z: -0.32}
 --- !u!1 &7730509614982852694
 GameObject:
   m_ObjectHideFlags: 0
@@ -276,8 +281,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 3.2, y: 2, z: 1.8}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 3.6, y: 2, z: 3.2}
+  m_Center: {x: 0, y: 0, z: 1.5}
 --- !u!114 &9222789547021243193
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -296,9 +301,19 @@ MonoBehaviour:
   route: {fileID: 0}
   workerSpawnPoint: {fileID: 2196450706512525170}
   workerHomePoint: {fileID: 6545193479951292530}
+  appearanceVariant: 0
+  customAppearance:
+    faceItemId: Male_Emotion_Happy_01
+    headItemId: Hat_14
+    outerwearItemId: Outwear_34
+    bottomsItemId: Pants_06
+    shoesItemId: Shoe_Sneakers_12
+    glovesItemId: Gloves_07
   windowPrefab: {fileID: 4751684111817678320, guid: 4ecd7a982f25227469a47ab6231a364e,
     type: 3}
   existingWindow: {fileID: 0}
+  interactionLabelOverride: 
+  interactionPoint: {fileID: 0}
 --- !u!1001 &218795767997832993
 PrefabInstance:
   m_ObjectHideFlags: 0

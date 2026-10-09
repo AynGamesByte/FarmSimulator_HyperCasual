@@ -188,10 +188,19 @@ namespace CryingSnow.FarmingIsland
             if (QuestManager.Instance.IsMakingPlanks &&
                 productionBuilding.LoadedBatchCount == 0 &&
                 addBatchButton != null && addBatchButton.interactable)
-                TutorialOverlay.Show(addBatchButton.transform as RectTransform);
+                ShowTutorialTarget(addBatchButton);
             else if (QuestManager.Instance.IsCollectingPlanks &&
                 collectButton != null && collectButton.interactable)
-                TutorialOverlay.Show(collectButton.transform as RectTransform);
+                ShowTutorialTarget(collectButton);
+        }
+
+        private void ShowTutorialTarget(Button target)
+        {
+            TutorialOverlay.Show(new[]
+            {
+                target.transform as RectTransform,
+                closeButton != null ? closeButton.transform as RectTransform : null
+            });
         }
 
         public void Refresh()

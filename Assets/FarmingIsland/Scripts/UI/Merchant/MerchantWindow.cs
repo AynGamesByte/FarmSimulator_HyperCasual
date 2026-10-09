@@ -243,8 +243,11 @@ namespace CryingSnow.FarmingIsland
             {
                 ItemData data = selectedStacks[i].Data;
                 if (data == null || data.ItemId != "Tomato") continue;
-                TutorialOverlay.Show(sellButton != null
-                    ? sellButton.transform as RectTransform : null);
+                TutorialOverlay.Show(new[]
+                {
+                    sellButton != null ? sellButton.transform as RectTransform : null,
+                    closeButton != null ? closeButton.transform as RectTransform : null
+                });
                 return;
             }
 
@@ -258,6 +261,8 @@ namespace CryingSnow.FarmingIsland
                     view.Rect.gameObject.activeInHierarchy)
                     targets.Add(view.Rect);
             }
+            if (closeButton != null)
+                targets.Add(closeButton.transform as RectTransform);
             TutorialOverlay.Show(targets);
         }
 

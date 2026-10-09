@@ -28,20 +28,8 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Tooltip("Contextual primary-action hint prefab.")]
         private ContextActionHint contextActionHintPrefab;
 
-        [SerializeField, Tooltip("Button used for triggering activity-related actions.")]
-        private Button activityButton;
-
         [SerializeField, Tooltip("Displays the progress of an action.")]
         private ProgressBar progressBar;
-
-        [SerializeField, Tooltip("Handles the line tension for fishing mini game.")]
-        private LineTension lineTension;
-
-        [SerializeField, Tooltip("Displays the minimap on the screen.")]
-        private Minimap minimap;
-
-        [SerializeField, Tooltip("Button used to toggle the minimap display.")]
-        private Button minimapButton;
 
         [SerializeField, Tooltip("Image used to fade screen in and out.")]
         private Image screenFader;
@@ -89,12 +77,6 @@ namespace CryingSnow.FarmingIsland
         private int maxHarvestPopups = 8;
 
         [Header("Farming")]
-        [SerializeField, Tooltip("Button for triggering farming-related actions.")]
-        private Button farmingButton;
-
-        [SerializeField, Tooltip("Icons representing different farming states.")]
-        private Sprite[] farmingIcons;
-
         [SerializeField, Tooltip("Displays information about the silo.")]
         private SiloInfo siloInfo;
 
@@ -117,12 +99,10 @@ namespace CryingSnow.FarmingIsland
         public SiloInfo SiloInfo => siloInfo;
         public SiloUpgrade SiloUpgrade => siloUpgrade;
         public ProgressBar ProgressBar => progressBar;
-        public LineTension LineTension => lineTension;
         private FishingMinigameUI fishingMinigame;
         public FishingMinigameUI FishingMinigame => fishingMinigame != null
             ? fishingMinigame
             : fishingMinigame = FishingMinigameUI.Create(UiRoot);
-        public Minimap Minimap => minimap;
         public Transform UiRoot =>
             canvas != null
                 ? LandscapeCanvasAdapter.ResolveContentRoot(canvas)
@@ -265,9 +245,6 @@ namespace CryingSnow.FarmingIsland
 
         void OnEnable()
         {
-            if (minimapButton != null)
-                minimapButton.onClick.AddListener(OpenMinimap);
-
             if (inventoryButton != null)
                 inventoryButton.onClick.AddListener(OpenInventory);
 
@@ -278,9 +255,6 @@ namespace CryingSnow.FarmingIsland
 
         void OnDisable()
         {
-            if (minimapButton != null)
-                minimapButton.onClick.RemoveListener(OpenMinimap);
-
             if (inventoryButton != null)
                 inventoryButton.onClick.RemoveListener(OpenInventory);
 
@@ -292,45 +266,6 @@ namespace CryingSnow.FarmingIsland
         {
             screenFader.gameObject.SetActive(true);
             yield return screenFader.DOFade(1f, 1f).WaitForCompletion();
-        }
-
-        /// <summary>
-        /// Toggles the farming button's visibility and sets its click action based on the farm's state.
-        /// Updates the button's icon to match the given farm state and assigns a click action that hides the button after invocation.
-        /// </summary>
-        /// <param name="farmState">The current state of the farm used to determine the button's icon.</param>
-        /// <param name="farmingAction">The action to be invoked when the button is clicked.</param>
-        public void ToggleFarmingButton(Farm.State farmState, System.Action farmingAction)
-        {
-            // Get the Image component from the first child of the farmingButton (assuming it contains the icon)
-            var iconImage = farmingButton.transform.GetChild(0).GetComponent<Image>();
-
-            // Set the icon of the farming button based on the current state of the farm
-            iconImage.sprite = farmingIcons[(int)farmState];
-
-            // Remove any existing listeners from the farming button's onClick event
-            farmingButton.onClick.RemoveAllListeners();
-
-            // Add a new listener to the farming button's onClick event that invokes the provided farmingAction
-            // and then hides the button
-            farmingButton.onClick.AddListener(() =>
-            {
-                farmingAction.Invoke();
-                farmingButton.gameObject.SetActive(false);
-            });
-
-            // Make the farming button visible
-            farmingButton.gameObject.SetActive(true);
-        }
-
-        /// <summary>
-        /// Disables the farming button by hiding it from view.
-        /// This method is used to hide the farming button when it's not needed or when the farm's state does not require it.
-        /// </summary>
-        public void DisableFarmingButton()
-        {
-            // Hide the farming button, making it inactive and not visible
-            farmingButton.gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -522,9 +457,6 @@ namespace CryingSnow.FarmingIsland
                 inventoryButtonText.text = LocalizationManager.Tr("ui.inventory.title", "Inventory");
 
             Transform root = UiRoot;
-            SetLocalizedHudLabel(root, "PlaytimeRewardButton/Text", "ui.hud.playtime", "Playtime");
-            SetLocalizedHudLabel(root, "DailyQuestButton/Text", "ui.hud.quests", "Quests");
-            SetLocalizedHudLabel(root, "DailyRewardButton/Text", "ui.hud.gift", "Gift");
             SetLocalizedHudLabel(root, "RewardTestPanel/Test Diamonds/Text", "ui.reward_test.diamonds", "+100 DIAMONDS");
         }
 
@@ -601,12 +533,6 @@ namespace CryingSnow.FarmingIsland
         private void HandleCoreResourceChanged(string _, int __)
         {
             RefreshCoreResourceHud();
-        }
-
-        private void OpenMinimap()
-        {
-            if (minimap != null)
-                minimap.Show();
         }
 
         /// <summary>
@@ -711,7 +637,8 @@ namespace CryingSnow.FarmingIsland
         }
 
         /// <summary>
-        /// Reads mouse shaking while LMB is held on Desktop, or joystick movement on Mobile.
+        /// Reads horizontal mouse shaking while LMB is held on Desktop,
+        /// or horizontal joystick movement on Mobile.
         /// </summary>
         /// <returns>The intensity of the joystick shake as a float value.</returns>
         public float GetJoystickShakeIntensity()
@@ -722,41 +649,14 @@ namespace CryingSnow.FarmingIsland
             // Get the current joystick position.
             Vector2 currentJoystickPosition = joystick.Value;
 
-            // Calculate the distance between the current position and the last recorded position.
-            float shakeIntensity = Vector2.Distance(currentJoystickPosition, lastJoystickPosition);
+            // Only left-right movement shakes the tree.
+            float shakeIntensity = Mathf.Abs(
+                currentJoystickPosition.x - lastJoystickPosition.x);
 
             // Update the last joystick position to the current position.
             lastJoystickPosition = currentJoystickPosition;
 
             return shakeIntensity;
-        }
-
-        /// <summary>
-        /// Configures and toggles the activity button based on the provided icon and action.
-        /// This method sets the activity button's visibility based on whether the provided
-        /// <paramref name="activity"/> action is null. If an action is provided, the button is made visible,
-        /// its icon is set, and a click listener is added to invoke the action when the button is pressed.
-        /// If no action is provided, the button is hidden.
-        /// </summary>
-        /// <param name="icon">The sprite to display on the activity button.</param>
-        /// <param name="activity">The action to invoke when the activity button is clicked. If null, the button is hidden.</param>
-        public void ToggleActivityButton(Sprite icon, System.Action activity)
-        {
-            // Set the activity button's visibility based on whether the 'activity' action is null.
-            activityButton.gameObject.SetActive(activity != null);
-
-            // If no action is provided, exit the method.
-            if (activity == null) return;
-
-            // Set the button's icon to the provided sprite.
-            activityButton.transform.GetChild(0).GetComponent<Image>().sprite = icon;
-
-            // Remove any existing click listeners and add a new listener to invoke the provided action.
-            activityButton.onClick.RemoveAllListeners();
-            activityButton.onClick.AddListener(() =>
-            {
-                activity.Invoke();
-            });
         }
 
         /// <summary>

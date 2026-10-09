@@ -24,7 +24,7 @@ MonoBehaviour:
   category: 0
   requiredHabitatLevel: 3
   purchasePrice: 4500
-  baseProductionTime: 60
+  baseProductionTime: 180
   timeReductionPerLevel: 0.1
   maxLevel: 10
   baseUpgradePrice: 1050

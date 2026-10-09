@@ -877,7 +877,7 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            questHUD?.Show(GetDisplayQuest(quest), currentProgress);
+            questHUD?.Show(GetDisplayQuest(quest), currentProgress, !useDynamicProgression);
         }
 
         private QuestStep GetDisplayQuest(QuestStep quest)

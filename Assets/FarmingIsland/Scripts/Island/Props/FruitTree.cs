@@ -216,26 +216,36 @@ namespace CryingSnow.FarmingIsland
             // Display the progress bar UI for shaking the tree.
             ProgressBar progressBar = UIManager.Instance.ProgressBar;
             if (progressBar != null)
-            {
-                string hint = GameplayInput.UsesMobileControls
-                    ? LocalizationManager.Tr("ui.fruit_tree.shake_hint", "Тряси дерево!")
-                    : LocalizationManager.Tr(
-                        "ui.fruit_tree.shake_hint_desktop",
-                        "Удерживай ЛКМ и двигай мышь влево-вправо!");
-                progressBar.Toggle(hint);
-            }
+                progressBar.SetTreeShakeVisible(true);
 
             // Continue shaking until the required shake amount is reached.
+            bool mobileControls = GameplayInput.UsesMobileControls;
             while (shakeAmount < shakeRequired)
             {
+                if (Time.deltaTime <= 0f)
+                {
+                    yield return null;
+                    continue;
+                }
+
                 // Get the intensity of the player's joystick shaking.
                 float shakeIntensity = UIManager.Instance.GetJoystickShakeIntensity();
 
-                // If the shake intensity exceeds the threshold, add it to the total shake amount.
-                if (shakeIntensity > shakeThreshold)
+                // Mouse delta can be arbitrarily large; cap progress per second.
+                // Mobile joystick deltas are normalized and need a lower threshold.
+                float threshold = mobileControls
+                    ? 0.04f
+                    : shakeThreshold;
+                if (shakeIntensity > threshold)
                 {
-                    shakeAmount += shakeIntensity * PerkEffects.GetMultiplier(
-                        PerkEffectType.FruitShakeSpeedMultiplier);
+                    float inputAmount = mobileControls
+                        ? shakeIntensity * 2f
+                        : shakeIntensity;
+                    shakeAmount += Mathf.Min(
+                        inputAmount,
+                        shakeRequired * 0.25f * Time.deltaTime)
+                        * PerkEffects.GetMultiplier(
+                            PerkEffectType.FruitShakeSpeedMultiplier);
 
                     // Update the progress bar display based on the current shake progress.
                     if (progressBar != null)
@@ -259,7 +269,7 @@ namespace CryingSnow.FarmingIsland
             // Reset shake amount and hide the progress bar once shaking is complete.
             shakeAmount = 0f;
             if (progressBar != null)
-                progressBar.Toggle("");
+                progressBar.SetTreeShakeVisible(false);
 
             // Re-enable the HUD and quit the shaking animation.
             UIManager.Instance.ToggleHUD(true);

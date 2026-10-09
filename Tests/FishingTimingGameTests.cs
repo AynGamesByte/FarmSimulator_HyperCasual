@@ -14,15 +14,15 @@ internal static class FishingTimingGameTests
         {
             var game = new FishingTimingGame(12);
             int frames = 0;
-            while (!game.IsCaught && frames < fps * 121)
+            while (!game.IsCaught && frames < fps * 25)
             {
                 game.Tick(1f / fps);
                 frames++;
             }
-            Check(Math.Abs((double)frames / fps - 120) <= 1.1 / fps,
-                "Passive fishing must finish at 120 seconds at " + fps + " fps.");
+            Check(Math.Abs((double)frames / fps - 24) <= 1.1 / fps,
+                "Passive fishing must finish at 24 seconds at " + fps + " fps.");
         }
-        Console.WriteLine("PASS: passive catch at 120 seconds, 30/60/144 fps");
+        Console.WriteLine("PASS: passive catch at 24 seconds, 30/60/144 fps");
 
         var paused = new FishingTimingGame(11);
         paused.Tick(0f);
@@ -78,16 +78,19 @@ internal static class FishingTimingGameTests
         var first = hit.GetZone(0);
         hit.Tick((first.Start + first.End) * 5f);
         float before = hit.Progress;
+        float cursorBeforeStrike = hit.Cursor;
         Check(hit.Strike() == FishingTimingGame.StrikeResult.Hit, "Green window must reward a strike.");
         Check(Math.Abs(hit.Progress - before - 0.12f) < 0.00001, "Hit must add twelve percent.");
+        Check(Math.Abs(hit.Cursor - cursorBeforeStrike) < 0.00001f,
+            "Accelerating after a hook must not jump the cursor.");
         Check(hit.Strike() == FishingTimingGame.StrikeResult.Ignored, "Duplicate input must be ignored.");
         hit.Tick(0.23f);
         before = hit.Progress;
         Check(hit.Strike() == FishingTimingGame.StrikeResult.Ignored && hit.Progress == before,
             "A used window cannot grant another reward after the cooldown.");
-        hit.Tick(10f - (first.Start + first.End) * 5f - 0.23f + 0.001f);
+        hit.Tick(9.5f - (first.Start + first.End) * 4.75f - 0.23f + 0.001f);
         Check(!hit.MovingRight && !hit.IsZoneUsed(0), "Turning must re-arm the same windows.");
-        hit.Tick((1f - (first.Start + first.End) * 0.5f) * 10f - 0.001f);
+        hit.Tick((1f - (first.Start + first.End) * 0.5f) * 9.5f - 0.001f);
         before = hit.Progress;
         Check(hit.Strike() == FishingTimingGame.StrikeResult.Hit
             && Math.Abs(hit.Progress - before - 0.12f) < 0.00001,
@@ -96,14 +99,27 @@ internal static class FishingTimingGameTests
         var miss = new FishingTimingGame(20);
         Check(miss.Strike() == FishingTimingGame.StrikeResult.Miss && miss.Progress == 0,
             "An early miss must clamp to zero, without ending the catch.");
-        miss.Tick(32f);
+        miss.Tick(3f);
         before = miss.Progress;
         Check(miss.Strike() == FishingTimingGame.StrikeResult.Miss, "Outside green must miss.");
         Check(Math.Abs(miss.Progress - before + 0.08f) < 0.00001, "Miss must remove eight percent.");
-        miss.Tick(120f);
+        miss.Tick(24f);
         Check(miss.IsCaught && miss.Progress == 1, "Passive catch must recover after a miss.");
         Check(miss.Strike() == FishingTimingGame.StrikeResult.Ignored, "Finished games reject input.");
-        Console.WriteLine("PASS: hit, miss, zero clamp, cooldown, consumed window and completion");
+        var normalSweep = new FishingTimingGame(20, sweepDuration: 4f);
+        var fasterSweep = new FishingTimingGame(20, sweepDuration: 4f);
+        normalSweep.Tick(0.02f);
+        fasterSweep.Tick(0.02f);
+        cursorBeforeStrike = fasterSweep.Cursor;
+        Check(fasterSweep.Strike() == FishingTimingGame.StrikeResult.Miss,
+            "An early hook outside a window must count as a miss.");
+        Check(Math.Abs(fasterSweep.Cursor - cursorBeforeStrike) < 0.00001f,
+            "A missed hook must not jump the cursor.");
+        normalSweep.Tick(1f);
+        fasterSweep.Tick(1f);
+        Check(fasterSweep.Cursor > normalSweep.Cursor,
+            "An accepted hook must make the cursor move faster.");
+        Console.WriteLine("PASS: hit, miss, cursor acceleration, cooldown and completion");
 
         double total = 0;
         for (int seed = 0; seed < 100; seed++)
@@ -127,7 +143,7 @@ internal static class FishingTimingGameTests
         Console.WriteLine("PASS: accurate catches average " + (total / 100).ToString("F2") + " seconds over 100 fish");
 
         var spam = new FishingTimingGame(123);
-        for (int i = 0; i < 60 * 30; i++)
+        for (int i = 0; i < 60 * 12; i++)
         {
             spam.Strike();
             spam.Tick(1f / 60f);
