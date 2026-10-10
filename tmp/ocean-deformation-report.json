@@ -1,0 +1,29 @@
+{
+    "unityVersion": "6000.3.6f1",
+    "buildTarget": "WebGL",
+    "error": "",
+    "shaderHasError": false,
+    "shaderMessages": [],
+    "materialPassCount": 1,
+    "materialGuid": "4cf82d3081911ad4badf37785d7bc6cc",
+    "shaderGuid": "c7873d71640ab71489b3bb9cfc70482b",
+    "noiseWidth": 512,
+    "foamWidth": 512,
+    "clonedRenderers": 1395,
+    "sceneDirtyBefore": true,
+    "sceneDirtyAfter": true,
+    "previews": [
+        "tmp/ocean-presets-StylizedOceanWater_Lite.png",
+        "tmp/ocean-presets-StylizedOceanWater_Calm.png",
+        "tmp/ocean-presets-StylizedOceanWater_Tropical.png",
+        "tmp/ocean-presets-StylizedOceanWater_Roblox.png",
+        "tmp/ocean-presets-shore.png"
+    ],
+    "presets": [
+        "Assets/FarmingIsland/Materials/Environments/WaterPresets/StylizedOceanWater_UserOriginal.mat",
+        "Assets/FarmingIsland/Materials/Environments/WaterPresets/StylizedOceanWater_Calm.mat",
+        "Assets/FarmingIsland/Materials/Environments/WaterPresets/StylizedOceanWater_Tropical.mat",
+        "Assets/FarmingIsland/Materials/Environments/WaterPresets/StylizedOceanWater_Roblox.mat"
+    ],
+    "activeDistortion": 0.07500000298023224
+}

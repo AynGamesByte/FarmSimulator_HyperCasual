@@ -244,6 +244,7 @@ namespace CryingSnow.FarmingIsland
                     shakeAmount += Mathf.Min(
                         inputAmount,
                         shakeRequired * 0.25f * Time.deltaTime)
+                        * 1.5f
                         * PerkEffects.GetMultiplier(
                             PerkEffectType.FruitShakeSpeedMultiplier);
 

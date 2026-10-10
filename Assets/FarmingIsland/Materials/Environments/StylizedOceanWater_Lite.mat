@@ -34,18 +34,19 @@ Material:
     m_Ints: []
     m_Floats:
     - _DepthDistance: 10
-    - _FoamStrength: 0.33
+    - _FoamDistortion: 0.075
+    - _FoamStrength: 0.106
     - _FresnelStrength: 0.0673
-    - _NormalStrength: 1.687
+    - _NormalStrength: 1.5
     - _Opacity: 1
-    - _SecondaryFoamStrength: 0.08
-    - _ShoreStrength: 0.7
+    - _SecondaryFoamStrength: 0.124
+    - _ShoreStrength: 1
     - _ShoreWidth: 0.8
-    - _SpecularPower: 43.9
+    - _SpecularPower: 128
     m_Colors:
     - _BaseColor: {r: 0.06808474, g: 0.70153993, b: 0.8490566, a: 1}
     - _FoamColor: {r: 1.7129308, g: 1.7129308, b: 1.7129308, a: 0.2784314}
-    - _FoamScrollA: {r: 0.006, g: 0.003, b: 1, a: 1}
+    - _FoamScrollA: {r: 0.05, g: 0.05, b: -0.14, a: 1}
     - _FoamScrollB: {r: -0.003, g: 0.005, b: 0.28, a: 0.43}
     - _FoamSize: {r: 23.1, g: 23.5849, b: 0, a: 0}
     - _FresnelColor: {r: 2.670157, g: 2.670157, b: 2.670157, a: 1}
@@ -55,6 +56,6 @@ Material:
     - _SecondaryFoamColor: {r: 0, g: 0.002903101, b: 0.19245279, a: 0.40784314}
     - _ShallowColor: {r: 0.41709682, g: 0.8652594, b: 0.9716981, a: 1}
     - _ShoreColor: {r: 1.1486984, g: 1.1486984, b: 1.1486984, a: 1}
-    - _SpecularColor: {r: 1, g: 1, b: 1, a: 0.31764707}
+    - _SpecularColor: {r: 1, g: 1, b: 1, a: 0.3529412}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

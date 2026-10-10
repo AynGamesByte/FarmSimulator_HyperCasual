@@ -1,0 +1,23 @@
+{
+  "disabled_distortion_mean_rgb_delta": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "enabled_distortion_mean_rgb_delta_without_foam_scroll": [
+    22.835947779605263,
+    6.532541118421053,
+    3.5671361019736842
+  ],
+  "current_user_settings_preserved": true,
+  "user_original_snapshot_matches": true,
+  "texture_reads": 4,
+  "depth_reads": 1,
+  "passes": 1,
+  "presets": [
+    "StylizedOceanWater_Calm.mat",
+    "StylizedOceanWater_Roblox.mat",
+    "StylizedOceanWater_Tropical.mat",
+    "StylizedOceanWater_UserOriginal.mat"
+  ]
+}

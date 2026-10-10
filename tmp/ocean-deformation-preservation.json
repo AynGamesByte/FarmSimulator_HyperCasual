@@ -1,0 +1,18 @@
+[
+    {
+        "Path":  "Assets/FarmingIsland/Scenes/Level01.unity",
+        "Hash":  "5577E7222789463F3E75ADA9DDD105EE892AD203A40285A073505DB316F3BE95"
+    },
+    {
+        "Path":  "Assets/FarmingIsland/Materials/Environments/SimpleWater.mat",
+        "Hash":  "03DE6FA5FCAD25C6DCE2B3480E5A89E83ED1336ED21BA8C1CBD5F36C2F150D5B"
+    },
+    {
+        "Path":  "Assets/FarmingIsland/Materials/Environments/SimpleWater_Original.mat",
+        "Hash":  "4CB2B44684730E4A2ABA9DB2423104873A2DA387F668C0940566B83DA3C4046E"
+    },
+    {
+        "Path":  "Assets/FarmingIsland/Materials/Environments/StylizedOceanWater_Lite.mat",
+        "Hash":  "3B7FD15E7481DDB62FDD7888023F6653F1BAEBFAEB1246B9C14EBE402E1BA8E4"
+    }
+]

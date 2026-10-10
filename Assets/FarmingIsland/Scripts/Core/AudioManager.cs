@@ -45,6 +45,12 @@ namespace CryingSnow.FarmingIsland
         [SerializeField, Range(0f, 1f), Tooltip("Volume multiplier used for axe and pickaxe hit variations.")]
         private float toolHitVolumeScale = 0.2f;
 
+        [SerializeField, Min(0.01f), Tooltip("Distance in world units at which spatial looping SFX start fading. Applies to newly created sources.")]
+        private float loopSfxMinDistance = 2f;
+
+        [SerializeField, Min(0.01f), Tooltip("Distance in world units at which spatial looping SFX become silent. Applies to newly created sources.")]
+        private float loopSfxMaxDistance = 14f;
+
         [SerializeField, Tooltip("List of audio data for sound effects.")]
         private List<AudioData> SFXList;
 
@@ -464,8 +470,8 @@ namespace CryingSnow.FarmingIsland
             source.spatialBlend = spatial ? 1f : 0f;
             source.dopplerLevel = 0f;
             source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = 2f;
-            source.maxDistance = 14f;
+            source.minDistance = Mathf.Max(0.01f, loopSfxMinDistance);
+            source.maxDistance = Mathf.Max(source.minDistance + 0.01f, loopSfxMaxDistance);
             return source;
         }
 

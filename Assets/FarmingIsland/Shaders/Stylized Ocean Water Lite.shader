@@ -21,6 +21,7 @@ Shader "CryingSnow/Farming Island/Stylized Ocean Water Lite"
         _FoamSize ("Foam layer sizes (world units)", Vector) = (18.8679, 23.5849, 0, 0)
         _FoamScrollA ("Foam A: scroll XY, offset ZW", Vector) = (0.006, 0.003, 1, 1)
         _FoamScrollB ("Foam B: scroll XY, offset ZW", Vector) = (-0.003, 0.005, 0.28, 0.43)
+        _FoamDistortion ("Foam shape distortion (tiles)", Range(0, 0.3)) = 0
         [HDR] _FoamColor ("Foam A color", Color) = (1.712931, 1.712931, 1.712931, 1)
         [HDR] _SecondaryFoamColor ("Foam B color", Color) = (0, 0.002903, 0.192453, 1)
         _FoamStrength ("Foam A strength", Range(0, 1)) = 0.33
@@ -85,6 +86,7 @@ Shader "CryingSnow/Farming Island/Stylized Ocean Water Lite"
                 half _FoamStrength;
                 half _SecondaryFoamStrength;
                 half _ShoreStrength;
+                half _FoamDistortion;
             CBUFFER_END
 
             struct Attributes
@@ -127,8 +129,11 @@ Shader "CryingSnow/Farming Island/Stylized Ocean Water Lite"
             {
                 half noiseA = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, input.noiseUV.xy).r;
                 half noiseB = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, input.noiseUV.zw).r;
-                half foamA = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.foamUV.xy).r;
-                half foamB = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.foamUV.zw).r;
+                // Reuse the moving highlight noise to stretch/compress the foam locally.
+                // Opposite offsets keep the two layers from deforming in lockstep.
+                float2 distortion = (float2(noiseA, noiseB) - 0.5) * _FoamDistortion;
+                half foamA = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.foamUV.xy + distortion).r;
+                half foamB = SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap, input.foamUV.zw - distortion.yx).r;
 
                 // One depth read supplies both the shallow tint and the shore foam.
                 float rawDepth = SampleSceneDepth(input.positionCS.xy / _ScaledScreenParams.xy);
