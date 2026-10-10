@@ -1,0 +1,18 @@
+{
+    "success": true,
+    "mode": "Isolated Unity editor interaction validation",
+    "checks": [
+        "A nearby interaction and its authored prompt are available without a window",
+        "Opening a window blocks an already selected keyboard callback without suspending it",
+        "The authored touch/click button is also blocked with a stale selection",
+        "The open window clears selection and immediately hides the E/touch prompt",
+        "Nearby registrations remain intact while a window is open",
+        "A resume request cannot select an interaction while a window is open",
+        "The window remains a blocker throughout its closing animation",
+        "Closing animations block callbacks and keep the prompt hidden",
+        "Closing the window restores selection and prompt without automatically interacting",
+        "A fresh keyboard callback executes once after the window closes",
+        "A fresh touch/click callback works after the window closes"
+    ],
+    "error": ""
+}

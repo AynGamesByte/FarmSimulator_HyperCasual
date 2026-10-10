@@ -113,6 +113,20 @@ namespace CryingSnow.FarmingIsland
             new Dictionary<int, WindowState>();
         private static WindowState activeWindow;
 
+        public static bool HasVisibleWindow
+        {
+            get
+            {
+                // Keep closing windows in this check until their animation ends.
+                foreach (WindowState state in States.Values)
+                {
+                    if (state.Root != null && state.Root.activeInHierarchy)
+                        return true;
+                }
+                return false;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(
             RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()

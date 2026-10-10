@@ -236,6 +236,13 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshActiveEntry()
         {
+            if (WindowScaleAnimation.HasVisibleWindow)
+            {
+                activeEntry = null;
+                HideVisual(immediate: true);
+                return;
+            }
+
             staleEntryIds.Clear();
             Entry nearest = null;
             float nearestSqrDistance = float.PositiveInfinity;
@@ -305,7 +312,9 @@ namespace CryingSnow.FarmingIsland
 
         private void InvokeActiveInteraction()
         {
-            if (activeEntry == null || activeEntry.Suspended)
+            if (WindowScaleAnimation.HasVisibleWindow
+                || activeEntry == null
+                || activeEntry.Suspended)
                 return;
 
             Entry invokedEntry = activeEntry;

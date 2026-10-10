@@ -25,15 +25,15 @@ MonoBehaviour:
       english: Increases movement speed.
     icon: {fileID: 21300000, guid: 251b205aa7b8eea4bb68c841c4ca3df5, type: 3}
     levels:
-    - cost: 1
-      effects:
-      - effect: 0
-        value: 1.15
     - cost: 2
       effects:
       - effect: 0
-        value: 1.3
+        value: 1.15
     - cost: 4
+      effects:
+      - effect: 0
+        value: 1.3
+    - cost: 8
       effects:
       - effect: 0
         value: 1.5
@@ -50,15 +50,15 @@ MonoBehaviour:
       english: Increases the player's planting radius.
     icon: {fileID: 21300000, guid: c1f5d229fc01c0b46a8f5e541eeb8540, type: 3}
     levels:
-    - cost: 1
-      effects:
-      - effect: 1
-        value: 1.1
     - cost: 2
       effects:
       - effect: 1
-        value: 1.2
+        value: 1.1
     - cost: 4
+      effects:
+      - effect: 1
+        value: 1.2
+    - cost: 8
       effects:
       - effect: 1
         value: 1.35
@@ -74,15 +74,15 @@ MonoBehaviour:
       english: Increases plant watering speed.
     icon: {fileID: 21300000, guid: c9d02d1b48fb582458114e5980f78624, type: 3}
     levels:
-    - cost: 1
-      effects:
-      - effect: 2
-        value: 1.1
     - cost: 2
       effects:
       - effect: 2
-        value: 1.2
+        value: 1.1
     - cost: 4
+      effects:
+      - effect: 2
+        value: 1.2
+    - cost: 8
       effects:
       - effect: 2
         value: 1.35
@@ -100,19 +100,19 @@ MonoBehaviour:
       english: Speeds up fruit gathering and fruit regrowth.
     icon: {fileID: 21300000, guid: 825bffc67811708459d97c753531083d, type: 3}
     levels:
-    - cost: 1
+    - cost: 2
       effects:
       - effect: 3
         value: 1.15
       - effect: 4
         value: 1.1
-    - cost: 2
+    - cost: 4
       effects:
       - effect: 3
         value: 1.3
       - effect: 4
         value: 1.2
-    - cost: 4
+    - cost: 8
       effects:
       - effect: 3
         value: 1.5
@@ -133,15 +133,15 @@ MonoBehaviour:
       english: Increases how many resources a worker can carry at once.
     icon: {fileID: 21300000, guid: 410d1faf370249b43975e80e9905c6b1, type: 3}
     levels:
-    - cost: 1
-      effects:
-      - effect: 5
-        value: 1.05
     - cost: 2
       effects:
       - effect: 5
-        value: 1.12
+        value: 1.05
     - cost: 4
+      effects:
+      - effect: 5
+        value: 1.12
+    - cost: 8
       effects:
       - effect: 5
         value: 1.2
@@ -159,15 +159,15 @@ MonoBehaviour:
       english: Wood and stone gathering can yield one extra resource.
     icon: {fileID: 21300000, guid: 61dca3d26dc622c46a42d4e27f8e83d2, type: 3}
     levels:
-    - cost: 2
-      effects:
-      - effect: 6
-        value: 0.05
     - cost: 4
       effects:
       - effect: 6
+        value: 0.05
+    - cost: 8
+      effects:
+      - effect: 6
         value: 0.1
-    - cost: 6
+    - cost: 12
       effects:
       - effect: 6
         value: 0.15
@@ -184,15 +184,15 @@ MonoBehaviour:
       english: Animals can produce one extra product.
     icon: {fileID: 21300000, guid: f0a49493654a87e4a95fcc7bb1498a1e, type: 3}
     levels:
-    - cost: 1
+    - cost: 2
       effects:
       - effect: 7
         value: 0.1
-    - cost: 3
+    - cost: 6
       effects:
       - effect: 7
         value: 0.2
-    - cost: 5
+    - cost: 10
       effects:
       - effect: 7
         value: 0.35
@@ -212,19 +212,19 @@ MonoBehaviour:
       english: Fish respawn faster and can be caught in pairs.
     icon: {fileID: 21300000, guid: 93c6d448d890f7c48a9270d1490344ef, type: 3}
     levels:
-    - cost: 2
+    - cost: 4
       effects:
       - effect: 8
         value: 0.05
       - effect: 9
         value: 1.1
-    - cost: 4
+    - cost: 8
       effects:
       - effect: 8
         value: 0.1
       - effect: 9
         value: 1.2
-    - cost: 6
+    - cost: 12
       effects:
       - effect: 8
         value: 0.15
@@ -243,15 +243,15 @@ MonoBehaviour:
       english: Cooking can yield one extra serving.
     icon: {fileID: 21300000, guid: 8c63c132c9e83374e818fe7baf86cb93, type: 3}
     levels:
-    - cost: 2
-      effects:
-      - effect: 10
-        value: 0.05
     - cost: 4
       effects:
       - effect: 10
+        value: 0.05
+    - cost: 8
+      effects:
+      - effect: 10
         value: 0.1
-    - cost: 6
+    - cost: 12
       effects:
       - effect: 10
         value: 0.15
@@ -269,15 +269,15 @@ MonoBehaviour:
       english: Reduces the cost of upgrading existing structures.
     icon: {fileID: 21300000, guid: ab2b5432d4b9f4841a59cb6b4b2dec8c, type: 3}
     levels:
-    - cost: 2
+    - cost: 4
       effects:
       - effect: 11
         value: 0.05
-    - cost: 3
+    - cost: 6
       effects:
       - effect: 11
         value: 0.1
-    - cost: 5
+    - cost: 10
       effects:
       - effect: 11
         value: 0.15
@@ -295,15 +295,15 @@ MonoBehaviour:
       english: Reduces tool upgrade costs.
     icon: {fileID: 21300000, guid: 4025e3f2e8219194884eb6f0c79e049b, type: 3}
     levels:
-    - cost: 1
+    - cost: 2
       effects:
       - effect: 12
         value: 0.05
-    - cost: 3
+    - cost: 6
       effects:
       - effect: 12
         value: 0.1
-    - cost: 5
+    - cost: 10
       effects:
       - effect: 12
         value: 0.2
@@ -321,15 +321,15 @@ MonoBehaviour:
       english: Increases coins earned from selling goods.
     icon: {fileID: 21300000, guid: 55e94b7a21220cd48b0d1f69c2e65fc7, type: 3}
     levels:
-    - cost: 2
+    - cost: 4
       effects:
       - effect: 13
         value: 1.05
-    - cost: 3
+    - cost: 6
       effects:
       - effect: 13
         value: 1.1
-    - cost: 5
+    - cost: 10
       effects:
       - effect: 13
         value: 1.15

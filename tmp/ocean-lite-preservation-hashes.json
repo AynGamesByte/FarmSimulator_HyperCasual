@@ -1,0 +1,26 @@
+[
+    {
+        "Path":  "Assets/FarmingIsland/Materials/Environments/SimpleWater.mat",
+        "Hash":  "03DE6FA5FCAD25C6DCE2B3480E5A89E83ED1336ED21BA8C1CBD5F36C2F150D5B"
+    },
+    {
+        "Path":  "Assets/FarmingIsland/Materials/Environments/SimpleWater_Original.mat",
+        "Hash":  "4CB2B44684730E4A2ABA9DB2423104873A2DA387F668C0940566B83DA3C4046E"
+    },
+    {
+        "Path":  "Assets/FarmingIsland/Scenes/Level01.unity",
+        "Hash":  "C07A2C5E0D8F676755989DF22098705DC62E501047EF1D8AD75C42C433D682CD"
+    },
+    {
+        "Path":  "Assets/AureDevGames/Water Stylized Shader Orto \u0026 Perspective Camera/PresetMaterials/M_StylizedOceanWater.mat",
+        "Hash":  "838ACDE3EF5E5893A40F160BD14CAB79BA4A7442D37AD18024D01E2181D354CE"
+    },
+    {
+        "Path":  "Assets/AureDevGames/Water Stylized Shader Orto \u0026 Perspective Camera/Textures/Procedural/perlinNoise.png.meta",
+        "Hash":  "E0F982F48B8E3C2F35AE762F0E334565DDA875609A297DD44FEA516ED15B53B0"
+    },
+    {
+        "Path":  "Assets/AureDevGames/Water Stylized Shader Orto \u0026 Perspective Camera/Textures/Procedural/voronoiAguaSubstance2 1.png.meta",
+        "Hash":  "C64FD8631745158C736835FA69E3CC23A7B9BC61BB52655D7B2B78DA26A7AA3C"
+    }
+]

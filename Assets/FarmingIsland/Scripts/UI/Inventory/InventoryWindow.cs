@@ -193,7 +193,8 @@ namespace CryingSnow.FarmingIsland
 
             font = ResolveFont();
             titleText = FindComponent<TMP_Text>(panel, "Title");
-            closeButton = FindComponent<Button>(panel, "CloseButton");
+            closeButton = FindComponent<Button>(panel, "CloseButton/CloseButton")
+                ?? FindComponent<Button>(panel, "CloseButton");
             slotsText = FindComponent<TMP_Text>(
                 panel,
                 "CapacityBadge/Value");

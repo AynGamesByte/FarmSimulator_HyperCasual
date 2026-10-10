@@ -104,7 +104,9 @@ namespace CryingSnow.FarmingIsland
             yield return null;
             while (notifications.Count > 0)
             {
-                while (UIManager.Instance == null || !UIManager.Instance.UiRoot.gameObject.activeInHierarchy)
+                while (UIManager.Instance == null
+                    || !UIManager.Instance.UiRoot.gameObject.activeInHierarchy
+                    || WindowScaleAnimation.HasVisibleWindow)
                     yield return null;
                 if (toast == null)
                 {

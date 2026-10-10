@@ -1,0 +1,33 @@
+{
+  "ids": [
+    "Hat_03",
+    "Hat_04",
+    "Hat_06",
+    "Hat_07",
+    "Hat_08",
+    "Hat_10",
+    "Hat_20",
+    "Hat_24",
+    "Hat_31",
+    "Hat_33",
+    "Hat_35",
+    "Hat_39",
+    "Hat_51",
+    "Shoe_Slippers_01",
+    "Shoe_Slippers_03",
+    "Shoe_Slippers_04",
+    "Shoe_Slippers_05",
+    "Shoe_Slippers_07"
+  ],
+  "categories": {
+    "Hat": 13,
+    "Shoes": 5
+  },
+  "external": {
+    "2e9885039bc093145add8f3b4b36132f": [
+      "None_Glasses",
+      "None_Gloves",
+      "None_Hat"
+    ]
+  }
+}

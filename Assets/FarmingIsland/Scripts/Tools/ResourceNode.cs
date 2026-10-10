@@ -376,7 +376,9 @@ namespace CryingSnow.FarmingIsland
         {
             int durabilityBeforeHit = CurrentDurability;
             if (!UsesTreeSpring) ResetHitShake();
-            currentDurability = Mathf.Max(0, currentDurability - Mathf.Max(1, damage));
+            // Axe and pickaxe upgrades affect rewards and speed, not hits to depletion.
+            int durabilityLoss = SupportsMultiHit ? 1 : Mathf.Max(1, damage);
+            currentDurability = Mathf.Max(0, currentDurability - durabilityLoss);
             ApplyDurabilityVisual(true, durabilityBeforeHit);
             PlayHitShake();
 

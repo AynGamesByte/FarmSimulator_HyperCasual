@@ -1,0 +1,21 @@
+{
+    "success": true,
+    "error": "",
+    "shader": "CryingSnow/Farming Island/Simple Textured Water",
+    "activeBuildTarget": "WebGL",
+    "snapshotRenderers": 1395,
+    "cameraPosition": {
+        "x": -0.20361000299453736,
+        "y": 3.5,
+        "z": -3.9512200355529787
+    },
+    "waterPosition": {
+        "x": 0.0,
+        "y": -1.0,
+        "z": 0.0
+    },
+    "previews": [
+        "tmp/water-final-after.png",
+        "tmp/water-final-detail.png"
+    ]
+}

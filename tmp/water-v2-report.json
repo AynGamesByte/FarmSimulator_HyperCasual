@@ -1,0 +1,12 @@
+{
+    "success": true,
+    "error": "",
+    "shader": "CryingSnow/Farming Island/Simple Textured Water",
+    "activeBuildTarget": "WebGL",
+    "snapshotRenderers": 1395,
+    "previews": [
+        "tmp/water-v2-before.png",
+        "tmp/water-v2-after.png",
+        "tmp/water-v2-detail.png"
+    ]
+}

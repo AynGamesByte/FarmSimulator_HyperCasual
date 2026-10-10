@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "checks": [
+    "Initially no visible window",
+    "Stone, wood and crab stay queued while a window is open",
+    "Closing animation still blocks discoveries",
+    "Window closure releases discoveries",
+    "FIFO starts with stone and retains later discoveries",
+    "Toast becomes visible after window closes",
+    "Opening a new window immediately hides the toast",
+    "Interrupted item waits without consuming queued items",
+    "Toast waits through the interrupt window's close animation",
+    "Interrupted toast resumes after closure",
+    "Resumed toast preserves its one-shot sound flag",
+    "FIFO dequeues Wood",
+    "Toast displays Wood",
+    "FIFO dequeues Crab",
+    "Toast displays Crab",
+    "Queue drains and toast hides",
+    "Existing AudioID values remain unchanged",
+    "Jump sound is assigned in authored audio prefab",
+    "Discovery sound is assigned in authored audio prefab"
+  ],
+  "mode": "Isolated Unity editor coroutine validation"
+}

@@ -31,13 +31,44 @@ namespace CryingSnow.FarmingIsland
             itemIcon.sprite = item.Icon;
             itemIcon.enabled = item.Icon != null;
             RefreshLanguage(LocalizationManager.CurrentLanguage);
-            transform.SetAsLastSibling();
-            appearance.SetVisible(true);
-            while (appearance != null && appearance.IsAnimating) yield return null;
-            yield return new WaitForSeconds(holdDuration);
+            float shownDuration = 0f;
+            bool soundPlayed = false;
+            while (true)
+            {
+                while (WindowScaleAnimation.HasVisibleWindow) yield return null;
+                if (appearance == null) yield break;
+
+                transform.SetAsLastSibling();
+                appearance.SetVisible(true);
+                if (!soundPlayed)
+                {
+                    AudioManager.Instance?.PlaySFX(AudioID.ResourceDiscovery, waitForCooldown: false);
+                    soundPlayed = true;
+                }
+
+                while (appearance != null && appearance.IsAnimating
+                    && !WindowScaleAnimation.HasVisibleWindow)
+                    yield return null;
+                while (shownDuration < holdDuration && !WindowScaleAnimation.HasVisibleWindow)
+                {
+                    shownDuration += Time.deltaTime;
+                    yield return null;
+                }
+                if (appearance == null) yield break;
+                if (!WindowScaleAnimation.HasVisibleWindow) break;
+
+                // Preserve this item's remaining display time when a window opens.
+                appearance.SetVisible(false, true);
+            }
             if (appearance == null) yield break;
             appearance.SetVisible(false);
-            while (appearance != null && appearance.IsAnimating) yield return null;
+            while (appearance != null && appearance.IsAnimating)
+            {
+                if (WindowScaleAnimation.HasVisibleWindow)
+                    appearance.SetVisible(false, true);
+                else
+                    yield return null;
+            }
             currentItem = null;
             yield return new WaitForSeconds(gapDuration);
         }

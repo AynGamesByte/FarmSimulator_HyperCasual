@@ -321,12 +321,16 @@ namespace CryingSnow.FarmingIsland
                 {
                     SetSwimming(false);
                     velocity.y = CalculateJumpVelocity();
+                    AudioManager.Instance?.PlaySFX(AudioID.Jump, waitForCooldown: false);
                 }
             }
             else
             {
                 if (jumpPressed && isGrounded && !IsWorking)
+                {
                     velocity.y = CalculateJumpVelocity();
+                    AudioManager.Instance?.PlaySFX(AudioID.Jump, waitForCooldown: false);
+                }
 
                 velocity.y += gravityValue * Time.deltaTime;
             }

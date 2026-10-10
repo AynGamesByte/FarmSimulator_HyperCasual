@@ -15,6 +15,8 @@ namespace CryingSnow.FarmingIsland
             "Assets/FarmingIsland/Resources/Data/CustomizationDatabase.asset";
         private const string BaseModelPath =
             "Assets/ithappy/Cute_Characters/Prefabs/Base_Model.prefab";
+        private const string BodyModelPath =
+            "Assets/ithappy/Cute_Characters/Meshes/DNT_USE_Body/Body_10.fbx";
         private const string OutputFolder =
             "Assets/FarmingIsland/Sprites/Customization";
         private const int IconSize = 512;
@@ -73,6 +75,23 @@ namespace CryingSnow.FarmingIsland
             RegenerateIcons(new HashSet<string>(sampleItemIds));
         }
 
+        [MenuItem("Tools/Farming Island/Customization/Regenerate Costume Shop Icons")]
+        public static void RegenerateCostumeIcons()
+        {
+            CustomizationDatabase database =
+                AssetDatabase.LoadAssetAtPath<CustomizationDatabase>(DatabasePath);
+            if (database == null) return;
+
+            HashSet<string> costumeIds = new HashSet<string>();
+            foreach (CustomizationItem item in database.items)
+            {
+                if (item != null && item.category == "Costumes")
+                    costumeIds.Add(item.id);
+            }
+
+            RegenerateIcons(costumeIds);
+        }
+
         public static void RegenerateAllIconsBatch()
         {
             bool success = RegenerateIcons(null);
@@ -100,54 +119,50 @@ namespace CryingSnow.FarmingIsland
             EnsureAssetFolder(OutputFolder);
             int generatedCount = 0;
             int failedCount = 0;
-            SceneSetup[] previousSceneSetup =
-                EditorSceneManager.GetSceneManagerSetup();
-            if (!Application.isBatchMode
-                && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            Scene iconScene = EditorSceneManager.NewPreviewScene();
+
+            try
             {
-                return false;
-            }
-
-            Scene iconScene = EditorSceneManager.NewScene(
-                NewSceneSetup.EmptyScene,
-                NewSceneMode.Single);
-
-            for (int i = 0; i < database.items.Count; i++)
-            {
-                CustomizationItem item = database.items[i];
-                if (item == null
-                    || item.prefab == null
-                    || string.IsNullOrWhiteSpace(item.id)
-                    || (itemFilter != null && !itemFilter.Contains(item.id)))
+                for (int i = 0; i < database.items.Count; i++)
                 {
-                    continue;
-                }
-
-                EditorUtility.DisplayProgressBar(
-                    "Customization icons",
-                    item.id,
-                    (float)i / Mathf.Max(1, database.items.Count));
-
-                try
-                {
-                    string iconPath = $"{OutputFolder}/{item.id}.png";
-                    if (!TryRenderIcon(item, iconPath, iconScene))
+                    CustomizationItem item = database.items[i];
+                    if (item == null
+                        || item.prefab == null
+                        || string.IsNullOrWhiteSpace(item.id)
+                        || (itemFilter != null && !itemFilter.Contains(item.id)))
                     {
-                        failedCount++;
                         continue;
                     }
 
-                    generatedCount++;
-                }
-                catch (Exception exception)
-                {
-                    failedCount++;
-                    Debug.LogError(
-                        $"Could not generate icon for {item.id}: {exception}");
+                    EditorUtility.DisplayProgressBar(
+                        "Customization icons",
+                        item.id,
+                        (float)i / Mathf.Max(1, database.items.Count));
+
+                    try
+                    {
+                        string iconPath = $"{OutputFolder}/{item.id}.png";
+                        if (!TryRenderIcon(item, iconPath, iconScene))
+                        {
+                            failedCount++;
+                            continue;
+                        }
+
+                        generatedCount++;
+                    }
+                    catch (Exception exception)
+                    {
+                        failedCount++;
+                        Debug.LogError(
+                            $"Could not generate icon for {item.id}: {exception}");
+                    }
                 }
             }
-
-            EditorUtility.ClearProgressBar();
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+                EditorSceneManager.ClosePreviewScene(iconScene);
+            }
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             database = AssetDatabase.LoadAssetAtPath<CustomizationDatabase>(
                 DatabasePath);
@@ -158,6 +173,7 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
+            bool databaseChanged = false;
             for (int i = 0; i < database.items.Count; i++)
             {
                 CustomizationItem item = database.items[i];
@@ -170,14 +186,24 @@ namespace CryingSnow.FarmingIsland
                 }
 
                 string iconPath = $"{OutputFolder}/{item.id}.png";
-                ConfigureIconImporter(iconPath);
-                item.icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+                Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+                if (icon == null)
+                {
+                    ConfigureIconImporter(iconPath);
+                    icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+                }
+                if (item.icon != icon)
+                {
+                    item.icon = icon;
+                    databaseChanged = true;
+                }
             }
 
-            EditorUtility.SetDirty(database);
-            AssetDatabase.SaveAssets();
-            if (!Application.isBatchMode && previousSceneSetup.Length > 0)
-                EditorSceneManager.RestoreSceneManagerSetup(previousSceneSetup);
+            if (databaseChanged)
+            {
+                EditorUtility.SetDirty(database);
+                AssetDatabase.SaveAssetIfDirty(database);
+            }
             Debug.Log(
                 $"Customization icons generated: {generatedCount}; failed: {failedCount}.");
             return failedCount == 0 && generatedCount > 0;
@@ -229,7 +255,6 @@ namespace CryingSnow.FarmingIsland
                 camera.targetTexture = renderTexture;
                 RenderTexture.active = renderTexture;
                 GL.Clear(true, true, new Color(0f, 0f, 0f, 0f));
-                camera.Render();
 
                 capturedTexture = new Texture2D(
                     IconSize,
@@ -237,14 +262,29 @@ namespace CryingSnow.FarmingIsland
                     TextureFormat.RGBA32,
                     false,
                     false);
-                capturedTexture.ReadPixels(
-                    new Rect(0f, 0f, IconSize, IconSize),
-                    0,
-                    0,
-                    false);
-                capturedTexture.Apply(false, false);
+                bool hasVisiblePixels = false;
+                // A preview render can occasionally leave its first frame empty.
+                // Retry once and never replace an existing icon with a blank image.
+                for (int attempt = 0; attempt < 2 && !hasVisiblePixels; attempt++)
+                {
+                    camera.Render();
+                    capturedTexture.ReadPixels(
+                        new Rect(0f, 0f, IconSize, IconSize), 0, 0, false);
+                    capturedTexture.Apply(false, false);
+                    foreach (Color32 pixel in capturedTexture.GetRawTextureData<Color32>())
+                    {
+                        if (pixel.a == 0) continue;
+                        hasVisiblePixels = true;
+                        break;
+                    }
+                }
                 RenderTexture.active = previousActive;
                 camera.targetTexture = null;
+                if (!hasVisiblePixels)
+                {
+                    Debug.LogWarning($"Empty icon render for {item.id}; existing icon was preserved.");
+                    return false;
+                }
 
                 styledTexture = AddSoftShadow(capturedTexture);
                 File.WriteAllBytes(iconPath, styledTexture.EncodeToPNG());
@@ -305,11 +345,45 @@ namespace CryingSnow.FarmingIsland
                 item.id + "_Icon");
             if (model == null) return null;
 
-            DisableAnimators(model);
-            PlayerCustomizationView view =
-                model.AddComponent<PlayerCustomizationView>();
-            view.PreviewItem(item);
+            PrepareCostumeModel(model, item);
             return model;
+        }
+
+        internal static void PrepareCostumeModel(
+            GameObject model,
+            CustomizationItem costume)
+        {
+            DisableAnimators(model);
+            // The source rig contains sample clothes and a colored body. Only
+            // the selected costume, Body_10 and the default face belong in an icon.
+            Renderer[] baseRenderers = model.GetComponentsInChildren<Renderer>(true);
+            SkinnedMeshRenderer body = null;
+            foreach (Renderer renderer in baseRenderers)
+            {
+                renderer.enabled = false;
+                if (renderer.name == "Body")
+                    body = renderer as SkinnedMeshRenderer;
+            }
+
+            GameObject bodyAsset = AssetDatabase.LoadAssetAtPath<GameObject>(BodyModelPath);
+            SkinnedMeshRenderer sourceBody = bodyAsset != null
+                ? bodyAsset.GetComponentInChildren<SkinnedMeshRenderer>(true)
+                : null;
+            CustomizationDatabase database =
+                AssetDatabase.LoadAssetAtPath<CustomizationDatabase>(DatabasePath);
+            CustomizationItem face = database != null
+                ? database.GetItemById("Male_Emotion_Neutral_02")
+                : null;
+            if (body == null || sourceBody == null || face == null)
+                throw new InvalidOperationException("Costume icon requires Body_10 and the default face.");
+
+            body.sharedMesh = sourceBody.sharedMesh;
+            body.sharedMaterials = sourceBody.sharedMaterials;
+            body.enabled = true;
+
+            PlayerCustomizationView view = model.AddComponent<PlayerCustomizationView>();
+            view.ApplyItems(new[] { face, costume });
+            UnityEngine.Object.DestroyImmediate(view);
         }
 
         private static GameObject CreateGloveSubject(
@@ -754,6 +828,7 @@ namespace CryingSnow.FarmingIsland
             GameObject cameraObject = new GameObject("CustomizationIconCamera");
             SceneManager.MoveGameObjectToScene(cameraObject, previewScene);
             Camera camera = cameraObject.AddComponent<Camera>();
+            camera.scene = previewScene;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0f, 0f, 0f, 0f);
             camera.orthographic = true;

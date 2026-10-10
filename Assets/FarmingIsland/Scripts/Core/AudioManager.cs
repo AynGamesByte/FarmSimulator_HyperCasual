@@ -563,7 +563,9 @@ namespace CryingSnow.FarmingIsland
         StoneCutter,
         Swimming,
         Windmill,
-        TutorialQuestPopup
+        TutorialQuestPopup,
+        Jump,
+        ResourceDiscovery
     }
 
     public enum SFXVariantGroup

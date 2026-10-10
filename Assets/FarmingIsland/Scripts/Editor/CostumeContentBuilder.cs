@@ -124,9 +124,9 @@ namespace CryingSnow.FarmingIsland
                     paymentFallbackDiamondPrice = previousItem != null
                         ? previousItem.paymentFallbackDiamondPrice
                         : premiumByDefault
-                            ? 450 + Mathf.Max(
+                            ? 300 + Mathf.Max(
                                 0,
-                                costumeNumber - FirstPremiumCostumeNumber) * 50
+                                costumeNumber - FirstPremiumCostumeNumber) * 100
                             : 450
                 };
 
@@ -208,10 +208,7 @@ namespace CryingSnow.FarmingIsland
                 if (animator != null)
                     animator.enabled = false;
 
-                PlayerCustomizationView view =
-                    model.AddComponent<PlayerCustomizationView>();
-                view.PreviewItem(item);
-                UnityEngine.Object.DestroyImmediate(view);
+                CustomizationIconGenerator.PrepareCostumeModel(model, item);
 
                 return PrefabUtility.SaveAsPrefabAsset(model, previewPath);
             }
@@ -463,9 +460,7 @@ namespace CryingSnow.FarmingIsland
                     Vector3.zero,
                     Quaternion.identity);
 
-                PlayerCustomizationView view =
-                    model.AddComponent<PlayerCustomizationView>();
-                view.PreviewItem(item);
+                CustomizationIconGenerator.PrepareCostumeModel(model, item);
 
                 Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
                 if (!TryGetVisibleBounds(renderers, out Bounds bounds))

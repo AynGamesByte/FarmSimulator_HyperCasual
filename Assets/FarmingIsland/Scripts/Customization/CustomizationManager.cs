@@ -169,8 +169,7 @@ namespace CryingSnow.FarmingIsland
             if (item.IsRealMoneyPurchase)
             {
                 GamePushService service = GamePushService.Instance;
-                if (service == null
-                    || service.IsPurchaseInProgress)
+                if (service != null && service.IsPurchaseInProgress)
                 {
                     return false;
                 }
@@ -182,7 +181,7 @@ namespace CryingSnow.FarmingIsland
                             >= item.PaymentFallbackDiamondPrice;
                 }
 
-                if (string.IsNullOrWhiteSpace(item.gamePushProductTag))
+                if (service == null || string.IsNullOrWhiteSpace(item.gamePushProductTag))
                     return false;
 
                 return service.HasVerifiedPermanentPurchase(item.gamePushProductTag)
@@ -210,18 +209,25 @@ namespace CryingSnow.FarmingIsland
                 return product.GetDisplayPrice();
             }
 
-            return string.IsNullOrWhiteSpace(item.realMoneyPriceFallback)
-                ? LocalizationManager.Tr("ui.customization.buy", "КУПИТЬ")
-                : item.realMoneyPriceFallback;
+            return service == null || !service.IsReady || !service.IsPaymentCatalogReady
+                ? LocalizationManager.Tr("ui.label.loading", "Загрузка")
+                : LocalizationManager.Tr("ui.status.unavailable", "Пока недоступно");
         }
 
         public bool UsesPaymentFallback(CustomizationItem item)
         {
             GamePushService service = GamePushService.Instance;
-            return item != null
-                && item.IsRealMoneyPurchase
-                && service != null
-                && service.ShouldUseDiamondPaymentFallback();
+            if (item == null || !item.IsRealMoneyPurchase)
+                return false;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Wait for the SDK to identify the platform before offering diamonds.
+            return service != null && service.ShouldUseDiamondPaymentFallback();
+#else
+            // Local play can start without initializing the platform SDK.
+            return service == null || !service.IsReady
+                || service.ShouldUseDiamondPaymentFallback();
+#endif
         }
 
         public CustomizationItem GetItem(string itemId)

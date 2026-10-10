@@ -1,0 +1,11 @@
+{
+  "originalSha256": "1107fa84257731174ba5775b2b84c26cf6706560419cf242ab54c41d84814844",
+  "convertedSha256": "7dc25a9fd3cbe6aace87c1d0cc8712d215f319d6af90b9d1a6ca805d2149ad71",
+  "guid": "05e7bc7905b02594ba4dad4d1983ca75",
+  "frequency": 48000,
+  "channels": 2,
+  "sampleFrames": 40320,
+  "durationSeconds": 0.84,
+  "importer": "AudioImporter",
+  "serializedAssetReferences": 0
+}

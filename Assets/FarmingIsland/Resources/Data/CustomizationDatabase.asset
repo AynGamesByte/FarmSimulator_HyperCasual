@@ -1155,36 +1155,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Hat_03
-    name: Hat_03
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 12000
-    category: Hat
-    prefab: {fileID: 2821485917679521593, guid: 1afcd11932541ec4da7343824b95be8a,
-      type: 3}
-    icon: {fileID: 21300000, guid: 87b7c297be364ef4fbc125d1f5498dd7, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_04
-    name: Hat_04
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 10000
-    category: Hat
-    prefab: {fileID: 1704836612525863344, guid: a4b08e9ccf1f07746877ff9f525f78e4,
-      type: 3}
-    icon: {fileID: 21300000, guid: 04448b9f67bd61c41ab503fb8968cf1c, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Hat_05
     name: Hat_05
     localizedName:
@@ -1200,51 +1170,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Hat_06
-    name: Hat_06
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 12000
-    category: Hat
-    prefab: {fileID: 3149104561490883199, guid: 2c3b52b6d19b3104a942ad475c7cf835,
-      type: 3}
-    icon: {fileID: 21300000, guid: a7cf54b16ddae1946b08cdcaf303ff12, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_07
-    name: Hat_07
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 6000
-    category: Hat
-    prefab: {fileID: 1869261216103054244, guid: 3f4c9cf37925bb74fa294fa59db4a61c,
-      type: 3}
-    icon: {fileID: 21300000, guid: e9582e7d8c2a2244689e437cf960b3f0, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_08
-    name: Hat_08
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 3500
-    category: Hat
-    prefab: {fileID: 7774212933928035551, guid: 61391cf79edd1f645a8ce8f9e7cd6ef6,
-      type: 3}
-    icon: {fileID: 21300000, guid: 21df564c6b960fb4a878e3ecce0abaa7, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Hat_09
     name: Hat_09
     localizedName:
@@ -1256,20 +1181,6 @@ MonoBehaviour:
     prefab: {fileID: 1686891350334241420, guid: f057a21daf4090e4282e8f8c38ca6853,
       type: 3}
     icon: {fileID: 21300000, guid: 4791194979ca3414b9c5bcdec7f817fc, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_10
-    name: Hat_10
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 7000
-    category: Hat
-    prefab: {fileID: 683727126009181709, guid: 3736f7d521264ff489092e7e2f17263a, type: 3}
-    icon: {fileID: 21300000, guid: 598ffbcb4d2a2f84eab4a3e0be55ef26, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -1409,21 +1320,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Hat_20
-    name: Hat_20
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 6000
-    category: Hat
-    prefab: {fileID: 3475399674546374302, guid: a9e8836c52815074f8e399d4c2659332,
-      type: 3}
-    icon: {fileID: 21300000, guid: 0a39c9e1250bc70408fc552cb89d2eff, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Hat_21
     name: Hat_21
     localizedName:
@@ -1465,21 +1361,6 @@ MonoBehaviour:
     prefab: {fileID: 2436877013386829120, guid: 342ea6385525cc04e94bebc905e5cf26,
       type: 3}
     icon: {fileID: 21300000, guid: cffd8c04b30f18f42a7fccfe6087162d, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_24
-    name: Hat_24
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 14000
-    category: Hat
-    prefab: {fileID: 1316730761360467930, guid: 79bf11fe0faab3b4e8581e0ebac03fb3,
-      type: 3}
-    icon: {fileID: 21300000, guid: 6a0d2a36509b4a644a1e9719da08d90f, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -1574,21 +1455,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Hat_31
-    name: Hat_31
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 18000
-    category: Hat
-    prefab: {fileID: 8235937644409859384, guid: 6044775e5fe7f964db10271afe6a046d,
-      type: 3}
-    icon: {fileID: 21300000, guid: 1896d91c0551bb942be34b74e445cc85, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Hat_32
     name: Hat_32
     localizedName:
@@ -1604,21 +1470,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Hat_33
-    name: Hat_33
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 15000
-    category: Hat
-    prefab: {fileID: 7203847059425432816, guid: 39cf5dc93243b5348962ef34bc624095,
-      type: 3}
-    icon: {fileID: 21300000, guid: 29d474d2e1966cc4983301d09a264616, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Hat_34
     name: Hat_34
     localizedName:
@@ -1630,21 +1481,6 @@ MonoBehaviour:
     prefab: {fileID: 6696520245165751464, guid: eef5ab1981efb1b4a907b56c54d0386b,
       type: 3}
     icon: {fileID: 21300000, guid: 44552998f83fd204cbdeeaac537727d6, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_35
-    name: Hat_35
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 9000
-    category: Hat
-    prefab: {fileID: 1905392874640821494, guid: 07fc369b2a2916540aaf60c1e86b4215,
-      type: 3}
-    icon: {fileID: 21300000, guid: e412fd10d0b734f4d8633200a17477da, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -1690,21 +1526,6 @@ MonoBehaviour:
     prefab: {fileID: 4311940448624832558, guid: 9721e74941836b04bad8858497894696,
       type: 3}
     icon: {fileID: 21300000, guid: 3130e1c390087284da9d86426a09635c, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_39
-    name: Hat_39
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 2500
-    category: Hat
-    prefab: {fileID: 1088238525461224406, guid: b97a613e421d2e146815ba33cbf93e33,
-      type: 3}
-    icon: {fileID: 21300000, guid: 3d44fd41365005e42b284c08b2697e5e, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -1867,21 +1688,6 @@ MonoBehaviour:
     prefab: {fileID: 4401798373015136139, guid: cf009e8fb7b9eff478586ba26b3cc719,
       type: 3}
     icon: {fileID: 21300000, guid: c9fc6c297e8ffb4428d7aa6d22fa7874, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Hat_51
-    name: Hat_51
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 9000
-    category: Hat
-    prefab: {fileID: 4216087017819324133, guid: 498667d0ac166f24189a30520ddf3027,
-      type: 3}
-    icon: {fileID: 21300000, guid: e1256623614766e4abb020a441b09383, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -2899,21 +2705,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Shoe_Slippers_01
-    name: Shoe_Slippers_01
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 1500
-    category: Shoes
-    prefab: {fileID: 2121161059351512293, guid: dc7690d1e3b83db4295b4a492761be61,
-      type: 3}
-    icon: {fileID: 21300000, guid: bae6427a129836747b5e798176d23827, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_02
     name: Shoe_Slippers_02
     localizedName:
@@ -2929,51 +2720,6 @@ MonoBehaviour:
     purchaseType: 0
     gamePushProductTag: 
     realMoneyPriceFallback: IAP
-  - id: Shoe_Slippers_03
-    name: Shoe_Slippers_03
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 1500
-    category: Shoes
-    prefab: {fileID: 1874192248980842920, guid: 8d5bc75ddf0d82849a382d336488b3ff,
-      type: 3}
-    icon: {fileID: 21300000, guid: e526e64212e0b624f9afa8dc64528ee3, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Shoe_Slippers_04
-    name: Shoe_Slippers_04
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 3000
-    category: Shoes
-    prefab: {fileID: 4678048392390238148, guid: 7a7858f680ee8864db1583813a886034,
-      type: 3}
-    icon: {fileID: 21300000, guid: f2bc2a7076fc6a34096cebf33f27ba16, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Shoe_Slippers_05
-    name: Shoe_Slippers_05
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 8000
-    category: Shoes
-    prefab: {fileID: 7428011334256712701, guid: 9688de7ab2aad2f4daed2bbb6451a08b,
-      type: 3}
-    icon: {fileID: 21300000, guid: f8166fe11dbe195489c13b3a37040dce, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
   - id: Shoe_Slippers_06
     name: Shoe_Slippers_06
     localizedName:
@@ -2985,21 +2731,6 @@ MonoBehaviour:
     prefab: {fileID: 3598382942978712834, guid: 10f63624a6f024a408e4a7b38f299fc1,
       type: 3}
     icon: {fileID: 21300000, guid: 36f4b54cd837d404c84ef4018139c6e3, type: 3}
-    unlockedByDefault: 0
-    purchaseType: 0
-    gamePushProductTag: 
-    realMoneyPriceFallback: IAP
-  - id: Shoe_Slippers_07
-    name: Shoe_Slippers_07
-    localizedName:
-      key: 
-      russian: 
-      english: 
-    price: 1800
-    category: Shoes
-    prefab: {fileID: 5997341953801275403, guid: e16924cf66962374985693eb6df1969d,
-      type: 3}
-    icon: {fileID: 21300000, guid: fa83419dddccea646817c16211e9161d, type: 3}
     unlockedByDefault: 0
     purchaseType: 0
     gamePushProductTag: 
@@ -3390,7 +3121,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_11
     realMoneyPriceFallback: IAP
-    paymentFallbackDiamondPrice: 450
+    paymentFallbackDiamondPrice: 300
   - id: Costume_12
     name: Costume_12
     localizedName:
@@ -3405,7 +3136,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_12
     realMoneyPriceFallback: IAP
-    paymentFallbackDiamondPrice: 500
+    paymentFallbackDiamondPrice: 400
   - id: Costume_13
     name: Costume_13
     localizedName:
@@ -3421,7 +3152,7 @@ MonoBehaviour:
     purchaseType: 1
     gamePushProductTag: COSTUME_13
     realMoneyPriceFallback: IAP
-    paymentFallbackDiamondPrice: 550
+    paymentFallbackDiamondPrice: 500
   - id: Costume_14
     name: Costume_14
     localizedName:
