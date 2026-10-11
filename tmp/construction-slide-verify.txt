@@ -1,0 +1,188 @@
+PASS
+Isolated tests outside Play Mode; no live gameplay/payment managers
+Local DOTween Kill initialization guard identified for manual Editor runner
+Serialized mini-card/controller/catalog references assigned
+Cloned pulse references point to the cloned node and use UI time
+Apiary: editable reveal mask authored at the panel edge
+Apiary: card moves horizontally from panel edge
+Apiary: card starts fully behind clip boundary
+Apiary: exactly one second of unscaled delay
+Apiary: still hidden at 0.9 seconds
+Apiary: close before delay kills pending reveal and hides card
+Apiary: reopening starts a fresh full delay
+Apiary: price/content/language refresh does not restart reveal
+Apiary: slide begins left to right after one second
+Apiary: panel stays stationary and refresh preserves in-progress tween
+Apiary: reveal completes at authored final position
+Apiary: completed card does not animate again on refresh
+Apiary/English: correct catalog offer/icon selected from construction requirements
+Apiary/English: SDK loading shows disabled real-money price; no diamond alternative
+Apiary/English: localized loading price visible
+Apiary/English: platform without payments offers same diamond fallback price
+Apiary/English: merchant layout does not overwrite mini-card geometry
+Apiary/English: insufficient diamonds do not grant or charge
+Apiary/English: full inventory prevents purchase without charge
+Apiary/English: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+Apiary/English: main panel returns to authored position after resource obtained
+Apiary/English: IAP-supported platform displays exact catalog product price with no diamond choice
+Apiary/English: busy SDK rejects a second purchase before any checkout
+Apiary/English: pending checkout locks close/build controls
+Apiary/English: manager/direct close/build paths cannot abandon pending purchase
+Apiary/English: failed/cancelled callback unlocks construction without granting resources
+Apiary/English: delivery keeps pending card until checkout completion
+Apiary/English: successful callback refreshes build availability in same window
+Apiary/English: actual construction button consumes purchased resource and builds site
+FishTrap: editable reveal mask authored at the panel edge
+FishTrap: card moves horizontally from panel edge
+FishTrap: card starts fully behind clip boundary
+FishTrap: exactly one second of unscaled delay
+FishTrap: still hidden at 0.9 seconds
+FishTrap: close before delay kills pending reveal and hides card
+FishTrap: reopening starts a fresh full delay
+FishTrap: price/content/language refresh does not restart reveal
+FishTrap: slide begins left to right after one second
+FishTrap: panel stays stationary and refresh preserves in-progress tween
+FishTrap: reveal completes at authored final position
+FishTrap: completed card does not animate again on refresh
+FishTrap/English: correct catalog offer/icon selected from construction requirements
+FishTrap/English: SDK loading shows disabled real-money price; no diamond alternative
+FishTrap/English: localized loading price visible
+FishTrap/English: platform without payments offers same diamond fallback price
+FishTrap/English: merchant layout does not overwrite mini-card geometry
+FishTrap/English: insufficient diamonds do not grant or charge
+FishTrap/English: full inventory prevents purchase without charge
+FishTrap/English: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+FishTrap/English: main panel returns to authored position after resource obtained
+FishTrap/English: IAP-supported platform displays exact catalog product price with no diamond choice
+FishTrap/English: busy SDK rejects a second purchase before any checkout
+FishTrap/English: pending checkout locks close/build controls
+FishTrap/English: manager/direct close/build paths cannot abandon pending purchase
+FishTrap/English: failed/cancelled callback unlocks construction without granting resources
+FishTrap/English: delivery keeps pending card until checkout completion
+FishTrap/English: successful callback refreshes build availability in same window
+FishTrap/English: actual construction button consumes purchased resource and builds site
+CrabTrap: editable reveal mask authored at the panel edge
+CrabTrap: card moves horizontally from panel edge
+CrabTrap: card starts fully behind clip boundary
+CrabTrap: exactly one second of unscaled delay
+CrabTrap: still hidden at 0.9 seconds
+CrabTrap: close before delay kills pending reveal and hides card
+CrabTrap: reopening starts a fresh full delay
+CrabTrap: price/content/language refresh does not restart reveal
+CrabTrap: slide begins left to right after one second
+CrabTrap: panel stays stationary and refresh preserves in-progress tween
+CrabTrap: reveal completes at authored final position
+CrabTrap: completed card does not animate again on refresh
+CrabTrap/English: correct catalog offer/icon selected from construction requirements
+CrabTrap/English: SDK loading shows disabled real-money price; no diamond alternative
+CrabTrap/English: localized loading price visible
+CrabTrap/English: platform without payments offers same diamond fallback price
+CrabTrap/English: merchant layout does not overwrite mini-card geometry
+CrabTrap/English: insufficient diamonds do not grant or charge
+CrabTrap/English: full inventory prevents purchase without charge
+CrabTrap/English: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+CrabTrap/English: main panel returns to authored position after resource obtained
+CrabTrap/English: IAP-supported platform displays exact catalog product price with no diamond choice
+CrabTrap/English: busy SDK rejects a second purchase before any checkout
+CrabTrap/English: pending checkout locks close/build controls
+CrabTrap/English: manager/direct close/build paths cannot abandon pending purchase
+CrabTrap/English: failed/cancelled callback unlocks construction without granting resources
+CrabTrap/English: delivery keeps pending card until checkout completion
+CrabTrap/English: successful callback refreshes build availability in same window
+CrabTrap/English: actual construction button consumes purchased resource and builds site
+Apiary: editable reveal mask authored at the panel edge
+Apiary: card moves horizontally from panel edge
+Apiary: card starts fully behind clip boundary
+Apiary: exactly one second of unscaled delay
+Apiary: still hidden at 0.9 seconds
+Apiary: close before delay kills pending reveal and hides card
+Apiary: reopening starts a fresh full delay
+construction-slide-hidden: actual construction UI rendered
+Hidden card is actually culled by authored mask
+Apiary: price/content/language refresh does not restart reveal
+Apiary: slide begins left to right after one second
+Apiary: panel stays stationary and refresh preserves in-progress tween
+construction-slide-partial: actual construction UI rendered
+Apiary: reveal completes at authored final position
+Apiary: completed card does not animate again on refresh
+Apiary/Russian: correct catalog offer/icon selected from construction requirements
+Apiary/Russian: SDK loading shows disabled real-money price; no diamond alternative
+Apiary/Russian: localized loading price visible
+Apiary/Russian: platform without payments offers same diamond fallback price
+Apiary/Russian: merchant layout does not overwrite mini-card geometry
+construction-slide-apiary-russian: actual construction UI rendered
+Apiary/Russian: insufficient diamonds do not grant or charge
+Apiary/Russian: full inventory prevents purchase without charge
+Apiary/Russian: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+Apiary/Russian: main panel returns to authored position after resource obtained
+Apiary/Russian: IAP-supported platform displays exact catalog product price with no diamond choice
+Apiary/Russian: busy SDK rejects a second purchase before any checkout
+Apiary/Russian: pending checkout locks close/build controls
+Apiary/Russian: manager/direct close/build paths cannot abandon pending purchase
+Apiary/Russian: failed/cancelled callback unlocks construction without granting resources
+Apiary/Russian: delivery keeps pending card until checkout completion
+Apiary/Russian: successful callback refreshes build availability in same window
+Apiary/Russian: actual construction button consumes purchased resource and builds site
+FishTrap: editable reveal mask authored at the panel edge
+FishTrap: card moves horizontally from panel edge
+FishTrap: card starts fully behind clip boundary
+FishTrap: exactly one second of unscaled delay
+FishTrap: still hidden at 0.9 seconds
+FishTrap: close before delay kills pending reveal and hides card
+FishTrap: reopening starts a fresh full delay
+FishTrap: price/content/language refresh does not restart reveal
+FishTrap: slide begins left to right after one second
+FishTrap: panel stays stationary and refresh preserves in-progress tween
+FishTrap: reveal completes at authored final position
+FishTrap: completed card does not animate again on refresh
+FishTrap/Russian: correct catalog offer/icon selected from construction requirements
+FishTrap/Russian: SDK loading shows disabled real-money price; no diamond alternative
+FishTrap/Russian: localized loading price visible
+FishTrap/Russian: platform without payments offers same diamond fallback price
+FishTrap/Russian: merchant layout does not overwrite mini-card geometry
+construction-slide-fishtrap-russian: actual construction UI rendered
+FishTrap/Russian: insufficient diamonds do not grant or charge
+FishTrap/Russian: full inventory prevents purchase without charge
+FishTrap/Russian: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+FishTrap/Russian: main panel returns to authored position after resource obtained
+FishTrap/Russian: IAP-supported platform displays exact catalog product price with no diamond choice
+FishTrap/Russian: busy SDK rejects a second purchase before any checkout
+FishTrap/Russian: pending checkout locks close/build controls
+FishTrap/Russian: manager/direct close/build paths cannot abandon pending purchase
+FishTrap/Russian: failed/cancelled callback unlocks construction without granting resources
+FishTrap/Russian: delivery keeps pending card until checkout completion
+FishTrap/Russian: successful callback refreshes build availability in same window
+FishTrap/Russian: actual construction button consumes purchased resource and builds site
+CrabTrap: editable reveal mask authored at the panel edge
+CrabTrap: card moves horizontally from panel edge
+CrabTrap: card starts fully behind clip boundary
+CrabTrap: exactly one second of unscaled delay
+CrabTrap: still hidden at 0.9 seconds
+CrabTrap: close before delay kills pending reveal and hides card
+CrabTrap: reopening starts a fresh full delay
+CrabTrap: price/content/language refresh does not restart reveal
+CrabTrap: slide begins left to right after one second
+CrabTrap: panel stays stationary and refresh preserves in-progress tween
+CrabTrap: reveal completes at authored final position
+CrabTrap: completed card does not animate again on refresh
+CrabTrap/Russian: correct catalog offer/icon selected from construction requirements
+CrabTrap/Russian: SDK loading shows disabled real-money price; no diamond alternative
+CrabTrap/Russian: localized loading price visible
+CrabTrap/Russian: platform without payments offers same diamond fallback price
+CrabTrap/Russian: merchant layout does not overwrite mini-card geometry
+construction-slide-crabtrap-russian: actual construction UI rendered
+CrabTrap/Russian: insufficient diamonds do not grant or charge
+CrabTrap/Russian: full inventory prevents purchase without charge
+CrabTrap/Russian: real fallback button grants exact pack, refreshes construction and hides fulfilled offer
+CrabTrap/Russian: main panel returns to authored position after resource obtained
+CrabTrap/Russian: IAP-supported platform displays exact catalog product price with no diamond choice
+CrabTrap/Russian: busy SDK rejects a second purchase before any checkout
+CrabTrap/Russian: pending checkout locks close/build controls
+CrabTrap/Russian: manager/direct close/build paths cannot abandon pending purchase
+CrabTrap/Russian: failed/cancelled callback unlocks construction without granting resources
+CrabTrap/Russian: delivery keeps pending card until checkout completion
+CrabTrap/Russian: successful callback refreshes build availability in same window
+CrabTrap/Russian: actual construction button consumes purchased resource and builds site
+Building without missing premium construction item has no purchase card and unchanged position
+In-memory save guard remained active; no live payment was started
+Scene state and editor payment-emulator settings restored

@@ -118,11 +118,11 @@ MonoBehaviour:
       amount: 60
   - type: 2
     level: 1
-    value: 5
+    value: 2
     upgradeCosts: []
   - type: 2
     level: 2
-    value: 6
+    value: 4
     upgradeCosts:
     - type: 0
       item: {fileID: 0}
@@ -133,6 +133,19 @@ MonoBehaviour:
     - type: 1
       item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
       amount: 30
+  - type: 2
+    level: 3
+    value: 6
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 3500
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 120
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 60
   rareChanceIcon: {fileID: 21300000, guid: 1dd8e4407680427d9149ca8eab3a77d5, type: 3}
   productionTimeIcon: {fileID: 21300000, guid: e153c8f5acec01247b72a8a99e6315b6, type: 3}
   slotCapacityIcon: {fileID: 21300000, guid: 7dd738ef897a96b4da8184980d2f674c, type: 3}

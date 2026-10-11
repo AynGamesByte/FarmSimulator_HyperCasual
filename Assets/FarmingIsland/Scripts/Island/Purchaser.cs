@@ -17,6 +17,7 @@ namespace CryingSnow.FarmingIsland
 
         private Island island; // Reference to the island that will be activated upon purchase.
         private int price; // The current price to be deducted during the purchase.
+        private PlayerController currentPlayer;
         private PurchaserData purchaserData;
 
         public Island TargetIsland => island;
@@ -44,6 +45,7 @@ namespace CryingSnow.FarmingIsland
             // Start the purchase process if the player enters the trigger zone.
             if (other.CompareTag("Player"))
             {
+                currentPlayer = other.GetComponent<PlayerController>();
                 StartCoroutine(BeginPurchase());
             }
         }
@@ -53,6 +55,7 @@ namespace CryingSnow.FarmingIsland
             // Stop the purchase process if the player exits the trigger zone.
             if (other.CompareTag("Player"))
             {
+                currentPlayer = null;
                 StopAllCoroutines();
             }
         }
@@ -102,7 +105,7 @@ namespace CryingSnow.FarmingIsland
             Instantiate(waterSplashPrefab, transform.position, Quaternion.identity);
 
             // Activate the island and destroy this Purchaser object.
-            island.Activate();
+            island.Activate(currentPlayer);
             Destroy(gameObject);
         }
     }

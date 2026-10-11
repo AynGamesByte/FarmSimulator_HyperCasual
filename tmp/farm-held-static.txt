@@ -1,0 +1,2 @@
+PASS
+Only Farm.cs and PlayerController.cs changed. All affected original prefabs/scene, Soil, GameplayInput and ResourceNode byte-preserved. No trailing whitespace. Compiled and executed isolated Editor checks passed without Unity errors/exceptions. Growth and harvest completion simulated; no Play Mode run.

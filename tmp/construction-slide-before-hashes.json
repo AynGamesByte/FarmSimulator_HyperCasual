@@ -1,0 +1,8 @@
+{
+  "Assets/FarmingIsland/Scripts/UI/Buildings/BuildingBuildWindow.cs": "f288ac7618a5a920f7d12135ceb88ffb1bc4a2063a73e57767d59b5942aae7db",
+  "Assets/FarmingIsland/Scripts/Editor/SpecialGoodsShopPrefabBuilder.cs": "55d0a7273149ad5365b07d5bda5ede71c2d6579e1c7e25d3bc14eb2f3f20afa6",
+  "Assets/FarmingIsland/Resources/UI/BuildingBuildWindow.prefab": "4f9baf91a8d357be890d09c881f0f511731f31018170a5eb68ca316e04f5140f",
+  "Assets/FarmingIsland/Resources/UI/ResourceDiscoveryToast.prefab": "d8207e162a41a6ad9c03efe6c4a57660510d8a7805d32c6a913410d8847c0f5a",
+  "Assets/FarmingIsland/Resources/UI/SpecialGoodsShopWindow.prefab": "7d6d285fd302801bfb52d002b86fa20c37e0587db1e76e838f221f29d07cf149",
+  "Assets/FarmingIsland/Resources/Data/SpecialGoodsCatalog.asset": "3279b981ad39b762bd6f811320fcf31c3ae14b73752f7c1eba5e89d6d939f37b"
+}

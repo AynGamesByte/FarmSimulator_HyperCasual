@@ -1,0 +1,11 @@
+PASS
+ResourceDiscoveryToast.prefab byte-preserved
+SpecialGoodsShopWindow.prefab byte-preserved
+SpecialGoodsCatalog.asset byte-preserved
+All original prefab GameObject/component IDs preserved
+Only card RectTransform, panel child list and window animation settings changed among old objects
+Only one authored mask GameObject/RectTransform/RectMask2D added
+Delay1s and slide.45s serialized
+BuildingBuildWindow.cs no trailing whitespace
+SpecialGoodsShopPrefabBuilder.cs no trailing whitespace
+Isolated Editor timing/mask/refresh/close/reopen/payment/build checks passed for all three offers in RU/EN

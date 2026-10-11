@@ -1,0 +1,58 @@
+PASS
+Checks run in isolated Editor scene outside Play Mode
+No live gameplay/UI/payment managers
+Quest listener absent: OnProgress
+Quest listener absent: OnItemCollected
+Quest listener absent: OnManualItemCollected
+Quest listener absent: OnPlayerProgress
+Quest listener absent: OnPlayerItemProgress
+Quest listener absent: OnContentUnlocked
+Newly unlocked field and trigger appear immediately; completion callback fires once
+Soil 0: no drop/scale/reveal tween or geometry shift
+Soil 1: no drop/scale/reveal tween or geometry shift
+Soil 2: no drop/scale/reveal tween or geometry shift
+Soil 3: no drop/scale/reveal tween or geometry shift
+Saved unlocked field uses the same immediate appearance
+Newly unlocked field and trigger appear immediately; completion callback fires once
+Soil 0: no drop/scale/reveal tween or geometry shift
+Soil 1: no drop/scale/reveal tween or geometry shift
+Soil 2: no drop/scale/reveal tween or geometry shift
+Soil 3: no drop/scale/reveal tween or geometry shift
+Saved unlocked field uses the same immediate appearance
+Original GameplayInput receives continuous hold with no repeated Down/Up events
+Holding far away from farms does not start work
+Already-held action starts planting after entering farm
+Seeds selected on empty field
+Actual planting finishes all nearby cells and pauses while seedlings grow
+Seed growth waits without losing the held input or planting twice
+Completed seed growth changes actual farm state to watering
+Watering can selected automatically without another press
+Real watering coroutine irrigates all cells from the same continuous hold
+After watering, growth waits with input still held
+Watering can context remains during crop growth
+Completed crop growth selects actual harvest stage
+Same hold resumes scythe action after crops finish growing
+Scythe selected automatically
+Harvest completion starts the next planting cycle without releasing input
+Tools return to seeds for next cycle
+Leaving farm stops its action while physical hold remains
+Entering another field resumes action from the same hold
+Switching fields while working updates upgraded scythe animation speed
+Active hold switches tools on entering ripe field
+Old trigger exit cannot clear the new field context
+Short clicks preserve existing minimum action duration
+Released input stops action even without a new Up event
+Blocked controls prevent automatic action
+Unblocked controls resume existing hold
+Airborne player stops farm action
+Landing resumes action without another press
+Swimming prevents farm action
+Leaving water resumes action while held
+Active resource-gather animation keeps priority over farm
+Resource action completion resumes farming while held
+Full inventory keeps ripe crop intact and prevents automatic harvesting
+Freeing inventory resumes scythe action from the same hold
+Scythe preserved after inventory wait
+In-memory save guard remained active; no player disk/cloud save changed
+No Unity errors/exceptions during executed checks: 
+Original scene, settings, input singleton, tweens and random state restored

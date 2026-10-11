@@ -1,0 +1,13 @@
+{
+  "Assets/FarmingIsland/Scripts/UI/Buildings/BuildingBuildWindow.cs": "f144f92e7400bba273db1462578082656b770131cf05e7cb0e84843aec6f879a",
+  "Assets/FarmingIsland/Scripts/UI/Merchant/SpecialGoodsShopWindow.cs": "2287d7b5a8c00f80ab30a3d4466a182faab63bfcf101595cd8ceb325f0e603a9",
+  "Assets/FarmingIsland/Scripts/UI/Merchant/SpecialGoodsOfferCard.cs": "f22edb1d16ae40f31347ec691ba09f759b6c4e160b29ab80a51f293a8d9bf2a1",
+  "Assets/FarmingIsland/Scripts/Buildings/BuildingManager.cs": "8436471ab9235ebbd278c63b1e1bb1db75482c703dd145564fe7ee49022e976e",
+  "Assets/FarmingIsland/Scripts/Editor/SpecialGoodsShopPrefabBuilder.cs": "cc401486e585809e318ad169becf4f817eace89e13f4e638215b5ed5b1a10c0b",
+  "Assets/FarmingIsland/Scripts/Editor/GameplayUiPrefabBuilder.cs": "21b979db2744ba1d4ad36a20837b77f4968f872df8fc8f4cbf704e4711831744",
+  "Assets/FarmingIsland/Resources/UI/BuildingBuildWindow.prefab": "719a1df58f42bf91387864d27dc2b3a0ce99d4bd13a33899b9d279c04da308a5",
+  "Assets/FarmingIsland/Resources/UI/SpecialGoodsShopWindow.prefab": "7d6d285fd302801bfb52d002b86fa20c37e0587db1e76e838f221f29d07cf149",
+  "Assets/FarmingIsland/Resources/UI/ResourceDiscoveryToast.prefab": "d8207e162a41a6ad9c03efe6c4a57660510d8a7805d32c6a913410d8847c0f5a",
+  "Assets/FarmingIsland/Resources/Data/SpecialGoodsCatalog.asset": "3279b981ad39b762bd6f811320fcf31c3ae14b73752f7c1eba5e89d6d939f37b",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb"
+}

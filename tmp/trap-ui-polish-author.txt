@@ -1,0 +1,5 @@
+PASS
+RareChance: existing card found
+ProductionTime: existing card found
+SlotCapacity: existing card found
+Only prefab modified; active scene and dirty state preserved

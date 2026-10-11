@@ -1,0 +1,65 @@
+PASS
+No live gameplay managers during isolated verification
+FishTrap: fresh source starts with two slots
+FishTrap: UI advertises next capacity 4
+FishTrap: real upgrade button buys +2 with expected costs at level 2
+FishTrap: catch view unlocks exactly 4 slots
+FishTrap: UI advertises next capacity 6
+FishTrap: real upgrade button buys +2 with expected costs at level 3
+FishTrap: catch view unlocks exactly 6 slots
+FishTrap: maximum six slots reached after two upgrades
+FishTrap: new max saved and reloaded
+FishTrap: offline production stops exactly at 2 slots
+FishTrap: offline production stops exactly at 4 slots
+FishTrap: offline production stops exactly at 6 slots
+FishTrap: old unupgraded saved products remain available beyond new capacity
+FishTrap: actual button collects rare saved overflow slot
+FishTrap: collecting old stock restores two visible slots without losing loot
+FishTrap: subsequent production respects two-slot limit
+FishTrap: sparse overflow after empty slots remains collectable
+FishTrap: old paid maximum and unrelated upgrade levels preserved
+FishTrap: new level2 stays level2 on reload
+Apiary: fresh source starts with two slots
+Apiary: UI advertises next capacity 4
+Apiary: real upgrade button buys +2 with expected costs at level 2
+Apiary: catch view unlocks exactly 4 slots
+Apiary: UI advertises next capacity 6
+Apiary: real upgrade button buys +2 with expected costs at level 3
+Apiary: catch view unlocks exactly 6 slots
+Apiary: maximum six slots reached after two upgrades
+Apiary: new max saved and reloaded
+Apiary: offline production stops exactly at 2 slots
+Apiary: offline production stops exactly at 4 slots
+Apiary: offline production stops exactly at 6 slots
+Apiary: old unupgraded saved products remain available beyond new capacity
+Apiary: actual button collects rare saved overflow slot
+Apiary: collecting old stock restores two visible slots without losing loot
+Apiary: subsequent production respects two-slot limit
+Apiary: sparse overflow after empty slots remains collectable
+Apiary: old paid maximum and unrelated upgrade levels preserved
+Apiary: new level2 stays level2 on reload
+Apiary: legacy passive timestamp preserves full five-item stock
+Apiary: excess legacy stock survives save/reload without free capacity levels
+CrabTrap: fresh source starts with two slots
+CrabTrap: UI advertises next capacity 4
+CrabTrap: real upgrade button buys +2 with expected costs at level 2
+CrabTrap: catch view unlocks exactly 4 slots
+CrabTrap: UI advertises next capacity 6
+CrabTrap: real upgrade button buys +2 with expected costs at level 3
+CrabTrap: catch view unlocks exactly 6 slots
+CrabTrap: maximum six slots reached after two upgrades
+CrabTrap: new max saved and reloaded
+CrabTrap: offline production stops exactly at 2 slots
+CrabTrap: offline production stops exactly at 4 slots
+CrabTrap: offline production stops exactly at 6 slots
+CrabTrap: old unupgraded saved products remain available beyond new capacity
+CrabTrap: actual button collects rare saved overflow slot
+CrabTrap: collecting old stock restores two visible slots without losing loot
+CrabTrap: subsequent production respects two-slot limit
+CrabTrap: sparse overflow after empty slots remains collectable
+CrabTrap: old paid maximum and unrelated upgrade levels preserved
+CrabTrap: new level2 stays level2 on reload
+CrabTrap: legacy passive timestamp preserves full five-item stock
+CrabTrap: excess legacy stock survives save/reload without free capacity levels
+Save guard remained active; no disk/cloud player writes
+Isolated scene removed; main scene and dirty state preserved

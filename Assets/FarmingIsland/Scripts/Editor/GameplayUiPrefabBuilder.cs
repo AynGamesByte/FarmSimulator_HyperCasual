@@ -391,6 +391,7 @@ namespace CryingSnow.FarmingIsland.Editor
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     RoundedSpritePath));
             window.RebuildEditorLayout();
+            SpecialGoodsShopPrefabBuilder.ConfigureConstructionOfferCard(window);
 
             SetLayerRecursively(
                 root,

@@ -39,6 +39,7 @@ namespace CryingSnow.FarmingIsland
         private GamePushService subscribedService;
         private Color neutralSurfaceColor = new Color32(82, 78, 91, 255);
 
+        public event System.Action Refreshed;
         public bool IsPurchasePending => purchasingOffer != null;
         internal Color NeutralSurfaceColor => neutralSurfaceColor;
 
@@ -189,6 +190,26 @@ namespace CryingSnow.FarmingIsland
                 : null;
             if (background != null)
                 neutralSurfaceColor = background.color;
+        }
+
+        public void BindInlineOffer(
+            SpecialGoodsOffer offer,
+            PlayerController configuredPlayer,
+            SpecialGoodsOfferCard card)
+        {
+            if (purchasingOffer != null || card == null)
+                return;
+
+            player = configuredPlayer;
+            inventory = player != null ? player.Inventory : null;
+            owner = null;
+            cards.Clear();
+            cards.Add(card);
+            SubscribeToPayments();
+            Image background = card.GetComponent<Image>();
+            card.Bind(offer, this,
+                background != null ? background.color : neutralSurfaceColor);
+            Refresh();
         }
 
         public void Show(
@@ -599,6 +620,8 @@ namespace CryingSnow.FarmingIsland
 
             for (int i = 0; i < cards.Count; i++)
                 cards[i]?.Refresh();
+
+            Refreshed?.Invoke();
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "Assets/FarmingIsland/Scripts/Farming/Farm.cs": "c245e4bd552759cde9345fa84c9b5d3a34b12b8b3a231529e1ede96df6ec56b9",
+  "Assets/FarmingIsland/Scripts/Core/PlayerController.cs": "bd527621f6af043f86747c3f679da8080a291f03f19abd143fd928d6ea7082c8",
+  "Assets/FarmingIsland/Scripts/Farming/Soil.cs": "ba8f9fb7ce5d500e83b303c03c963548ac2a2ce6950b1287f73f0b18b5a193ba",
+  "Assets/FarmingIsland/Scripts/Core/GameplayInput.cs": "41cb5716f8128f434d331280b3ac64721f263c0db0d48b0155b467f4b942f13e",
+  "Assets/FarmingIsland/Scripts/Tools/ResourceNode.cs": "75b506821604ab8dbe0efde4efedb28e3e3ded0053fa2cb6a2968142c00beb37",
+  "Assets/FarmingIsland/Prefabs/Farming/Farm.prefab": "78c600006e625f8a629f366cf637580f274597ffb5a309e83f690c92c2b7e4ee",
+  "Assets/FarmingIsland/Prefabs/Farming/Soil.prefab": "fd9adc2db520a69938b08d4937d53262ae26d1f26b6229a6bd263e0ae6650b3f",
+  "Assets/FarmingIsland/Prefabs/Characters/Player.prefab": "163af7d030c409b40ae38aef8a0a52bcf68a540d0179ae73675a6ae19456407e",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb"
+}

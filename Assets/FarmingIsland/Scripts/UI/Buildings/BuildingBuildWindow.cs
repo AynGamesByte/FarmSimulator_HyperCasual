@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,6 +36,13 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private Button buildButton;
         [SerializeField] private Button closeButton;
 
+        [Header("Construction resource offer")]
+        [SerializeField] private SpecialGoodsCatalog constructionOffers;
+        [SerializeField] private SpecialGoodsOfferCard constructionOfferCard;
+        [SerializeField] private SpecialGoodsShopWindow constructionPurchaseSource;
+        [SerializeField, Min(0f)] private float constructionOfferDelay = 1f;
+        [SerializeField, Min(0f)] private float constructionOfferSlideDuration = 0.45f;
+
         private sealed class CostView
         {
             public GameObject Root;
@@ -52,6 +60,17 @@ namespace CryingSnow.FarmingIsland
         private RectTransform topDivider;
         private RectTransform bottomDivider;
         private Color neutralSurfaceColor = DisabledColor;
+        private RectTransform panel;
+        private Vector2 authoredPanelPosition;
+        private SpecialGoodsOffer constructionOffer;
+        private PlayerController offerPlayer;
+        private RectTransform constructionOfferRect;
+        private Vector2 authoredOfferPosition;
+        private Tween constructionOfferTween;
+        private bool constructionOfferVisible;
+
+        public bool IsPurchasePending => constructionPurchaseSource != null
+            && constructionPurchaseSource.IsPurchasePending;
 
         private void Awake()
         {
@@ -75,8 +94,31 @@ namespace CryingSnow.FarmingIsland
                 Hide();
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.LanguageChanged += HandleLanguageChanged;
+            SpecialGoodsProgression.Changed += Refresh;
+            if (constructionPurchaseSource != null)
+                constructionPurchaseSource.Refreshed += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            ResetConstructionOfferAnimation();
+            LocalizationManager.LanguageChanged -= HandleLanguageChanged;
+            SpecialGoodsProgression.Changed -= Refresh;
+            if (constructionPurchaseSource != null)
+                constructionPurchaseSource.Refreshed -= Refresh;
+        }
+
+        private void HandleLanguageChanged(GameLanguage _)
+        {
+            Refresh();
+        }
+
         private void OnDestroy()
         {
+            constructionOfferTween?.Kill();
             if (buildButton != null)
                 buildButton.onClick.RemoveListener(Build);
 
@@ -89,16 +131,24 @@ namespace CryingSnow.FarmingIsland
             BuildSite site,
             PlayerController player)
         {
+            if (IsPurchasePending)
+                return;
+
             this.manager = manager;
             this.site = site;
             this.player = player;
 
+            ResetConstructionOfferAnimation();
             WindowScaleAnimation.Show(gameObject, Close);
             Refresh();
         }
 
         public void Hide()
         {
+            if (IsPurchasePending)
+                return;
+
+            ResetConstructionOfferAnimation();
             WindowScaleAnimation.Hide(gameObject);
         }
 
@@ -141,9 +191,12 @@ namespace CryingSnow.FarmingIsland
             }
 
             RefreshCosts(data, inventory);
+            RefreshConstructionOffer(data, inventory);
 
-            bool canBuild =
-                manager != null && manager.CanBuild(site, player);
+            bool canBuild = !IsPurchasePending
+                && manager != null && manager.CanBuild(site, player);
+            if (closeButton != null)
+                closeButton.interactable = !IsPurchasePending;
             SetButtonState(buildButton, canBuild);
 
             if (buildButtonText != null)
@@ -156,6 +209,105 @@ namespace CryingSnow.FarmingIsland
                         "ui.toast.not_enough_resources",
                         "Не хватает ресурсов");
             }
+        }
+
+        private void RefreshConstructionOffer(BuildingData data, Inventory inventory)
+        {
+            if (constructionOfferCard == null || constructionPurchaseSource == null)
+                return;
+
+            SpecialGoodsOffer offer = IsPurchasePending
+                ? constructionOffer
+                : FindConstructionOffer(data, inventory);
+            bool bind = offer != null
+                && (constructionOffer != offer || offerPlayer != player);
+            constructionOffer = offer;
+            offerPlayer = player;
+
+            bool visible = offer != null;
+            bool reveal = visible && (!constructionOfferVisible || bind);
+            constructionOfferVisible = visible;
+            if (panel != null && constructionOfferRect != null)
+            {
+                float sideWidth = authoredOfferPosition.x
+                    + constructionOfferRect.rect.width * (1f - constructionOfferRect.pivot.x);
+                panel.anchoredPosition = authoredPanelPosition
+                    - (visible ? Vector2.right * (sideWidth * 0.5f) : Vector2.zero);
+            }
+
+            if (!visible)
+                ResetConstructionOfferAnimation();
+            else if (reveal)
+                RevealConstructionOffer();
+            if (bind)
+                constructionPurchaseSource.BindInlineOffer(offer, player, constructionOfferCard);
+        }
+
+        private void RevealConstructionOffer()
+        {
+            constructionOfferTween?.Kill();
+            constructionOfferRect.anchoredPosition = HiddenOfferPosition();
+            constructionOfferCard.gameObject.SetActive(true);
+            constructionOfferTween = constructionOfferRect
+                .DOAnchorPos(authoredOfferPosition, constructionOfferSlideDuration)
+                .SetDelay(constructionOfferDelay)
+                .SetEase(Ease.OutCubic)
+                .SetUpdate(true)
+                .OnComplete(() => constructionOfferTween = null);
+        }
+
+        private Vector2 HiddenOfferPosition()
+        {
+            // The authored mask starts at the panel edge; keep the whole card behind it.
+            return new Vector2(
+                -constructionOfferRect.rect.width * (1f - constructionOfferRect.pivot.x),
+                authoredOfferPosition.y);
+        }
+
+        private void ResetConstructionOfferAnimation()
+        {
+            constructionOfferTween?.Kill();
+            constructionOfferTween = null;
+            constructionOfferVisible = false;
+            if (constructionOfferRect != null)
+                constructionOfferRect.anchoredPosition = HiddenOfferPosition();
+            if (constructionOfferCard != null)
+                constructionOfferCard.gameObject.SetActive(false);
+        }
+
+        private SpecialGoodsOffer FindConstructionOffer(BuildingData data, Inventory inventory)
+        {
+            if (site == null || site.IsBuilt || data == null || data.BuildCosts == null)
+                return null;
+
+            if (constructionOffers == null)
+                constructionOffers = Resources.Load<SpecialGoodsCatalog>("Data/SpecialGoodsCatalog");
+            if (constructionOffers == null)
+                return null;
+
+            for (int i = 0; i < data.BuildCosts.Count; i++)
+            {
+                BuildingCost cost = data.BuildCosts[i];
+                if (cost == null || !cost.IsValid || cost.Item == null
+                    || cost.Type != BuildingCostType.Item || cost.HasEnough(inventory))
+                {
+                    continue;
+                }
+
+                for (int j = 0; j < constructionOffers.Offers.Count; j++)
+                {
+                    SpecialGoodsOffer offer = constructionOffers.Offers[j];
+                    if (offer != null && offer.IsValid
+                        && offer.RewardType == SpecialGoodsRewardType.Item
+                        && offer.RealMoneyPurchaseEnabled && offer.Item != null
+                        && offer.Item.ItemId == cost.Item.ItemId)
+                    {
+                        return offer;
+                    }
+                }
+            }
+
+            return null;
         }
 
         private void RefreshCosts(
@@ -351,7 +503,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Build()
         {
-            if (site == null)
+            if (site == null || IsPurchasePending)
                 return;
 
             site.TryBuild();
@@ -360,6 +512,9 @@ namespace CryingSnow.FarmingIsland
 
         private void Close()
         {
+            if (IsPurchasePending)
+                return;
+
             if (manager != null)
                 manager.CloseBuildWindow(site);
             else
@@ -383,10 +538,26 @@ namespace CryingSnow.FarmingIsland
 
         private void CacheUiReferences()
         {
-            RectTransform panel =
-                transform.Find("Panel") as RectTransform;
+            panel = transform.Find("Panel") as RectTransform;
             if (panel == null)
                 return;
+            authoredPanelPosition = panel.anchoredPosition;
+
+            Transform offerRoot = panel.Find("ConstructionOfferReveal/ConstructionOffer")
+                ?? panel.Find("ConstructionOffer");
+            if (offerRoot != null)
+            {
+                if (constructionOfferCard == null)
+                    constructionOfferCard = offerRoot.GetComponent<SpecialGoodsOfferCard>();
+                if (constructionPurchaseSource == null)
+                    constructionPurchaseSource = offerRoot.GetComponent<SpecialGoodsShopWindow>();
+            }
+
+            if (constructionOfferCard != null)
+            {
+                constructionOfferRect = (RectTransform)constructionOfferCard.transform;
+                authoredOfferPosition = constructionOfferRect.anchoredPosition;
+            }
 
             titleText = FindComponent<TextMeshProUGUI>(panel, "Title");
             descriptionText =

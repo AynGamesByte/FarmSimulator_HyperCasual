@@ -155,6 +155,7 @@ namespace CryingSnow.FarmingIsland
             new Entry("ui.trap.max_level", "\u041c\u0410\u041a\u0421. \u0423\u0420\u041e\u0412\u0415\u041d\u042c", "MAX LEVEL"),
             new Entry("ui.trap.rare_chance", "\u0428\u0410\u041d\u0421 \u0423\u041d\u0418\u041a\u0410\u041b\u042c\u041d\u041e\u0419 \u0414\u041e\u0411\u042b\u0427\u0418", "UNIQUE LOOT CHANCE"),
             new Entry("ui.trap.production_time", "\u0412\u0420\u0415\u041c\u042f \u0414\u041e\u0411\u042b\u0427\u0418", "CATCH TIME"),
+            new Entry("ui.trap.collection_time", "\u0412\u0420\u0415\u041c\u042f \u0421\u0411\u041e\u0420\u0410", "COLLECTION TIME"),
             new Entry("ui.trap.slot_capacity", "\u041a\u041e\u041b\u0418\u0427\u0415\u0421\u0422\u0412\u041e \u0421\u041b\u041e\u0422\u041e\u0412", "SLOT CAPACITY"),
             new Entry("ui.trap.rare", "\u0420\u0415\u0414\u041a\u0410\u042f", "RARE"),
             new Entry("ui.experience.level_format", "\u0423\u0440\u043e\u0432\u0435\u043d\u044c {0}", "Level {0}"),

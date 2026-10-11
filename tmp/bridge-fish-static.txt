@@ -1,0 +1,2 @@
+PASS
+Only Island.cs and FishingSpot.cs changed. Original scene, bridge/fish prefabs, item/config references and FishController byte-preserved. No trailing whitespace. Runtime compiled and isolated Editor checks passed.

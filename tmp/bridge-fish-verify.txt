@@ -1,0 +1,148 @@
+PASS
+Isolated Editor checks run outside Play Mode
+No live gameplay/payment managers
+No live quest listener: OnProgress
+No live quest listener: OnItemCollected
+No live quest listener: OnManualItemCollected
+No live quest listener: OnPlayerProgress
+No live quest listener: OnPlayerItemProgress
+No live quest listener: OnContentUnlocked
+Bridge01: unlocked flag and activation guard set before enabling collapsed bridge
+Bridge01: first Start does not create props/fish during construction tween
+Bridge01: original jump and scale animation preserved
+Bridge01: no premature initialization mid-animation
+Bridge01: activation completes at normal size and final world position
+Bridge01: props initialized exactly once after construction, with existing reveal animation
+Bridge01: repeated Activate cannot duplicate initialization
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Goldfish(Clone): delayed spawn starts hidden
+Goldfish(Clone): existing appearance tween preserved
+Goldfish: spawn stays within authored swim radius under fishing spot
+Goldfish: normal authored fish size preserved
+Goldfish: swimming center/depth captured at finished bridge position
+Goldfish: existing item/reward reference preserved
+Goldfish: evaluated animated mesh remains normal size ((0.51, 1.05, 0.67))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Goldfish: spawn stays within authored swim radius under fishing spot
+Goldfish: normal authored fish size preserved
+Goldfish: swimming center/depth captured at finished bridge position
+Goldfish: existing item/reward reference preserved
+Goldfish: evaluated animated mesh remains normal size ((0.51, 1.05, 0.67))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Sunfish(Clone): delayed spawn starts hidden
+Sunfish(Clone): existing appearance tween preserved
+Sunfish: spawn stays within authored swim radius under fishing spot
+Sunfish: normal authored fish size preserved
+Sunfish: swimming center/depth captured at finished bridge position
+Sunfish: existing item/reward reference preserved
+Sunfish: evaluated animated mesh remains normal size ((0.63, 0.77, 0.91))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Sunfish: spawn stays within authored swim radius under fishing spot
+Sunfish: normal authored fish size preserved
+Sunfish: swimming center/depth captured at finished bridge position
+Sunfish: existing item/reward reference preserved
+Sunfish: evaluated animated mesh remains normal size ((0.63, 0.77, 0.91))
+Bridge01: saved unlocked bridge keeps instant initialization
+Bridge02: unlocked flag and activation guard set before enabling collapsed bridge
+Bridge02: first Start does not create props/fish during construction tween
+Bridge02: original jump and scale animation preserved
+Bridge02: no premature initialization mid-animation
+Bridge02: activation completes at normal size and final world position
+Bridge02: props initialized exactly once after construction, with existing reveal animation
+Bridge02: repeated Activate cannot duplicate initialization
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Catfish(Clone): delayed spawn starts hidden
+Catfish(Clone): existing appearance tween preserved
+Catfish: spawn stays within authored swim radius under fishing spot
+Catfish: normal authored fish size preserved
+Catfish: swimming center/depth captured at finished bridge position
+Catfish: existing item/reward reference preserved
+Catfish: evaluated animated mesh remains normal size ((0.67, 1.14, 0.44))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Catfish: spawn stays within authored swim radius under fishing spot
+Catfish: normal authored fish size preserved
+Catfish: swimming center/depth captured at finished bridge position
+Catfish: existing item/reward reference preserved
+Catfish: evaluated animated mesh remains normal size ((0.67, 1.14, 0.44))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Grouper(Clone): delayed spawn starts hidden
+Grouper(Clone): existing appearance tween preserved
+Grouper: spawn stays within authored swim radius under fishing spot
+Grouper: normal authored fish size preserved
+Grouper: swimming center/depth captured at finished bridge position
+Grouper: existing item/reward reference preserved
+Grouper: evaluated animated mesh remains normal size ((0.66, 0.86, 0.52))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Grouper: spawn stays within authored swim radius under fishing spot
+Grouper: normal authored fish size preserved
+Grouper: swimming center/depth captured at finished bridge position
+Grouper: existing item/reward reference preserved
+Grouper: evaluated animated mesh remains normal size ((0.66, 0.86, 0.52))
+Bridge02: saved unlocked bridge keeps instant initialization
+Bridge03: unlocked flag and activation guard set before enabling collapsed bridge
+Bridge03: first Start does not create props/fish during construction tween
+Bridge03: original jump and scale animation preserved
+Bridge03: no premature initialization mid-animation
+Bridge03: activation completes at normal size and final world position
+Bridge03: props initialized exactly once after construction, with existing reveal animation
+Bridge03: repeated Activate cannot duplicate initialization
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Butterflyfish(Clone): delayed spawn starts hidden
+Butterflyfish(Clone): existing appearance tween preserved
+Butterflyfish: spawn stays within authored swim radius under fishing spot
+Butterflyfish: normal authored fish size preserved
+Butterflyfish: swimming center/depth captured at finished bridge position
+Butterflyfish: existing item/reward reference preserved
+Butterflyfish: evaluated animated mesh remains normal size ((0.73, 0.85, 0.59))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Butterflyfish: spawn stays within authored swim radius under fishing spot
+Butterflyfish: normal authored fish size preserved
+Butterflyfish: swimming center/depth captured at finished bridge position
+Butterflyfish: existing item/reward reference preserved
+Butterflyfish: evaluated animated mesh remains normal size ((0.73, 0.85, 0.59))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Clownfish(Clone): delayed spawn starts hidden
+Clownfish(Clone): existing appearance tween preserved
+Clownfish: spawn stays within authored swim radius under fishing spot
+Clownfish: normal authored fish size preserved
+Clownfish: swimming center/depth captured at finished bridge position
+Clownfish: existing item/reward reference preserved
+Clownfish: evaluated animated mesh remains normal size ((0.83, 0.91, 0.60))
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Clownfish: spawn stays within authored swim radius under fishing spot
+Clownfish: normal authored fish size preserved
+Clownfish: swimming center/depth captured at finished bridge position
+Clownfish: existing item/reward reference preserved
+Clownfish: evaluated animated mesh remains normal size ((0.83, 0.91, 0.60))
+Bridge03: saved unlocked bridge keeps instant initialization
+Spawn keeps its configured delay
+Spawn keeps fishing-session wait
+Actual fish creation completed after both waits
+Old world-preserving parent reproduces fish hundreds of units from bridge after growth
+Fixed direct-child spawn stays bounded and normal-sized after tiny-parent growth
+In-memory save guard remained active; no live save was loaded or written
+Original scene and dirty state restored

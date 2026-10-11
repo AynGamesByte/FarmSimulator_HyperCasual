@@ -1,0 +1,5 @@
+PASS
+FishTrap: three storage levels2/4/6 authored; other upgrades unchanged
+Apiary: three storage levels2/4/6 authored; other upgrades unchanged
+CrabTrap: three storage levels2/4/6 authored; other upgrades unchanged
+Active scene and dirty state preserved during asset editing

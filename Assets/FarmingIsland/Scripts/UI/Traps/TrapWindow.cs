@@ -210,7 +210,7 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshCatchContent()
         {
-            int capacity = producer != null ? producer.SlotCapacity : trap.SlotCapacity;
+            int capacity = producer != null ? producer.SlotCapacity : trap.CollectionSlotCount;
             int storedCount = producer != null ? producer.StoredCount : trap.StoredCount;
             int visibleCapacity = Mathf.Min(capacity, slotViews.Count);
 
@@ -276,9 +276,7 @@ namespace CryingSnow.FarmingIsland
             if (view == null || trap == null)
                 return;
 
-            TrapUpgradeLevel current = trap.GetCurrentUpgrade(view.Type);
             TrapUpgradeLevel next = trap.GetNextUpgrade(view.Type);
-            float currentValue = current != null ? current.Value : 0f;
 
             if (view.Icon != null)
             {
@@ -294,12 +292,9 @@ namespace CryingSnow.FarmingIsland
 
             if (view.Values != null)
             {
-                string currentText = FormatUpgradeValue(
-                    view.Type,
-                    currentValue);
                 view.Values.text = next != null
-                    ? $"{currentText}  \u2192  <color=#45DE63>{FormatUpgradeValue(view.Type, next.Value)}</color>"
-                    : $"{currentText}  <color=#FF9E18>{LocalizationManager.Tr("ui.label.max", "MAX")}</color>";
+                    ? $"<color=#45DE63>{FormatUpgradeValue(view.Type, next.Value)}</color>"
+                    : $"<color=#FF9E18>{LocalizationManager.Tr("ui.label.max", "MAX")}</color>";
             }
 
             bool canUpgrade = next != null;
@@ -420,7 +415,7 @@ namespace CryingSnow.FarmingIsland
 
             var items = new List<ItemData>();
             var sources = new List<RectTransform>();
-            int capacity = Mathf.Min(trap.SlotCapacity, slotViews.Count);
+            int capacity = Mathf.Min(trap.CollectionSlotCount, slotViews.Count);
             for (int i = 0; i < capacity; i++)
             {
                 items.Add(trap.GetSlotItem(i));
@@ -574,7 +569,7 @@ namespace CryingSnow.FarmingIsland
             Refresh();
         }
 
-        private static string GetUpgradeLabel(TrapUpgradeType type)
+        private string GetUpgradeLabel(TrapUpgradeType type)
         {
             switch (type)
             {
@@ -584,6 +579,16 @@ namespace CryingSnow.FarmingIsland
                         "UNIQUE LOOT CHANCE");
 
                 case TrapUpgradeType.ProductionTime:
+                    if (trap != null
+                        && trap.Config != null
+                        && trap.Config.LegacyResourceItem != null
+                        && trap.Config.LegacyResourceItem.ItemId == "Honey")
+                    {
+                        return LocalizationManager.Tr(
+                            "ui.trap.collection_time",
+                            "COLLECTION TIME");
+                    }
+
                     return LocalizationManager.Tr(
                         "ui.trap.production_time",
                         "CATCH TIME");
@@ -956,20 +961,20 @@ namespace CryingSnow.FarmingIsland
                 "Label",
                 card,
                 string.Empty,
-                15f,
+                18f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(-91f, 40f),
-                new Vector2(265f, 32f));
+                new Vector2(-90f, 33f),
+                new Vector2(184f, 64f));
             TMP_Text values = CreateText(
                 "Values",
                 card,
                 string.Empty,
-                25f,
+                32f,
                 FontStyles.Bold,
                 TextAlignmentOptions.Left,
-                new Vector2(-91f, 0f),
-                new Vector2(265f, 40f));
+                new Vector2(-90f, -25f),
+                new Vector2(184f, 44f));
 
             var view = new UpgradeView
             {
@@ -986,24 +991,24 @@ namespace CryingSnow.FarmingIsland
                     $"Cost{i + 1}",
                     card,
                     SecondaryColor,
-                    new Vector2(82f, 39f));
+                    new Vector2(88f, 76f));
                 costRoot.anchoredPosition = new Vector2(
-                    32f + i * 89f,
-                    43f);
+                    54f + i * 96f,
+                    34f);
                 Image costIcon = CreateImage(
                     "Icon",
                     costRoot,
-                    new Vector2(-23f, 0f),
-                    new Vector2(28f, 28f));
+                    new Vector2(0f, 14f),
+                    new Vector2(44f, 44f));
                 TMP_Text amount = CreateText(
                     "Amount",
                     costRoot,
                     "0",
-                    14f,
+                    22f,
                     FontStyles.Bold,
                     TextAlignmentOptions.Center,
-                    new Vector2(13f, 0f),
-                    new Vector2(46f, 30f));
+                    new Vector2(0f, -24f),
+                    new Vector2(80f, 28f));
                 view.Costs.Add(new CostView
                 {
                     Root = costRoot.gameObject,
@@ -1015,8 +1020,8 @@ namespace CryingSnow.FarmingIsland
             view.Button = CreateButton(
                 "UpgradeButton",
                 card,
-                new Vector2(141f, -37f),
-                new Vector2(250f, 58f),
+                new Vector2(150f, -41f),
+                new Vector2(280f, 58f),
                 CollectColor,
                 string.Empty,
                 18f);
@@ -1029,7 +1034,7 @@ namespace CryingSnow.FarmingIsland
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
                 Vector2.zero,
-                new Vector2(235f, 48f));
+                new Vector2(265f, 48f));
             upgradeViews.Add(view);
         }
 

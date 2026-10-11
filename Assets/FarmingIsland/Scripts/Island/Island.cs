@@ -37,6 +37,7 @@ namespace CryingSnow.FarmingIsland
         private MeshFilter meshFilter;
 
         private List<IProp> props = new List<IProp>();
+        private bool isActivating;
 
         private void Awake()
         {
@@ -51,7 +52,9 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
-            if (!IsUnlocked) return;
+            // A newly enabled island receives Start during its construction tween.
+            // Its props must be initialized only after that tween finishes.
+            if (!IsUnlocked || isActivating) return;
 
             ReportQuestContent();
             StartCoroutine(InitializeProps(true));
@@ -145,15 +148,31 @@ namespace CryingSnow.FarmingIsland
 
         public void Activate()
         {
+            Activate(null);
+        }
+
+        public void Activate(PlayerController player)
+        {
             if (IsUnlocked) return;
 
             // Mark the island as unlocked before the animation starts. Otherwise,
             // refreshing another island during this tween can treat this one as
             // still locked and disable its GameObject.
             IsUnlocked = true;
+            isActivating = true;
 
-            transform.localScale = Vector3.zero;
+            // Read the solid body's bounds at full size before the appearance tween.
+            // Ignore pairs must be registered while both colliders are enabled.
             gameObject.SetActive(true);
+            System.Action restorePlayerCollisions = null;
+            BoxCollider islandBody = transform.Find("Colliders")?.GetComponent<BoxCollider>();
+            if (islandBody != null && player != null)
+            {
+                Physics.SyncTransforms();
+                restorePlayerCollisions = player.TryEmergeFromIsland(
+                    islandBody.bounds, GetComponentsInChildren<Collider>(true));
+            }
+            transform.localScale = Vector3.zero;
 
             transform.DOJump(transform.position, 2f, 1, 1f)
                 .SetEase(Ease.OutBounce);
@@ -162,11 +181,14 @@ namespace CryingSnow.FarmingIsland
                 .SetEase(Ease.OutBounce)
                 .OnComplete(() =>
                 {
+                    isActivating = false;
+                    restorePlayerCollisions?.Invoke();
                     QuestEvents.Report(QuestType.UnlockIsland);
                     ReportQuestContent();
                     OnActivated?.Invoke();
                     StartCoroutine(InitializeProps(false));
-                });
+                })
+                .OnKill(() => restorePlayerCollisions?.Invoke());
         }
 
         private void ReportQuestContent()

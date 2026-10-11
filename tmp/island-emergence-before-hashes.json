@@ -1,0 +1,14 @@
+{
+  "Assets/FarmingIsland/Scripts/Island/Island.cs": "fdbb414764eccd6f8e2ac450a664cb0d96763a1e9bfef16c726465477f8e6f69",
+  "Assets/FarmingIsland/Scripts/Core/PlayerController.cs": "9068ff53719468ce7eb799cde6a136e470b86064730dbe00b02362bcc09d1c6b",
+  "Assets/FarmingIsland/Scripts/Island/Purchaser.cs": "abde9011b21dc87cecba5974a62c0f046815ee471c9814c05c70cb29aa699d59",
+  "Assets/FarmingIsland/Scripts/Island/IslandManager.cs": "512e2229aef4756dca53a1ebe83c5a58fcf964df15ff1530f2bc3a2ae42337ba",
+  "Assets/FarmingIsland/Prefabs/Characters/Player.prefab": "163af7d030c409b40ae38aef8a0a52bcf68a540d0179ae73675a6ae19456407e",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge01.prefab": "6464e07bbce0007569e2cafd56661bc63eda97bec1dd55723c6f16bf6fdd2b6c",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge02.prefab": "95a2ec5f9238a4c0daccde0e453678b0e1b944d27cb2fa90c68eec62f61c36e9",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge03.prefab": "a1045deb33a033807d0076eb2afe2ccc320e7c9762d0f96c61816e7b7937fe42",
+  "Assets/FarmingIsland/Prefabs/Islands/Island01.prefab": "49047d22e619b311451657f869c19e9f65da7c90d66d7b4a967d7097aa200791",
+  "Assets/FarmingIsland/Prefabs/Islands/Island02.prefab": "657a90dbac2973fc148e40669e4275252f434c0e1f0c0e72ba5105253d23a677",
+  "Assets/FarmingIsland/Prefabs/Islands/Island03.prefab": "a9223fcc596f4867d59d68e8da866149d33a666ed613cf06328c4703fcdb9a58"
+}

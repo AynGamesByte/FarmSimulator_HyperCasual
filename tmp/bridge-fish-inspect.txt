@@ -1,0 +1,10 @@
+PASS
+Editor Play Mode: False
+Spot (13.00, -1.00, 56.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (-27.00, -1.00, -16.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (-16.00, -1.00, 3.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (24.00, -1.00, -5.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (-35.00, -1.00, 24.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (61.00, -1.00, -8.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (13.00, -1.00, -16.00), scale=(1.00, 1.00, 1.00), active=True
+Spot (13.00, -1.00, 24.00), scale=(1.00, 1.00, 1.00), active=True

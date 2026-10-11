@@ -1,0 +1,76 @@
+PASS
+Isolated Editor physics checks outside Play Mode
+No live save/gameplay/UI/payment managers
+No live quest listeners: OnProgress
+No live quest listeners: OnItemCollected
+No live quest listeners: OnManualItemCollected
+No live quest listeners: OnPlayerProgress
+No live quest listeners: OnPlayerItemProgress
+No live quest listeners: OnContentUnlocked
+Scene water top: -1
+Original island jump and scaling tweens remain
+Island01: actual activation makes swimming buyer burst upward without turning him
+Island01: only island collisions added; preexisting unrelated ignore remains
+Island01: capsule clears future surface without disabling movement/controller
+Early Start still skips construction props
+Island collision stays ignored through growing/jumping phase
+After appearance, collisions return while player is safely above surface
+Trajectory stays finite without sideways displacement for 240 physics steps
+Player makes a visible upward burst above island's 2-unit appearance jump
+Landing: root=(1000.00, 0.01, 1000.00), feet=0,01000077, islandTop=9,536743E-07, grounded=True, swimming=False, closest=Colliders
+Normal CharacterController gravity lands player upright on bought island
+Collision ownership list cleared after landing
+Existing single post-appearance prop initialization preserved
+Existing unrelated collision ignore remains after restoration
+Original island jump and scaling tweens remain
+Island02: actual activation makes swimming buyer burst upward without turning him
+Island02: only island collisions added; preexisting unrelated ignore remains
+Island02: capsule clears future surface without disabling movement/controller
+Early Start still skips construction props
+Island collision stays ignored through growing/jumping phase
+After appearance, collisions return while player is safely above surface
+Trajectory stays finite without sideways displacement for 240 physics steps
+Player makes a visible upward burst above island's 2-unit appearance jump
+Landing: root=(1000.00, 0.01, 1000.00), feet=0,01000077, islandTop=9,536743E-07, grounded=True, swimming=False, closest=Colliders
+Normal CharacterController gravity lands player upright on bought island
+Collision ownership list cleared after landing
+Existing single post-appearance prop initialization preserved
+Existing unrelated collision ignore remains after restoration
+Original island jump and scaling tweens remain
+Island03: actual activation makes swimming buyer burst upward without turning him
+Island03: only island collisions added; preexisting unrelated ignore remains
+Island03: capsule clears future surface without disabling movement/controller
+Early Start still skips construction props
+Island collision stays ignored through growing/jumping phase
+After appearance, collisions return while player is safely above surface
+Trajectory stays finite without sideways displacement for 240 physics steps
+Player makes a visible upward burst above island's 2-unit appearance jump
+Landing: root=(1000.00, 0.01, 1000.00), feet=0,01000077, islandTop=9,536743E-07, grounded=True, swimming=False, closest=Colliders
+Normal CharacterController gravity lands player upright on bought island
+Collision ownership list cleared after landing
+Existing single post-appearance prop initialization preserved
+Existing unrelated collision ignore remains after restoration
+Original island jump and scaling tweens remain
+outside: only intersecting/embedded player receives impulse
+outside: unaffected player position preserved
+outside: interrupted tween restores collision ownership
+Original island jump and scaling tweens remain
+above: only intersecting/embedded player receives impulse
+above: unaffected player position preserved
+above: interrupted tween restores collision ownership
+Original island jump and scaling tweens remain
+edge: only intersecting/embedded player receives impulse
+edge: interrupted tween restores collision ownership
+Original island jump and scaling tweens remain
+embedded: only intersecting/embedded player receives impulse
+embedded: interrupted tween restores collision ownership
+Original island jump and scaling tweens remain
+Player disable restores owned collision pairs before animation completion
+Later completion is safe after disable cleanup
+Original island jump and scaling tweens remain
+Original parameterless activation API remains compatible and has no inferred buyer
+Purchaser tracks exact player collider rather than global tagged object
+Purchase exit clears buyer context
+Save guard remained active; no real progress or coin purchase executed
+No Unity errors/exceptions: 
+Original scene, random, tweens and singleton state restored

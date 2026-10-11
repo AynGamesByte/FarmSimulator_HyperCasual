@@ -46,6 +46,8 @@ namespace CryingSnow.FarmingIsland
 
         public void OpenBuildWindow(BuildSite site, PlayerController player)
         {
+            if (activeBuildWindow != null && activeBuildWindow.IsPurchasePending)
+                return;
             if (site == null || player == null || site.IsBuilt) return;
 
             activeSite = site;
@@ -64,6 +66,8 @@ namespace CryingSnow.FarmingIsland
 
         public void CloseBuildWindow(BuildSite site = null)
         {
+            if (activeBuildWindow != null && activeBuildWindow.IsPurchasePending)
+                return;
             if (site != null && activeSite != site) return;
 
             BuildSite closedSite = activeSite;

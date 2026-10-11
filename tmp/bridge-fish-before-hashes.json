@@ -1,0 +1,15 @@
+{
+  "Assets/FarmingIsland/Scripts/Island/Island.cs": "352fef882b6e7ebcab7c0fd563b5d2dc4c0c7cda6b345dc1aefe4e2da88ef233",
+  "Assets/FarmingIsland/Scripts/Fishing/FishingSpot.cs": "162645b14334857e9d4e0d4ccbe443f7773171cbf518e71548e7b6a1572f40d0",
+  "Assets/FarmingIsland/Scripts/Fishing/FishController.cs": "799579746f5fbc27e967b4c12e1bb7dd0a1e4c2b189186376fd4d7b5e0c4d65f",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb",
+  "Assets/FarmingIsland/Prefabs/Fish/Butterflyfish.prefab": "2f79747eb4cbcd49e8c978a89f5583434ffabe2764c3c330b2fb512a8bb07e59",
+  "Assets/FarmingIsland/Prefabs/Fish/Catfish.prefab": "bca5286ec351e68e7cfced4d73e95c7db09a0e80139aef5bb47f32764f7c6447",
+  "Assets/FarmingIsland/Prefabs/Fish/Clownfish.prefab": "887d9360d4f25b74a91c1a59c002d89c83f572124d2147be305e79ddc4f3bc2e",
+  "Assets/FarmingIsland/Prefabs/Fish/Goldfish.prefab": "6562bf77ec2598d32c67fda8b3aadb63a36b73a6ecc30e2dc4b069fb820aad86",
+  "Assets/FarmingIsland/Prefabs/Fish/Grouper.prefab": "f7c3ce9b2c9849820e4494114cf0eceef0e5b571c1d43ca6070236a29c4af3ee",
+  "Assets/FarmingIsland/Prefabs/Fish/Sunfish.prefab": "dc45e3af2e551e77fd7a30ce55cb371027ec774f7173673a8969327a03dff6cd",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge01.prefab": "6464e07bbce0007569e2cafd56661bc63eda97bec1dd55723c6f16bf6fdd2b6c",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge02.prefab": "95a2ec5f9238a4c0daccde0e453678b0e1b944d27cb2fa90c68eec62f61c36e9",
+  "Assets/FarmingIsland/Prefabs/Islands/Bridge03.prefab": "a1045deb33a033807d0076eb2afe2ccc320e7c9762d0f96c61816e7b7937fe42"
+}

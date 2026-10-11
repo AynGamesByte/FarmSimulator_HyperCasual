@@ -1,0 +1,121 @@
+PASS
+Isolated checks outside Play Mode; live gameplay managers absent
+Apiary/English: correct source-specific production label
+Apiary/English/RareChance: only next upgrade value shown
+Apiary/English/RareChance: main icon, label and value separated
+Apiary/English/RareChance: enlarged cost 1 fits without overlap
+Apiary/English/RareChance: enlarged cost 2 fits without overlap
+Apiary/English/RareChance: enlarged cost 3 fits without overlap
+Apiary/English/ProductionTime: only next upgrade value shown
+Apiary/English/ProductionTime: main icon, label and value separated
+Apiary/English/ProductionTime: enlarged cost 1 fits without overlap
+Apiary/English/ProductionTime: enlarged cost 2 fits without overlap
+Apiary/English/ProductionTime: enlarged cost 3 fits without overlap
+Apiary/English/SlotCapacity: only next upgrade value shown
+Apiary/English/SlotCapacity: main icon, label and value separated
+Apiary/English/SlotCapacity: enlarged cost 1 fits without overlap
+Apiary/English/SlotCapacity: enlarged cost 2 fits without overlap
+Apiary/English/SlotCapacity: enlarged cost 3 fits without overlap
+trap-ui-polish-apiary-english: actual prefab rendered at 1000x900
+Apiary/English/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+Apiary/English/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+Apiary/English/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/English: correct source-specific production label
+CrabTrap/English/RareChance: only next upgrade value shown
+CrabTrap/English/RareChance: main icon, label and value separated
+CrabTrap/English/RareChance: enlarged cost 1 fits without overlap
+CrabTrap/English/RareChance: enlarged cost 2 fits without overlap
+CrabTrap/English/RareChance: enlarged cost 3 fits without overlap
+CrabTrap/English/ProductionTime: only next upgrade value shown
+CrabTrap/English/ProductionTime: main icon, label and value separated
+CrabTrap/English/ProductionTime: enlarged cost 1 fits without overlap
+CrabTrap/English/ProductionTime: enlarged cost 2 fits without overlap
+CrabTrap/English/ProductionTime: enlarged cost 3 fits without overlap
+CrabTrap/English/SlotCapacity: only next upgrade value shown
+CrabTrap/English/SlotCapacity: main icon, label and value separated
+CrabTrap/English/SlotCapacity: enlarged cost 1 fits without overlap
+CrabTrap/English/SlotCapacity: enlarged cost 2 fits without overlap
+CrabTrap/English/SlotCapacity: enlarged cost 3 fits without overlap
+CrabTrap/English/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/English/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/English/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/English: correct source-specific production label
+FishTrap/English/RareChance: only next upgrade value shown
+FishTrap/English/RareChance: main icon, label and value separated
+FishTrap/English/RareChance: enlarged cost 1 fits without overlap
+FishTrap/English/RareChance: enlarged cost 2 fits without overlap
+FishTrap/English/RareChance: enlarged cost 3 fits without overlap
+FishTrap/English/ProductionTime: only next upgrade value shown
+FishTrap/English/ProductionTime: main icon, label and value separated
+FishTrap/English/ProductionTime: enlarged cost 1 fits without overlap
+FishTrap/English/ProductionTime: enlarged cost 2 fits without overlap
+FishTrap/English/ProductionTime: enlarged cost 3 fits without overlap
+FishTrap/English/SlotCapacity: only next upgrade value shown
+FishTrap/English/SlotCapacity: main icon, label and value separated
+FishTrap/English/SlotCapacity: enlarged cost 1 fits without overlap
+FishTrap/English/SlotCapacity: enlarged cost 2 fits without overlap
+FishTrap/English/SlotCapacity: enlarged cost 3 fits without overlap
+FishTrap/English/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/English/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/English/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+Apiary/Russian: correct source-specific production label
+Apiary/Russian/RareChance: only next upgrade value shown
+Apiary/Russian/RareChance: main icon, label and value separated
+Apiary/Russian/RareChance: enlarged cost 1 fits without overlap
+Apiary/Russian/RareChance: enlarged cost 2 fits without overlap
+Apiary/Russian/RareChance: enlarged cost 3 fits without overlap
+Apiary/Russian/ProductionTime: only next upgrade value shown
+Apiary/Russian/ProductionTime: main icon, label and value separated
+Apiary/Russian/ProductionTime: enlarged cost 1 fits without overlap
+Apiary/Russian/ProductionTime: enlarged cost 2 fits without overlap
+Apiary/Russian/ProductionTime: enlarged cost 3 fits without overlap
+Apiary/Russian/SlotCapacity: only next upgrade value shown
+Apiary/Russian/SlotCapacity: main icon, label and value separated
+Apiary/Russian/SlotCapacity: enlarged cost 1 fits without overlap
+Apiary/Russian/SlotCapacity: enlarged cost 2 fits without overlap
+Apiary/Russian/SlotCapacity: enlarged cost 3 fits without overlap
+trap-ui-polish-apiary-russian: actual prefab rendered at 1000x900
+Apiary/Russian/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+Apiary/Russian/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+Apiary/Russian/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/Russian: correct source-specific production label
+CrabTrap/Russian/RareChance: only next upgrade value shown
+CrabTrap/Russian/RareChance: main icon, label and value separated
+CrabTrap/Russian/RareChance: enlarged cost 1 fits without overlap
+CrabTrap/Russian/RareChance: enlarged cost 2 fits without overlap
+CrabTrap/Russian/RareChance: enlarged cost 3 fits without overlap
+CrabTrap/Russian/ProductionTime: only next upgrade value shown
+CrabTrap/Russian/ProductionTime: main icon, label and value separated
+CrabTrap/Russian/ProductionTime: enlarged cost 1 fits without overlap
+CrabTrap/Russian/ProductionTime: enlarged cost 2 fits without overlap
+CrabTrap/Russian/ProductionTime: enlarged cost 3 fits without overlap
+CrabTrap/Russian/SlotCapacity: only next upgrade value shown
+CrabTrap/Russian/SlotCapacity: main icon, label and value separated
+CrabTrap/Russian/SlotCapacity: enlarged cost 1 fits without overlap
+CrabTrap/Russian/SlotCapacity: enlarged cost 2 fits without overlap
+CrabTrap/Russian/SlotCapacity: enlarged cost 3 fits without overlap
+CrabTrap/Russian/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/Russian/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+CrabTrap/Russian/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/Russian: correct source-specific production label
+FishTrap/Russian/RareChance: only next upgrade value shown
+FishTrap/Russian/RareChance: main icon, label and value separated
+FishTrap/Russian/RareChance: enlarged cost 1 fits without overlap
+FishTrap/Russian/RareChance: enlarged cost 2 fits without overlap
+FishTrap/Russian/RareChance: enlarged cost 3 fits without overlap
+FishTrap/Russian/ProductionTime: only next upgrade value shown
+FishTrap/Russian/ProductionTime: main icon, label and value separated
+FishTrap/Russian/ProductionTime: enlarged cost 1 fits without overlap
+FishTrap/Russian/ProductionTime: enlarged cost 2 fits without overlap
+FishTrap/Russian/ProductionTime: enlarged cost 3 fits without overlap
+FishTrap/Russian/SlotCapacity: only next upgrade value shown
+FishTrap/Russian/SlotCapacity: main icon, label and value separated
+FishTrap/Russian/SlotCapacity: enlarged cost 1 fits without overlap
+FishTrap/Russian/SlotCapacity: enlarged cost 2 fits without overlap
+FishTrap/Russian/SlotCapacity: enlarged cost 3 fits without overlap
+FishTrap/Russian/RareChance: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/Russian/ProductionTime: actual upgrade buttons reach MAX with value and costs hidden
+FishTrap/Russian/SlotCapacity: actual upgrade buttons reach MAX with value and costs hidden
+Hidden production countdown preserved
+Save guard remained active; no player saves written
+Main scene and dirty state preserved by validation

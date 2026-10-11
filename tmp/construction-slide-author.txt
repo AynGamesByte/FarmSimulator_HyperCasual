@@ -1,0 +1,3 @@
+PASS
+Mini card with reused Rotating pulse authored in existing prefab
+Main scene and dirty state unchanged

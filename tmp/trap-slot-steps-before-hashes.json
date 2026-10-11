@@ -1,0 +1,9 @@
+{
+  "Assets/FarmingIsland/Scripts/Traps/TrapBuilding.cs": "cd87dfc9feb28bbf990cc2dea2de3fd935ce105a820af053545dc1ce6cbacd61",
+  "Assets/FarmingIsland/Scripts/UI/Traps/TrapWindow.cs": "913baef6239d2132505ad3aba640d231ebaae5933af576d57932d90f9847c463",
+  "Assets/FarmingIsland/Resources/Traps/FishTrap.asset": "f20bf925ed42f51eacd4db7589c9b1d135ffd9bbdae10025b06c0e5f80ea5085",
+  "Assets/FarmingIsland/Resources/Traps/Apiary.asset": "f7196464b7e66c59c24f6272394770c7fd8659ebce92f13c30b7a860c5566b8e",
+  "Assets/FarmingIsland/Resources/Traps/CrabTrap.asset": "24f401d9c85b3a57b6276da65a8ddf3c9d10900e03be8c8b5e240000bb9cfb2e",
+  "Assets/FarmingIsland/Resources/UI/TrapWindow.prefab": "3aa5bfafa56f54d6cbcea458eea7ee85f12538ff8fc83721904603dba37cea60",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb"
+}

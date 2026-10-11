@@ -1,0 +1,4 @@
+PASS
+Scene, discovery toast, shop prefab and catalog byte-preserved.
+Original building prefab objects/components preserved; only window serialized references and panel child list changed; mini-card nodes authored.
+Existing shop purchase/delivery/recovery handlers unchanged.

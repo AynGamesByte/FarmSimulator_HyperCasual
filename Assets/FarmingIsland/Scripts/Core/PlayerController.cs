@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using DG.Tweening;
@@ -20,6 +21,9 @@ namespace CryingSnow.FarmingIsland
         [Header("Jump & Swimming")]
         [SerializeField, Tooltip("Maximum height of a jump in world units.")]
         private float jumpHeight = 1.25f;
+
+        [SerializeField, Min(0.01f), Tooltip("Upward burst height above the purchased island surface, in world units. At least Jump Height.")]
+        private float islandEmergenceHeight = 2.6f;
 
         [SerializeField, Tooltip("Movement speed while swimming.")]
         private float swimSpeed = 2.8f;
@@ -174,6 +178,7 @@ namespace CryingSnow.FarmingIsland
         private bool hasDestination;
         private Collider waterCollider;
         private readonly RaycastHit[] surfaceProbeHits = new RaycastHit[8];
+        private readonly List<Collider> islandEmergenceColliders = new List<Collider>();
         private LocomotionMode locomotionMode = LocomotionMode.Grounded;
 
         // The current farm instance that the player is standing near.
@@ -254,6 +259,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            RestoreIslandEmergenceCollisions();
             SpecialGoodsProgression.Changed -= RefreshSpecialGoodsBonuses;
             handIKTween?.Kill();
             ik_weight = 0f;
@@ -344,6 +350,71 @@ namespace CryingSnow.FarmingIsland
             // Update animator parameters based on movement status
             UpdateLocomotionAnimator();
             UpdateSwimmingAudio();
+        }
+
+        public System.Action TryEmergeFromIsland(Bounds islandBounds, Collider[] islandColliders)
+        {
+            if (controller == null || !controller.enabled || !gameObject.activeInHierarchy)
+                return null;
+
+            Bounds playerBounds = controller.bounds;
+            Vector3 closest = islandBounds.ClosestPoint(playerBounds.center);
+            Vector2 horizontalOffset = new Vector2(
+                closest.x - playerBounds.center.x, closest.z - playerBounds.center.z);
+            float radius = Mathf.Max(playerBounds.extents.x, playerBounds.extents.z);
+            if (horizontalOffset.sqrMagnitude > radius * radius
+                || (!isSwimming && playerBounds.min.y > islandBounds.max.y + controller.skinWidth))
+                return null;
+
+            var ignoredColliders = new List<Collider>();
+            foreach (Collider islandCollider in islandColliders)
+            {
+                if (islandCollider == null || islandCollider.isTrigger
+                    || !islandCollider.enabled || !islandCollider.gameObject.activeInHierarchy
+                    || islandCollider == controller || Physics.GetIgnoreCollision(controller, islandCollider))
+                    continue;
+
+                Physics.IgnoreCollision(controller, islandCollider, true);
+                islandEmergenceColliders.Add(islandCollider);
+                ignoredColliders.Add(islandCollider);
+            }
+
+            // Clear any depth below the future surface before applying a real jump impulse.
+            // Keep facing and movement input; normal gravity provides the landing.
+            float surfaceOffset = islandBounds.max.y + controller.skinWidth + 0.05f - playerBounds.min.y;
+            if (surfaceOffset > 0f)
+            {
+                controller.Move(Vector3.up * surfaceOffset);
+            }
+
+            SetSwimming(false);
+            StopFarmAction();
+            isGrounded = false;
+            velocity.y = Mathf.Sqrt(Mathf.Max(jumpHeight, islandEmergenceHeight) * -2f * gravityValue);
+            UpdateLocomotionAnimator();
+
+            return () =>
+            {
+                if (this == null) return;
+                foreach (Collider islandCollider in ignoredColliders)
+                {
+                    if (islandEmergenceColliders.Remove(islandCollider)
+                        && controller != null && islandCollider != null)
+                        Physics.IgnoreCollision(controller, islandCollider, false);
+                }
+                ignoredColliders.Clear();
+            };
+        }
+
+        private void RestoreIslandEmergenceCollisions()
+        {
+            if (controller != null)
+            {
+                foreach (Collider islandCollider in islandEmergenceColliders)
+                    if (islandCollider != null)
+                        Physics.IgnoreCollision(controller, islandCollider, false);
+            }
+            islandEmergenceColliders.Clear();
         }
 
         private float CalculateJumpVelocity()
@@ -524,6 +595,9 @@ namespace CryingSnow.FarmingIsland
                 SetFarmTool(farmState);
                 // Update the animator with the current farm state
                 animator.SetInteger("FarmState", (int)farmState);
+                if (isFarmActionActive)
+                    animator.speed = baseAnimatorSpeed * (farmState == Farm.State.Grown
+                        ? ToolProgression.GetStats(ToolType.Scythe).SafeSpeed : 1f);
 
                 if (isFarmActionActive && farmState == Farm.State.Planted)
                     StartWateringRoutine();
@@ -679,18 +753,14 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
-            if (GameplayInput.ActionDown)
+            // Read the current hold instead of waiting for another press after
+            // entering a field, changing tools, or waiting for crops to grow.
+            isFarmActionHeld = GameplayInput.ActionHeld;
+            if (isFarmActionHeld && !isFarmActionActive && farm.CanPerformAction(transform))
             {
-                if (GameplayInput.UsesMobileControls && !farm.CanPerformAction(transform))
-                    return;
-                isFarmActionHeld = true;
                 farmActionCanStopTime = Time.time + Mathf.Max(0.05f, minimumFarmActionSeconds);
                 StartFarmAction();
             }
-
-            if (GameplayInput.ActionUp
-                || (GameplayInput.UsesMobileControls && !GameplayInput.ActionHeld))
-                isFarmActionHeld = false;
 
             if (isFarmActionActive && !isFarmActionHeld && Time.time >= farmActionCanStopTime)
                 StopFarmAction();

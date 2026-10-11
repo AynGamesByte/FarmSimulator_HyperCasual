@@ -1,0 +1,4 @@
+PASS
+Scene/prefab byte-preserved.
+All three configs have levels2/4/6 with costs1500/80/30 and3500/120/60; unrelated upgrades/data and .meta files preserved (fish empty legacy defaults serialized by Unity).
+UI changes limited to two collection-bound references; previous UI edits preserved.

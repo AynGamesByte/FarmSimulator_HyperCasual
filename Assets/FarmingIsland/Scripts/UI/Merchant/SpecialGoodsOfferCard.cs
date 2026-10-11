@@ -13,6 +13,7 @@ namespace CryingSnow.FarmingIsland
         private static readonly Color DisabledColor =
             new Color32(82, 78, 91, 255);
 
+        [SerializeField] private bool useAuthoredPaymentLayout;
         [SerializeField] private Image background;
         [SerializeField] private Image itemIcon;
         [SerializeField] private TMP_Text nameText;
@@ -158,7 +159,8 @@ namespace CryingSnow.FarmingIsland
                 LocalizationManager.ApplyCurrentFont(purchasedText);
             }
 
-            RefreshPaymentLayout();
+            if (!useAuthoredPaymentLayout)
+                RefreshPaymentLayout();
             RefreshDiamondButton();
             RefreshRealMoneyButton();
         }
@@ -193,7 +195,10 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshRealMoneyButton()
         {
-            bool visible = owner.IsRealMoneyPurchaseVisible(offer);
+            bool visible = owner.IsRealMoneyPurchaseVisible(offer)
+                || (useAuthoredPaymentLayout
+                    && offer.RealMoneyPurchaseEnabled
+                    && !owner.UsesPaymentFallback(offer));
             bool hasProduct = owner.TryGetRealMoneyProduct(
                 offer,
                 out GamePushService.PaymentProductInfo product);

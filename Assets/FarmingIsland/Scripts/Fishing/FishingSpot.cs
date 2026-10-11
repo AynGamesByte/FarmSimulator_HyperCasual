@@ -361,15 +361,14 @@ namespace CryingSnow.FarmingIsland
 
             // Calculate a random position within the defined swim radius
             var randomPos = Random.insideUnitSphere.Flatten() * swimRadius;
-            var spawnPos = transform.position + randomPos;
-
-            // Keep the prefab's authored local scale. SetParent preserves world
-            // scale by default, which can produce a huge local scale while an
-            // island/bridge hierarchy is being activated or rescaled.
+            // Spawn directly in the spot's local space. Preserving a world
+            // position under a growing bridge can turn a small offset into
+            // enormous local coordinates.
             FishController fishPrefab = fishPrefabs[prefabIndex];
             Vector3 targetLocalScale = fishPrefab.transform.localScale;
-            var fish = Instantiate(fishPrefab, spawnPos, Quaternion.identity);
-            fish.transform.SetParent(transform, true);
+            var fish = Instantiate(fishPrefab, transform, false);
+            fish.transform.localPosition = randomPos;
+            fish.transform.rotation = Quaternion.identity;
             fish.transform.localScale = targetLocalScale;
             fishList.Add(fish);
 

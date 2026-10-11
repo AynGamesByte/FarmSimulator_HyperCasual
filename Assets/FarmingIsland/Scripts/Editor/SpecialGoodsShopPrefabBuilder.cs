@@ -296,6 +296,134 @@ namespace CryingSnow.FarmingIsland.Editor
             }
         }
 
+        public static void ConfigureConstructionOfferCard(BuildingBuildWindow window)
+        {
+            LoadAssets();
+            Transform panel = window.transform.Find("Panel");
+            if (panel == null)
+                throw new System.InvalidOperationException("Construction panel is missing.");
+
+            Transform existing = panel.Find("ConstructionOfferReveal/ConstructionOffer")
+                ?? panel.Find("ConstructionOffer");
+            SpecialGoodsOfferCard card;
+            SpecialGoodsShopWindow purchaseSource;
+            if (existing == null)
+            {
+                Image preview = panel.Find("PreviewCard")?.GetComponent<Image>();
+                Image background = CreateImage(
+                    "ConstructionOffer", panel, new Vector2(130f, 50f),
+                    new Vector2(216f, 260f),
+                    preview != null ? preview.color : InnerColor, roundedSprite);
+                RectTransform rect = background.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+
+                GameObject toast = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/FarmingIsland/Resources/UI/ResourceDiscoveryToast.prefab");
+                UIFxSpinPulse pulseTemplate = toast != null
+                    ? toast.GetComponentInChildren<UIFxSpinPulse>(true) : null;
+                if (pulseTemplate != null)
+                {
+                    GameObject pulse = Object.Instantiate(pulseTemplate.gameObject, rect, false);
+                    pulse.name = "Rotating pulse";
+                    RectTransform pulseRect = (RectTransform)pulse.transform;
+                    pulseRect.anchorMin = pulseRect.anchorMax = new Vector2(0.5f, 0.5f);
+                    pulseRect.anchoredPosition = new Vector2(0f, 22f);
+                    pulseRect.sizeDelta = new Vector2(178f, 178f);
+                    pulse.GetComponent<Image>().raycastTarget = false;
+                    SerializedObject pulseData = new SerializedObject(pulse.GetComponent<UIFxSpinPulse>());
+                    pulseData.FindProperty("useUnscaledTime").boolValue = true;
+                    pulseData.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                Image icon = CreateImage(
+                    "ItemIcon", rect, new Vector2(0f, 22f),
+                    new Vector2(144f, 144f), Color.white, null);
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                TMP_Text amount = CreateText(
+                    "Amount", rect, "x1", new Vector2(70f, 92f),
+                    new Vector2(60f, 32f), 23f, TextAlignmentOptions.Center, FontStyles.Bold);
+
+                Button diamondButton = CreateButton(
+                    "DiamondButton", rect, new Vector2(0f, -88f),
+                    new Vector2(192f, 54f), GreenColor, out TMP_Text diamondPrice);
+                Image currency = CreateImage(
+                    "DiamondIcon", diamondButton.transform, new Vector2(-59f, 0f),
+                    new Vector2(30f, 30f), Color.white, diamondSprite);
+                currency.preserveAspect = true;
+                currency.raycastTarget = false;
+                diamondPrice.rectTransform.anchoredPosition = new Vector2(18f, 0f);
+                diamondPrice.rectTransform.sizeDelta = new Vector2(112f, 42f);
+                Button moneyButton = CreateButton(
+                    "RealMoneyButton", rect, new Vector2(0f, -88f),
+                    new Vector2(192f, 54f), BlueColor, out TMP_Text moneyPrice);
+                foreach (TMP_Text price in new[] { diamondPrice, moneyPrice })
+                {
+                    price.fontSize = 26f;
+                    price.enableAutoSizing = true;
+                    price.fontSizeMin = 16f;
+                    price.fontSizeMax = 26f;
+                    price.textWrappingMode = TextWrappingModes.NoWrap;
+                }
+
+                card = rect.gameObject.AddComponent<SpecialGoodsOfferCard>();
+                card.Configure(background, icon, null, amount, null,
+                    diamondButton, diamondPrice, moneyButton, moneyPrice);
+                purchaseSource = rect.gameObject.AddComponent<SpecialGoodsShopWindow>();
+                SetLayerRecursively(rect.gameObject, window.gameObject.layer);
+                rect.gameObject.SetActive(false);
+            }
+            else
+            {
+                card = existing.GetComponent<SpecialGoodsOfferCard>();
+                purchaseSource = existing.GetComponent<SpecialGoodsShopWindow>();
+            }
+
+            RectTransform reveal = panel.Find("ConstructionOfferReveal") as RectTransform;
+            if (reveal == null)
+            {
+                GameObject revealRoot = new GameObject(
+                    "ConstructionOfferReveal", typeof(RectTransform), typeof(RectMask2D));
+                reveal = (RectTransform)revealRoot.transform;
+                reveal.SetParent(panel, false);
+                reveal.gameObject.layer = window.gameObject.layer;
+                reveal.anchorMin = reveal.anchorMax = new Vector2(1f, 0.5f);
+                reveal.pivot = new Vector2(0f, 0.5f);
+                RectTransform cardRect = (RectTransform)card.transform;
+                reveal.anchoredPosition = new Vector2(0f, cardRect.anchoredPosition.y);
+                reveal.sizeDelta = new Vector2(
+                    cardRect.anchoredPosition.x + cardRect.rect.width * (1f - cardRect.pivot.x),
+                    cardRect.rect.height);
+                Vector2 cardPosition = cardRect.anchoredPosition;
+                cardRect.SetParent(reveal, false);
+                cardRect.anchorMin = cardRect.anchorMax = new Vector2(0f, 0.5f);
+                cardRect.anchoredPosition = new Vector2(cardPosition.x, 0f);
+            }
+
+            SerializedObject cardData = new SerializedObject(card);
+            SerializedProperty authoredLayout = cardData.FindProperty("useAuthoredPaymentLayout");
+            if (authoredLayout != null)
+            {
+                authoredLayout.boolValue = true;
+                cardData.ApplyModifiedPropertiesWithoutUndo();
+            }
+            SerializedObject windowData = new SerializedObject(window);
+            SetConstructionReference(windowData, "constructionOffers",
+                AssetDatabase.LoadAssetAtPath<SpecialGoodsCatalog>(
+                    "Assets/FarmingIsland/Resources/Data/SpecialGoodsCatalog.asset"));
+            SetConstructionReference(windowData, "constructionOfferCard", card);
+            SetConstructionReference(windowData, "constructionPurchaseSource", purchaseSource);
+            windowData.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetConstructionReference(
+            SerializedObject target, string field, Object value)
+        {
+            SerializedProperty property = target.FindProperty(field);
+            if (property != null)
+                property.objectReferenceValue = value;
+        }
+
         private static SpecialGoodsOfferCard CreateOfferTemplate(
             RectTransform parent)
         {

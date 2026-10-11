@@ -1,0 +1,3 @@
+PASS
+Only Island.cs, PlayerController.cs and Purchaser.cs changed from task baseline.
+Player/island/bridge prefabs, Level01 and IslandManager hashes unchanged.

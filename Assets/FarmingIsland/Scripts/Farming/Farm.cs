@@ -1,8 +1,6 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using DG.Tweening;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -218,42 +216,14 @@ namespace CryingSnow.FarmingIsland
 
         void IProp.Animate(bool instant, System.Action onFinished)
         {
-            if (instant)
-            {
-                soils.ForEach(soil =>
-                {
-                    soil.gameObject.SetActive(true);
-                    soil.DisableShadowCasting();
-                });
-
-                farmTrigger.enabled = true;
-            }
-            else
-            {
-                StartCoroutine(AnimateSoils());
-            }
-        }
-
-        IEnumerator AnimateSoils()
-        {
-            // Animate soil tiles with a tweening effect
-            foreach (var soil in soils)
+            foreach (Soil soil in soils)
             {
                 soil.gameObject.SetActive(true);
-
-                soil.transform.localScale = Vector3.zero;
-                soil.transform.localPosition += Vector3.up * 2f;
-
-                var sequence = DOTween.Sequence();
-                float duration = 0.5f;
-                sequence.Append(soil.transform.DOScale(Vector3.one, duration));
-                sequence.Join(soil.transform.DOLocalMoveY(0f, duration));
-                sequence.OnComplete(() => soil.DisableShadowCasting());
-
-                yield return new WaitForSeconds(0.05f);
+                soil.DisableShadowCasting();
             }
 
             farmTrigger.enabled = true;
+            onFinished?.Invoke();
         }
 
         void UpdateFarmState()

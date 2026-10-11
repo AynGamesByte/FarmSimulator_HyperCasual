@@ -36,6 +36,8 @@ MonoBehaviour:
     weight: 20
   - item: {fileID: 11400000, guid: 661956a1e4eaf6d469e13323da8be656, type: 2}
     weight: 15
+  legacyProducerId: 
+  legacyResourceItem: {fileID: 0}
   upgradeLevels:
   - type: 0
     level: 1
@@ -125,7 +127,7 @@ MonoBehaviour:
       amount: 60
   - type: 2
     level: 1
-    value: 3
+    value: 2
     upgradeCosts: []
   - type: 2
     level: 2
@@ -142,7 +144,7 @@ MonoBehaviour:
       amount: 30
   - type: 2
     level: 3
-    value: 5
+    value: 6
     upgradeCosts:
     - type: 0
       item: {fileID: 0}
@@ -153,19 +155,6 @@ MonoBehaviour:
     - type: 1
       item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
       amount: 60
-  - type: 2
-    level: 4
-    value: 6
-    upgradeCosts:
-    - type: 0
-      item: {fileID: 0}
-      amount: 7000
-    - type: 1
-      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
-      amount: 180
-    - type: 1
-      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
-      amount: 100
   rareChanceIcon: {fileID: 21300000, guid: b41eb23592a207a46b40c542169833e5, type: 3}
   productionTimeIcon: {fileID: 21300000, guid: e153c8f5acec01247b72a8a99e6315b6, type: 3}
   slotCapacityIcon: {fileID: 21300000, guid: bac7080a309e36e4a8cc7c40b2b768fe, type: 3}

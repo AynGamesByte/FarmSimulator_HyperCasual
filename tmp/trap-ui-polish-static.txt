@@ -1,0 +1,5 @@
+PASS
+Scene byte-preserved.
+Prefab GUID, hierarchy and all existing component IDs preserved.
+Only upgrade card RectTransform sizes/positions and TMP font sizes changed (54 components).
+Editor builder dimensions match prefab.

@@ -8,6 +8,7 @@ namespace CryingSnow.FarmingIsland
     public sealed class TrapBuilding : MonoBehaviour
     {
         private const float ProductionRefreshInterval = 0.25f;
+        private const int LegacyPassiveSlotCapacity = 5;
         private const string WindowResourcePath = "UI/TrapWindow";
 
         [Header("Configuration")]
@@ -41,6 +42,25 @@ namespace CryingSnow.FarmingIsland
             ? config.GetSlotCapacity(GetUpgradeLevel(
                 TrapUpgradeType.SlotCapacity))
             : 1;
+        public int CollectionSlotCount
+        {
+            get
+            {
+                EnsureReady();
+                int capacity = SlotCapacity;
+                if (progressData == null || progressData.SlotItemIds == null)
+                    return capacity;
+
+                // Keep already saved loot beyond the new limit collectable.
+                for (int i = progressData.SlotItemIds.Count - 1; i >= capacity; i--)
+                {
+                    if (!string.IsNullOrEmpty(progressData.SlotItemIds[i]))
+                        return i + 1;
+                }
+
+                return capacity;
+            }
+        }
         public float RareChance => config != null
             ? config.GetRareChance(GetUpgradeLevel(
                 TrapUpgradeType.RareChance))
@@ -144,7 +164,6 @@ namespace CryingSnow.FarmingIsland
             EnsureReady();
             if (progressData == null
                 || slotIndex < 0
-                || slotIndex >= SlotCapacity
                 || slotIndex >= progressData.SlotItemIds.Count)
             {
                 return null;
@@ -201,7 +220,6 @@ namespace CryingSnow.FarmingIsland
                 || progressData == null
                 || inventory == null
                 || slotIndex < 0
-                || slotIndex >= SlotCapacity
                 || slotIndex >= progressData.SlotItemIds.Count)
             {
                 return false;
@@ -249,7 +267,7 @@ namespace CryingSnow.FarmingIsland
                 return false;
             }
 
-            int capacity = SlotCapacity;
+            int capacity = progressData.SlotItemIds.Count;
             bool hadStoredItem = false;
             bool leftStoredItem = false;
             int collectedCount = 0;
@@ -450,9 +468,7 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             int count = 0;
-            int capacity = Mathf.Min(
-                SlotCapacity,
-                progressData.SlotItemIds.Count);
+            int capacity = progressData.SlotItemIds.Count;
             for (int i = 0; i < capacity; i++)
             {
                 if (!string.IsNullOrEmpty(progressData.SlotItemIds[i]))
@@ -499,6 +515,16 @@ namespace CryingSnow.FarmingIsland
             }
 
             progressData.EnsureDefaults();
+            // Old apiary/crab saves reached six slots at their second level.
+            if (config.LegacyResourceItem != null
+                && progressData.SlotCapacityLevel == 2
+                && progressData.SlotItemIds.Count == 6)
+            {
+                progressData.SlotCapacityLevel = 3;
+            }
+            progressData.SlotCapacityLevel = Mathf.Min(
+                progressData.SlotCapacityLevel,
+                config.GetMaxLevel(TrapUpgradeType.SlotCapacity));
             EnsureSlotCount();
         }
 
@@ -516,6 +542,7 @@ namespace CryingSnow.FarmingIsland
 
             // Import the old timestamp only when no slotted trap save exists.
             float interval = config.GetProductionSeconds(1);
+            int capacity = config.GetSlotCapacity(1);
             long lastCollectionTicks = nowTicks
                 - (long)(interval * TimeSpan.TicksPerSecond);
             if (buildingProgress != null && buildingProgress.PassiveResources != null)
@@ -526,6 +553,7 @@ namespace CryingSnow.FarmingIsland
                     if (legacy != null && legacy.ProducerId == config.LegacyProducerId)
                     {
                         lastCollectionTicks = legacy.LastCollectionUtcTicks;
+                        capacity = LegacyPassiveSlotCapacity;
                         break;
                     }
                 }
@@ -533,7 +561,6 @@ namespace CryingSnow.FarmingIsland
 
             double elapsed = new TimeSpan(Math.Max(0L, nowTicks - lastCollectionTicks))
                 .TotalSeconds;
-            int capacity = config.GetSlotCapacity(1);
             int completed = (int)Math.Min(capacity, Math.Floor(elapsed / interval));
             for (int i = 0; i < completed; i++)
                 initial.SlotItemIds.Add(config.LegacyResourceItem.ItemId);
