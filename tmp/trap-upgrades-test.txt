@@ -1,0 +1,81 @@
+PASS
+Tests start from Level01
+No gameplay managers active before isolated tests
+apiary_01: scene has exactly one configured source
+crab_trap_01: scene has exactly one configured source
+fish_trap_01: scene has exactly one configured source
+Existing save guard blocks every disk/cloud write in these tests
+Apiary: rare item registered, stackable and classified correctly
+Apiary: legacy 0 cycles retain products and correct partial/full timing
+Apiary: legacy 3 cycles retain products and correct partial/full timing
+Apiary: legacy 9 cycles retain products and correct partial/full timing
+Apiary: first available product preserved for fresh source
+Apiary: future timestamp cannot create free products
+Apiary: actual load migrates exactly one record
+Apiary: reload prefers new record without reimporting legacy loot
+Apiary: upgrades tab and rare badge shown by real prefab
+Apiary: countdown stays hidden
+Apiary: actual slot button collects rare loot
+Apiary: actual tab button opens all upgrade cards
+Apiary: insufficient coins do not spend resources for RareChance
+Apiary: RareChance level 2 bought through real button with exact resource deduction
+Apiary: RareChance level 3 bought through real button with exact resource deduction
+Apiary: RareChance level 4 bought through real button with exact resource deduction
+Apiary: RareChance max-level button disabled
+Apiary: insufficient coins do not spend resources for ProductionTime
+Apiary: ProductionTime level 2 bought through real button with exact resource deduction
+Apiary: speed upgrade preserves cycle percentage
+Apiary: ProductionTime level 3 bought through real button with exact resource deduction
+Apiary: speed upgrade preserves cycle percentage
+Apiary: ProductionTime level 4 bought through real button with exact resource deduction
+Apiary: speed upgrade preserves cycle percentage
+Apiary: ProductionTime max-level button disabled
+Apiary: insufficient coins do not spend resources for SlotCapacity
+Apiary: SlotCapacity level 2 bought through real button with exact resource deduction
+Apiary: SlotCapacity max-level button disabled
+Apiary: all final upgrade values applied
+Apiary: sixth slot unlocked in authored window
+Apiary: partial/full inventory retains unavailable rare and ordinary products
+Apiary: actual collect-all gathers mixed loot and preserves collection quest events
+Apiary: actual save serialization restores all upgrades, rare products and cycle progress
+Apiary: seeded production rolls yield both rare and common products
+Apiary: close restores player control
+CrabTrap: rare item registered, stackable and classified correctly
+CrabTrap: legacy 0 cycles retain products and correct partial/full timing
+CrabTrap: legacy 3 cycles retain products and correct partial/full timing
+CrabTrap: legacy 9 cycles retain products and correct partial/full timing
+CrabTrap: first available product preserved for fresh source
+CrabTrap: future timestamp cannot create free products
+CrabTrap: actual load migrates exactly one record
+CrabTrap: reload prefers new record without reimporting legacy loot
+CrabTrap: upgrades tab and rare badge shown by real prefab
+CrabTrap: countdown stays hidden
+CrabTrap: actual slot button collects rare loot
+CrabTrap: actual tab button opens all upgrade cards
+CrabTrap: insufficient coins do not spend resources for RareChance
+CrabTrap: RareChance level 2 bought through real button with exact resource deduction
+CrabTrap: RareChance level 3 bought through real button with exact resource deduction
+CrabTrap: RareChance level 4 bought through real button with exact resource deduction
+CrabTrap: RareChance max-level button disabled
+CrabTrap: insufficient coins do not spend resources for ProductionTime
+CrabTrap: ProductionTime level 2 bought through real button with exact resource deduction
+CrabTrap: speed upgrade preserves cycle percentage
+CrabTrap: ProductionTime level 3 bought through real button with exact resource deduction
+CrabTrap: speed upgrade preserves cycle percentage
+CrabTrap: ProductionTime level 4 bought through real button with exact resource deduction
+CrabTrap: speed upgrade preserves cycle percentage
+CrabTrap: ProductionTime max-level button disabled
+CrabTrap: insufficient coins do not spend resources for SlotCapacity
+CrabTrap: SlotCapacity level 2 bought through real button with exact resource deduction
+CrabTrap: SlotCapacity max-level button disabled
+CrabTrap: all final upgrade values applied
+CrabTrap: sixth slot unlocked in authored window
+CrabTrap: partial/full inventory retains unavailable rare and ordinary products
+CrabTrap: actual collect-all gathers mixed loot and preserves collection quest events
+CrabTrap: actual save serialization restores all upgrades, rare products and cycle progress
+CrabTrap: seeded production rolls yield both rare and common products
+CrabTrap: close restores player control
+Fishing trap initial behavior unchanged by passive migration
+Fishing collection and upgrades tab still work when switching sources
+Disk/cloud save guard remained active throughout checks
+Isolated scene removed; main scene and manager state preserved

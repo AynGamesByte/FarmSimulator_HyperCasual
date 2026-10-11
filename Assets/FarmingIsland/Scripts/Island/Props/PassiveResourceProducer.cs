@@ -21,6 +21,15 @@ namespace CryingSnow.FarmingIsland
         private PlayerController currentPlayer;
         private PassiveResourceProgressData progress;
         private bool initialized;
+        private TrapWindow activeWindow;
+        private BuildSite buildSite;
+
+        public ItemData ResourceItem => resourceItem;
+        public int SlotCapacity => Mathf.Max(1, maxStoredCollections);
+        public int StoredCount => GetAvailableCollections();
+        public string DisplayName => buildSite != null && buildSite.BuildingData != null
+            ? buildSite.BuildingData.DisplayName
+            : resourceItem != null ? resourceItem.DisplayName : gameObject.name;
 
         private string ProducerId => string.IsNullOrWhiteSpace(producerId)
             ? gameObject.name
@@ -32,6 +41,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Awake()
         {
+            buildSite = GetComponentInParent<BuildSite>();
             Collider trigger = GetComponent<Collider>();
             trigger.isTrigger = true;
         }
@@ -47,6 +57,7 @@ namespace CryingSnow.FarmingIsland
         {
             CancelInvoke(nameof(RefreshInteraction));
             PlayerInteraction.Unregister(this);
+            CloseWindow();
             currentPlayer = null;
         }
 
@@ -77,39 +88,85 @@ namespace CryingSnow.FarmingIsland
 
             CancelInvoke(nameof(RefreshInteraction));
             PlayerInteraction.Unregister(this);
+            CloseWindow();
             currentPlayer = null;
         }
 
         private void RefreshInteraction()
         {
-            if (currentPlayer == null || resourceItem == null || GetAvailableCollections() <= 0)
+            if (currentPlayer == null || resourceItem == null)
             {
                 PlayerInteraction.Unregister(this);
                 return;
             }
+
+            if (activeWindow != null && activeWindow.gameObject.activeSelf)
+                return;
 
             PlayerInteraction.Register(
                 this,
                 currentPlayer,
                 interactionPoint,
                 () => interactionLabel.Get($"Собрать {resourceItem.DisplayName}"),
-                Collect);
+                OpenWindow);
         }
 
-        private void Collect()
+        private void OpenWindow()
         {
             if (currentPlayer == null || resourceItem == null)
-                return;
-
-            long collectionUtcTicks = DateTime.UtcNow.Ticks;
-            int collections = GetAvailableCollections(collectionUtcTicks);
-            int amountPerCycle = Mathf.Max(1, amountPerCollection);
-            int amount = collections * amountPerCycle;
-            if (amount <= 0)
             {
                 PlayerInteraction.Resume(this);
                 return;
             }
+
+            TrapWindow window = UIManager.Instance != null
+                ? UIManager.Instance.GetComponentInChildren<TrapWindow>(true)
+                : null;
+            if (window == null)
+                window = FindFirstObjectByType<TrapWindow>(FindObjectsInactive.Include);
+            if (window == null)
+            {
+                var prefab = Resources.Load<TrapWindow>("UI/TrapWindow");
+                if (prefab != null)
+                    window = Instantiate(prefab, UIManager.Instance != null ? UIManager.Instance.UiRoot : null);
+            }
+            if (window == null)
+            {
+                PlayerInteraction.Resume(this);
+                return;
+            }
+
+            activeWindow = window;
+            currentPlayer.IsControllable = false;
+            UIManager.Instance?.ReleaseJoystick();
+            window.transform.SetAsLastSibling();
+            window.Show(this, currentPlayer);
+        }
+
+        public void CloseWindow()
+        {
+            if (activeWindow == null)
+                return;
+
+            bool wasOpen = activeWindow.gameObject.activeSelf;
+            activeWindow.Hide();
+            activeWindow = null;
+            if (wasOpen && currentPlayer != null)
+                currentPlayer.IsControllable = true;
+            PlayerInteraction.Resume(this);
+        }
+
+        public int TryCollectCollections(int requestedCollections)
+        {
+            if (currentPlayer == null || resourceItem == null || requestedCollections <= 0)
+                return 0;
+
+            long collectionUtcTicks = DateTime.UtcNow.Ticks;
+            int collections = GetAvailableCollections(collectionUtcTicks);
+            int amountPerCycle = Mathf.Max(1, amountPerCollection);
+            int amount = Mathf.Min(collections, requestedCollections) * amountPerCycle;
+            if (amount <= 0)
+                return 0;
 
             Inventory inventory = currentPlayer.Inventory;
             int addableAmount = inventory != null
@@ -122,15 +179,11 @@ namespace CryingSnow.FarmingIsland
             if (collectedAmount <= 0)
             {
                 UIManager.Instance?.ShowInventoryFullMessage();
-                PlayerInteraction.Resume(this);
-                return;
+                return 0;
             }
 
             if (!inventory.AddItem(resourceItem.ItemId, collectedAmount))
-            {
-                PlayerInteraction.Resume(this);
-                return;
-            }
+                return 0;
 
             EnsureProgress();
             AdvanceCollectionTimestamp(
@@ -150,10 +203,7 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance?.ShowInventoryFullMessage();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             IslandManager.Instance?.RequestSaveCheckpoint();
-            if (collectedCycles < collections)
-                PlayerInteraction.Resume(this);
-            else
-                PlayerInteraction.Unregister(this);
+            return collectedAmount;
         }
 
         private int GetAvailableCollections()

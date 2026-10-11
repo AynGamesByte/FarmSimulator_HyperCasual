@@ -1,0 +1,17 @@
+PASS
+Level01 is the active scene
+Editor operation outside Play Mode
+Only the two requested legacy producers will be replaced
+Honey: existing resource found
+RareHoney: distinct sellable localized item created
+Crab: existing resource found
+RareCrab: distinct sellable localized item created
+Apiary: original base production and capacity preserved
+Apiary: common and rare loot pools configured
+CrabTrap: original base production and capacity preserved
+CrabTrap: common and rare loot pools configured
+apiary_01: models, transforms and existing collider preserved
+apiary_01: one production component with all upgrades
+crab_trap_01: models, transforms and existing collider preserved
+crab_trap_01: one production component with all upgrades
+Level01 saved with targeted component replacements

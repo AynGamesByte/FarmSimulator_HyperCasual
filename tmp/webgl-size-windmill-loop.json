@@ -1,0 +1,11 @@
+{
+  "seconds": 4.0,
+  "sample_rate": 22050,
+  "channels": 1,
+  "bytes": 178560,
+  "peak": 3755,
+  "rms": 396.709161089158,
+  "seam_delta": 36,
+  "loop_start": 1024,
+  "loop_end": 89223
+}

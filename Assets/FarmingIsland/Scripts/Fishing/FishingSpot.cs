@@ -161,7 +161,6 @@ namespace CryingSnow.FarmingIsland
                 fishingUI.ShowWaiting();
                 ui.ReleaseJoystick();
                 ui.SetActiveJoystick(false);
-                ui.ToggleHUD(false);
                 player.StopFarmAction();
                 player.IsControllable = false;
                 virtualCamera.gameObject.SetActive(true);
@@ -339,7 +338,6 @@ namespace CryingSnow.FarmingIsland
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetActiveJoystick(true);
-                UIManager.Instance.ToggleHUD(true);
             }
             isPlayerFishing = false;
             if (isActiveAndEnabled)

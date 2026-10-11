@@ -67,6 +67,10 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private List<TrapLootEntry> rareLoot =
             new List<TrapLootEntry>();
 
+        [Header("Legacy passive production")]
+        [SerializeField] private string legacyProducerId;
+        [SerializeField] private ItemData legacyResourceItem;
+
         [Header("Upgrade levels")]
         [SerializeField] private List<TrapUpgradeLevel> upgradeLevels =
             new List<TrapUpgradeLevel>();
@@ -82,6 +86,8 @@ namespace CryingSnow.FarmingIsland
         public string DisplayName => displayName.Get(name);
         public string InteractionLabel => interactionLabel.Get(DisplayName);
         public bool HasRareLoot => HasValidLoot(rareLoot);
+        public string LegacyProducerId => legacyProducerId;
+        public ItemData LegacyResourceItem => legacyResourceItem;
 
         public TrapUpgradeLevel GetLevel(
             TrapUpgradeType type,

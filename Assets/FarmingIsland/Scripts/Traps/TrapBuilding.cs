@@ -20,6 +20,7 @@ namespace CryingSnow.FarmingIsland
 
         [Header("Interaction")]
         [SerializeField] private Transform interactionPoint;
+        [SerializeField] private Vector3 collectionPopupOffset = new Vector3(0f, 2f, 0f);
 
         private PlayerController currentPlayer;
         private TrapWindow activeWindow;
@@ -228,6 +229,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             progressData.SlotItemIds[slotIndex] = string.Empty;
+            ReportLegacyCollection(itemId);
             SaveImmediately();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             RefreshWindow();
@@ -268,6 +270,7 @@ namespace CryingSnow.FarmingIsland
                 }
 
                 progressData.SlotItemIds[i] = string.Empty;
+                ReportLegacyCollection(itemId);
                 collectedSlotIndices?.Add(i);
                 collectedCount++;
             }
@@ -285,6 +288,18 @@ namespace CryingSnow.FarmingIsland
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             RefreshWindow();
             return true;
+        }
+
+        private void ReportLegacyCollection(string itemId)
+        {
+            if (config == null || config.LegacyResourceItem == null)
+                return;
+
+            QuestEvents.ReportPlayerItemProgress(QuestType.CollectItem, itemId, 1);
+            UIManager.Instance?.ShowHarvestPopup(
+                ItemDatabase.GetItemDataById(itemId),
+                1,
+                transform.TransformPoint(collectionPopupOffset));
         }
 
         public bool TryUpgrade(
@@ -477,14 +492,56 @@ namespace CryingSnow.FarmingIsland
 
             if (progressData == null)
             {
-                progressData = new TrapBuildingProgressData(
-                    ResolveTrapId(),
+                progressData = CreateInitialProgress(
+                    buildingProgress,
                     DateTime.UtcNow.Ticks);
                 buildingProgress?.TrapBuildings.Add(progressData);
             }
 
             progressData.EnsureDefaults();
             EnsureSlotCount();
+        }
+
+        private TrapBuildingProgressData CreateInitialProgress(
+            BuildingProgressData buildingProgress,
+            long nowTicks)
+        {
+            var initial = new TrapBuildingProgressData(ResolveTrapId(), nowTicks);
+            if (config == null
+                || string.IsNullOrEmpty(config.LegacyProducerId)
+                || config.LegacyResourceItem == null)
+            {
+                return initial;
+            }
+
+            // Import the old timestamp only when no slotted trap save exists.
+            float interval = config.GetProductionSeconds(1);
+            long lastCollectionTicks = nowTicks
+                - (long)(interval * TimeSpan.TicksPerSecond);
+            if (buildingProgress != null && buildingProgress.PassiveResources != null)
+            {
+                for (int i = 0; i < buildingProgress.PassiveResources.Count; i++)
+                {
+                    PassiveResourceProgressData legacy = buildingProgress.PassiveResources[i];
+                    if (legacy != null && legacy.ProducerId == config.LegacyProducerId)
+                    {
+                        lastCollectionTicks = legacy.LastCollectionUtcTicks;
+                        break;
+                    }
+                }
+            }
+
+            double elapsed = new TimeSpan(Math.Max(0L, nowTicks - lastCollectionTicks))
+                .TotalSeconds;
+            int capacity = config.GetSlotCapacity(1);
+            int completed = (int)Math.Min(capacity, Math.Floor(elapsed / interval));
+            for (int i = 0; i < completed; i++)
+                initial.SlotItemIds.Add(config.LegacyResourceItem.ItemId);
+
+            initial.ProductionProgressSeconds = completed >= capacity
+                ? 0f
+                : (float)(elapsed - completed * interval);
+            return initial;
         }
 
         private TrapBuildingProgressData FindProgressData(

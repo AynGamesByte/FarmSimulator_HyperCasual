@@ -1,0 +1,12 @@
+{
+  "Assets/FarmingIsland/Scripts/Traps/TrapConfig.cs": "e06fb87a60037e1040f169eccbba443a727c1189fa9f5cef156db29044069d87",
+  "Assets/FarmingIsland/Scripts/Traps/TrapBuilding.cs": "48de5a19c7541989e169e14207e3cb3c2ee577300dbdea85cc6f19898a2aa2e7",
+  "Assets/FarmingIsland/Scripts/Editor/SpecialBuildSitesSetup.cs": "f9edd6cd2420fe64baeb2a4b756a06ea2e7b7bc0b072a78aca3646d6dd1b73e1",
+  "Assets/FarmingIsland/Scripts/UI/Traps/TrapWindow.cs": "18978ddf7ef05038ce5217c7baee397cd17f78c5ca15195a9a0bfefe377e93e1",
+  "Assets/FarmingIsland/Scripts/Island/Props/PassiveResourceProducer.cs": "a1dfae27ca22159b84a94135dc8268c7fd68b149507771795fa976b06ee06cab",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "37eccc004d8e74401dbe7fc9afa4a3bed97075d2ea197d049e36c61ee0991966",
+  "Assets/FarmingIsland/Resources/UI/TrapWindow.prefab": "bde14e3fdc47f5d1fcbceaf743df3299032b6248cd0ac66b285e4dbe65d6c3c9",
+  "Assets/FarmingIsland/Resources/Traps/FishTrap.asset": "f20bf925ed42f51eacd4db7589c9b1d135ffd9bbdae10025b06c0e5f80ea5085",
+  "Assets/FarmingIsland/Resources/Items/Honey.asset": "333606006d531fb8f33a35d029ede33213798708b043a7cd180c20bb06f866eb",
+  "Assets/FarmingIsland/Resources/Items/Crab.asset": "a21d5644bc03fc7246be836bb2a7115f21560c46bdde94182af021d6d9931d39"
+}

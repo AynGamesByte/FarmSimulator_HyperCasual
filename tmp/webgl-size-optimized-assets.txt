@@ -1,0 +1,3 @@
+Sky=256 DXT1 RuntimeBytes=394168
+Windmill=4,04644 seconds 44100 Hz 1 channels GUID=912de72d734969e4c8ce1165495aabff
+Playlist=1 track

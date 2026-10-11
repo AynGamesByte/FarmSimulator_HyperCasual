@@ -1,0 +1,36 @@
+PASS
+Prefab timer found without rebuilding user layout
+Editor tests do not access live gameplay managers or saves
+Existing producer objects found in Level01
+Countdown hidden in instantiated window
+apiary_01: storage cap preserved
+apiary_01: localized building title
+apiary_01: existing passive source does not offer new upgrades
+apiary_01: correct resource icon
+apiary_01: one-slot button collects one cycle
+apiary_01: collect-all removes remaining cycles
+apiary_01: empty collection button disabled
+apiary_01: partial cycle time preserved
+apiary_01: full inventory preserves all stored items and timestamp
+apiary_01: partial inventory space collects only fitting cycles
+apiary_01: close restores player control
+apiary_01: empty source opens window
+apiary_01: producer disable restores player control
+crab_trap_01: storage cap preserved
+crab_trap_01: localized building title
+crab_trap_01: existing passive source does not offer new upgrades
+crab_trap_01: correct resource icon
+crab_trap_01: one-slot button collects one cycle
+crab_trap_01: collect-all removes remaining cycles
+crab_trap_01: empty collection button disabled
+crab_trap_01: partial cycle time preserved
+crab_trap_01: full inventory preserves all stored items and timestamp
+crab_trap_01: partial inventory space collects only fitting cycles
+crab_trap_01: close restores player control
+crab_trap_01: empty source opens window
+crab_trap_01: producer disable restores player control
+Switch from passive producer to fish restores upgrades and clears target
+Existing fish slot button still collects correct fish
+Fish countdown remains hidden
+Active scene dirty state preserved
+No Play Mode or WebGL build executed for this UI task.

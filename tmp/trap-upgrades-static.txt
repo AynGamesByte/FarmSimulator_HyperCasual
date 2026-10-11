@@ -1,0 +1,4 @@
+PASS
+Existing UI prefab/scripts, fish config, normal Honey/Crab assets byte-preserved.
+Scene document diff: only two legacy components replaced, two BuiltRoot component lists updated, fish popup default serialized.
+Four new assets have distinct Unity-generated GUIDs.

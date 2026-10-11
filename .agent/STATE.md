@@ -1,37 +1,40 @@
-﻿# Goal
-Use the user's FarmFurrowNew and FarmFurrowEndNew prefabs for rows End-Middle-...-End, preserving gameplay and existing tuning.
+# Goal
+Complete: add rarity, speed and storage upgrades to apiary/crab trap, including rare honey and rare crab chosen explicitly by the user.
 
 # Relevant Files
-Assets/FarmingIsland/Scripts/Farming/FarmVisual.cs
-Assets/FarmingIsland/Prefabs/Farming/Farm.prefab
-Assets/FarmingIsland/Prefabs/Farming/Modules/FarmFurrowNew.prefab (preserve)
-Assets/FarmingIsland/Prefabs/Farming/Modules/FarmFurrowEndNew.prefab (preserve)
-Assets/FarmingIsland/Prefabs/Farming/Modules/Example.prefab (preserve)
-Assets/FarmingIsland/Models/Farming/FarmFurrow.fbx and FarmFurrowEnd.fbx (preserve)
-ArtSource/FarmModules.md
-tmp/FarmFurrowEndsTask.cs and tmp/farm-furrow-ends-report.json (validation evidence)
+Assets/FarmingIsland/Scripts/Traps/TrapBuilding.cs
+Assets/FarmingIsland/Scripts/Traps/TrapConfig.cs
+Assets/FarmingIsland/Scripts/Editor/SpecialBuildSitesSetup.cs
+Assets/FarmingIsland/Resources/Traps/Apiary.asset and CrabTrap.asset
+Assets/FarmingIsland/Resources/Items/RareHoney.asset and RareCrab.asset
+Assets/FarmingIsland/Scenes/Level01.unity
+Validation: tmp/trap-upgrades-author.txt, trap-upgrades-test.txt, trap-upgrades-static.txt
+Baselines: tmp/trap-upgrades-before/ and trap-upgrades-before-hashes.json
+Temporary helper source: tmp/TrapUpgradeTask.cs
 
 # Established Facts
-Middle is a root MeshFilter/Renderer prefab variant: authored rotation converts FBX plane to parent X/Z, length1, width.76, crest.09641. Root saved X2.83076 is authoring placement.
-End variant has matching inner section at parent X+.5, tapers towards -X with bounds[-.622054,.5]. Authored rotation differs from exact axis conversion by .02deg; seam tolerance accounts for this. Example mirrors opposite end with180yaw and repeats at roughly unit spacing.
-Soil spawn code already preserves crop child0. Modules inherit Soil appearance animation and color/shadow callbacks. Original colliders/grid remain untouched in this follow-up.
-All work local; no commits/branches. Unrelated existing user changes and tmp deletions untouched.
+Unity6000.3.6f1 compiled changed runtime/editor scripts. Authoring and isolated Editor checks passed.
+Both scene sources now use TrapBuilding instead of PassiveResourceProducer on same BuiltRoot, preserving existing models/colliders/site bindings/interactionPoint/popup offsets. Shared prefab remains unchanged and countdown hidden.
+Existing UI script, producer script, FishTrap config and normal Honey/Crab assets byte-preserved against this task baseline.
+Scene diff confined to two component replacements, BuiltRoot component lists and fish serialized popup default.
+Elevated native commands needed because sandbox shell/apply_patch unavailable. Refresh via tmp/refresh-farm-modules.ps1.
 
 # Decisions
-Add one optional Furrow End Prefab field. Replace first/last segments, mirror last180deg. No extra visual objects compared to previous implementation.
-Preserve furrow prefab rotation/scale, ignore saved root position. Cache bounds per prefab from MeshFilter.sharedMesh.bounds only (no runtime vertex reads/mesh generation). Fit each segment to one cell; keep existing.18 row-end inset; preserve height/width profiles.
-Keep all Inspector tuning, colors and Play Mode live rebuild. Configure the existing Farm prefab through Unity PrefabUtility; do not edit user module prefabs/models/Example/scenes.
+Reuse existing fish slotted saves/upgrades; no parallel system. Old PassiveResources timestamps migrate only when no TrapBuildings record exists, retaining normal stored products and partial cycle/full-cap behavior. Old entries retained, saved trap record prevents duplicate imports.
+Honey speed120->100->80->60sec; crab180->150->120->90sec. Storage5->6. Rare chance5->8->12->18%. Costs reuse fish progression.
+Distinct rare items, same existing icon/stack64, bilingual names, sale prices700/2400 (double normal); existing UI rare badge differentiates them.
+Preserve legacy collection quest events/harvest popup for converted sources. Explicit editor setup now creates TrapBuilding for new apiary/crab sites.
+All work local; no commits/pushes/branches or subagents.
 
 # Completed
-Inspected new prefabs/Example and actual Unity mesh points in a read-only temporary task. Unity currently in Edit Mode.
-Implemented optional end selection, mirroring, authored orientation and bounds alignment. Updated guide for new modules/pivots/limits.
-Assigned both New prefabs in Farm.prefab through Unity; preserved all other settings. All50 size/direction combinations passed seam, row-boundary, shared-mesh, color, crop-order, collider/transform and optional-end legacy checks. Inspected dry/top/wet renders; ends taper correctly.
-Removed own temporary editor task and meta. Final Unity compilation succeeded without new errors/exceptions. Targeted diff check passed. Baseline comparison of18 files changed only FarmVisual.cs and Farm.prefab: Farm.cs/Soil.cs, user prefabs/models/import settings and all scene files unchanged.
-Baseline hashes: tmp/farm-furrow-ends-before-hashes.json. Unity refresh helper: tmp/refresh-farm-modules.ps1.
+Created four assets with Unity-generated GUIDs; targeted scene conversion and one-time save migration implemented.
+Executed actual tab/upgrade/collection button callbacks: exact coin/plank/stone costs, all levels, insufficient-resource failure, max-level disabled, speed cycle percentage, sixth slot, rare badge/item collection, inventory limits, collection quests, player control restored.
+Executed migration checks for empty/partial/full/future/fresh timestamps and repeat loads without duplication; actual SaveSystem serialization restores all upgrades, rare items and cycle progress. Fishing regression and seeded loot rolls passed.
+Isolated fake manager used in-memory data and isSaving=true guard, preventing disk/cloud writes; singleton/random/main-scene state restored. Main scene dirty flag preserved by tests.
+Static scene/GUID/preservation assertions passed. Temporary Assets editor helper/meta removed; final Editor compilation excludes the helper. Unique new item IDs verified.
 
 # Next
-Complete. User can tune Furrow Prefab/Furrow End Prefab and existing height/width/colors through Farm Visual. No commits or branches created.
+Complete. User may check presentation and interaction in Play Mode.
 
 # Issues
-No Play Mode gameplay or WebGL build benchmark yet. Replacement models need matching profiles and axis-aligned authored orientation. Large visual height offsets may hide lower stems.
-Creating then moving disposable render props marked the active editor scene dirty during QA (clean before, dirty after); no scenes saved or scene files changed. Preserve this flag rather than risk clearing any concurrent unsaved user edits.
+No Play Mode or WebGL build executed. Isolated Editor execution validates logic/buttons/serialization, not live gameplay presentation.

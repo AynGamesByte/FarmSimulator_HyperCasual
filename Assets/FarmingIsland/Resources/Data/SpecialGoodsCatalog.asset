@@ -19,89 +19,98 @@ MonoBehaviour:
     amount: 100
     icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
     displayName:
-      key:
-      russian: "Малый набор ресурсов"
-      english: "Small resource pack"
+      key: 
+      russian: "\u041C\u0430\u043B\u044B\u0439 \u043D\u0430\u0431\u043E\u0440 \u0440\u0435\u0441\u0443\u0440\u0441\u043E\u0432"
+      english: Small resource pack
     description:
-      key:
-      russian: "{0} дерева, камня, досок и кирпичей"
-      english: "{0} each: wood, stone, planks and bricks"
+      key: 
+      russian: "{0} \u0434\u0435\u0440\u0435\u0432\u0430, \u043A\u0430\u043C\u043D\u044F,
+        \u0434\u043E\u0441\u043E\u043A \u0438 \u043A\u0438\u0440\u043F\u0438\u0447\u0435\u0439"
+      english: '{0} each: wood, stone, planks and bricks'
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 1
     diamondPrice: 15
     realMoneyPurchaseEnabled: 0
-    gamePushProductTag:
+    gamePushProductTag: 
+    paymentFallbackDiamondPrice: 400
   - offerId: resources_400
     rewardType: 1
     item: {fileID: 0}
     amount: 400
     icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
     displayName:
-      key:
-      russian: "Большой набор ресурсов"
-      english: "Large resource pack"
+      key: 
+      russian: "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u043D\u0430\u0431\u043E\u0440
+        \u0440\u0435\u0441\u0443\u0440\u0441\u043E\u0432"
+      english: Large resource pack
     description:
-      key:
-      russian: "{0} каждого ресурса"
-      english: "{0} of each core resource"
+      key: 
+      russian: "{0} \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0440\u0435\u0441\u0443\u0440\u0441\u0430"
+      english: '{0} of each core resource'
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 1
     diamondPrice: 30
     realMoneyPurchaseEnabled: 0
-    gamePushProductTag:
+    gamePushProductTag: 
+    paymentFallbackDiamondPrice: 400
   - offerId: backpack_slots_10
     rewardType: 2
     item: {fileID: 0}
     amount: 10
     icon: {fileID: 21300000, guid: 615839bbe9f92e14696c7e91f0fc46b7, type: 3}
     displayName:
-      key:
-      russian: "Улучшенный рюкзак"
-      english: "Backpack expansion"
+      key: 
+      russian: "\u0423\u043B\u0443\u0447\u0448\u0435\u043D\u043D\u044B\u0439 \u0440\u044E\u043A\u0437\u0430\u043A"
+      english: Backpack expansion
     description:
-      key:
-      russian: "+{0} слотов навсегда"
-      english: "+{0} permanent backpack slots"
+      key: 
+      russian: "+{0} \u0441\u043B\u043E\u0442\u043E\u0432 \u043D\u0430\u0432\u0441\u0435\u0433\u0434\u0430"
+      english: +{0} permanent backpack slots
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 1
-    diamondPrice: 50
+    diamondPrice: 400
     realMoneyPurchaseEnabled: 0
-    gamePushProductTag:
+    gamePushProductTag: 
+    paymentFallbackDiamondPrice: 400
   - offerId: rare_tool_set
     rewardType: 3
     item: {fileID: 0}
     amount: 1
     icon: {fileID: 21300000, guid: 7a877c8a8e684bb4bb1923644ee6f42b, type: 3}
     displayName:
-      key:
-      russian: "Редкий набор инструментов"
-      english: "Rare tool set"
+      key: 
+      russian: "\u0420\u0435\u0434\u043A\u0438\u0439 \u043D\u0430\u0431\u043E\u0440
+        \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432"
+      english: Rare tool set
     description:
-      key:
-      russian: "Сине-серебряный вид всех инструментов"
-      english: "Blue and silver look for all tools"
+      key: 
+      russian: "\u0421\u0438\u043D\u0435-\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439
+        \u0432\u0438\u0434 \u0432\u0441\u0435\u0445 \u0438\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u043E\u0432"
+      english: Blue and silver look for all tools
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 1
     diamondPrice: 80
     realMoneyPurchaseEnabled: 0
-    gamePushProductTag:
+    gamePushProductTag: 
+    paymentFallbackDiamondPrice: 400
   - offerId: speed_potion
     rewardType: 4
     item: {fileID: 0}
     amount: 1
     icon: {fileID: 21300000, guid: 251b205aa7b8eea4bb68c841c4ca3df5, type: 3}
     displayName:
-      key:
-      russian: "Зелье скорости"
-      english: "Speed potion"
+      key: 
+      russian: "\u0417\u0435\u043B\u044C\u0435 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"
+      english: Speed potion
     description:
-      key:
-      russian: "Постоянно +{0}% к скорости передвижения"
-      english: "Permanent +{0}% movement speed"
+      key: 
+      russian: "\u041F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u043E +{0}% \u043A
+        \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438 \u043F\u0435\u0440\u0435\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F"
+      english: Permanent +{0}% movement speed
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 0
@@ -115,13 +124,14 @@ MonoBehaviour:
     amount: 1
     icon: {fileID: 21300000, guid: 7a877c8a8e684bb4bb1923644ee6f42b, type: 3}
     displayName:
-      key:
-      russian: "Premium Tool Set"
-      english: "Premium Tool Set"
+      key: 
+      russian: Premium Tool Set
+      english: Premium Tool Set
     description:
-      key:
-      russian: "Золотой вид и +{0}% к скорости добычи"
-      english: "Golden tools and +{0}% harvesting speed"
+      key: 
+      russian: "\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u0432\u0438\u0434 \u0438
+        +{0}% \u043A \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438 \u0434\u043E\u0431\u044B\u0447\u0438"
+      english: Golden tools and +{0}% harvesting speed
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 0
@@ -135,13 +145,14 @@ MonoBehaviour:
     amount: 950
     icon: {fileID: 21300000, guid: 42f00a7f39584a67ae5a0601cc66f04d, type: 3}
     displayName:
-      key:
-      russian: "Премиум-набор ресурсов"
-      english: "Premium resource pack"
+      key: 
+      russian: "\u041F\u0440\u0435\u043C\u0438\u0443\u043C-\u043D\u0430\u0431\u043E\u0440
+        \u0440\u0435\u0441\u0443\u0440\u0441\u043E\u0432"
+      english: Premium resource pack
     description:
-      key:
-      russian: "{0} каждого ресурса"
-      english: "{0} of each core resource"
+      key: 
+      russian: "{0} \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0440\u0435\u0441\u0443\u0440\u0441\u0430"
+      english: '{0} of each core resource'
     moveSpeedBonus: 0.15
     harvestSpeedBonus: 0.1
     diamondPurchaseEnabled: 0
@@ -150,25 +161,61 @@ MonoBehaviour:
     gamePushProductTag: SPECIAL_RESOURCES_950
     paymentFallbackDiamondPrice: 120
   - offerId: bee_kit
+    rewardType: 0
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5001, type: 2}
-    amount: 1
-    diamondPurchaseEnabled: 1
+    amount: 3
+    icon: {fileID: 0}
+    displayName:
+      key: 
+      russian: 
+      english: 
+    description:
+      key: 
+      russian: 
+      english: 
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
     diamondPrice: 25
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_BEE_KIT
     paymentFallbackDiamondPrice: 400
   - offerId: fishing_net
+    rewardType: 0
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5003, type: 2}
     amount: 1
-    diamondPurchaseEnabled: 1
+    icon: {fileID: 0}
+    displayName:
+      key: 
+      russian: 
+      english: 
+    description:
+      key: 
+      russian: 
+      english: 
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
     diamondPrice: 40
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_FISHING_NET
     paymentFallbackDiamondPrice: 450
   - offerId: crab_cage
+    rewardType: 0
     item: {fileID: 11400000, guid: fa7012899fd8401abc643c519c0c5002, type: 2}
     amount: 1
-    diamondPurchaseEnabled: 1
+    icon: {fileID: 0}
+    displayName:
+      key: 
+      russian: 
+      english: 
+    description:
+      key: 
+      russian: 
+      english: 
+    moveSpeedBonus: 0.15
+    harvestSpeedBonus: 0.1
+    diamondPurchaseEnabled: 0
     diamondPrice: 40
     realMoneyPurchaseEnabled: 1
     gamePushProductTag: SPECIAL_CRAB_CAGE

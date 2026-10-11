@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 010649eeb51a89445801042740fdd484, type: 3}
+  m_Name: Apiary
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.TrapConfig
+  trapId: apiary_01
+  displayName:
+    key: building.apiary.name
+    russian: "\u041F\u0430\u0441\u0435\u043A\u0430"
+    english: Apiary
+  interactionLabel:
+    key: interaction.open_apiary_01
+    russian: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C: \u041F\u0430\u0441\u0435\u043A\u0430"
+    english: Open apiary
+  commonLoot:
+  - item: {fileID: 11400000, guid: 79e63108350a4b50854fe2089a0bb773, type: 2}
+    weight: 1
+  rareLoot:
+  - item: {fileID: 11400000, guid: 0f1e353393c9f974ba9ce7e4d95bb5a8, type: 2}
+    weight: 1
+  legacyProducerId: apiary_01
+  legacyResourceItem: {fileID: 11400000, guid: 79e63108350a4b50854fe2089a0bb773, type: 2}
+  upgradeLevels:
+  - type: 0
+    level: 1
+    value: 0.05
+    upgradeCosts: []
+  - type: 0
+    level: 2
+    value: 0.08
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 1000
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 50
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 20
+  - type: 0
+    level: 3
+    value: 0.12
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 2500
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 80
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 40
+  - type: 0
+    level: 4
+    value: 0.18
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 5000
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 120
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 70
+  - type: 1
+    level: 1
+    value: 120
+    upgradeCosts: []
+  - type: 1
+    level: 2
+    value: 100
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 800
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 40
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 15
+  - type: 1
+    level: 3
+    value: 80
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 2000
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 75
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 35
+  - type: 1
+    level: 4
+    value: 60
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 4500
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 110
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 60
+  - type: 2
+    level: 1
+    value: 5
+    upgradeCosts: []
+  - type: 2
+    level: 2
+    value: 6
+    upgradeCosts:
+    - type: 0
+      item: {fileID: 0}
+      amount: 1500
+    - type: 1
+      item: {fileID: 11400000, guid: 6fc32e0ce4f247259e191481a3d30a62, type: 2}
+      amount: 80
+    - type: 1
+      item: {fileID: 11400000, guid: 9be9e83015d2b4a43b8e126007c4f783, type: 2}
+      amount: 30
+  rareChanceIcon: {fileID: 21300000, guid: 1dd8e4407680427d9149ca8eab3a77d5, type: 3}
+  productionTimeIcon: {fileID: 21300000, guid: e153c8f5acec01247b72a8a99e6315b6, type: 3}
+  slotCapacityIcon: {fileID: 21300000, guid: 7dd738ef897a96b4da8184980d2f674c, type: 3}

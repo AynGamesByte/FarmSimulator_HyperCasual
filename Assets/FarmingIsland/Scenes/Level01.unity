@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 0.9
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.31, g: 0.39, b: 0.52, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: d1fd914bf19f0974f94b228b25a5782d, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 2bd8959f5fbd3644aa33af1a155fc147, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -2994,8 +2994,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 32784012}
-  - component: {fileID: 32784013}
   - component: {fileID: 32784014}
+  - component: {fileID: 32784015}
   m_Layer: 0
   m_Name: BuiltRoot
   m_TagString: Untagged
@@ -3019,29 +3019,6 @@ Transform:
   - {fileID: 1508271397}
   m_Father: {fileID: 948902356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &32784013
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 32784011}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
-  producerId: crab_trap_01
-  resourceItem: {fileID: 11400000, guid: c8c96f26dee8407d874b2a9a6337012e, type: 2}
-  amountPerCollection: 1
-  secondsPerCollection: 180
-  maxStoredCollections: 5
-  interactionLabel:
-    key: interaction.collect_crab
-    russian: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u043A\u0440\u0430\u0431\u043E\u0432"
-    english: Collect crabs
-  interactionPoint: {fileID: 0}
-  popupOffset: {x: 0, y: 2, z: 0}
 --- !u!65 &32784014
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3063,6 +3040,25 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 8.690928, y: 3, z: 8.226925}
   m_Center: {x: -1.8454642, y: 1, z: 2.2251034}
+--- !u!114 &32784015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 32784011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d56ec55bc90f3c84fb4ca2a3becd0660, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.TrapBuilding
+  requiredBuildSite: {fileID: 948902357}
+  config: {fileID: 11400000, guid: cb158a3d7aab318498f20be9a25a6d0c, type: 2}
+  windowPrefab: {fileID: 2625873532438997495, guid: 741126f514ab621478a7a8ecbdccd843,
+    type: 3}
+  existingWindow: {fileID: 0}
+  interactionPoint: {fileID: 0}
+  collectionPopupOffset: {x: 0, y: 2, z: 0}
 --- !u!1 &34850684
 GameObject:
   m_ObjectHideFlags: 0
@@ -12206,7 +12202,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.11
+      value: 3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -37984,7 +37980,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.099
+      value: 3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -49397,7 +49393,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.5
+      value: 3.6
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -59707,7 +59703,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.5
+      value: 3.6
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -66220,7 +66216,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.06
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -66341,7 +66337,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.066
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -66351,7 +66347,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -76863,7 +76859,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.78
+      value: 3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -78052,8 +78048,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 790660508}
-  - component: {fileID: 790660509}
   - component: {fileID: 790660510}
+  - component: {fileID: 790660511}
   m_Layer: 0
   m_Name: BuiltRoot
   m_TagString: Untagged
@@ -78079,29 +78075,6 @@ Transform:
   - {fileID: 959990347}
   m_Father: {fileID: 1864454190}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &790660509
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 790660507}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8888971bf1af4f74a9d57c82aaef66c3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.PassiveResourceProducer
-  producerId: apiary_01
-  resourceItem: {fileID: 11400000, guid: 79e63108350a4b50854fe2089a0bb773, type: 2}
-  amountPerCollection: 1
-  secondsPerCollection: 120
-  maxStoredCollections: 5
-  interactionLabel:
-    key: interaction.collect_honey
-    russian: "\u0421\u043E\u0431\u0440\u0430\u0442\u044C \u043C\u0451\u0434"
-    english: Collect honey
-  interactionPoint: {fileID: 0}
-  popupOffset: {x: 0, y: 2, z: 0}
 --- !u!65 &790660510
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -78123,6 +78096,25 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 7, y: 3, z: 5}
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &790660511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790660507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d56ec55bc90f3c84fb4ca2a3becd0660, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.TrapBuilding
+  requiredBuildSite: {fileID: 1864454191}
+  config: {fileID: 11400000, guid: cc8d90358a2a3bf4cb6067a5a57c9613, type: 2}
+  windowPrefab: {fileID: 2625873532438997495, guid: 741126f514ab621478a7a8ecbdccd843,
+    type: 3}
+  existingWindow: {fileID: 0}
+  interactionPoint: {fileID: 0}
+  collectionPopupOffset: {x: 0, y: 2, z: 0}
 --- !u!1001 &793599855
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -84507,7 +84499,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.74
+      value: 2.8
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -87514,7 +87506,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.17
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -110569,7 +110561,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -119439,7 +119431,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.01
+      value: 3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -123732,7 +123724,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.19
+      value: 4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -124291,7 +124283,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.061
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -130613,7 +130605,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.05
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -146424,7 +146416,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.124
+      value: 3.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -159340,7 +159332,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -187685,7 +187677,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.247
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -187695,7 +187687,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.067
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -197679,6 +197671,7 @@ MonoBehaviour:
     type: 3}
   existingWindow: {fileID: 0}
   interactionPoint: {fileID: 0}
+  collectionPopupOffset: {x: 0, y: 2, z: 0}
 --- !u!65 &1996269989
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -200600,7 +200593,7 @@ PrefabInstance:
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.11
+      value: -4.2
       objectReference: {fileID: 0}
     - target: {fileID: 6523248985151912353, guid: 514f9bb845fef6e42a8426d3c316a58e,
         type: 3}
@@ -211415,7 +211408,7 @@ PrefabInstance:
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
@@ -211425,27 +211418,27 @@ PrefabInstance:
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 2217541623511559379, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -50
       objectReference: {fileID: 0}
     - target: {fileID: 2414373530775914529, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
@@ -211827,6 +211820,11 @@ PrefabInstance:
     - target: {fileID: 6341756762400982717, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6352944401108098391, guid: 35ef21b59712adb4bb066d5ba6c2c348,
+        type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6430700420784800309, guid: 35ef21b59712adb4bb066d5ba6c2c348,

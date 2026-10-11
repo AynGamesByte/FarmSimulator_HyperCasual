@@ -85,7 +85,6 @@ namespace CryingSnow.FarmingIsland
         private GameObject catchContent;
         private GameObject upgradesContent;
         private TMP_Text storedCountText;
-        private TMP_Text timerText;
         private Button collectAllButton;
         private Image collectAllButtonImage;
         private TMP_Text collectAllButtonText;
@@ -96,6 +95,7 @@ namespace CryingSnow.FarmingIsland
             new List<UpgradeView>();
 
         private TrapBuilding trap;
+        private PassiveResourceProducer producer;
         private PlayerController player;
         private float refreshTimer;
         private bool showingUpgrades;
@@ -121,7 +121,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Start()
         {
-            if (trap == null)
+            if (trap == null && producer == null)
                 Hide();
         }
 
@@ -144,7 +144,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
-            if (trap == null)
+            if (trap == null && producer == null)
                 return;
 
             refreshTimer -= Time.unscaledDeltaTime;
@@ -160,6 +160,21 @@ namespace CryingSnow.FarmingIsland
             PlayerController targetPlayer)
         {
             trap = targetTrap;
+            producer = null;
+            ShowForPlayer(targetPlayer);
+        }
+
+        public void Show(
+            PassiveResourceProducer targetProducer,
+            PlayerController targetPlayer)
+        {
+            trap = null;
+            producer = targetProducer;
+            ShowForPlayer(targetPlayer);
+        }
+
+        private void ShowForPlayer(PlayerController targetPlayer)
+        {
             player = targetPlayer;
             refreshTimer = 0f;
             WindowScaleAnimation.Show(gameObject, HandleClose);
@@ -175,12 +190,14 @@ namespace CryingSnow.FarmingIsland
         public void Refresh()
         {
             RefreshLocalizedText();
-            if (trap == null)
+            if (trap == null && producer == null)
                 return;
 
             if (titleText != null)
             {
-                titleText.text = trap.Config != null
+                titleText.text = producer != null
+                    ? producer.DisplayName.ToUpperInvariant()
+                    : trap.Config != null
                     ? trap.Config.DisplayName.ToUpperInvariant()
                     : LocalizationManager.Tr(
                         "ui.trap.title",
@@ -193,7 +210,8 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshCatchContent()
         {
-            int capacity = trap.SlotCapacity;
+            int capacity = producer != null ? producer.SlotCapacity : trap.SlotCapacity;
+            int storedCount = producer != null ? producer.StoredCount : trap.StoredCount;
             int visibleCapacity = Mathf.Min(capacity, slotViews.Count);
 
             for (int i = 0; i < slotViews.Count; i++)
@@ -204,9 +222,11 @@ namespace CryingSnow.FarmingIsland
                 if (!unlocked)
                     continue;
 
-                ItemData item = trap.GetSlotItem(i);
+                ItemData item = producer != null
+                    ? (i < storedCount ? producer.ResourceItem : null)
+                    : trap.GetSlotItem(i);
                 bool filled = item != null;
-                bool rare = filled && trap.IsSlotRare(i);
+                bool rare = filled && trap != null && trap.IsSlotRare(i);
 
                 view.Icon.sprite = filled ? item.Icon : null;
                 view.Icon.enabled = filled && item.Icon != null;
@@ -220,21 +240,9 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (storedCountText != null)
-                storedCountText.text = $"{trap.StoredCount} / {capacity}";
+                storedCountText.text = $"{storedCount} / {capacity}";
 
-            if (timerText != null)
-            {
-                timerText.text = trap.IsFull
-                    ? LocalizationManager.Tr(
-                        "ui.trap.full",
-                        "Trap is full")
-                    : LocalizationManager.TrFormat(
-                        "ui.trap.next_item_format",
-                        FormatDuration(
-                            trap.RemainingProductionSeconds));
-            }
-
-            bool canCollect = trap.StoredCount > 0;
+            bool canCollect = storedCount > 0;
             if (collectAllButton != null)
                 collectAllButton.interactable = canCollect;
             if (collectAllButtonImage != null)
@@ -247,6 +255,9 @@ namespace CryingSnow.FarmingIsland
 
         private void RefreshUpgradeContent()
         {
+            if (trap == null)
+                return;
+
             Inventory inventory = player != null
                 ? player.Inventory
                 : null;
@@ -362,13 +373,24 @@ namespace CryingSnow.FarmingIsland
 
         private void CollectSlot(int slotIndex)
         {
-            if (trap == null || player == null)
+            if ((trap == null && producer == null) || player == null)
                 return;
 
             RectTransform source = slotIndex >= 0
                 && slotIndex < slotViews.Count
                 ? slotViews[slotIndex].Icon.rectTransform
                 : null;
+            if (producer != null)
+            {
+                if (slotIndex < 0 || slotIndex >= producer.StoredCount)
+                    return;
+                int amount = producer.TryCollectCollections(1);
+                if (amount > 0)
+                    FlyToInventory(producer.ResourceItem, source, amount);
+                Refresh();
+                return;
+            }
+
             if (!trap.TryCollectSlot(
                     slotIndex,
                     player.Inventory,
@@ -383,8 +405,18 @@ namespace CryingSnow.FarmingIsland
 
         private void CollectAll()
         {
-            if (trap == null || player == null)
+            if ((trap == null && producer == null) || player == null)
                 return;
+
+            if (producer != null)
+            {
+                int amount = producer.TryCollectCollections(producer.StoredCount);
+                if (amount > 0)
+                    FlyToInventory(producer.ResourceItem,
+                        slotViews.Count > 0 ? slotViews[0].Icon.rectTransform : null, amount);
+                Refresh();
+                return;
+            }
 
             var items = new List<ItemData>();
             var sources = new List<RectTransform>();
@@ -419,13 +451,14 @@ namespace CryingSnow.FarmingIsland
 
         private static void FlyToInventory(
             ItemData item,
-            RectTransform source)
+            RectTransform source,
+            int amount = 1)
         {
             GameFeelManager gameFeel = GameFeelManager.Instance;
             if (gameFeel == null && UIManager.Instance != null)
                 gameFeel = GameFeelManager.Ensure(UIManager.Instance);
 
-            gameFeel?.FlyItemToInventory(item, 1, source);
+            gameFeel?.FlyItemToInventory(item, amount, source);
         }
 
         private void Upgrade(TrapUpgradeType type)
@@ -441,6 +474,8 @@ namespace CryingSnow.FarmingIsland
         {
             if (trap != null)
                 trap.CloseWindow();
+            else if (producer != null)
+                producer.CloseWindow();
             else
                 Hide();
         }
@@ -459,6 +494,11 @@ namespace CryingSnow.FarmingIsland
 
         private void ApplySelectedTab()
         {
+            if (producer != null)
+                showingUpgrades = false;
+            if (upgradesTabButton != null)
+                upgradesTabButton.gameObject.SetActive(producer == null);
+
             if (catchContent != null)
                 catchContent.SetActive(!showingUpgrades);
             if (upgradesContent != null)
@@ -488,9 +528,9 @@ namespace CryingSnow.FarmingIsland
         private void RefreshLocalizedText()
         {
             if (catchTabText != null)
-                catchTabText.text = LocalizationManager.Tr(
-                    "ui.trap.catch_tab",
-                    "CATCH");
+                catchTabText.text = producer != null
+                    ? LocalizationManager.Tr("ui.button.claim", "CLAIM")
+                    : LocalizationManager.Tr("ui.trap.catch_tab", "CATCH");
             if (upgradesTabText != null)
                 upgradesTabText.text = LocalizationManager.Tr(
                     "ui.trap.upgrades_tab",
@@ -747,17 +787,6 @@ namespace CryingSnow.FarmingIsland
                     130f - row * 210f);
                 CreateSlotView(parent, i, position);
             }
-
-            timerText = CreateText(
-                "Timer",
-                parent,
-                string.Empty,
-                16f,
-                FontStyles.Bold,
-                TextAlignmentOptions.Center,
-                new Vector2(0f, -205f),
-                new Vector2(560f, 30f));
-            timerText.color = MutedTextColor;
 
             RectTransform footer = CreatePanel(
                 "Footer",
@@ -1062,9 +1091,9 @@ namespace CryingSnow.FarmingIsland
                 storedCountText = FindComponent<TMP_Text>(
                     catchRoot,
                     "Footer/Counter/Value");
-                timerText = FindComponent<TMP_Text>(
-                    catchRoot,
-                    "Timer");
+                Transform legacyTimer = catchRoot.Find("Timer");
+                if (legacyTimer != null)
+                    legacyTimer.gameObject.SetActive(false);
                 collectAllButton = FindComponent<Button>(
                     catchRoot,
                     "Footer/CollectAllButton");

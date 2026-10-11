@@ -53,16 +53,10 @@ MonoBehaviour:
   fadeDuration: 0.75
   bgmPlaylist:
   - {fileID: 8300000, guid: c13d943167b7d8742a6259252ba19798, type: 3}
-  - {fileID: 8300000, guid: 0a4349a973974c34d9616c89e357c711, type: 3}
-  - {fileID: 8300000, guid: 1d2bd7b76351b3548a59d2dabc032f12, type: 3}
-  - {fileID: 8300000, guid: 2d49a2667a9b7564491a5202a384ba9d, type: 3}
-  - {fileID: 8300000, guid: 515931f95d2190244b2849daa8c90238, type: 3}
-  - {fileID: 8300000, guid: 614ecb4ee1a309245812f4325d1851f7, type: 3}
-  - {fileID: 8300000, guid: aaf54ea5e24ac7e43bebae0c3a219add, type: 3}
-  - {fileID: 8300000, guid: ad55cf48c9df42042b924d94ff0a971b, type: 3}
-  - {fileID: 8300000, guid: 80a20a81336d0494fba71d72204ad00b, type: 3}
-  - {fileID: 8300000, guid: 8f45c697300e103488f0d6c1fe2b9a5c, type: 3}
   minPlayRate: 0.05
+  toolHitVolumeScale: 0.2
+  loopSfxMinDistance: 2
+  loopSfxMaxDistance: 14
   SFXList:
   - id: 0
     clip: {fileID: 8300000, guid: 5b68593cf7acf534ea9f237aa6fe4e1a, type: 3}

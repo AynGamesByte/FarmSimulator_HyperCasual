@@ -1,0 +1,48 @@
+Result=Succeeded Bytes=61324097 Errors=0 Warnings=856 Platform=WebGL Options=ForceOptimizeScriptCompilation, Il2CPP, CompressTextures, StripDebugSymbols, ShaderLivelinkSupport, ShowBuiltPlayer, CleanBuildCache Seconds=3745,4229301 Output=C:/Users/user/Desktop/FarmLifeSim/build
+FILE	107430	C:/Users/user/Desktop/FarmLifeSim/build/Build/build.framework.js.gz
+FILE	14312644	C:/Users/user/Desktop/FarmLifeSim/build/Build/build.wasm.gz
+FILE	46656346	C:/Users/user/Desktop/FarmLifeSim/build/Build/build.data.gz
+FILE	26982	C:/Users/user/Desktop/FarmLifeSim/build/Build/build.loader.js
+FILE	17886	C:/Users/user/Desktop/FarmLifeSim/build/background.jpg
+FILE	46136	C:/Users/user/Desktop/FarmLifeSim/build/TemplateData/gamepush-unity.js
+FILE	143985	C:/Users/user/Desktop/FarmLifeSim/build/TemplateData/gamepush-unity.js.map
+ASSET	18874584	Assets/BOXOPHOBIC/Skybox Cubemap Extended/Demo/Textures/Polyverse Skies - Blue Sky.png
+ASSET	2273033	Assets/FarmingIsland/Sounds/Tracks/06 - Morning Brew.ogg
+ASSET	2223264	Assets/FarmingIsland/Sounds/Tracks/02 - Cozy Nook.ogg
+ASSET	2222316	Assets/FarmingIsland/Sounds/Tracks/08 - Sunny Stroll.ogg
+ASSET	2222007	Assets/FarmingIsland/Sounds/Tracks/05 - Golden Hour.ogg
+ASSET	2076245	Assets/FarmingIsland/Sounds/Tracks/10 - Window Seat.ogg
+ASSET	2073452	Assets/FarmingIsland/Sounds/Tracks/09 - Warm Breeze.ogg
+ASSET	2069301	Assets/FarmingIsland/Sounds/Tracks/07 - Quiet Haven.ogg
+ASSET	1859979	Assets/FarmingIsland/Sounds/Tracks/01 - Jam Toast.ogg
+ASSET	1859440	Assets/FarmingIsland/Sounds/Tracks/04 - Early Bird.ogg
+ASSET	1858080	Assets/FarmingIsland/Sounds/Tracks/03 - Delivery Day.ogg
+ASSET	1078464	Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset
+ASSET	1076856	Assets/LilitaOne_BSS SDF.asset
+ASSET	1053192	Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Unity SDF.asset
+ASSET	1043086	Assets/FarmingIsland/Sounds/SFX/NewSounds/windmill.mp3
+ASSET	747208	Assets/FarmingIsland/Models/Islands/Island.fbx
+ASSET	658300	Assets/ithappy/Cute_Characters/Meshes/Base_Model.fbx
+ASSET	658124	Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader
+ASSET	588312	Assets/FarmingIsland/Models/Animals/Alpaca.fbx
+ASSET	566076	Assets/FarmingIsland/Models/Animals/Fox.fbx
+ASSET	514456	Assets/FarmingIsland/Models/Generated/NewBuildings/Workbench.fbx
+ASSET	511376	Assets/FarmingIsland/Models/Generated/NewBuildings/Sawmill.fbx
+ASSET	455668	Assets/FarmingIsland/Models/Animals/Cow.fbx
+ASSET	448264	Assets/FarmingIsland/Models/Animals/Parts/Teat.fbx
+ASSET	440400	Assets/FarmingIsland/Models/Animals/AlpacaWhite.fbx
+ASSET	426877	Assets/FarmingIsland/Sounds/SFX/NewSounds/overnFire.mp3
+ASSET	402652	Assets/FarmingIsland/Models/Buildings/Stall01.fbx
+ASSET	385752	Assets/FarmingIsland/Models/Animals/Donkey.fbx
+ASSET	379072	Assets/FarmingIsland/Models/Generated/NewBuildings/Kitchen.fbx
+ASSET	372760	Built-in Texture2D: sactx-0-2048x2048-Crunch-_Sprite_Atlas-9eda9863
+ASSET	353000	Assets/FarmingIsland/Models/Animals/Camel.fbx
+ASSET	352734	Assets/TextMesh Pro/Fonts/LiberationSans.ttf
+ASSET	351600	Assets/FarmingIsland/Models/Generated/NewBuildings/StoneCutter.fbx
+ASSET	349680	Assets/TextMesh Pro/Examples & Extras/Sprites/Default Sprites.png
+ASSET	349680	Assets/TextMesh Pro/Examples & Extras/Sprites/DropCap Numbers.psd
+ASSET	349672	Assets/TextMesh Pro/Sprites/EmojiOne.png
+ASSET	342284	Assets/ithappy/Cute_Characters/Meshes/DNT_USE_Costumes/Costume_11_06.fbx
+ASSET	337111	Assets/FarmingIsland/Sounds/SFX/NewSounds/sawmillNew.mp3
+ASSET	316372	Assets/FarmingIsland/Resources/UI/MerchantWindow.prefab
+ASSET	293560	Assets/ithappy/Cute_Characters/Meshes/Shoes/Shoe_Sneakers_09.fbx

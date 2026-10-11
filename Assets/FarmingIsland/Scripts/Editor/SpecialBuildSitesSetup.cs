@@ -143,29 +143,9 @@ namespace CryingSnow.FarmingIsland.Editor
                 Undo.SetTransformParent(model, built.transform, "Keep authored model position");
 
             if (plan.Name == "Apiary")
-            {
-                ConfigurePassiveProducer(
-                    built,
-                    plan.Id,
-                    "Honey",
-                    120f,
-                    "interaction.collect_honey",
-                    "Собрать мёд",
-                    "Collect honey",
-                    new Vector3(7f, 3f, 5f));
-            }
+                ConfigureProductionTrap(built, "Apiary", new Vector3(7f, 3f, 5f));
             else if (plan.Name == "CrabTrap")
-            {
-                ConfigurePassiveProducer(
-                    built,
-                    plan.Id,
-                    "Crab",
-                    180f,
-                    "interaction.collect_crab",
-                    "Собрать крабов",
-                    "Collect crabs",
-                    new Vector3(5f, 3f, 5f));
-            }
+                ConfigureProductionTrap(built, "CrabTrap", new Vector3(5f, 3f, 5f));
 
             GameObject preview = UnityEngine.Object.Instantiate(previewTemplate.gameObject, root.transform, false);
             preview.name = "PreviewRoot";
@@ -183,48 +163,30 @@ namespace CryingSnow.FarmingIsland.Editor
             serialized.FindProperty("builtRoot").objectReferenceValue = built;
             serialized.FindProperty("previewRoot").objectReferenceValue = preview;
             serialized.ApplyModifiedProperties();
+            TrapBuilding productionTrap = built.GetComponent<TrapBuilding>();
+            if (productionTrap != null)
+                productionTrap.ConfigureEditor(site, productionTrap.Config, null);
             // Keep models visible in Edit Mode. BuildSite applies saved state in Play Mode.
             preview.SetActive(false);
             Debug.Log($"{plan.Name}: attached to {plan.Island.name}, SiteId={plan.Id}", root);
         }
 
-        private static void ConfigurePassiveProducer(
+        private static void ConfigureProductionTrap(
             GameObject built,
-            string producerId,
-            string itemId,
-            float secondsPerCollection,
-            string localizationKey,
-            string russianLabel,
-            string englishLabel,
+            string configName,
             Vector3 triggerSize)
         {
-            ItemData item = AssetDatabase.LoadAssetAtPath<ItemData>(
-                Items + itemId + ".asset");
-            if (item == null)
-                throw new InvalidOperationException(
-                    $"Missing passive resource item: {itemId}.");
+            TrapConfig config = AssetDatabase.LoadAssetAtPath<TrapConfig>(
+                "Assets/FarmingIsland/Resources/Traps/" + configName + ".asset");
+            if (config == null)
+                throw new InvalidOperationException($"Missing production trap config: {configName}.");
 
             BoxCollider trigger = Undo.AddComponent<BoxCollider>(built);
             trigger.isTrigger = true;
             trigger.center = new Vector3(0f, 1f, 0f);
             trigger.size = triggerSize;
-
-            PassiveResourceProducer producer =
-                Undo.AddComponent<PassiveResourceProducer>(built);
-            SerializedObject serialized = new SerializedObject(producer);
-            serialized.FindProperty("producerId").stringValue = producerId;
-            serialized.FindProperty("resourceItem").objectReferenceValue = item;
-            serialized.FindProperty("amountPerCollection").intValue = 1;
-            serialized.FindProperty("secondsPerCollection").floatValue =
-                secondsPerCollection;
-            serialized.FindProperty("maxStoredCollections").intValue = 5;
-
-            SerializedProperty label =
-                serialized.FindProperty("interactionLabel");
-            label.FindPropertyRelative("key").stringValue = localizationKey;
-            label.FindPropertyRelative("russian").stringValue = russianLabel;
-            label.FindPropertyRelative("english").stringValue = englishLabel;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            TrapBuilding trap = Undo.AddComponent<TrapBuilding>(built);
+            trap.ConfigureEditor(null, config, null);
         }
 
         [MenuItem("Tools/Farming Island/Generate Missing Construction Icons")]

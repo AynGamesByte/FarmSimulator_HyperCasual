@@ -1,0 +1,5 @@
+Target=WebGL
+Sky=1024 RGB24 RuntimeBytes=44041144
+Assets/FarmingIsland/Sounds/Tracks/01 - Jam Toast.ogg Seconds=111,9933 Rate=44100 Channels=2 Samples=4938906
+Assets/FarmingIsland/Sounds/SFX/NewSounds/windmill.mp3 Seconds=42,42286 Rate=44100 Channels=2 Samples=1870848
+Scene=Assets/FarmingIsland/Scenes/Level01.unity Dirty=False
