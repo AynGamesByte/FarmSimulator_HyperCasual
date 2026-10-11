@@ -1,0 +1,16 @@
+{
+    "error": "",
+    "combinations": 50,
+    "rowEndsAndSeams": true,
+    "colors": true,
+    "cropOrder": true,
+    "collidersAndTransforms": true,
+    "legacyWithoutEnd": true,
+    "sceneDirtyBefore": false,
+    "sceneDirtyAfter": true,
+    "previews": [
+        "tmp/farm-furrow-ends-dry.png",
+        "tmp/farm-furrow-ends-top.png",
+        "tmp/farm-furrow-ends-wet.png"
+    ]
+}

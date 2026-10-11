@@ -196,6 +196,7 @@ namespace CryingSnow.FarmingIsland
 
         void CreateSoils()
         {
+            FarmVisual farmVisual = GetComponent<FarmVisual>();
             // Create and initialize soil tiles in the farm grid
             for (int x = 0; x < length; x++)
             {
@@ -205,6 +206,7 @@ namespace CryingSnow.FarmingIsland
                     var soil = Instantiate(soilPrefab, transform);
                     soil.transform.localPosition = position;
                     soil.Initialize(this);
+                    farmVisual?.Attach(soil, x, z, length, width);
                     soil.OnStateChanged += UpdateFarmState;
                     soils.Add(soil);
                     soil.gameObject.SetActive(false);

@@ -205025,6 +205025,36 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 477450972}
     m_Modifications:
+    - target: {fileID: 4005634663456931810, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: edgePrefab
+      value: 
+      objectReference: {fileID: 141076609043932043, guid: 45c915ec7fb42654bac088088770430c,
+        type: 3}
+    - target: {fileID: 4005634663456931810, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: centerPrefab
+      value: 
+      objectReference: {fileID: 876037964532118863, guid: 84abf579384455f4a87006f71703dd31,
+        type: 3}
+    - target: {fileID: 4005634663456931810, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: cornerPrefab
+      value: 
+      objectReference: {fileID: 2320492054041777941, guid: 83f965ec3988a0d498397c4b971c0f9b,
+        type: 3}
+    - target: {fileID: 4005634663456931810, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: furrowPrefab
+      value: 
+      objectReference: {fileID: 3810178360739562671, guid: bafbd00466cf9f744bb6c8688e357ba8,
+        type: 3}
+    - target: {fileID: 4005634663456931810, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
+        type: 3}
+      propertyPath: furrowEndPrefab
+      value: 
+      objectReference: {fileID: 1457141283922206642, guid: a446cbd141dd0804a8773574ff9965c8,
+        type: 3}
     - target: {fileID: 8711184755032419630, guid: cec1fb5ae3a1f6745b048c6ad660bfb9,
         type: 3}
       propertyPath: m_RootOrder

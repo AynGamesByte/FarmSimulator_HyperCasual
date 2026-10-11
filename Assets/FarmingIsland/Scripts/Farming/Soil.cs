@@ -17,6 +17,9 @@ namespace CryingSnow.FarmingIsland
         private Color dryColor;
         private Color wetColor;
         private Color currentSoilColor;
+        private FarmVisual farmVisual;
+        private Renderer[] baseRenderers;
+        private Renderer[] furrowRenderers;
 
         private Quaternion originalPlantRotation;
 
@@ -54,6 +57,26 @@ namespace CryingSnow.FarmingIsland
         public void DisableShadowCasting()
         {
             soilRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            SetVisualShadows(baseRenderers);
+            SetVisualShadows(furrowRenderers);
+        }
+
+        internal void ConfigureVisuals(FarmVisual visual, Renderer[] basePieces, Renderer[] furrowPieces)
+        {
+            farmVisual = visual;
+            baseRenderers = basePieces;
+            furrowRenderers = furrowPieces;
+            soilRenderer.enabled = visual == null;
+            SetVisualShadows(baseRenderers);
+            SetVisualShadows(furrowRenderers);
+            ApplySoilColor(currentSoilColor);
+        }
+
+        private void SetVisualShadows(Renderer[] renderers)
+        {
+            if (renderers == null) return;
+            foreach (Renderer renderer in renderers)
+                if (renderer != null) renderer.shadowCastingMode = soilRenderer.shadowCastingMode;
         }
 
         void OnTriggerEnter(Collider other)
@@ -105,12 +128,14 @@ namespace CryingSnow.FarmingIsland
             if (restoredState == State.Sprout)
             {
                 GameObject sprout = Instantiate(farm.CropData.SproutPrefab, transform);
+                sprout.transform.SetAsFirstSibling();
                 sprout.transform.localScale = Vector3.one;
                 ApplySoilColor(dryColor);
             }
             else if (restoredState == State.Harvest)
             {
                 GameObject plant = Instantiate(farm.CropData.PlantPrefab, transform);
+                plant.transform.SetAsFirstSibling();
                 plant.transform.localScale = Vector3.one;
                 originalPlantRotation = plant.transform.rotation;
                 foreach (Transform crop in plant.transform)
@@ -150,6 +175,7 @@ namespace CryingSnow.FarmingIsland
 
             // Instantiate a new sprout prefab at the position of this object (the soil).
             var sprout = Instantiate(farm.CropData.SproutPrefab, transform);
+            sprout.transform.SetAsFirstSibling();
 
             // Set the initial scale of the sprout to zero (it starts invisible).
             sprout.transform.localScale = Vector3.zero;
@@ -180,6 +206,7 @@ namespace CryingSnow.FarmingIsland
 
             // Instantiate a new plant prefab at the position of this object (the soil).
             var plant = Instantiate(farm.CropData.PlantPrefab, transform);
+            plant.transform.SetAsFirstSibling();
 
             // Set the initial scale of the plant to a smaller size.
             plant.transform.localScale = Vector3.one * 0.3f;
@@ -302,6 +329,29 @@ namespace CryingSnow.FarmingIsland
             propertyBlock.SetColor("_Color", color);
             propertyBlock.SetColor("_BaseColor", color);
             soilRenderer.SetPropertyBlock(propertyBlock);
+            if (farmVisual != null)
+            {
+                Vector3 dry = new Vector3(dryColor.r, dryColor.g, dryColor.b);
+                Vector3 delta = new Vector3(wetColor.r, wetColor.g, wetColor.b) - dry;
+                Vector3 current = new Vector3(color.r, color.g, color.b) - dry;
+                float wetness = delta.sqrMagnitude > 0.000001f
+                    ? Mathf.Clamp01(Vector3.Dot(current, delta) / delta.sqrMagnitude) : 0f;
+                ApplyVisualColor(baseRenderers, farmVisual.BaseTint(color, wetness));
+                ApplyVisualColor(furrowRenderers, farmVisual.FurrowTint(color, wetness));
+            }
+        }
+
+        private void ApplyVisualColor(Renderer[] renderers, Color color)
+        {
+            if (renderers == null) return;
+            foreach (Renderer renderer in renderers)
+            {
+                if (renderer == null) continue;
+                renderer.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetColor("_Color", color);
+                propertyBlock.SetColor("_BaseColor", color);
+                renderer.SetPropertyBlock(propertyBlock);
+            }
         }
 
         private void ReportPlayerQuestProgress(QuestType questType)

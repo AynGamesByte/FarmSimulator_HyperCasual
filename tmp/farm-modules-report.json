@@ -1,0 +1,39 @@
+{
+    "error": "",
+    "modelBounds": [
+        "Center: (0.0000, 0.0225, 0.0000), Extents: (0.5000, 0.0225, 0.5000)",
+        "Center: (0.0000, 0.0225, 0.0000), Extents: (0.5000, 0.0225, 0.5000)",
+        "Center: (0.0000, 0.0225, 0.0000), Extents: (0.5000, 0.0225, 0.5000)",
+        "Center: (0.0000, 0.0275, 0.0000), Extents: (0.5000, 0.0275, 0.3800)"
+    ],
+    "modelTriangles": [
+        12,
+        12,
+        14,
+        20
+    ],
+    "prefabPaths": [
+        "Assets/FarmingIsland/Prefabs/Farming/Modules/FarmBaseCenter.prefab",
+        "Assets/FarmingIsland/Prefabs/Farming/Modules/FarmBaseEdge.prefab",
+        "Assets/FarmingIsland/Prefabs/Farming/Modules/FarmBaseCorner.prefab",
+        "Assets/FarmingIsland/Prefabs/Farming/Modules/FarmFurrow.prefab"
+    ],
+    "testedSizes": 50,
+    "centerEdgeCornerCountsCorrect": true,
+    "rootsAndCollidersPreserved": true,
+    "plantRemainsFirst": true,
+    "dryWetColorsWork": true,
+    "legacyColorsWork": true,
+    "fallbackWorks": true,
+    "noRuntimeMeshesOrMaterials": true,
+    "rotationWorks": true,
+    "rowSeamsMatch": true,
+    "moduleAxesCorrect": true,
+    "sceneDirtyBefore": true,
+    "sceneDirtyAfter": true,
+    "previews": [
+        "tmp/farm-modules-dry.png",
+        "tmp/farm-modules-wet.png",
+        "tmp/farm-modules-top.png"
+    ]
+}

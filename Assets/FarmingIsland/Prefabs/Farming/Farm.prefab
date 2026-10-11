@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8711184755032419630}
   - component: {fileID: 8711184755032419617}
+  - component: {fileID: 4005634663456931810}
   m_Layer: 0
   m_Name: Farm
   m_TagString: Untagged
@@ -65,3 +66,36 @@ MonoBehaviour:
   sproutGrowTime: 1
   plantGrowTime: 1
   cropGrowTime: 0.5
+--- !u!114 &4005634663456931810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8711184755032419631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ad23593bba5ad548b05ac76f0edbc6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.FarmVisual
+  enableVisuals: 1
+  centerPrefab: {fileID: 876037964532118863, guid: 84abf579384455f4a87006f71703dd31,
+    type: 3}
+  edgePrefab: {fileID: 141076609043932043, guid: 45c915ec7fb42654bac088088770430c,
+    type: 3}
+  cornerPrefab: {fileID: 2320492054041777941, guid: 83f965ec3988a0d498397c4b971c0f9b,
+    type: 3}
+  enableFurrows: 1
+  furrowPrefab: {fileID: 2737367135077199998, guid: 710723531c344664194cc507c640bc00,
+    type: 3}
+  furrowEndPrefab: {fileID: 2459067148442996844, guid: 2381ccfe900e4a24c8244f43a3f13fa3,
+    type: 3}
+  furrowDirection: 0
+  baseHeightOffset: 0
+  furrowHeightOffset: 0.045
+  furrowWidthScale: 1
+  useCustomColors: 1
+  baseColor: {r: 0.7, g: 0.39, b: 0.18, a: 1}
+  baseColorWet: {r: 0.53, g: 0.285, b: 0.135, a: 1}
+  furrowColor: {r: 0.6, g: 0.33, b: 0.15, a: 1}
+  furrowColorWet: {r: 0.42, g: 0.225, b: 0.105, a: 1}
