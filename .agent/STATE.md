@@ -1,32 +1,32 @@
 ﻿# Goal
-Completed: safely pop a swimming/embedded buyer upward when the purchased island appears through him, preventing growing colliders from trapping or deforming the player.
+Completed: looping airborne/falling animation from Jump frames15..24 and back, connected after the initial Jump until landing/swimming.
 
 # Relevant Files
-Assets/FarmingIsland/Scripts/Island/Island.cs
-Assets/FarmingIsland/Scripts/Core/PlayerController.cs
-Assets/FarmingIsland/Scripts/Island/Purchaser.cs
-Baseline: tmp/island-emergence-before/ and island-emergence-before-hashes.json.
-Validation: tmp/island-emergence-verify.txt, tmp/island-emergence-static.txt; temporary helper source retained only in tmp/IslandEmergenceTask.cs.
+Assets/FarmingIsland/Animations/Clips/FallLoop.anim and .meta (new native assets)
+Assets/FarmingIsland/Animations/Controllers/Player.controller (only existing gameplay asset changed)
+Preserved: Jump.fbx/.meta, PlayerController.cs, Player prefab, Level01, controller meta/GUID.
+Baseline tmp/fall-loop-before/Player.controller and tmp/fall-loop-before-hashes.json.
+Reports tmp/fall-loop-inspect.txt, fall-loop-build.txt, fall-loop-verify.txt, fall-loop-static.txt.
+Visual QA tmp/fall-loop-poses.png; author/verification helper retained only in tmp/FallLoopTask.cs.
 
 # Established Facts
-Island appearance uses jump2 and scale0->1 over1s. CharacterController height1.9/radius.4, gravity-9.81, swimming visual offset-.65. Solid body is BoxCollider on Colliders child, size8x8x8 center0,-4,0 for all3 island prefabs. Bridges have no such body. Level01 water top is -1; island surface0.
-Existing Start/isActivating guard prevents duplicate prop initialization. Prior farm held-action/speed changes preserved. Unity refresh uses tmp/refresh-farm-modules.ps1; elevated tools needed in this session.
+Source Jump is Humanoid, 30fps, .8666667s/26 frames; requested segment15..24 exists. New FallLoop is .6s, 18 frame intervals/19 endpoint keys, 130 numeric curves. First/last pose identical; reversals have zero tangents.
+PlayerController enters Jump for LocomotionMode.Jumping and keeps that mode throughout airtime. Existing CrossFade switches to Idle/Move on landing and Swimming in water; no runtime C# edits needed. Existing islandEmergenceHeight Inspector setting preserved.
+Native elevated tools needed; Unity refresh tmp/refresh-farm-modules.ps1. No commits/branches/push/subagents.
 
 # Decisions
-Purchaser tracks actual triggering player and passes it to Activate(player), preserving parameterless Activate(). Enable target at full authored size, read bounds before scale0; synchronous setup finishes before next render/physics frame.
-Only capsule footprints intersecting the island at/below its top or swimming receive the burst. Ignore only active solid colliders of that island; preserve triggers, other islands and preexisting ignored pairs. Move feet just above future surface without controller toggling or changing yaw, leave swimming, apply upward velocity sqrt(2g*max(jumpHeight,islandEmergenceHeight)). Normal movement/gravity/jump animation and existing visual blend provide landing.
-Owned collision pairs restored on appearance completion/kill or Player.OnDisable. No new managers/assets/UI, no commits/branches/push/subagents.
+Native .anim created and state graph edited via Unity Editor APIs, preserve source Humanoid/root settings. Curves sample15->24->15 at source fps; repeated Fall has no gameplay events. State Fall has cycleOffset.5 to enter at24 going backward after original Jump. Jump->Fall exitTime1, fixed.06s blend, ordinary interruption settings. Landing/swimming remain script-driven.
+Do not change existing CrossFade to shorten tests. During automatic transition, Swimming can remain the next blended state beyond.5s; verify selection and completed/stable result instead of only current-state name too early.
 
 # Completed
-Follow-up: height exposed as serialized PlayerController.islandEmergenceHeight under Jump & Swimming, default2.6. Existing Jump Height minimum retained, hidden+.6 addition removed, Island uses two-argument method. Unity runtime assembly compiled, targeted checks passed, Player prefab/Level01 unchanged. Baseline tmp/island-emergence-height-before-hashes.json.
-Three scoped runtime edits compiled in Unity. Actual Editor physics at120Hz over2s with real Player/Island01/02/03 prefabs and manual DOTween advancement: impulse, upright landing, no horizontal drift, ignore survival through scale0, completion/kill/disable cleanup, exact buyer tracking, outside/above untouched, edge/embedded impulses, preexisting unrelated ignore preserved, single prop initialization. All PASS, no Unity errors during final run. Test IProps replaced by isolated probe; gravity advanced manually, no full gameplay purchase or WebGL build.
-User explicitly authorized stopping Play Mode for checks; Unity left stopped. Test fixtures used additive scene and fake save guard, quest listeners absent; original scene/random/tweens/singleton restored.
-Targeted diff whitespace check passed. Player/island/bridge prefabs, Level01 and IslandManager hashes unchanged from baseline. Temporary Editor helper and generated meta removed from Assets.
+Clip authored/imported and linked to native Animator state. Existing other states/transitions preserved via Editor JSON comparison. Source/defaults/GUID/prefab/scene/runtime-script hashes unchanged; controller diff contains only new Fall state/link/Jump transition plus Unity empty-value whitespace normalization.
+Final checks PASS: all130 curves exact forward/reverse frame matches and continuous seams; actual avatar all19 poses match source via PlayableGraph. Actual Animator/PlayerController loops across multiple cycles and exits to Move/Idle/Swimming; water jumps restart Jump; landing/water immediately before/after transition selects proper target and completes. Native tests in isolated Editor scene, animation events disabled only in fixture to avoid unrelated audio managers. No Unity errors in final run, original scene/dirty state restored.
+Visual strip rendered with CPU BakeMesh snapshots to bypass per-frame Editor skinning cache; actual15,18,21,24,21,18,15 poses viewed, first/end match. No per-frame code/allocations added to runtime.
+Temporary Editor helper and generated meta removed from Assets. Whole Play Mode gameplay/WebGL build not run.
 
 # Next
-No required implementation remains. User can verify visual feel in normal Play Mode.
+No required work remains; user can preview FallLoop.anim or test in normal Play Mode.
 
 # Issues
-Full Play Mode gameplay and WebGL build not executed for this change. Final Editor DLL checked: temporary helper/probe absent; no remaining blockers.
-
+Final Editor DLL checked: temporary helper absent. No blockers; full gameplay/WebGL build not run.
 

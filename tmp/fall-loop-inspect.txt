@@ -1,0 +1,10 @@
+PASS
+Playing=False
+Jump: fps=30, duration=0,8666667, human=True, curves=130, objectCurves=0
+Animator  / RootT.x
+Animator  / RootT.y
+Animator  / RootT.z
+Animator  / RootQ.x
+Animator  / RootQ.y
+Animator  / RootQ.z
+Base states: Idle, Move, Shaking, Fishing01, Fishing02, Fishing03, Fishing04, Jump, Swimming

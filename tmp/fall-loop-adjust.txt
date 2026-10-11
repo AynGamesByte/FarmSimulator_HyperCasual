@@ -1,0 +1,4 @@
+PASS
+Playing=False
+Editor authoring/verification outside Play Mode
+Jump->Fall uses ordinary transition settings; script CrossFade controls landing/water

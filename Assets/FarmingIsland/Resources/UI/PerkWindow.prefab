@@ -1592,7 +1592,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 62, y: 45}
-  m_SizeDelta: {x: 26, y: 26}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3044566328358854499
 CanvasRenderer:
@@ -1622,7 +1622,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -10906,7 +10906,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 62, y: 45}
-  m_SizeDelta: {x: 26, y: 26}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3430335827046059875
 CanvasRenderer:
@@ -10936,7 +10936,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -12447,7 +12447,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 62, y: 45}
-  m_SizeDelta: {x: 26, y: 26}
+  m_SizeDelta: {x: 45, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2343484486531129126
 CanvasRenderer:
@@ -12477,7 +12477,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -13068,7 +13068,7 @@ MonoBehaviour:
   titleText: {fileID: 1912548941586930954}
   availablePointsText: {fileID: 3586734570517113935}
   availablePointsLabel: {fileID: 0}
-  closeButton: {fileID: 8590998041078916753}
+  closeButton: {fileID: 8777698948543580067}
   listItems:
   - {fileID: 4860208148947548}
   - {fileID: 1969570576358893490}
@@ -14997,9 +14997,15 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 5671076387018433611}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8590998041078916753 stripped
+--- !u!114 &8777698948543580067 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3991054871570965480, guid: 6c3e6829454660046b3d42fb033d709b,
     type: 3}
   m_PrefabInstance: {fileID: 5671076387018433611}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

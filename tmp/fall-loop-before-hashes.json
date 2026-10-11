@@ -1,0 +1,9 @@
+{
+  "Assets/FarmingIsland/Animations/Controllers/Player.controller": "9f2e6aaece20fb4ee3b42bcde5c80fc6d9c979041d3c9c76db81b1af366d13a7",
+  "Assets/FarmingIsland/Animations/Controllers/Player.controller.meta": "e11c8f6e68404a1725b398039c0614b7bd9b53d796cae2ec2ee181276b805d9d",
+  "Assets/FarmingIsland/Animations/Clips/Jump.fbx": "5e661abb3e97cad01e864a3e113e6eb4b3383bcbd934e4d564afd646899013f8",
+  "Assets/FarmingIsland/Animations/Clips/Jump.fbx.meta": "d26d3b3d7b8dc4726f85c3150d0744fb451e801df8fe3054aa5c6fdba9c8a1e0",
+  "Assets/FarmingIsland/Scripts/Core/PlayerController.cs": "fba69236c24e8102ab1c0d0be1e0ebc04ebe121e7b471ba9b46e17973dd8733b",
+  "Assets/FarmingIsland/Prefabs/Characters/Player.prefab": "163af7d030c409b40ae38aef8a0a52bcf68a540d0179ae73675a6ae19456407e",
+  "Assets/FarmingIsland/Scenes/Level01.unity": "eddc7c780f9d7da12665c4d97baabdde473a63a500151dc5b2dbc75e7240a2fb"
+}

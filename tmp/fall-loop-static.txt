@@ -1,0 +1,5 @@
+PASS
+Only Player.controller changed from scoped baseline.
+New native assets: FallLoop.anim and its Unity-generated meta.
+Source Jump/metadata, existing controller GUID, PlayerController, Player prefab and Level01 unchanged.
+FallLoop GUID correctly linked in Animator; 18-frame/0.6s cycle and native avatar/Animator checks passed.

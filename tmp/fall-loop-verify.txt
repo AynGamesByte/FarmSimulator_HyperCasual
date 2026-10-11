@@ -1,0 +1,30 @@
+PASS
+Playing=False
+Editor authoring/verification outside Play Mode
+FallLoop imported as looping humanoid with exact 18-frame duration
+Exact forward/reverse frames and continuous seams: errors=0/2,563E-06
+Animator plays original Jump once and automatically enters Fall
+Actual PlayerController begins Jump while airborne
+Actual Animator continues Fall over multiple cycles instead of holding Jump
+Movement input does not interrupt aerial loop
+Landing with input resumes Move through original PlayerController logic
+Falling into water resumes existing Swimming
+Jumping out of water restarts original Jump
+Landing without input resumes Idle
+Boundary state: current=1432961145/0,1657303, next=0/0, transitioning=False, playerMode=Grounded
+Landing/water around Jump->Fall boundary selects correct blend target: 0,8466668/False
+Original CrossFade completes and stays in landing/water state: 0,8466668/False
+Boundary state: current=-1782197186/0,1084559, next=0/0, transitioning=False, playerMode=Swimming
+Landing/water around Jump->Fall boundary selects correct blend target: 0,8466668/True
+Original CrossFade completes and stays in landing/water state: 0,8466668/True
+Boundary state: current=1432961145/0,1657303, next=0/0, transitioning=False, playerMode=Grounded
+Landing/water around Jump->Fall boundary selects correct blend target: 0,8866667/False
+Original CrossFade completes and stays in landing/water state: 0,8866667/False
+Boundary state: current=788460410/1,032693, next=-1782197186/0,1084559, transitioning=True, playerMode=Swimming
+Landing/water around Jump->Fall boundary selects correct blend target: 0,8866667/True
+Original CrossFade completes and stays in landing/water state: 0,8866667/True
+FallLoop repeats without copying footsteps or other gameplay events
+PlayableGraph retargeting verifies all 19 mirrored poses on actual player avatar; max bone error=0, pose motion=92,6096
+Rendered actual player poses: source frames15,18,21,24,21,18,15
+No Unity errors/exceptions: 
+Original scene restored and unchanged
