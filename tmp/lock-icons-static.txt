@@ -1,0 +1,7 @@
+PASS
+All71 old/alternate references replaced.
+Reference assets have only lock GUID changes; atlas only new lock records/name/reordering, all other data unchanged.
+Kitchen hierarchy/images/transforms byte-identical apart from one added style reference.
+Perk prefab, Level01, sprite assets and all inspected meta GUIDs unchanged.
+Native Unity verification passed for all50 icons, Kitchen factory and WebGL atlas packing.
+Temporary helper removed from Assets and Editor DLL.

@@ -7,7 +7,6 @@ namespace CryingSnow.FarmingIsland
     [RequireComponent(typeof(Image))]
     public class SettingsWindow : MonoBehaviour
     {
-        private const float PreferencesSaveDelay = 0.25f;
 
         private static readonly Color DefaultOverlayColor =
             new Color(0.03f, 0.02f, 0.06f, 0f);
@@ -58,8 +57,6 @@ namespace CryingSnow.FarmingIsland
         private bool isBuilt;
 #endif
         private bool isReady;
-        private bool preferencesDirty;
-        private float preferencesSaveTime;
         private Color neutralButtonColor = ButtonColor;
 
         private void Awake()
@@ -104,36 +101,19 @@ namespace CryingSnow.FarmingIsland
         private void OnDisable()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
-            FlushPreferences();
         }
 
         private void OnDestroy()
         {
             LocalizationManager.LanguageChanged -= OnLanguageChanged;
-            FlushPreferences();
             UnbindUiEvents();
         }
 
-        private void Update()
-        {
-            if (preferencesDirty
-                && Time.unscaledTime >= preferencesSaveTime)
-            {
-                FlushPreferences();
-            }
-        }
 
-        private void OnApplicationPause(bool pauseStatus)
-        {
-            if (pauseStatus)
-                FlushPreferences();
-        }
 
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (!hasFocus)
-                FlushPreferences();
-        }
+
+
+
 
         public void Hide()
         {
@@ -494,7 +474,7 @@ namespace CryingSnow.FarmingIsland
             if (GraphicsManager.Instance != null)
                 GraphicsManager.Instance.SetQualityPreset(preset);
             else
-                PlayerPrefs.SetInt("Graphics Quality Preset", (int)preset);
+                GraphicsManager.SaveQualityPreference(preset);
 
             RefreshQualitySelection(preset);
             MarkPreferencesDirty();
@@ -506,8 +486,8 @@ namespace CryingSnow.FarmingIsland
                 AudioManager.Instance.SetSFXVolume(value);
             else
             {
-                PlayerPrefs.SetFloat("SFX Volume Value", value);
-                PlayerPrefs.SetInt("SFX ON", value > 0.0001f ? 1 : 0);
+                SaveManager.Settings.SfxVolume = value;
+                SaveManager.Settings.SfxEnabled = value > 0.0001f;
             }
 
             SetPercent(sfxPercentText, value);
@@ -520,8 +500,8 @@ namespace CryingSnow.FarmingIsland
                 AudioManager.Instance.SetBGMVolume(value);
             else
             {
-                PlayerPrefs.SetFloat("BGM Volume Value", value);
-                PlayerPrefs.SetInt("BGM ON", value > 0.0001f ? 1 : 0);
+                SaveManager.Settings.MusicVolume = value;
+                SaveManager.Settings.MusicEnabled = value > 0.0001f;
             }
 
             SetPercent(bgmPercentText, value);
@@ -530,18 +510,10 @@ namespace CryingSnow.FarmingIsland
 
         private void MarkPreferencesDirty()
         {
-            preferencesDirty = true;
-            preferencesSaveTime = Time.unscaledTime + PreferencesSaveDelay;
+            SaveManager.Instance?.MarkDirty();
         }
 
-        private void FlushPreferences()
-        {
-            if (!preferencesDirty)
-                return;
 
-            PlayerPrefs.Save();
-            preferencesDirty = false;
-        }
 
         private void RefreshValues()
         {
@@ -555,11 +527,11 @@ namespace CryingSnow.FarmingIsland
             }
             else
             {
-                sfxVolume = PlayerPrefs.GetInt("SFX ON", 1) > 0
-                    ? PlayerPrefs.GetFloat("SFX Volume Value", 0.8f)
+                sfxVolume = SaveManager.Settings.SfxEnabled
+                    ? SaveManager.Settings.SfxVolume
                     : 0f;
-                bgmVolume = PlayerPrefs.GetInt("BGM ON", 1) > 0
-                    ? PlayerPrefs.GetFloat("BGM Volume Value", 0.6f)
+                bgmVolume = SaveManager.Settings.MusicEnabled
+                    ? SaveManager.Settings.MusicVolume
                     : 0f;
             }
 
@@ -570,12 +542,7 @@ namespace CryingSnow.FarmingIsland
 
             GraphicsQualityPreset preset = GraphicsManager.Instance != null
                 ? GraphicsManager.Instance.CurrentQualityPreset
-                : (GraphicsQualityPreset)Mathf.Clamp(
-                    PlayerPrefs.GetInt(
-                        "Graphics Quality Preset",
-                        (int)GraphicsQualityPreset.High),
-                    (int)GraphicsQualityPreset.Low,
-                    (int)GraphicsQualityPreset.Ultra);
+                : SaveManager.Settings.GraphicsQuality;
             RefreshQualitySelection(preset);
         }
 

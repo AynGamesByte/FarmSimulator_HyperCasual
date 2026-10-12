@@ -88,6 +88,7 @@ namespace CryingSnow.FarmingIsland
         [Header("Style")]
         [SerializeField] private Sprite roundedSprite;
         [SerializeField] private Sprite dishGlowSprite;
+        [SerializeField] private Sprite lockSprite;
 
         private readonly List<RecipeEntry> recipeEntries =
             new List<RecipeEntry>();
@@ -2244,45 +2245,14 @@ namespace CryingSnow.FarmingIsland
             RectTransform parent,
             Vector2 position)
         {
-            GameObject rootObject = new GameObject(
+            Image icon = CreateImage(
                 "LockIcon",
-                typeof(RectTransform));
-            rootObject.transform.SetParent(parent, false);
-
-            RectTransform root =
-                rootObject.GetComponent<RectTransform>();
-            root.anchorMin = root.anchorMax = root.pivot =
-                new Vector2(0.5f, 0.5f);
-            root.anchoredPosition = position;
-            root.sizeDelta = new Vector2(68f, 68f);
-
-            Color lockColor = new Color(0.72f, 0.71f, 0.74f, 1f);
-            RectTransform body = CreatePanel(
-                "Body",
-                root,
-                lockColor,
-                new Vector2(38f, 34f));
-            body.anchoredPosition = new Vector2(0f, -10f);
-
-            RectTransform left = CreatePanel(
-                "ShackleLeft",
-                root,
-                lockColor,
-                new Vector2(7f, 21f));
-            left.anchoredPosition = new Vector2(-13f, 14f);
-            RectTransform right = CreatePanel(
-                "ShackleRight",
-                root,
-                lockColor,
-                new Vector2(7f, 21f));
-            right.anchoredPosition = new Vector2(13f, 14f);
-            RectTransform top = CreatePanel(
-                "ShackleTop",
-                root,
-                lockColor,
-                new Vector2(32f, 7f));
-            top.anchoredPosition = new Vector2(0f, 24f);
-            return rootObject;
+                parent,
+                position,
+                new Vector2(68f, 68f));
+            icon.sprite = lockSprite;
+            icon.color = Color.white;
+            return icon.gameObject;
         }
 
         private Image CreateImage(
@@ -2457,6 +2427,11 @@ namespace CryingSnow.FarmingIsland
         public void SetDishGlowSprite(Sprite sprite)
         {
             dishGlowSprite = sprite;
+        }
+
+        public void SetLockSprite(Sprite sprite)
+        {
+            lockSprite = sprite;
         }
 
         public void RebuildEditorLayout()

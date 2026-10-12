@@ -103,8 +103,10 @@ namespace CryingSnow.FarmingIsland
             PopulateRoutesFromLegacyFarms();
         }
 
-        void Start()
+        System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             saveEventSource = IslandManager.Instance;
 
             // Generate a unique identifier for the silo
@@ -363,10 +365,10 @@ namespace CryingSnow.FarmingIsland
             }
 
             data.SiloLevel++;
+            SaveManager.Instance?.SaveNow(reason: "silo upgraded");
             QuestEvents.Report(QuestType.UpgradeSilo);
 
             ShowUpgrade();
-            AudioManager.Instance.PlaySFX(AudioID.Cash);
         }
 
         private void TryUpgradeFarmerWithCoins(int index)
@@ -409,12 +411,12 @@ namespace CryingSnow.FarmingIsland
 
             farmer.Level++;
             data.FarmerLevels[index]++;
+            SaveManager.Instance?.SaveNow(reason: "farmer upgraded");
 
             if (farmer.Level == 1)
                 QuestEvents.Report(QuestType.HireFarmer);
 
             ShowUpgrade();
-            AudioManager.Instance.PlaySFX(AudioID.Cash);
         }
 
         private bool TryShowRewardedUpgrade(string rewardTag, System.Action onRewarded)

@@ -450,7 +450,7 @@ namespace CryingSnow.FarmingIsland
                 UIManager.Instance?.ShowMessage(pending
                     ? LocalizationManager.Tr(
                         "ui.toast.purchase_pending",
-                        "Покупка не потеряна и будет восстановлена автоматически")
+                        "Покупка ожидает восстановления. Если после перезапуска товар не появился, обратитесь в поддержку.")
                     : LocalizationManager.Tr(
                         "ui.toast.purchase_failed",
                         "Покупка не завершена"));
@@ -464,7 +464,6 @@ namespace CryingSnow.FarmingIsland
 
         private void CompleteItemGrant(SpecialGoodsOffer offer)
         {
-            AudioManager.Instance?.PlaySFX(AudioID.Cash);
             UIManager.Instance?.ShowMessage(
                 offer.RewardType == SpecialGoodsRewardType.Item
                     ? LocalizationManager.TrFormat(

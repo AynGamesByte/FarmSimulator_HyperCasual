@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -211,8 +211,10 @@ namespace CryingSnow.FarmingIsland
                 });
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             RefreshJoystickVisibility();
             MobileControlsUI.Create(mobileControlsPrefab, UiRoot, joystick);
             ControlTutorialHints controlHints = null;

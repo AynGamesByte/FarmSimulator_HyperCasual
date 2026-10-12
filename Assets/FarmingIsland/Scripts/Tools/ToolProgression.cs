@@ -162,9 +162,6 @@ namespace CryingSnow.FarmingIsland
 
             progress.SetLevel(toolType, GetLevel(toolType) + 1);
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
             Changed?.Invoke(toolType);
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -172,7 +169,7 @@ namespace CryingSnow.FarmingIsland
 
         private static ToolProgressData GetProgressData()
         {
-            return IslandManager.Instance != null
+            return IslandManager.Instance != null && IslandManager.Instance.IsGameDataLoaded
                 ? IslandManager.Instance.LoadToolProgressData()
                 : null;
         }

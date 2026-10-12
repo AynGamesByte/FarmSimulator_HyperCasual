@@ -102,16 +102,18 @@ namespace CryingSnow.FarmingIsland
                 if (definition == null || questData == null) continue;
                 if (dailyQuestManager.IsQuestComplete(i)) continue;
 
+                int targetAmount = dailyQuestManager.GetTargetAmount(i);
+
                 if (builder.Length > 0)
                     builder.AppendLine();
 
                 builder.Append(GetQuestMarker(i, questData));
                 builder.Append(' ');
-                builder.Append(definition.Title);
+                builder.Append(dailyQuestManager.GetQuestTitle(i));
                 builder.Append(" (");
-                builder.Append(Mathf.Min(questData.CurrentProgress, definition.TargetAmount));
+                builder.Append(Mathf.Min(questData.CurrentProgress, targetAmount));
                 builder.Append('/');
-                builder.Append(definition.TargetAmount);
+                builder.Append(targetAmount);
                 builder.Append(')');
                 visibleCount++;
             }

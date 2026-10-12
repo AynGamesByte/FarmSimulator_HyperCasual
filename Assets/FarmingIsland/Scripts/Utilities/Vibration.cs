@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace CryingSnow.FarmingIsland
 {
@@ -6,7 +6,7 @@ namespace CryingSnow.FarmingIsland
     {
         public static void Vibrate()
         {
-            if (PlayerPrefs.GetInt("Vibration ON", 1) <= 0) return;
+            if (!SaveManager.Settings.VibrationEnabled) return;
 
 #if UNITY_ANDROID || UNITY_IOS
             if (Application.isMobilePlatform)

@@ -1,0 +1,10 @@
+﻿from pathlib import Path
+p=Path('tmp/GraphicsDefaultsValidationTask.cs')
+s=p.read_text(encoding='utf-8-sig')
+s=s.replace('var data = (GameData)Call(saves,"ParseProgress",args);','var data = (GameData)typeof(SaveManager).GetMethod("ParseProgress",StaticPrivate).Invoke(null,args);')
+s=s.replace('var device = new PlatformSettings { Platform = Platform.NONE, IsMobile = true }; platform.Settings.Add(device);','platform.IsMobile = true; platform.Settings.Add(new PlatformSettings { Platform = Platform.NONE });')
+s=s.replace('device.IsMobile','platform.IsMobile')
+p.write_text(s,encoding='utf-8-sig')
+asset=Path('Assets/FarmingIsland/Scripts/Editor/GraphicsDefaultsValidationTask.cs')
+assert not asset.exists()
+asset.write_text(s,encoding='utf-8-sig')

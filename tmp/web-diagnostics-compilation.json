@@ -1,0 +1,10 @@
+﻿{
+    "runtime_assembly_newer_than_change":  true,
+    "compiler_errors":  [
+
+                        ],
+    "isolated_edit_mode_assertions":  19,
+    "validation_passed":  true,
+    "final_tutorial_timer_tested":  true,
+    "webgl_runtime_tested":  false
+}

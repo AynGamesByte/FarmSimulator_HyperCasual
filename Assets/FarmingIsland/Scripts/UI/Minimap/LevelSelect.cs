@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -25,7 +25,7 @@ namespace CryingSnow.FarmingIsland
 
             // A stale save must not make a scene available when it is excluded from the build.
             bool sceneIsAvailable = Application.CanStreamedLevelBeLoaded(sceneName);
-            if (sceneIsAvailable && (levelIndex == 1 || SaveSystem.SaveFileExists(sceneName)))
+            if (sceneIsAvailable && levelIndex == 1)
             {
                 interactable = true;
             }

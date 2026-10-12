@@ -50,6 +50,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnEnable()
         {
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded += ApplySavedLanguage;
 #if UNITY_EDITOR || UNITY_WEBGL
             GP_Init.OnReady += ApplyGamePushLanguage;
             GP_Language.OnChangeLanguage += OnGamePushLanguageChanged;
@@ -60,6 +61,7 @@ namespace CryingSnow.FarmingIsland
 
         private void OnDisable()
         {
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded -= ApplySavedLanguage;
 #if UNITY_EDITOR || UNITY_WEBGL
             GP_Init.OnReady -= ApplyGamePushLanguage;
             GP_Language.OnChangeLanguage -= OnGamePushLanguageChanged;
@@ -87,8 +89,8 @@ namespace CryingSnow.FarmingIsland
             bool changed = currentLanguage != language;
 
             currentLanguage = language;
-            PlayerPrefs.SetString(LanguagePrefsKey, language.ToString());
-            PlayerPrefs.Save();
+            SaveManager.Settings.Language = language.ToString();
+            SaveManager.Instance?.MarkDirty();
 
             if (changed)
                 LanguageChanged?.Invoke(currentLanguage);
@@ -248,6 +250,15 @@ namespace CryingSnow.FarmingIsland
             return GameLanguage.English;
         }
 
+        private void ApplySavedLanguage()
+        {
+            currentLanguage = LoadLanguage();
+            LanguageChanged?.Invoke(currentLanguage);
+#if UNITY_EDITOR || UNITY_WEBGL
+            ApplyGamePushLanguage();
+#endif
+        }
+
         private static GameLanguage GetSavedOrDefaultLanguage()
         {
             if (TryGetSavedLanguage(out GameLanguage savedLanguage))
@@ -259,10 +270,7 @@ namespace CryingSnow.FarmingIsland
         private static bool TryGetSavedLanguage(out GameLanguage language)
         {
             language = GameLanguage.English;
-            if (!PlayerPrefs.HasKey(LanguagePrefsKey))
-                return false;
-
-            string savedValue = PlayerPrefs.GetString(LanguagePrefsKey);
+            string savedValue = SaveManager.Settings.Language;
             return Enum.TryParse(savedValue, true, out language)
                 && Enum.IsDefined(typeof(GameLanguage), language);
         }
@@ -287,7 +295,8 @@ namespace CryingSnow.FarmingIsland
 #if UNITY_EDITOR || UNITY_WEBGL
         private void ApplyGamePushLanguage()
         {
-            OnGamePushLanguageChanged(GP_Language.Current());
+            if (!TryGetSavedLanguage(out _))
+                OnGamePushLanguageChanged(GP_Language.Current());
         }
 
         private void OnGamePushLanguageChanged(Language language)
@@ -299,8 +308,11 @@ namespace CryingSnow.FarmingIsland
                 return;
 
             currentLanguage = platformLanguage;
-            PlayerPrefs.SetString(LanguagePrefsKey, platformLanguage.ToString());
-            PlayerPrefs.Save();
+            if (SaveManager.Instance != null && SaveManager.Instance.IsDataLoaded)
+            {
+                SaveManager.Settings.Language = platformLanguage.ToString();
+                SaveManager.Instance.MarkDirty();
+            }
             LanguageChanged?.Invoke(currentLanguage);
         }
 #endif

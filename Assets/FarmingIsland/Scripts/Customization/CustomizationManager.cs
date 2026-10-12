@@ -57,8 +57,10 @@ namespace CryingSnow.FarmingIsland
             SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             ApplyEquippedItems();
             GamePushService.Instance?.ApplyKnownPurchaseEntitlements();
@@ -365,7 +367,6 @@ namespace CryingSnow.FarmingIsland
 
             ownedItems.Add(item.id);
             SyncOwnedItemsToProgress();
-            PlaySfx(AudioID.Cash);
             OnChanged?.Invoke();
             return Equip(item);
         }
@@ -405,7 +406,6 @@ namespace CryingSnow.FarmingIsland
             ownedItems.Add(item.id);
             SyncOwnedItemsToProgress();
 
-            PlaySfx(AudioID.Cash);
             OnChanged?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -502,8 +502,18 @@ namespace CryingSnow.FarmingIsland
             return activeWindow;
         }
 
+        private System.Collections.IEnumerator RestoreAfterSceneLoad()
+        {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
+            LoadProgress();
+            ApplyEquippedItems();
+            OnChanged?.Invoke();
+        }
+
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             IslandManager islandManager = IslandManager.Instance;
             if (progressLoaded && progressOwner == islandManager) return;
 
@@ -573,9 +583,7 @@ namespace CryingSnow.FarmingIsland
             previewedItemId = null;
             windowClosedCallback = null;
 
-            LoadProgress();
-            ApplyEquippedItems();
-            OnChanged?.Invoke();
+            StartCoroutine(RestoreAfterSceneLoad());
         }
 
         private void AdoptSceneReferences(CustomizationManager sceneManager)

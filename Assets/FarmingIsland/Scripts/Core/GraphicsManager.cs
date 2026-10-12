@@ -1,3 +1,4 @@
+using GamePush;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
@@ -14,8 +15,6 @@ namespace CryingSnow.FarmingIsland
 
     public class GraphicsManager : MonoBehaviour
     {
-        private const string QualityPresetPrefsKey =
-            "Graphics Quality Preset";
 
         public static GraphicsManager Instance { get; private set; }
 
@@ -42,6 +41,8 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded += InitializeGraphics;
+            GP_Init.OnReady += InitializeGraphics;
             InitializeGraphics();
             SceneManager.sceneLoaded += HandleSceneLoaded;
         }
@@ -51,70 +52,107 @@ namespace CryingSnow.FarmingIsland
             if (Instance != this)
                 return;
 
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded -= InitializeGraphics;
+            GP_Init.OnReady -= InitializeGraphics;
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             Instance = null;
         }
 
         private void InitializeGraphics()
         {
-            // 1. Frame Rate Settings
+            SaveManager saves = SaveManager.Instance;
+            if (saves == null || !saves.IsDataLoaded) return;
+            UserSettingsData settings = saves.Data.Settings;
+            if (!settings.GraphicsChangedByPlayer && !GP_Init.isReady) return;
+
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
-
-            if (PlayerPrefs.HasKey(QualityPresetPrefsKey))
+            string source;
+            if (settings.GraphicsChangedByPlayer)
             {
-                CurrentQualityPreset = LoadQualityPreset();
-                ApplyQualityPreset(CurrentQualityPreset, true);
-                return;
+                CurrentQualityPreset = settings.GraphicsQuality;
+                source = "saved graphics settings";
             }
-
-            if (PlayerPrefs.HasKey("Render Scale")
-                || PlayerPrefs.HasKey("Shadow ON"))
+            else
             {
-                CurrentRenderScale = Mathf.Clamp(
-                    PlayerPrefs.GetFloat("Render Scale", 0.75f),
-                    0.5f,
-                    1f);
-                IsShadowsOn = PlayerPrefs.GetInt("Shadow ON", 1) > 0;
-                CurrentQualityPreset = InferQualityPreset(CurrentRenderScale);
-
-                // Apply the matching modern profile while preserving the
-                // player's old render scale and shadow choice.
-                ApplyQualityPreset(CurrentQualityPreset, false);
-                CurrentRenderScale = Mathf.Clamp(
-                    PlayerPrefs.GetFloat("Render Scale", 0.75f),
-                    0.5f,
-                    1f);
-                IsShadowsOn = PlayerPrefs.GetInt("Shadow ON", 1) > 0;
-                _currentShadowMode = IsShadowsOn
-                    ? LightShadows.Hard
-                    : LightShadows.None;
+                bool mobile = GP_Device.IsMobile();
+                CurrentQualityPreset = mobile ? GraphicsQualityPreset.High : GraphicsQualityPreset.Ultra;
+                source = mobile ? "GamePush mobile default" : "GamePush desktop default";
+            }
+            ApplyQualityPreset(CurrentQualityPreset);
+            if (settings.GraphicsChangedByPlayer)
+            {
+                CurrentRenderScale = settings.RenderScale;
+                IsShadowsOn = settings.ShadowsEnabled;
+                _currentShadowMode = IsShadowsOn ? GetPresetShadows(CurrentQualityPreset) : LightShadows.None;
+                // A custom shadow toggle can enable shadows even on Low/Medium.
+                if (IsShadowsOn && _currentShadowMode == LightShadows.None)
+                    _currentShadowMode = LightShadows.Hard;
                 ApplyRenderScale(CurrentRenderScale);
                 ApplyShadows(_currentShadowMode);
-                return;
             }
-
-            CurrentQualityPreset = GraphicsQualityPreset.High;
-            ApplyQualityPreset(CurrentQualityPreset, true);
+            else
+            {
+                bool changed = settings.GraphicsQuality != CurrentQualityPreset
+                    || !Mathf.Approximately(settings.RenderScale, CurrentRenderScale)
+                    || settings.ShadowsEnabled != IsShadowsOn;
+                settings.GraphicsQuality = CurrentQualityPreset;
+                settings.RenderScale = CurrentRenderScale;
+                settings.ShadowsEnabled = IsShadowsOn;
+                if (changed) saves.MarkDirty();
+            }
+            Debug.Log($"[Graphics] Applied: source={source}, preset={CurrentQualityPreset}, renderScale={CurrentRenderScale:F2}, shadows={_currentShadowMode}.");
         }
 
         public void SetQualityPreset(GraphicsQualityPreset preset)
         {
+            SaveQualityPreference(preset);
+            CurrentQualityPreset = SaveManager.Settings.GraphicsQuality;
+            ApplyQualityPreset(CurrentQualityPreset);
+        }
+
+        internal static void SaveQualityPreference(GraphicsQualityPreset preset)
+        {
             if (!System.Enum.IsDefined(typeof(GraphicsQualityPreset), preset))
                 preset = GraphicsQualityPreset.High;
+            UserSettingsData settings = SaveManager.Settings;
+            settings.GraphicsChangedByPlayer = true;
+            settings.GraphicsQuality = preset;
+            settings.RenderScale = GetPresetRenderScale(preset);
+            settings.ShadowsEnabled = GetPresetShadows(preset) != LightShadows.None;
+            SaveManager.Instance?.MarkDirty();
+        }
 
-            CurrentQualityPreset = preset;
-            PlayerPrefs.SetInt(QualityPresetPrefsKey, (int)preset);
-            ApplyQualityPreset(preset, true);
+        private static float GetPresetRenderScale(GraphicsQualityPreset preset)
+        {
+            switch (preset)
+            {
+                case GraphicsQualityPreset.Low: return 0.8f;
+                case GraphicsQualityPreset.Medium: return 0.85f;
+                case GraphicsQualityPreset.Ultra: return 1f;
+                default: return 0.9f;
+            }
+        }
+
+        private static LightShadows GetPresetShadows(GraphicsQualityPreset preset)
+        {
+            switch (preset)
+            {
+                case GraphicsQualityPreset.High: return LightShadows.Hard;
+                case GraphicsQualityPreset.Ultra: return LightShadows.Soft;
+                default: return LightShadows.None;
+            }
         }
 
         public void SetShadows(bool isOn)
         {
             IsShadowsOn = isOn;
             _currentShadowMode = isOn
-                ? LightShadows.Hard
+                ? (CurrentQualityPreset == GraphicsQualityPreset.Ultra ? LightShadows.Soft : LightShadows.Hard)
                 : LightShadows.None;
-            PlayerPrefs.SetInt("Shadow ON", isOn ? 1 : 0);
+            SaveManager.Settings.GraphicsChangedByPlayer = true;
+            SaveManager.Settings.ShadowsEnabled = isOn;
+            SaveManager.Instance?.MarkDirty();
             ApplyShadows(_currentShadowMode);
         }
 
@@ -124,7 +162,9 @@ namespace CryingSnow.FarmingIsland
             float renderScale = Mathf.Lerp(0.5f, 1.0f, sliderValue);
 
             CurrentRenderScale = renderScale;
-            PlayerPrefs.SetFloat("Render Scale", renderScale);
+            SaveManager.Settings.GraphicsChangedByPlayer = true;
+            SaveManager.Settings.RenderScale = renderScale;
+            SaveManager.Instance?.MarkDirty();
             ApplyRenderScale(renderScale);
         }
 
@@ -143,35 +183,11 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private GraphicsQualityPreset LoadQualityPreset()
+        private void ApplyQualityPreset(GraphicsQualityPreset preset)
         {
-            int saved = Mathf.Clamp(
-                PlayerPrefs.GetInt(
-                    QualityPresetPrefsKey,
-                    (int)GraphicsQualityPreset.High),
-                (int)GraphicsQualityPreset.Low,
-                (int)GraphicsQualityPreset.Ultra);
-            return (GraphicsQualityPreset)saved;
-        }
-
-        private static GraphicsQualityPreset InferQualityPreset(float scale)
-        {
-            if (scale <= 0.65f)
-                return GraphicsQualityPreset.Low;
-            if (scale <= 0.82f)
-                return GraphicsQualityPreset.Medium;
-            if (scale < 0.98f)
-                return GraphicsQualityPreset.High;
-            return GraphicsQualityPreset.Ultra;
-        }
-
-        private void ApplyQualityPreset(
-            GraphicsQualityPreset preset,
-            bool saveLegacyValues)
-        {
-            float renderScale;
+            float renderScale = GetPresetRenderScale(preset);
             float lodBias;
-            LightShadows shadows;
+            LightShadows shadows = GetPresetShadows(preset);
             bool hdr;
             int msaaSamples;
             bool ambientOcclusion;
@@ -182,9 +198,7 @@ namespace CryingSnow.FarmingIsland
             switch (preset)
             {
                 case GraphicsQualityPreset.Low:
-                    renderScale = 0.6f;
                     lodBias = 0.6f;
-                    shadows = LightShadows.None;
                     hdr = false;
                     msaaSamples = 1;
                     ambientOcclusion = false;
@@ -193,9 +207,7 @@ namespace CryingSnow.FarmingIsland
                     shadowCascades = 1;
                     break;
                 case GraphicsQualityPreset.Medium:
-                    renderScale = 0.75f;
                     lodBias = 0.8f;
-                    shadows = LightShadows.None;
                     hdr = false;
                     msaaSamples = 2;
                     ambientOcclusion = false;
@@ -204,9 +216,7 @@ namespace CryingSnow.FarmingIsland
                     shadowCascades = 1;
                     break;
                 case GraphicsQualityPreset.Ultra:
-                    renderScale = 1f;
                     lodBias = 1.25f;
-                    shadows = LightShadows.Soft;
                     hdr = true;
                     msaaSamples = 4;
                     ambientOcclusion = true;
@@ -215,9 +225,7 @@ namespace CryingSnow.FarmingIsland
                     shadowCascades = 3;
                     break;
                 default:
-                    renderScale = 0.9f;
                     lodBias = 1f;
-                    shadows = LightShadows.Hard;
                     hdr = false;
                     msaaSamples = 2;
                     ambientOcclusion = true;
@@ -240,12 +248,6 @@ namespace CryingSnow.FarmingIsland
                 shadowCascades,
                 ambientOcclusion);
             ApplyShadows(shadows);
-
-            if (!saveLegacyValues)
-                return;
-
-            PlayerPrefs.SetFloat("Render Scale", renderScale);
-            PlayerPrefs.SetInt("Shadow ON", IsShadowsOn ? 1 : 0);
         }
 
         private void ApplyPipelineSettings(

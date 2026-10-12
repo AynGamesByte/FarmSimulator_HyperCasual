@@ -1,0 +1,9 @@
+PASS
+Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab: 21 correct lock images
+Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab: 21 correct lock images
+Assets/PREFABS/UI/Slot_1.prefab: 1 correct lock images
+Assets/FarmingIsland/Resources/UI/KitchenWindow.prefab: 4 correct lock images
+Assets/FarmingIsland/Resources/UI/PerkWindow.prefab: 3 correct lock images
+Atlas packs and binds LOCK_NEW for WebGL; old lock removed from packables
+Kitchen editor factory creates a single LOCK_NEW Image; no Body/Shackle primitives
+Current scene unchanged; existing kitchen/perk hierarchy preserved by targeted serialized edits

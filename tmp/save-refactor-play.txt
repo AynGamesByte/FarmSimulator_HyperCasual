@@ -1,0 +1,10 @@
+Actual Editor Play Mode; GamePush is emulated, no real payments/network.
+PASS: New profile initializes scene through SaveManager
+PASS: Island and authored UI restore after data readiness
+PASS: Player inventory initializes after GameData
+PASS: Experience binds only after restored profile
+PASS: Three important requests batch into one full acknowledged save
+PASS: Actual collection preserves money/resources/experience
+PASS: Existing collectors contribute gameplay systems to one snapshot
+PASS: Audio and language preferences share the saved GameData
+STOPPED at user request; remaining runtime checks were cancelled.

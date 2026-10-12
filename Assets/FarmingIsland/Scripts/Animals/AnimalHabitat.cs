@@ -123,8 +123,10 @@ namespace CryingSnow.FarmingIsland
                 config = FindConfig(requiredBuildSite.SiteId);
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             RefreshAvailability(force: true);
 
@@ -146,6 +148,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             RefreshAvailability(force: false);
         }
 
@@ -241,7 +244,6 @@ namespace CryingSnow.FarmingIsland
 
             upgradeCost?.Spend(inventory);
             progressData.Level++;
-            PlaySuccess();
             Changed?.Invoke();
             IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
@@ -279,7 +281,6 @@ namespace CryingSnow.FarmingIsland
             progress.Level = 1;
 
             SpawnResident(definition);
-            PlaySuccess();
             Changed?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -310,7 +311,6 @@ namespace CryingSnow.FarmingIsland
             IslandManager.Instance.Coin -= cost;
             GetAnimalProgress(definition).Level++;
 
-            PlaySuccess();
             Changed?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -450,6 +450,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded) return;
             progressLoaded = true;
 
@@ -666,12 +667,6 @@ namespace CryingSnow.FarmingIsland
             }
 
             UIManager.Instance.ShowNotEnoughResourcesMessage();
-        }
-
-        private static void PlaySuccess()
-        {
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
         }
 
         private static void PlayDecline()

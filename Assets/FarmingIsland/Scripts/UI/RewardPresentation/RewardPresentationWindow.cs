@@ -52,6 +52,7 @@ namespace CryingSnow.FarmingIsland
                 ShowWithoutOverlay();
 
             PrepareReward(reward, source);
+            AudioManager.Instance?.PlaySFX(AudioID.ResourceDiscovery, waitForCooldown: false);
 
             if (source == null)
             {
@@ -91,6 +92,7 @@ namespace CryingSnow.FarmingIsland
 
             yield return ShowOverlay();
             PrepareRewardBatch(rewards);
+            AudioManager.Instance?.PlaySFX(AudioID.ResourceDiscovery, waitForCooldown: false);
             yield return PopRewardBatch(rewards.Count);
 
             if (centerHoldSeconds > 0f)

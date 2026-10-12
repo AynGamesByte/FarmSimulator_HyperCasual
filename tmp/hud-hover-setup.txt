@@ -1,0 +1,7 @@
+PASS: HUD hover configured; positions and hierarchy retained
+LeaderBoardButton
+ChatButton
+RewardsButton
+InventoryButton
+SettingsButton
+PerkClickArea (Slider, LevelText, PerkPointsIndicator)

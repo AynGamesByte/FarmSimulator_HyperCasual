@@ -125,8 +125,10 @@ namespace CryingSnow.FarmingIsland
             LocalizationManager.LanguageChanged -= HandleLanguageChanged;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             Instance = this;
             saveEventSource = IslandManager.Instance;
             QuestProgressData progressData = saveEventSource.LoadQuestProgressData();
@@ -322,8 +324,6 @@ namespace CryingSnow.FarmingIsland
                     RewardPresentationManager.GrantAndPresentFrom(reward, rewardSource);
                 else
                     RewardPresentationManager.GrantAndPresent(reward);
-
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
             }
 
             completedQuestCount++;
@@ -342,8 +342,11 @@ namespace CryingSnow.FarmingIsland
                 TutorialOverlay.HideCurrent();
                 saveEventSource?.RequestSaveCheckpoint();
                 if (currentQuestIndex >= quests.Count)
+                {
+                    saveEventSource?.SaveGameNow();
                     UIManager.Instance?.ShowMessage(LocalizationManager.Tr(
                         "quest.tutorial.complete", "Tutorial complete"));
+                }
             }
 
             RefreshNormalGameplayState();

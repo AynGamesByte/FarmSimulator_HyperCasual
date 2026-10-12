@@ -323,6 +323,9 @@ namespace CryingSnow.FarmingIsland
                 activePunch.Complete();
             }
 
+            // Finish hover first so the punch returns to the current hover scale.
+            target.GetComponent<UIHoverScale>()?.CompleteAnimation();
+
             Tween punch = null;
             punch = target
                 .DOPunchScale(
@@ -342,6 +345,14 @@ namespace CryingSnow.FarmingIsland
 
             targetPunches[targetId] = punch;
             return punch;
+        }
+
+        internal void CompleteTargetPunch(RectTransform target)
+        {
+            if (target == null) return;
+            if (targetPunches.TryGetValue(target.GetInstanceID(), out Tween punch)
+                && punch != null && punch.IsActive())
+                punch.Complete();
         }
 
         private void Configure(UIManager owner)

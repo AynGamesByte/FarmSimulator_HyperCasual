@@ -33,8 +33,10 @@ namespace CryingSnow.FarmingIsland
             Instance = this;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
         }
 
@@ -119,11 +121,8 @@ namespace CryingSnow.FarmingIsland
                 QuestType.BuildBuilding,
                 site.SiteId);
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
             CloseBuildWindow(site);
-            IslandManager.Instance?.RequestSaveCheckpoint();
+            IslandManager.Instance?.SaveGameNow();
             return true;
         }
 
@@ -259,6 +258,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded) return;
             if (IslandManager.Instance == null) return;
 

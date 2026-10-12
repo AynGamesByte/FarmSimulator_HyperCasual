@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -39,13 +39,9 @@ namespace CryingSnow.FarmingIsland
 
         private void InitializeStartButton()
         {
-            // Get the default scene (first level) name
-            string defaultScenePath = SceneUtility.GetScenePathByBuildIndex(1);
-            string defaultSceneName = System.IO.Path.GetFileNameWithoutExtension(defaultScenePath);
-
-            // Get the name of the latest save file, if any
-            string latestFileName = SaveSystem.GetLatestSaveFileName();
-            string latestSceneName = string.IsNullOrEmpty(latestFileName) ? defaultSceneName : latestFileName;
+            int levelIndex = SceneManager.sceneCountInBuildSettings > 1 ? 1 : 0;
+            string defaultScenePath = SceneUtility.GetScenePathByBuildIndex(levelIndex);
+            string latestSceneName = System.IO.Path.GetFileNameWithoutExtension(defaultScenePath);
 
             // Add a listener to start loading the scene when the button is clicked
             startButton.onClick.AddListener(() =>

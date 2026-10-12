@@ -1,0 +1,29 @@
+PASS: Isolated Edit Mode without a live save or transaction
+PASS: Loaded unmodified profile starts clean
+PASS: 1000 ordinary mutations coalesce without serialization or Sync
+PASS: Older Sync confirms only its grant and preserves mutations during Sync
+PASS: Failed Sync keeps dirty progress and does not acknowledge paid delivery
+PASS: A later successful snapshot safely confirms recovered delivery
+PASS: Current schema preserves currency/settings/payment journal
+PASS: v7 cloud schema migrates without losing paid markers
+PASS: Corrupt/unknown progress rejected: {}
+PASS: Corrupt/unknown progress rejected: null
+PASS: Corrupt/unknown progress rejected: {broken
+PASS: Corrupt/unknown progress rejected: {"Coin":1,"Coin":2,"UnlockedIslands":[]}
+PASS: Corrupt/unknown progress rejected: {"Coin":0,"UnlockedIslands":[],"SaveVersion":
+PASS: Corrupt profile blocks saving/gameplay rather than creating empty progress
+PASS: Receipt grant requests acknowledged full save
+PASS: Paid goods exist before Sync, acknowledgement still pending
+PASS: Failed Sync retains grant journal and unconsumed receipt
+PASS: Retry of same receipt does not issue goods twice
+PASS: Only a successful matching snapshot authorizes Consume
+PASS: A new receipt grants again even when old cleanup was not synced
+PASS: Checkout/recovery cannot overlap an in-flight full Sync
+PASS: Consumable waits for external delivery acknowledgement
+PASS: Old-profile acknowledgement cannot consume into another account
+PASS: No full serialization before autosave deadline for ordinary mutations
+PASS: Dirty 30-second timer collects and persists exactly one complete snapshot
+PASS: Clean autosave interval does not save
+PASS: Single Editor JSON restores complete progress
+Measured existing Editor progress; it is not a downloaded cloud profile.
+PASS: Validation preserves authored scene dirty state

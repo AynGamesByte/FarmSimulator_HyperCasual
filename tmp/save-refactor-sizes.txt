@@ -1,0 +1,2 @@
+isolated-complete: utf8=2687, gzip=1105
+existing-editor-v7-migrated: utf8=13235, gzip=2439

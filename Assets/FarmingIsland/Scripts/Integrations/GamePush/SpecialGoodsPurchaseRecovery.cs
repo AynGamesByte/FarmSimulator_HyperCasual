@@ -7,7 +7,7 @@ namespace CryingSnow.FarmingIsland
     /// <summary>
     /// Restores permanent entitlements and finishes interrupted consumable
     /// deliveries. A consumable receipt is only consumed after its reward and
-    /// delivery marker have reached the local and GamePush saves.
+    /// delivery marker have reached the acknowledged GamePush snapshot.
     /// </summary>
     public static class SpecialGoodsPurchaseRecovery
     {
@@ -79,9 +79,25 @@ namespace CryingSnow.FarmingIsland
 
             MonetizationProgressData progress =
                 manager.LoadMonetizationProgressData();
+            GamePushService service = GamePushService.Instance;
+            if (service != null && service.GetUnconsumedPurchaseCount(offer.GamePushProductTag) > 1)
+                return false;
+            string receiptKey = service?.GetPurchaseReceiptKey(offer.GamePushProductTag) ?? string.Empty;
+#if !UNITY_EDITOR && UNITY_WEBGL
+            if (string.IsNullOrEmpty(receiptKey)) return false;
+#endif
             PendingConsumablePurchaseData pending =
                 FindPending(progress, offer.GamePushProductTag);
+            if (pending != null && pending.RewardGranted
+                && (string.IsNullOrEmpty(pending.ReceiptKey) || pending.ReceiptKey != receiptKey))
+            {
+                // The SDK exposes no guaranteed transaction ID. Do not interpret a
+                // changed fingerprint or a legacy tag-only grant as a new payment.
+                Debug.LogWarning($"[GamePush IAP] Ambiguous granted journal for {offer.GamePushProductTag}; keeping receipt unconsumed.");
+                return false;
+            }
 
+            bool journalChanged = pending == null || pending.ReceiptKey != receiptKey;
             if (pending == null)
             {
                 pending = new PendingConsumablePurchaseData(
@@ -90,13 +106,15 @@ namespace CryingSnow.FarmingIsland
                 progress.PendingConsumablePurchases.Add(pending);
             }
 
+            pending.ReceiptKey = receiptKey; // Bind only an ungranted journal to the available receipt.
+
             if (!pending.RewardGranted)
             {
                 if (!SpecialGoodsProgression.CanGrant(offer, inventory))
                 {
                     // Keep a durable marker and the platform receipt. Delivery
                     // can resume after the player frees inventory capacity.
-                    manager.SaveGameNow();
+                    if (journalChanged) manager.SaveGameNow();
                     return false;
                 }
 
@@ -106,8 +124,7 @@ namespace CryingSnow.FarmingIsland
                 pending.RewardGranted = true;
             }
 
-            // SaveGameNow writes the local snapshot first. Its callback fires
-            // only after the same snapshot has completed GamePush sync.
+            // Only successful Sync of the snapshot containing this grant acknowledges delivery.
             return manager.SaveGameNow(onSaved);
         }
 
@@ -122,18 +139,29 @@ namespace CryingSnow.FarmingIsland
                 productTag) != null;
         }
 
-        public static void CompleteConsumedPurchase(string productTag)
+        public static void CompleteConsumedPurchase(
+            string productTag,
+            string receiptKey = null,
+            Action<bool> onSaved = null)
         {
             IslandManager manager = IslandManager.Instance;
             if (manager == null || !manager.IsGameDataLoaded)
+            {
+                onSaved?.Invoke(false);
                 return;
+            }
 
-            MonetizationProgressData progress =
-                manager.LoadMonetizationProgressData();
-            if (!RemovePending(progress, productTag))
+            MonetizationProgressData progress = manager.LoadMonetizationProgressData();
+            PendingConsumablePurchaseData pending = FindPending(progress, productTag);
+            if (receiptKey != null && (pending == null || pending.ReceiptKey != receiptKey))
+            {
+                onSaved?.Invoke(false);
                 return;
-
-            manager.SaveGameNow();
+            }
+            RemovePending(progress, productTag);
+            // Also commits a previously removed but not yet acknowledged marker.
+            // The caller has either consumed the receipt or freshly verified its absence.
+            manager.SaveGameNow(onSaved);
         }
 
         public static void RestoreConsumablePurchases(
@@ -142,6 +170,7 @@ namespace CryingSnow.FarmingIsland
         {
             IslandManager manager = IslandManager.Instance;
             if (service == null
+                || service.IsPurchaseInProgress
                 || manager == null
                 || !manager.IsGameDataLoaded
                 || inventory == null
@@ -174,9 +203,6 @@ namespace CryingSnow.FarmingIsland
 
             if (removedStalePending)
                 manager.SaveGameNow();
-
-            if (service.IsPurchaseInProgress)
-                return;
 
             for (int i = 0; i < catalog.Offers.Count; i++)
             {
@@ -261,6 +287,11 @@ namespace CryingSnow.FarmingIsland
             }
 
             return removed;
+        }
+
+        public static void ResetRecoveryAttempts()
+        {
+            automaticRecoveryAttempts.Clear();
         }
 
         private static void EnsureCatalog()

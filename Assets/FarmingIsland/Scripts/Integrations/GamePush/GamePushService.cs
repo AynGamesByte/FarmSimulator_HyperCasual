@@ -15,11 +15,9 @@ namespace CryingSnow.FarmingIsland
     {
         private const float MinimumInterstitialInterval = 180f;
         private const float InitialFullscreenDelay = 30f;
+        private const float AutoInterstitialCheckInterval = 1f;
         // Number variable in the GamePush dashboard; the Inspector value is a fallback.
         private const string InterstitialIntervalVariableKey = "fullscreen_interval_seconds";
-        private const string DefaultCloudSaveFieldKey = "progress";
-        // Must be a Number field in the GamePush Players settings.
-        private const string LeaderboardExperienceFieldKey = "experience";
         public const string AutoSellProductTag = "AUTO_SELL";
 
         public readonly struct PaymentProductInfo
@@ -68,10 +66,12 @@ namespace CryingSnow.FarmingIsland
         public bool IsPausedByGamePush => pausedByService;
         public bool IsGameplayPaused => pausedByService || platformPaused
             || applicationPaused || !applicationHasFocus
-            || activeAdvertisementCount > 0;
+            || activeAdvertisementCount > 0
+            || (SaveManager.Instance != null && !SaveManager.Instance.CanPlay);
         internal bool HasBlockingGameplayUi => blockingGameplayWindows.Count > 0;
         public bool IsPaymentCatalogReady { get; private set; }
         public bool IsPurchaseInProgress { get; private set; }
+        internal bool IsSavingConsumableProgress { get; private set; }
         public bool HasVerifiedAutoSellPurchase { get; private set; }
         public bool IsPlatformSoundMuted { get; private set; }
         public bool IsPlatformSfxMuted { get; private set; }
@@ -93,10 +93,6 @@ namespace CryingSnow.FarmingIsland
         [SerializeField] private bool manageGamePause = true;
         [SerializeField] private bool pauseAudio = true;
 
-        [Header("Cloud Save")]
-        [SerializeField] private bool cloudSaveEnabled = true;
-        [SerializeField] private string cloudSaveFieldKey = DefaultCloudSaveFieldKey;
-
 #if UNITY_EDITOR
         [Header("Editor Debug")]
         [SerializeField] private bool useEditorInterstitialInterval = false;
@@ -107,6 +103,8 @@ namespace CryingSnow.FarmingIsland
 #endif
 
         private float nextAutoInterstitialTime;
+        private float nextAutoInterstitialCheckTime;
+        private string lastAutoInterstitialBlockReason;
         private float firstFullscreenAllowedTime;
         private bool fullscreenRequestInProgress;
         private bool normalGameplayStarted;
@@ -114,6 +112,10 @@ namespace CryingSnow.FarmingIsland
         private bool previousAudioPause;
         private bool pausedByService;
         private bool playerPurchasesReady;
+        private Action<bool> receiptsFetched;
+        private bool paymentFetchInProgress;
+        private int paymentFetchPlayerId;
+        private Coroutine receiptFetchTimeout;
         private bool gameplaySceneReady;
         private bool gameplaySignalActive;
         private bool applicationHasFocus = true;
@@ -133,22 +135,10 @@ namespace CryingSnow.FarmingIsland
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 #if UNITY_WEBGL || UNITY_EDITOR
-        private sealed class PlayerSyncRequest
-        {
-            public string CloudSaveJson;
-            public bool ForceOverride;
-            public bool CloudOnly;
-            public Action<bool> OnCompleted;
-        }
-
         private readonly List<FetchProducts> paymentProducts =
             new List<FetchProducts>();
         private readonly List<FetchPlayerPurchases> playerPurchases =
             new List<FetchPlayerPurchases>();
-        private readonly Queue<PlayerSyncRequest> playerSyncQueue =
-            new Queue<PlayerSyncRequest>();
-        private PlayerSyncRequest activePlayerSync;
-        private Coroutine editorSyncCompletionCoroutine;
         private Coroutine consumableRecoveryCoroutine;
         private Coroutine gameReadyCoroutine;
         private bool gameReadySent;
@@ -214,9 +204,6 @@ namespace CryingSnow.FarmingIsland
             GP_Payments.OnFetchProductsError += HandlePaymentProductsError;
             GP_Payments.OnFetchPlayerPurchases += HandlePlayerPurchases;
 
-            GP_Player.OnSyncComplete += HandlePlayerSyncComplete;
-            GP_Player.OnSyncError += HandlePlayerSyncError;
-
             if (GP_Init.isReady)
             {
                 HandleReady();
@@ -262,15 +249,6 @@ namespace CryingSnow.FarmingIsland
             GP_Payments.OnFetchProductsError -= HandlePaymentProductsError;
             GP_Payments.OnFetchPlayerPurchases -= HandlePlayerPurchases;
 
-            GP_Player.OnSyncComplete -= HandlePlayerSyncComplete;
-            GP_Player.OnSyncError -= HandlePlayerSyncError;
-
-            if (editorSyncCompletionCoroutine != null)
-            {
-                StopCoroutine(editorSyncCompletionCoroutine);
-                editorSyncCompletionCoroutine = null;
-            }
-
             if (consumableRecoveryCoroutine != null)
             {
                 StopCoroutine(consumableRecoveryCoroutine);
@@ -283,7 +261,6 @@ namespace CryingSnow.FarmingIsland
                 gameReadyCoroutine = null;
             }
 
-            FailQueuedPlayerSyncs();
 #endif
         }
 
@@ -297,15 +274,58 @@ namespace CryingSnow.FarmingIsland
                     RefreshGameplayLifecycle();
             }
 
-            if (!autoInterstitialEnabled || !IsReady || !normalGameplayStarted)
+            if (!autoInterstitialEnabled || !IsReady
+                || Time.unscaledTime < nextAutoInterstitialCheckTime)
                 return;
 
-            if (fullscreenRequestInProgress
-                || Time.unscaledTime < nextAutoInterstitialTime
-                || !gameplaySignalActive)
+            nextAutoInterstitialCheckTime =
+                Time.unscaledTime + AutoInterstitialCheckInterval;
+
+            if (!normalGameplayStarted)
+            {
+                LogAutoInterstitialBlock("tutorial is not complete");
+                return;
+            }
+
+            if (Time.unscaledTime < nextAutoInterstitialTime)
                 return;
 
-            TryShowTimerInterstitial();
+            if (fullscreenRequestInProgress)
+            {
+                LogAutoInterstitialBlock("waiting for fullscreen close callback");
+                return;
+            }
+
+            if (!gameplaySignalActive)
+            {
+                LogAutoInterstitialBlock(
+                    $"gameplay inactive: sceneReady={gameplaySceneReady}, "
+                    + $"focus={applicationHasFocus}, appPaused={applicationPaused}, "
+                    + $"platformPaused={platformPaused}, ads={activeAdvertisementCount}, "
+                    + $"overlays={activePlatformOverlayCount}, "
+                    + $"payment={paymentOverlayActive}, windows={blockingGameplayWindows.Count}");
+                return;
+            }
+
+            if (TryShowTimerInterstitial())
+            {
+                lastAutoInterstitialBlockReason = null;
+                Debug.Log("[GamePush Ads] Timer fullscreen requested (with countdown).");
+            }
+            else
+            {
+                LogAutoInterstitialBlock("SDK fullscreen unavailable or another ad is playing");
+            }
+        }
+
+        private void LogAutoInterstitialBlock(string reason)
+        {
+            if (string.Equals(lastAutoInterstitialBlockReason, reason,
+                StringComparison.Ordinal))
+                return;
+
+            lastAutoInterstitialBlockReason = reason;
+            Debug.Log($"[GamePush Ads] Timer fullscreen blocked: {reason}.");
         }
 
         private void OnApplicationFocus(bool hasFocus)
@@ -537,107 +557,7 @@ namespace CryingSnow.FarmingIsland
             Func<Action<bool>, bool> beginDelivery,
             Action<bool> onCompleted = null)
         {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (string.IsNullOrWhiteSpace(productTag)
-                || beginDelivery == null
-                || !ArePaymentsAvailable()
-                || IsPurchaseInProgress
-                || !TryGetPaymentProduct(productTag, out _))
-            {
-                return false;
-            }
-
-            IsPurchaseInProgress = true;
-            PaymentsChanged?.Invoke();
-
-            bool completed = false;
-            bool deliveryStarted = false;
-            bool consumptionStarted = false;
-            void Complete(bool success)
-            {
-                if (completed)
-                    return;
-
-                completed = true;
-                if (success)
-                    RemoveConsumedPurchase(productTag);
-
-                CompletePurchase(success, onCompleted);
-            }
-
-            void ConsumeAfterDelivery(bool deliverySaved)
-            {
-                if (completed || !deliverySaved)
-                {
-                    Complete(false);
-                    return;
-                }
-
-                if (consumptionStarted)
-                    return;
-
-                consumptionStarted = true;
-                GP_Payments.Consume(
-                    productTag,
-                    _ =>
-                    {
-                        try
-                        {
-                            SpecialGoodsPurchaseRecovery
-                                .CompleteConsumedPurchase(productTag);
-                        }
-                        finally
-                        {
-                            Complete(true);
-                        }
-                    },
-                    () => Complete(false));
-            }
-
-            void Deliver()
-            {
-                if (completed || deliveryStarted)
-                    return;
-
-                deliveryStarted = true;
-                bool started;
-                try
-                {
-                    started = beginDelivery(ConsumeAfterDelivery);
-                }
-                catch (Exception exception)
-                {
-                    Debug.LogException(exception);
-                    started = false;
-                }
-
-                if (!started)
-                    Complete(false);
-            }
-
-            if (HasPlayerPurchase(productTag))
-            {
-                Deliver();
-                return true;
-            }
-
-            SetPaymentOverlayActive(true);
-            GP_Payments.Purchase(
-                productTag,
-                _ =>
-                {
-                    SetPaymentOverlayActive(false);
-                    Deliver();
-                },
-                () =>
-                {
-                    SetPaymentOverlayActive(false);
-                    Complete(false);
-                });
-            return true;
-#else
-            return false;
-#endif
+            return BeginConsumableTransaction(productTag, beginDelivery, onCompleted, allowCheckout: true);
         }
 
         public bool TryResumeConsumablePurchase(
@@ -645,87 +565,198 @@ namespace CryingSnow.FarmingIsland
             Func<Action<bool>, bool> beginDelivery,
             Action<bool> onCompleted = null)
         {
+            return BeginConsumableTransaction(productTag, beginDelivery, onCompleted, allowCheckout: false);
+        }
+
+        private bool BeginConsumableTransaction(
+            string productTag,
+            Func<Action<bool>, bool> beginDelivery,
+            Action<bool> onCompleted,
+            bool allowCheckout)
+        {
 #if UNITY_WEBGL || UNITY_EDITOR
+            SaveManager saves = SaveManager.Instance;
+            if (saves == null || !saves.CanPlay || saves.IsSyncing) return false;
+            GameData purchaseData = saves.Data;
+            bool SameProfile() => ReferenceEquals(saves.Data, purchaseData) && saves.IsProfileCurrent(saves.PlayerId);
             if (string.IsNullOrWhiteSpace(productTag)
                 || beginDelivery == null
+                || !ArePaymentsAvailable()
                 || IsPurchaseInProgress
-                || !HasPlayerPurchase(productTag))
-            {
+                || (allowCheckout && !TryGetPaymentProduct(productTag, out _)))
                 return false;
-            }
 
             IsPurchaseInProgress = true;
             PaymentsChanged?.Invoke();
-
+            string receiptKey = string.Empty;
             bool completed = false;
+            bool deliveryStarted = false;
             bool consumptionStarted = false;
             void Complete(bool success)
             {
-                if (completed)
-                    return;
-
+                if (completed) return;
                 completed = true;
-                if (success)
-                    RemoveConsumedPurchase(productTag);
-
-                CompletePurchase(success, onCompleted);
+                CompletePurchase(success && SameProfile(), onCompleted);
             }
 
             void ConsumeAfterDelivery(bool deliverySaved)
             {
-                if (completed || !deliverySaved)
+                if (completed) return;
+                IsSavingConsumableProgress = false;
+                if (!deliverySaved || !SameProfile()) { Complete(false); return; }
+                if (consumptionStarted) return;
+                consumptionStarted = true;
+                GP_Payments.Consume(productTag, _ =>
                 {
+                    if (!SameProfile()) { Complete(false); return; }
+                    // The transaction stays locked through the acknowledged journal cleanup.
+                    RemoveConsumedPurchase(productTag);
+                    IsSavingConsumableProgress = true;
+                    SpecialGoodsPurchaseRecovery.CompleteConsumedPurchase(
+                        productTag, receiptKey, cleaned =>
+                        {
+                            if (!cleaned)
+                                Debug.LogWarning($"[GamePush IAP] Reward saved and {productTag} consumed; journal cleanup was not acknowledged. Next checkout still requires a clean boundary.");
+                            Complete(true); // The paid goods were saved before Consume, even if cleanup failed.
+                        });
+                }, () => Complete(false));
+            }
+
+            void Deliver()
+            {
+                if (completed || deliveryStarted) return;
+                if (!SameProfile()) { Complete(false); return; }
+                deliveryStarted = true;
+                IsSavingConsumableProgress = true;
+                try
+                {
+                    if (!beginDelivery(ConsumeAfterDelivery)) Complete(false);
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                    Complete(false);
+                }
+            }
+
+            void ReadPaidReceipt(bool fetched)
+            {
+                if (completed) return;
+                if (!fetched || !SameProfile()) { Complete(false); return; }
+                receiptKey = GetPurchaseReceiptKey(productTag);
+                if (string.IsNullOrEmpty(receiptKey))
+                {
+                    Debug.LogWarning($"[GamePush IAP] Cannot identify a single outstanding receipt for {productTag}; no grant or Consume.");
                     Complete(false);
                     return;
                 }
+                Deliver();
+            }
 
-                if (consumptionStarted)
+            void Checkout()
+            {
+                IsSavingConsumableProgress = false;
+                SetPaymentOverlayActive(true);
+                GP_Payments.Purchase(productTag, _ =>
+                {
+                    SetPaymentOverlayActive(false);
+#if UNITY_EDITOR
+                    // The installed Editor emulator does not create a receipt on Purchase.
+                    Deliver();
+#else
+                    FetchPurchaseReceipts(ReadPaidReceipt);
+#endif
+                }, () => Complete(false));
+            }
+
+            // Fresh absence of a receipt plus an acknowledged empty journal forms
+            // the boundary between two purchases, even if their fingerprints match.
+            FetchPurchaseReceipts(fetched =>
+            {
+                if (completed) return;
+                if (!fetched || !SameProfile()) { Complete(false); return; }
+                int count = GetUnconsumedPurchaseCount(productTag);
+                if (count > 1)
+                {
+                    Debug.LogWarning($"[GamePush IAP] Multiple outstanding receipts for {productTag}; tag-based Consume is ambiguous.");
+                    Complete(false);
                     return;
-
-                consumptionStarted = true;
-                GP_Payments.Consume(
-                    productTag,
-                    _ =>
-                    {
-                        try
-                        {
-                            SpecialGoodsPurchaseRecovery
-                                .CompleteConsumedPurchase(productTag);
-                        }
-                        finally
-                        {
-                            Complete(true);
-                        }
-                    },
-                    () => Complete(false));
-            }
-
-            bool started;
-            try
-            {
-                started = beginDelivery(ConsumeAfterDelivery);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                started = false;
-            }
-
-            if (!started)
-                Complete(false);
-
+                }
+                if (count == 1) { ReadPaidReceipt(true); return; }
+                IsSavingConsumableProgress = true;
+                SpecialGoodsPurchaseRecovery.CompleteConsumedPurchase(productTag, null, cleaned =>
+                {
+                    if (completed) return;
+                    if (!cleaned || !SameProfile()) { Complete(false); return; }
+                    if (allowCheckout) Checkout();
+                    else Complete(true); // Recovery never starts a new paid checkout.
+                });
+            });
             return true;
 #else
             return false;
 #endif
         }
 
+        public string GetPurchaseReceiptKey(string productTag)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            // This is a fingerprint of available SDK fields, NOT a guaranteed transaction ID.
+            // Keep its format for existing journals; never select the first of several receipts.
+            if (GetUnconsumedPurchaseCount(productTag) != 1) return string.Empty;
+            int productId = GetPaymentProductId(productTag);
+            for (int i = 0; i < playerPurchases.Count; i++)
+            {
+                FetchPlayerPurchases receipt = playerPurchases[i];
+                if (!PurchaseMatches(receipt, productTag, productId)) continue;
+                string identity = receipt.productId + "|" + receipt.tag + "|"
+                    + receipt.createdAt + "|" + receipt.payload;
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    return Convert.ToBase64String(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(identity)));
+            }
+#endif
+            return string.Empty;
+        }
+
+        internal int GetUnconsumedPurchaseCount(string productTag)
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            int count = 0;
+            int productId = GetPaymentProductId(productTag);
+            for (int i = 0; i < playerPurchases.Count; i++)
+                if (PurchaseMatches(playerPurchases[i], productTag, productId)) count++;
+            return count;
+#else
+            return 0;
+#endif
+        }
+
+#if UNITY_WEBGL || UNITY_EDITOR
+        private void FetchPurchaseReceipts(Action<bool> completed)
+        {
+            receiptsFetched = completed;
+            receiptFetchTimeout = StartCoroutine(WaitForPurchaseReceipt());
+            RefreshPayments();
+        }
+
+        private IEnumerator WaitForPurchaseReceipt()
+        {
+            yield return new WaitForSecondsRealtime(20f);
+            receiptFetchTimeout = null;
+            Action<bool> failed = receiptsFetched;
+            receiptsFetched = null;
+            failed?.Invoke(false); // No receipt is consumed after a failed/unknown fetch.
+        }
+#endif
+
         public void RefreshPayments()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady)
-                return;
-
+            if (!IsReady || paymentFetchInProgress
+                || (IsPurchaseInProgress && receiptsFetched == null)) return;
+            paymentFetchInProgress = true;
+            paymentFetchPlayerId = GP_Player.GetID();
+            playerPurchasesReady = false;
             GP_Payments.Fetch();
 #endif
         }
@@ -770,6 +801,10 @@ namespace CryingSnow.FarmingIsland
             Action<bool> onCompleted = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
+            SaveManager saves = SaveManager.Instance;
+            if (saves == null || !saves.CanPlay || saves.IsSyncing) return false;
+            GameData purchaseData = saves.Data;
+            bool SameProfile() => ReferenceEquals(saves.Data, purchaseData) && saves.IsProfileCurrent(saves.PlayerId);
             if (string.IsNullOrWhiteSpace(productTag) || IsPurchaseInProgress)
                 return false;
 
@@ -790,6 +825,7 @@ namespace CryingSnow.FarmingIsland
                 if (completed)
                     return;
 
+                success = success && SameProfile();
                 completed = true;
                 CompletePurchase(success, result =>
                 {
@@ -866,6 +902,13 @@ namespace CryingSnow.FarmingIsland
             finally
             {
                 SetPaymentOverlayActive(false);
+                receiptsFetched = null;
+                if (receiptFetchTimeout != null)
+                {
+                    StopCoroutine(receiptFetchTimeout);
+                    receiptFetchTimeout = null;
+                }
+                IsSavingConsumableProgress = false;
                 IsPurchaseInProgress = false;
                 PaymentsChanged?.Invoke();
                 RefreshPayments();
@@ -985,36 +1028,6 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
-        public void SetScore(int score)
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady) return;
-
-            GP_Player.SetScore(score);
-#endif
-        }
-
-        public void SetLeaderboardExperience(int experience)
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady) return;
-
-            GP_Player.Set(LeaderboardExperienceFieldKey, Mathf.Max(0, experience));
-#endif
-        }
-
-        public bool IsLeaderboardProgressCurrent(int level, int experience)
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady
-                && Mathf.Approximately(GP_Player.GetScore(), level)
-                && GP_Player.GetInt(LeaderboardExperienceFieldKey)
-                    == Mathf.Max(0, experience);
-#else
-            return false;
-#endif
-        }
-
         public void AddScore(int score)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
@@ -1022,76 +1035,6 @@ namespace CryingSnow.FarmingIsland
 
             GP_Player.AddScore(score);
 #endif
-        }
-
-        public void SyncPlayer(bool forceOverride = false, Action<bool> onCompleted = null)
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady)
-            {
-                onCompleted?.Invoke(false);
-                return;
-            }
-
-            EnqueuePlayerSync(new PlayerSyncRequest
-            {
-                ForceOverride = forceOverride,
-                CloudOnly = true,
-                OnCompleted = onCompleted
-            });
-#else
-            onCompleted?.Invoke(false);
-#endif
-        }
-
-        public bool TryGetCloudSaveJson(out string json)
-        {
-            json = string.Empty;
-
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanUseCloudSave()) return false;
-
-            json = GP_Player.GetString(cloudSaveFieldKey);
-            return !string.IsNullOrWhiteSpace(json);
-#else
-            return false;
-#endif
-        }
-
-        public bool TryGetCloudPlayerId(out int playerId)
-        {
-            playerId = 0;
-
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanUseCloudSave()) return false;
-
-            try
-            {
-                playerId = GP_Player.GetID();
-                return playerId > 0;
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning(
-                    $"GamePushService: failed to read player id: "
-                    + exception.Message);
-                playerId = 0;
-                return false;
-            }
-#else
-            return false;
-#endif
-        }
-
-        public bool TryGetServerUtcTicks(out long utcTicks)
-        {
-            if (!CanUseCloudSave())
-            {
-                utcTicks = 0L;
-                return false;
-            }
-
-            return TryGetGamePushUtcTicks(out utcTicks);
         }
 
         private bool TryGetGamePushUtcTicks(out long utcTicks)
@@ -1129,27 +1072,6 @@ namespace CryingSnow.FarmingIsland
             return service != null && service.TryGetGamePushUtcTicks(out long utcTicks)
                 ? new DateTime(utcTicks, DateTimeKind.Utc)
                 : DateTime.UtcNow;
-        }
-
-        public bool SaveCloudJson(
-            string json,
-            bool forceOverride = false,
-            Action<bool> onCompleted = null)
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanUseCloudSave() || string.IsNullOrWhiteSpace(json)) return false;
-
-            EnqueuePlayerSync(new PlayerSyncRequest
-            {
-                CloudSaveJson = json,
-                ForceOverride = forceOverride,
-                CloudOnly = true,
-                OnCompleted = onCompleted
-            });
-            return true;
-#else
-            return false;
-#endif
         }
 
         public bool CanShowTimerInterstitial()
@@ -1219,8 +1141,7 @@ namespace CryingSnow.FarmingIsland
 
         private IEnumerator SendGameReadyWhenGameplayIsReady()
         {
-            // Ready subscribers can replace the local save with a newer cloud
-            // save and reload the scene. Let that reconciliation run first.
+            // Wait for SDK progress, gameplay restoration and the first rendered UI frame.
             yield return null;
 
             while (IsReady)
@@ -1243,6 +1164,7 @@ namespace CryingSnow.FarmingIsland
                     GP_Game.GameReady();
                 }
 
+                SaveManager.Instance?.NotifyGameplayReady();
                 gameplaySceneReady = true;
                 gameReadyCoroutine = null;
                 RefreshGameplayLifecycle();
@@ -1287,93 +1209,6 @@ namespace CryingSnow.FarmingIsland
                 && player.IsControllable
                 && inventory != null
                 && inventory.IsInitialized;
-        }
-
-        private void EnqueuePlayerSync(PlayerSyncRequest request)
-        {
-            if (request == null)
-                return;
-
-            playerSyncQueue.Enqueue(request);
-            StartNextPlayerSync();
-        }
-
-        private void StartNextPlayerSync()
-        {
-            if (activePlayerSync != null || playerSyncQueue.Count == 0)
-                return;
-
-            activePlayerSync = playerSyncQueue.Dequeue();
-            if (!string.IsNullOrWhiteSpace(activePlayerSync.CloudSaveJson))
-            {
-                GP_Player.Set(
-                    cloudSaveFieldKey,
-                    activePlayerSync.CloudSaveJson);
-            }
-
-            if (activePlayerSync.CloudOnly)
-            {
-                GP_Player.Sync(
-                    SyncStorageType.cloud,
-                    activePlayerSync.ForceOverride);
-            }
-            else
-            {
-                GP_Player.Sync(activePlayerSync.ForceOverride);
-            }
-
-#if UNITY_EDITOR
-            if (editorSyncCompletionCoroutine != null)
-                StopCoroutine(editorSyncCompletionCoroutine);
-            editorSyncCompletionCoroutine =
-                StartCoroutine(CompleteEditorPlayerSyncNextFrame());
-#endif
-        }
-
-#if UNITY_EDITOR
-        private IEnumerator CompleteEditorPlayerSyncNextFrame()
-        {
-            yield return null;
-            editorSyncCompletionCoroutine = null;
-            HandlePlayerSyncComplete();
-        }
-#endif
-
-        private void HandlePlayerSyncComplete()
-        {
-            CompleteActivePlayerSync(true);
-        }
-
-        private void HandlePlayerSyncError()
-        {
-            CompleteActivePlayerSync(false);
-        }
-
-        private void CompleteActivePlayerSync(bool success)
-        {
-            PlayerSyncRequest completed = activePlayerSync;
-            if (completed == null)
-                return;
-
-            activePlayerSync = null;
-            try
-            {
-                completed.OnCompleted?.Invoke(success);
-            }
-            finally
-            {
-                StartNextPlayerSync();
-            }
-        }
-
-        private void FailQueuedPlayerSyncs()
-        {
-            PlayerSyncRequest active = activePlayerSync;
-            activePlayerSync = null;
-            active?.OnCompleted?.Invoke(false);
-
-            while (playerSyncQueue.Count > 0)
-                playerSyncQueue.Dequeue().OnCompleted?.Invoke(false);
         }
 
         private bool HasPlayerPurchase(string productTag)
@@ -1425,13 +1260,16 @@ namespace CryingSnow.FarmingIsland
 
         private void RemoveConsumedPurchase(string productTag)
         {
-            // Do not reuse a stale owned entry for an immediate repeat click
-            // while the asynchronous post-purchase Fetch is still in flight.
+            // Only one outstanding receipt was allowed into this transaction.
+            // Do not silently discard additional payments from the cache.
             int productId = GetPaymentProductId(productTag);
             for (int i = playerPurchases.Count - 1; i >= 0; i--)
             {
                 if (PurchaseMatches(playerPurchases[i], productTag, productId))
+                {
                     playerPurchases.RemoveAt(i);
+                    break;
+                }
             }
         }
 
@@ -1454,6 +1292,15 @@ namespace CryingSnow.FarmingIsland
 
         private void HandlePaymentProductsError()
         {
+            paymentFetchInProgress = false;
+            Action<bool> failed = receiptsFetched;
+            receiptsFetched = null;
+            if (receiptFetchTimeout != null)
+            {
+                StopCoroutine(receiptFetchTimeout);
+                receiptFetchTimeout = null;
+            }
+            failed?.Invoke(false);
             IsPaymentCatalogReady = true;
             RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
@@ -1462,6 +1309,16 @@ namespace CryingSnow.FarmingIsland
         private void HandlePlayerPurchases(
             List<FetchPlayerPurchases> purchases)
         {
+            bool previousProfile = paymentFetchInProgress && paymentFetchPlayerId != GP_Player.GetID();
+            paymentFetchInProgress = false;
+            if (previousProfile)
+            {
+                Action<bool> cancelled = receiptsFetched;
+                receiptsFetched = null;
+                cancelled?.Invoke(false);
+                RefreshPayments();
+                return;
+            }
             playerPurchases.Clear();
             if (purchases != null)
             {
@@ -1473,6 +1330,14 @@ namespace CryingSnow.FarmingIsland
             }
 
             playerPurchasesReady = true;
+            Action<bool> fetched = receiptsFetched;
+            receiptsFetched = null;
+            if (receiptFetchTimeout != null)
+            {
+                StopCoroutine(receiptFetchTimeout);
+                receiptFetchTimeout = null;
+            }
+            fetched?.Invoke(true);
             RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
         }
@@ -1599,6 +1464,7 @@ namespace CryingSnow.FarmingIsland
         private void HandleInterstitialClose(bool success)
         {
             fullscreenRequestInProgress = false;
+            Debug.Log($"[GamePush Ads] Fullscreen closed: success={success}.");
             ScheduleNextAutoInterstitial();
             RefreshGamePause();
         }
@@ -1620,6 +1486,7 @@ namespace CryingSnow.FarmingIsland
             bool shouldBeActive = IsReady
                 && gameReadySent
                 && gameplaySceneReady
+                && (SaveManager.Instance == null || SaveManager.Instance.CanPlay)
                 && applicationHasFocus
                 && !applicationPaused
                 && !platformPaused
@@ -1681,6 +1548,9 @@ namespace CryingSnow.FarmingIsland
                 ? delaySeconds
                 : GetAutoInterstitialInterval();
             nextAutoInterstitialTime = Time.unscaledTime + delay;
+            nextAutoInterstitialCheckTime = 0f;
+            lastAutoInterstitialBlockReason = null;
+            Debug.Log($"[GamePush Ads] Timer fullscreen scheduled in {delay:F1}s.");
         }
 
         private float GetAutoInterstitialInterval()
@@ -1773,16 +1643,6 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
-        private bool CanUseCloudSave()
-        {
-#if UNITY_EDITOR
-            if (LocalPlaytestSaveMode.IgnoreCloudSaves)
-                return false;
-#endif
-
-            return IsReady && cloudSaveEnabled && !string.IsNullOrWhiteSpace(cloudSaveFieldKey);
-        }
-
 #if UNITY_WEBGL || UNITY_EDITOR
         private static Order ParseOrder(string value)
         {
@@ -1795,10 +1655,38 @@ namespace CryingSnow.FarmingIsland
         }
 #endif
 
+        internal void RefreshSaveState()
+        {
+            RefreshGamePause();
+            RefreshGameplayLifecycle();
+        }
+
+        internal void RetryPurchaseRecoveryAfterSave()
+        {
+#if UNITY_WEBGL || UNITY_EDITOR
+            if (IsPurchaseInProgress || !playerPurchasesReady) return;
+            SpecialGoodsPurchaseRecovery.ResetRecoveryAttempts();
+            ScheduleConsumablePurchaseRecovery();
+#endif
+        }
+
+        internal void ResetPlayerPurchases()
+        {
+            confirmedPermanentPurchases.Clear();
+            HasVerifiedAutoSellPurchase = false;
+            SpecialGoodsPurchaseRecovery.ResetRecoveryAttempts();
+#if UNITY_WEBGL || UNITY_EDITOR
+            playerPurchases.Clear();
+            playerPurchasesReady = false;
+            RefreshPayments();
+#endif
+        }
+
         private bool ShouldManagePause()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return manageGamePause && !ProjectData.AUTO_PAUSE_ON_ADS;
+            return (SaveManager.Instance != null && !SaveManager.Instance.CanPlay)
+                || (manageGamePause && !ProjectData.AUTO_PAUSE_ON_ADS);
 #else
             return false;
 #endif
@@ -1807,7 +1695,8 @@ namespace CryingSnow.FarmingIsland
         private void RefreshGamePause()
         {
             if (platformPaused || applicationPaused || !applicationHasFocus
-                || activeAdvertisementCount > 0)
+                || activeAdvertisementCount > 0
+                || (SaveManager.Instance != null && !SaveManager.Instance.CanPlay))
                 PauseGame();
             else
                 ResumeGame();
@@ -1831,7 +1720,7 @@ namespace CryingSnow.FarmingIsland
 
         private void ResumeGame()
         {
-            if (!ShouldManagePause() || !pausedByService) return;
+            if (!pausedByService) return;
 
             pausedByService = false;
             Time.timeScale = previousTimeScale;
@@ -1930,21 +1819,11 @@ namespace CryingSnow.FarmingIsland
         [ContextMenu("GamePush/Log Cloud Save")]
         private void LogCloudSave()
         {
-            bool hasSave = TryGetCloudSaveJson(out string json);
+            string json = GP_Init.isReady ? GP_Player.GetString(SaveManager.ProgressField) : string.Empty;
+            bool hasSave = !string.IsNullOrWhiteSpace(json);
             Debug.Log($"GamePushService: cloudSave hasSave={hasSave}, length={(json != null ? json.Length : 0)}");
         }
 
-        [ContextMenu("GamePush/Clear Cloud Save Field")]
-        private void ClearCloudSaveField()
-        {
-#if UNITY_WEBGL || UNITY_EDITOR
-            if (!CanUseCloudSave()) return;
-
-            GP_Player.Set(cloudSaveFieldKey, string.Empty);
-            GP_Player.Sync(SyncStorageType.cloud, true);
-            Debug.Log("GamePushService: cloud save field cleared");
-#endif
-        }
 #endif
     }
 }

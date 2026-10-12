@@ -1,0 +1,22 @@
+{
+  "Assets/_Recovery/0.unity": {
+    "old": 22,
+    "alternate": 0
+  },
+  "Assets/PREFABS/UI/Slot_1.prefab": {
+    "old": 0,
+    "alternate": 1
+  },
+  "Assets/FarmingIsland/Sprites/_Sprite_Atlas.spriteatlas": {
+    "old": 4,
+    "alternate": 0
+  },
+  "Assets/FarmingIsland/Resources/UI/RewardsHubWindow.prefab": {
+    "old": 1,
+    "alternate": 21
+  },
+  "Assets/FarmingIsland/Prefabs/UI/RewardHubWindow.prefab": {
+    "old": 22,
+    "alternate": 0
+  }
+}

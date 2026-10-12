@@ -1,0 +1,62 @@
+[
+  {
+    "file": "Assets/FarmingIsland/Scripts/Animals/AnimalHabitat.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Buildings/BuildingManager.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Customization/CustomizationManager.cs",
+    "removed_cash_calls": 2
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/DailyQuests/DailyQuestManager.cs",
+    "removed_cash_calls": 2
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/DailyRewards/DailyLoginManager.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Farming/FarmWorkerHouse.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Farming/Silo.cs",
+    "removed_cash_calls": 2
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Orders/OrderBoard.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/PlaytimeRewards/PlaytimeRewardManager.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Production/KitchenBuilding.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Production/ProductionBuilding.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Quests/QuestManager.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Tools/ToolProgression.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/Traps/TrapBuilding.cs",
+    "removed_cash_calls": 1
+  },
+  {
+    "file": "Assets/FarmingIsland/Scripts/UI/Merchant/SpecialGoodsShopWindow.cs",
+    "removed_cash_calls": 1
+  }
+]

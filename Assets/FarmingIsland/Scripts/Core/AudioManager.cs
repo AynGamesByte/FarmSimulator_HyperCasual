@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -9,10 +9,6 @@ namespace CryingSnow.FarmingIsland
 {
     public class AudioManager : MonoBehaviour
     {
-        private const string SfxEnabledPrefsKey = "SFX ON";
-        private const string BgmEnabledPrefsKey = "BGM ON";
-        private const string SfxVolumePrefsKey = "SFX Volume Value";
-        private const string BgmVolumePrefsKey = "BGM Volume Value";
         private const float DefaultSfxVolume = 0.8f;
         private const float DefaultBgmVolume = 0.6f;
 
@@ -103,11 +99,13 @@ namespace CryingSnow.FarmingIsland
             if (Instance != this)
                 return;
 
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded += InitializeAudioSettings;
             BindPlatformSoundState();
         }
 
         private void OnDisable()
         {
+            if (SaveManager.Instance != null) SaveManager.Instance.Loaded -= InitializeAudioSettings;
             if (platformSoundSource != null)
             {
                 platformSoundSource.PlatformSoundStateChanged -=
@@ -144,18 +142,11 @@ namespace CryingSnow.FarmingIsland
 
         private void InitializeAudioSettings()
         {
-            IsSFXOn = PlayerPrefs.GetInt(SfxEnabledPrefsKey, 1) > 0;
-            IsBGMOn = PlayerPrefs.GetInt(BgmEnabledPrefsKey, 1) > 0;
-
-            float savedSfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(
-                SfxVolumePrefsKey,
-                DefaultSfxVolume));
-            float savedBgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(
-                BgmVolumePrefsKey,
-                DefaultBgmVolume));
-
-            SFXVolume = IsSFXOn ? savedSfxVolume : 0f;
-            BGMVolume = IsBGMOn ? savedBgmVolume : 0f;
+            UserSettingsData settings = SaveManager.Settings;
+            IsSFXOn = settings.SfxEnabled;
+            IsBGMOn = settings.MusicEnabled;
+            SFXVolume = IsSFXOn ? settings.SfxVolume : 0f;
+            BGMVolume = IsBGMOn ? settings.MusicVolume : 0f;
             ApplyEffectiveSFXVolume();
             ApplyEffectiveBGMVolume();
         }
@@ -164,9 +155,7 @@ namespace CryingSnow.FarmingIsland
         {
             if (isOn)
             {
-                float savedVolume = PlayerPrefs.GetFloat(
-                    SfxVolumePrefsKey,
-                    DefaultSfxVolume);
+                float savedVolume = SaveManager.Settings.SfxVolume;
                 SetSFXVolume(savedVolume > 0.0001f
                     ? savedVolume
                     : DefaultSfxVolume);
@@ -176,16 +165,15 @@ namespace CryingSnow.FarmingIsland
             IsSFXOn = false;
             SFXVolume = 0f;
             ApplyEffectiveSFXVolume();
-            PlayerPrefs.SetInt(SfxEnabledPrefsKey, 0);
+            SaveManager.Settings.SfxEnabled = false;
+            SaveManager.Instance?.MarkDirty();
         }
 
         public void SetBGM(bool isOn)
         {
             if (isOn)
             {
-                float savedVolume = PlayerPrefs.GetFloat(
-                    BgmVolumePrefsKey,
-                    DefaultBgmVolume);
+                float savedVolume = SaveManager.Settings.MusicVolume;
                 SetBGMVolume(savedVolume > 0.0001f
                     ? savedVolume
                     : DefaultBgmVolume);
@@ -195,7 +183,8 @@ namespace CryingSnow.FarmingIsland
             IsBGMOn = false;
             BGMVolume = 0f;
             ApplyEffectiveBGMVolume();
-            PlayerPrefs.SetInt(BgmEnabledPrefsKey, 0);
+            SaveManager.Settings.MusicEnabled = false;
+            SaveManager.Instance?.MarkDirty();
         }
 
         public void SetSFXVolume(float volume)
@@ -204,8 +193,9 @@ namespace CryingSnow.FarmingIsland
             IsSFXOn = SFXVolume > 0.0001f;
 
             ApplyEffectiveSFXVolume();
-            PlayerPrefs.SetFloat(SfxVolumePrefsKey, SFXVolume);
-            PlayerPrefs.SetInt(SfxEnabledPrefsKey, IsSFXOn ? 1 : 0);
+            SaveManager.Settings.SfxVolume = SFXVolume;
+            SaveManager.Settings.SfxEnabled = IsSFXOn;
+            SaveManager.Instance?.MarkDirty();
         }
 
         public void SetBGMVolume(float volume)
@@ -214,8 +204,9 @@ namespace CryingSnow.FarmingIsland
             IsBGMOn = BGMVolume > 0.0001f;
 
             ApplyEffectiveBGMVolume();
-            PlayerPrefs.SetFloat(BgmVolumePrefsKey, BGMVolume);
-            PlayerPrefs.SetInt(BgmEnabledPrefsKey, IsBGMOn ? 1 : 0);
+            SaveManager.Settings.MusicVolume = BGMVolume;
+            SaveManager.Settings.MusicEnabled = IsBGMOn;
+            SaveManager.Instance?.MarkDirty();
         }
 
         /// <summary>

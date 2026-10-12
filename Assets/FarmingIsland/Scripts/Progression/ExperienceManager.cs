@@ -32,12 +32,8 @@ namespace CryingSnow.FarmingIsland
 
         private IslandManager boundIslandManager;
         private Coroutine bindCoroutine;
-        private Coroutine waitForGamePushServiceCoroutine;
         private int pendingPopupExperience;
         private float lastGainTime;
-        private int lastSubmittedLeaderboardLevel = -1;
-        private int lastSubmittedLeaderboardExperience = -1;
-        private bool subscribedToGamePushReady;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -79,13 +75,7 @@ namespace CryingSnow.FarmingIsland
                 bindCoroutine = null;
             }
 
-            if (waitForGamePushServiceCoroutine != null)
-            {
-                StopCoroutine(waitForGamePushServiceCoroutine);
-                waitForGamePushServiceCoroutine = null;
-            }
 
-            UnsubscribeGamePushReady();
         }
 
         private void Update()
@@ -100,7 +90,8 @@ namespace CryingSnow.FarmingIsland
 
         public void AddExperience(int amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0 || boundIslandManager == null || !boundIslandManager.IsGameDataLoaded) return;
+            SaveManager.Instance?.MarkDirty();
 
             int previousLevel = Level;
             CurrentExperience += amount;
@@ -116,9 +107,7 @@ namespace CryingSnow.FarmingIsland
             ProgressChanged?.Invoke(Level, CurrentExperience, ExperienceToNextLevel);
 
             if (Level != previousLevel)
-                PublishLeaderboardLevel();
-            else
-                GamePushService.Instance?.SetLeaderboardExperience(CurrentExperience);
+                PublishLeaderboardLevel(force: true);
         }
 
         public void AddProductionExperience(
@@ -137,60 +126,17 @@ namespace CryingSnow.FarmingIsland
                 ExperienceRewardRules.GetCookingExperience(recipe));
         }
 
-        public void PublishLeaderboardLevel(
-            bool force = false,
-            Action<bool> onCompleted = null)
+        public void PublishLeaderboardLevel(bool force = false, Action<bool> onCompleted = null)
         {
-            GamePushService service = GamePushService.Instance;
-            if (service == null)
+            if (SaveManager.Instance == null)
             {
-                WaitForGamePushService();
                 onCompleted?.Invoke(false);
                 return;
             }
-
-            if (!service.IsReady)
-            {
-                SubscribeGamePushReady(service);
-                onCompleted?.Invoke(false);
-                return;
-            }
-
-            UnsubscribeGamePushReady();
-
-            if (!force
-                && lastSubmittedLeaderboardLevel == Level
-                && lastSubmittedLeaderboardExperience == CurrentExperience)
-            {
-                onCompleted?.Invoke(true);
-                return;
-            }
-
-            if (!force
-                && service.IsLeaderboardProgressCurrent(
-                    Level,
-                    CurrentExperience))
-            {
-                lastSubmittedLeaderboardLevel = Level;
-                lastSubmittedLeaderboardExperience = CurrentExperience;
-                onCompleted?.Invoke(true);
-                return;
-            }
-
-            int submittedLevel = Level;
-            int submittedExperience = CurrentExperience;
-            service.SetScore(submittedLevel);
-            service.SetLeaderboardExperience(submittedExperience);
-            service.SyncPlayer(onCompleted: success =>
-            {
-                if (success)
-                {
-                    lastSubmittedLeaderboardLevel = submittedLevel;
-                    lastSubmittedLeaderboardExperience = submittedExperience;
-                }
-
-                onCompleted?.Invoke(success);
-            });
+            if (force || onCompleted != null)
+                SaveManager.Instance.SaveNow(onCompleted, "leaderboard requested");
+            else
+                SaveManager.Instance.MarkDirty();
         }
 
         private void HandleManualItemCollected(string itemId, int amount)
@@ -218,7 +164,7 @@ namespace CryingSnow.FarmingIsland
 
         private IEnumerator BindWhenIslandManagerReady()
         {
-            while (IslandManager.Instance == null)
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
                 yield return null;
 
             bindCoroutine = null;
@@ -261,7 +207,6 @@ namespace CryingSnow.FarmingIsland
 
             NormalizeLevel();
             ProgressChanged?.Invoke(Level, CurrentExperience, ExperienceToNextLevel);
-            PublishLeaderboardLevel();
         }
 
         private void SaveProgress(GameData gameData)
@@ -274,44 +219,7 @@ namespace CryingSnow.FarmingIsland
             gameData.ExperienceProgress.Level = Level;
             gameData.ExperienceProgress.CurrentExperience = CurrentExperience;
             gameData.ExperienceProgress.TotalExperience = TotalExperience;
-        }
 
-        private void WaitForGamePushService()
-        {
-            if (waitForGamePushServiceCoroutine != null) return;
-            waitForGamePushServiceCoroutine = StartCoroutine(WaitForGamePushServiceRoutine());
-        }
-
-        private IEnumerator WaitForGamePushServiceRoutine()
-        {
-            while (GamePushService.Instance == null)
-                yield return null;
-
-            waitForGamePushServiceCoroutine = null;
-            PublishLeaderboardLevel();
-        }
-
-        private void SubscribeGamePushReady(GamePushService service)
-        {
-            if (subscribedToGamePushReady || service == null) return;
-
-            service.Ready += HandleGamePushReady;
-            subscribedToGamePushReady = true;
-        }
-
-        private void UnsubscribeGamePushReady()
-        {
-            if (!subscribedToGamePushReady) return;
-
-            if (GamePushService.Instance != null)
-                GamePushService.Instance.Ready -= HandleGamePushReady;
-
-            subscribedToGamePushReady = false;
-        }
-
-        private void HandleGamePushReady()
-        {
-            PublishLeaderboardLevel();
         }
 
         private void NormalizeLevel()

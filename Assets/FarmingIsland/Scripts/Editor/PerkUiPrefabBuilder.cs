@@ -22,7 +22,7 @@ namespace CryingSnow.FarmingIsland.Editor
         private const string CheckmarkSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Checkmark.png";
         private const string LockSpritePath =
-            "Assets/FarmingIsland/Sprites/UI/Lock.png";
+            "Assets/FarmingIsland/Sprites/UI/LOCK_NEW.png";
         private const string ArrowSpritePath =
             "Assets/TEXTURES/newArrow.png";
         private const string FontPath = "Assets/LilitaOne_BSS SDF.asset";

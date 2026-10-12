@@ -271,6 +271,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (SaveManager.Instance != null && !SaveManager.Instance.CanPlay) return;
             // Check if the player is grounded and reset vertical velocity if falling.
             isGrounded = controller.isGrounded;
             if (!isSwimming && isGrounded && velocity.y < 0f)

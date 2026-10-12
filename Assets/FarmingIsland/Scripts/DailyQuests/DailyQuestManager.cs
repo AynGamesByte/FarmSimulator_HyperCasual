@@ -49,12 +49,14 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.OnPlayerItemProgress += HandlePlayerItemProgress;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             if (IslandManager.Instance == null)
             {
                 Debug.LogWarning("DailyQuestManager requires IslandManager in the scene.");
-                return;
+                yield break;
             }
 
             saveEventSource = IslandManager.Instance;
@@ -169,9 +171,6 @@ namespace CryingSnow.FarmingIsland
             RewardPresentationManager.GrantAndPresent(reward);
             questData.RewardClaimed = true;
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
             OnQuestRewardClaimed?.Invoke(index);
             RecordCompletedDailySetIfNeeded();
             OnStateChanged?.Invoke();
@@ -184,9 +183,6 @@ namespace CryingSnow.FarmingIsland
 
             RewardPresentationManager.GrantAndPresent(questConfig.CompletionRewards);
             progress.CompletedSetsInCycle = 0;
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
 
             OnCompletionRewardClaimed?.Invoke();
             OnStateChanged?.Invoke();
@@ -264,6 +260,7 @@ namespace CryingSnow.FarmingIsland
             progress.CompletionRewardClaimed = false;
             progress.ActiveQuests.Clear();
             GenerateDailyQuests();
+            SaveManager.Instance?.MarkDirty();
         }
 
         private void GenerateDailyQuests()
@@ -358,6 +355,7 @@ namespace CryingSnow.FarmingIsland
 
             progress.ActiveQuests.Clear();
             GenerateDailyQuests();
+            SaveManager.Instance?.MarkDirty();
         }
 
         private int GetPlayerLevel()

@@ -1,0 +1,20 @@
+PASS: 19 checks
+PASS: Isolated Edit Mode: no running game
+PASS: Automatic graphics wait for SDK readiness
+PASS: GamePush mobile selects automatic High
+PASS: Mobile High applies real URP settings and hard shadows
+PASS: High applies its shadow budget and LOD
+PASS: Same automatic profile on GamePush desktop selects Ultra and marks data dirty
+PASS: Desktop Ultra applies real URP settings and soft shadows
+PASS: Ultra applies its shadow budget and LOD
+PASS: Manual selection survives JSON save/load without migration
+PASS: Saved manual High is retained on desktop
+PASS: Saved manual Ultra is retained on mobile
+PASS: Custom render scale and shadow choice survive initialization
+PASS: Re-enabling shadows on Ultra restores soft shadows
+PASS: Manual Low is retained with its full preset
+PASS: Settings fallback persists complete manual preset without graphics manager
+PASS: Pre-release profile without marker migrates to automatic device defaults
+PASS: Legacy Ultra resets to automatic High on mobile as authorized
+PASS: Old v7 without settings starts in automatic mode
+PASS: Invalid preference marker is rejected without replacing progress

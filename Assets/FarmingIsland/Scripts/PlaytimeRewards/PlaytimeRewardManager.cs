@@ -36,12 +36,14 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             if (IslandManager.Instance == null)
             {
                 Debug.LogWarning("PlaytimeRewardManager requires IslandManager in the scene.");
-                return;
+                yield break;
             }
 
             progress = IslandManager.Instance.LoadPlaytimeRewardProgressData();
@@ -277,9 +279,6 @@ namespace CryingSnow.FarmingIsland
             GrantRewards(milestone.Rewards, rewardMultiplier);
 
             claimedMilestone = milestone;
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
 
             OnRewardClaimed?.Invoke(claimedMilestone);
             OnStateChanged?.Invoke();

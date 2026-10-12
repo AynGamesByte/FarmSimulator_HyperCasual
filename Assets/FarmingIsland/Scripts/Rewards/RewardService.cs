@@ -113,7 +113,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             if (resolvedReward != null)
-                IslandManager.Instance.RequestSaveCheckpoint();
+                IslandManager.Instance.SaveGameNow();
 
             return resolvedReward;
         }

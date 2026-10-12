@@ -273,6 +273,7 @@ GameObject:
   - component: {fileID: 5816911587308230365}
   - component: {fileID: 5085225129759690375}
   - component: {fileID: 613217389940166788}
+  - component: {fileID: 7316158552003864250}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -394,6 +395,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+--- !u!114 &7316158552003864250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68266067851802694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 5561675662384861935}
+  scaleOrigin: {fileID: 0}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &80199909890777862
 GameObject:
   m_ObjectHideFlags: 0
@@ -528,7 +546,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.41120854, g: 0.22761656, b: 0.5188679, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -3481,6 +3499,7 @@ GameObject:
   - component: {fileID: 920000000000000003}
   - component: {fileID: 920000000000000004}
   - component: {fileID: 920000000000000005}
+  - component: {fileID: 8331208945799009929}
   m_Layer: 5
   m_Name: PerkClickArea
   m_TagString: Untagged
@@ -3589,6 +3608,25 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8331208945799009929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 2525505457559157827}
+  - {fileID: 1242836664163223355}
+  - {fileID: 910000000000000002}
+  scaleOrigin: {fileID: 920000000000000002}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &976425434502945297
 GameObject:
   m_ObjectHideFlags: 0
@@ -3602,6 +3640,7 @@ GameObject:
   - component: {fileID: 6119138333148343668}
   - component: {fileID: 8697896349152729863}
   - component: {fileID: 6941816436692106230}
+  - component: {fileID: 5657251525062061349}
   m_Layer: 5
   m_Name: LeaderBoardButton
   m_TagString: Untagged
@@ -3733,6 +3772,23 @@ MonoBehaviour:
   showNearest: 5
   includeFields: 
   displayFields: score,experience
+--- !u!114 &5657251525062061349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976425434502945297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 8806160487169456}
+  scaleOrigin: {fileID: 0}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &979320589031915437
 GameObject:
   m_ObjectHideFlags: 0
@@ -11099,6 +11155,7 @@ GameObject:
   - component: {fileID: 2466571315279915058}
   - component: {fileID: 7638132013982655609}
   - component: {fileID: 6491062248313138481}
+  - component: {fileID: 3044459388975448045}
   m_Layer: 5
   m_Name: ChatButton
   m_TagString: Untagged
@@ -11222,6 +11279,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.GamePushChatButton
   button: {fileID: 7638132013982655609}
+--- !u!114 &3044459388975448045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3696857591025960118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 3983984732517456150}
+  scaleOrigin: {fileID: 0}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &3758233441226742150
 GameObject:
   m_ObjectHideFlags: 0
@@ -12081,7 +12155,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.8227308, g: 0.514151, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -13419,7 +13493,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -13594,7 +13668,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -23136,6 +23210,7 @@ GameObject:
   - component: {fileID: 7770652009849815653}
   - component: {fileID: 4534446251141036840}
   - component: {fileID: 1756506352862441851}
+  - component: {fileID: 5071454415212446791}
   m_Layer: 5
   m_Name: RewardsButton
   m_TagString: Untagged
@@ -23294,6 +23369,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.RewardFlyTarget
   targetType: 5
   targetRect: {fileID: 8285231425616044703}
+--- !u!114 &5071454415212446791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7518639895610125925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 8285231425616044703}
+  scaleOrigin: {fileID: 0}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &7597288959206386388
 GameObject:
   m_ObjectHideFlags: 0
@@ -26965,7 +27057,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -27056,6 +27148,7 @@ GameObject:
   - component: {fileID: 5370682743807667385}
   - component: {fileID: 581806430713398822}
   - component: {fileID: 4019702427023471723}
+  - component: {fileID: 7747474133340061863}
   m_Layer: 5
   m_Name: InventoryButton
   m_TagString: Untagged
@@ -27165,6 +27258,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7747474133340061863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016095611407317200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
+  scaleTargets:
+  - {fileID: 7673976207583460306}
+  scaleOrigin: {fileID: 0}
+  hoverScale: 1.06
+  duration: 0.15
 --- !u!1 &9055230056078886064
 GameObject:
   m_ObjectHideFlags: 0

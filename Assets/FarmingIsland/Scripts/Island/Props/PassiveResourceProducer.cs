@@ -46,8 +46,10 @@ namespace CryingSnow.FarmingIsland
             trigger.isTrigger = true;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             if (IslandManager.Instance != null)
                 IslandManager.Instance.OnSaveGame += SaveProgress;
@@ -253,6 +255,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (initialized)
                 return;
 
@@ -262,6 +265,7 @@ namespace CryingSnow.FarmingIsland
 
         private void EnsureProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progress != null)
                 return;
 

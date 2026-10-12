@@ -104,8 +104,10 @@ namespace CryingSnow.FarmingIsland
             trigger.isTrigger = true;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             SubscribeToEvents();
             EnsureReady();
         }
@@ -123,6 +125,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (!CanUseTrap())
                 return;
 
@@ -248,7 +251,7 @@ namespace CryingSnow.FarmingIsland
 
             progressData.SlotItemIds[slotIndex] = string.Empty;
             ReportLegacyCollection(itemId);
-            SaveImmediately();
+            MarkProgressChanged();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             RefreshWindow();
             return true;
@@ -302,7 +305,7 @@ namespace CryingSnow.FarmingIsland
             if (collectedCount <= 0)
                 return false;
 
-            SaveImmediately();
+            MarkProgressChanged();
             AudioManager.Instance?.PlaySFX(AudioID.Pop);
             RefreshWindow();
             return true;
@@ -361,8 +364,7 @@ namespace CryingSnow.FarmingIsland
             }
 
             EnsureSlotCount();
-            SaveImmediately();
-            AudioManager.Instance?.PlaySFX(AudioID.Cash);
+            MarkProgressChanged();
             RefreshWindow();
             return true;
         }
@@ -404,6 +406,7 @@ namespace CryingSnow.FarmingIsland
                 || progressData.LastUpdateUtcTicks > nowTicks)
             {
                 progressData.LastUpdateUtcTicks = nowTicks;
+                SaveManager.Instance?.MarkDirty();
                 return;
             }
 
@@ -418,6 +421,7 @@ namespace CryingSnow.FarmingIsland
                 return;
             }
 
+            if (elapsedSeconds > 0d) SaveManager.Instance?.MarkDirty();
             progressData.ProductionProgressSeconds += Mathf.Max(
                 0f,
                 (float)elapsedSeconds);
@@ -491,6 +495,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded || !CanUseTrap())
                 return;
 
@@ -612,10 +617,10 @@ namespace CryingSnow.FarmingIsland
             saved.CopyFrom(progressData);
         }
 
-        private void SaveImmediately()
+        private void MarkProgressChanged()
         {
             if (IslandManager.Instance != null)
-                IslandManager.Instance.SaveGameNow();
+                IslandManager.Instance.RequestSaveCheckpoint();
         }
 
         private void SubscribeToEvents()

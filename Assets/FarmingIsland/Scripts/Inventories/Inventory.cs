@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -145,8 +145,10 @@ namespace CryingSnow.FarmingIsland
             SpecialGoodsProgression.Changed -= HandleSpecialGoodsChanged;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             saveEventSource = IslandManager.Instance;
 
             // Generate a unique inventory ID based on the object's name and parent name
@@ -379,6 +381,7 @@ namespace CryingSnow.FarmingIsland
                 Debug.LogWarning($"Item with ID: {itemId} not found in inventory.");
             }
 
+            if (remainingAmount != amount) SaveManager.Instance?.MarkDirty();
             // Update UI if this inventory belongs to a player
             if (gameObject.CompareTag("Player") && UIManager.Instance != null)
                 UIManager.Instance.UpdateInventory(this);
@@ -567,6 +570,7 @@ namespace CryingSnow.FarmingIsland
             int amountAdded,
             bool reportManualCollection = false)
         {
+            SaveManager.Instance?.MarkDirty();
             if (!gameObject.CompareTag("Player")) return;
 
             if (UIManager.Instance != null)

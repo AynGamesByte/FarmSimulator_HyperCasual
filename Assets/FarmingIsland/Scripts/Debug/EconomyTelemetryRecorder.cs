@@ -117,7 +117,7 @@ namespace CryingSnow.FarmingIsland
         private void TryBindIslandManager()
         {
             IslandManager currentManager = IslandManager.Instance;
-            if (currentManager == null || currentManager == boundIslandManager)
+            if (currentManager == null || !currentManager.IsGameDataLoaded || currentManager == boundIslandManager)
                 return;
 
             UnbindIslandManager();

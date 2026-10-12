@@ -116,9 +116,6 @@ namespace CryingSnow.FarmingIsland
 
             RemoveActiveOrder(orderIndex);
 
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
-
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
         }
@@ -296,7 +293,7 @@ namespace CryingSnow.FarmingIsland
             if (progressLoaded)
                 return true;
 
-            if (IslandManager.Instance == null)
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
                 return false;
 
             progress = IslandManager.Instance.LoadOrderBoardProgressData();

@@ -6,16 +6,10 @@ namespace CryingSnow.FarmingIsland
     [System.Serializable]
     public class GameData
     {
-        public const int CurrentSaveVersion = 7;
+        public const int CurrentSaveVersion = 8;
 
         public int SaveVersion = CurrentSaveVersion;
-        public string SaveLineageId = string.Empty;
-        public long SaveRevision;
-        public long LastServerUtcTicks;
-        public int CloudPlayerId;
-        // Legacy/client timestamp. Kept for old saves and as a final
-        // tie-breaker only; it is no longer the primary conflict authority.
-        public long LastSavedUtcTicks;
+        public UserSettingsData Settings;
         // 0 = save predates control hints, 1 = first-play hint pending, 2 = shown.
         public int ControlHintsState;
         public int Coin;
@@ -57,13 +51,9 @@ namespace CryingSnow.FarmingIsland
             if (SaveVersion < CurrentSaveVersion)
                 SaveVersion = CurrentSaveVersion;
 
-            if (SaveLineageId == null)
-                SaveLineageId = string.Empty;
-
-            SaveRevision = System.Math.Max(0L, SaveRevision);
-            LastServerUtcTicks = SanitizeUtcTicks(LastServerUtcTicks);
-            LastSavedUtcTicks = SanitizeUtcTicks(LastSavedUtcTicks);
-            CloudPlayerId = Mathf.Max(0, CloudPlayerId);
+            if (Settings == null)
+                Settings = new UserSettingsData();
+            Settings.EnsureDefaults();
 
             if (UnlockedIslands == null)
                 UnlockedIslands = new List<bool>();
@@ -132,11 +122,36 @@ namespace CryingSnow.FarmingIsland
             MonetizationProgress.EnsureDefaults();
         }
 
-        private static long SanitizeUtcTicks(long ticks)
+
+    }
+
+    [System.Serializable]
+    public class UserSettingsData
+    {
+        public bool SfxEnabled = true;
+        public bool MusicEnabled = true;
+        public float SfxVolume = 0.8f;
+        public float MusicVolume = 0.6f;
+        // Empty means use the platform language on the first load.
+        public string Language = string.Empty;
+        // False means choose the preset from the GamePush device at each startup.
+        public bool GraphicsChangedByPlayer;
+        public GraphicsQualityPreset GraphicsQuality = GraphicsQualityPreset.High;
+        public float RenderScale = 0.9f;
+        public bool ShadowsEnabled = true;
+        public bool VibrationEnabled = true;
+
+        public void EnsureDefaults()
         {
-            return ticks > 0L && ticks <= System.DateTime.MaxValue.Ticks
-                ? ticks
-                : 0L;
+            SfxVolume = float.IsNaN(SfxVolume) || float.IsInfinity(SfxVolume)
+                ? 0.8f : Mathf.Clamp01(SfxVolume);
+            MusicVolume = float.IsNaN(MusicVolume) || float.IsInfinity(MusicVolume)
+                ? 0.6f : Mathf.Clamp01(MusicVolume);
+            RenderScale = float.IsNaN(RenderScale) || float.IsInfinity(RenderScale)
+                ? 0.9f : Mathf.Clamp(RenderScale, 0.5f, 1f);
+            if (!System.Enum.IsDefined(typeof(GraphicsQualityPreset), GraphicsQuality))
+                GraphicsQuality = GraphicsQualityPreset.High;
+            if (Language == null) Language = string.Empty;
         }
     }
 
@@ -206,6 +221,8 @@ namespace CryingSnow.FarmingIsland
         public string OfferId;
         public bool RewardGranted;
         public long CreatedUtcTicks;
+        // Fingerprint of available SDK fields; not a guaranteed transaction ID.
+        public string ReceiptKey;
 
         public PendingConsumablePurchaseData()
         {

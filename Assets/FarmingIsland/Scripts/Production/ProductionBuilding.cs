@@ -91,8 +91,10 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             UpdateProductionAudio();
 
@@ -117,6 +119,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (CanUseProduction() && progressData != null)
                 TickProduction(Time.deltaTime);
 
@@ -504,7 +507,6 @@ namespace CryingSnow.FarmingIsland
                     CurrentBatchDuration * remainingRatio;
             }
 
-            AudioManager.Instance?.PlaySFX(AudioID.Cash);
             RefreshWindow();
             IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
@@ -517,6 +519,7 @@ namespace CryingSnow.FarmingIsland
             if (!progressData.HasActiveBatch) return;
 
             progressData.CurrentBatchRemainingSeconds -= deltaTime;
+            if (deltaTime > 0f) SaveManager.Instance?.MarkDirty();
 
             while (progressData.HasActiveBatch && progressData.CurrentBatchRemainingSeconds <= 0f)
             {
@@ -689,6 +692,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded) return;
             progressLoaded = true;
 

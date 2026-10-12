@@ -36,12 +36,14 @@ namespace CryingSnow.FarmingIsland
         public int CurrentDayNumber => CurrentDayIndex + 1;
         public DailyLoginRewardDay CurrentRewardDay => rewardConfig != null ? rewardConfig.GetDay(CurrentDayIndex) : null;
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             if (IslandManager.Instance == null)
             {
                 Debug.LogWarning("DailyLoginManager requires IslandManager in the scene.");
-                return;
+                yield break;
             }
 
             progress = IslandManager.Instance.LoadDailyLoginProgressData();
@@ -88,9 +90,6 @@ namespace CryingSnow.FarmingIsland
             progress.LastClaimDate = GetTodayKey();
             progress.CurrentDayIndex = GetNextDayIndex();
             GrantRewards(rewardDay.Rewards, rewardMultiplier);
-
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
 
             OnRewardClaimed?.Invoke(claimedDay);
             OnStateChanged?.Invoke();

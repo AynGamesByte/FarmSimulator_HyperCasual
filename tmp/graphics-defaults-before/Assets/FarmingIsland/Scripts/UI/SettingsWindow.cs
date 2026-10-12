@@ -1,0 +1,793 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CryingSnow.FarmingIsland
+{
+    [RequireComponent(typeof(Image))]
+    public class SettingsWindow : MonoBehaviour
+    {
+
+        private static readonly Color DefaultOverlayColor =
+            new Color(0.03f, 0.02f, 0.06f, 0f);
+        private static readonly Color PanelColor =
+            new Color32(43, 39, 63, 255);
+        private static readonly Color SectionColor =
+            new Color32(69, 62, 85, 255);
+        private static readonly Color RowColor =
+            new Color32(105, 95, 126, 255);
+        private static readonly Color TrackColor =
+            new Color32(48, 44, 66, 255);
+        private static readonly Color ButtonColor =
+            new Color32(105, 95, 126, 255);
+        private static readonly Color AccentColor =
+            new Color32(242, 147, 26, 255);
+        private static readonly Color CloseColor =
+            new Color32(207, 47, 50, 255);
+        private static readonly Color BorderColor =
+            new Color32(78, 75, 89, 255);
+        private static readonly Color OutlineColor =
+            new Color(0f, 0f, 0f, 0.72f);
+
+        [Header("Style")]
+        [SerializeField] private Sprite roundedSprite;
+        [SerializeField] private TMP_FontAsset font;
+
+        [Header("Text")]
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text soundSectionText;
+        [SerializeField] private TMP_Text graphicsSectionText;
+        [SerializeField] private TMP_Text sfxLabelText;
+        [SerializeField] private TMP_Text bgmLabelText;
+        [SerializeField] private TMP_Text sfxPercentText;
+        [SerializeField] private TMP_Text bgmPercentText;
+        [SerializeField] private TMP_Text[] qualityButtonLabels =
+            new TMP_Text[4];
+
+        [Header("Controls")]
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Slider bgmSlider;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private Button[] qualityButtons =
+            new Button[4];
+        [SerializeField] private Image[] qualityButtonImages =
+            new Image[4];
+
+#if UNITY_EDITOR
+        private bool isBuilt;
+#endif
+        private bool isReady;
+        private Color neutralButtonColor = ButtonColor;
+
+        private void Awake()
+        {
+            isReady = HasRequiredReferences();
+            if (!isReady)
+            {
+                Debug.LogError(
+                    "SettingsWindow prefab is missing UI references.",
+                    this);
+                return;
+            }
+
+            for (int i = 0; i < qualityButtonImages.Length; i++)
+            {
+                if (qualityButtonImages[i] == null)
+                    continue;
+
+                neutralButtonColor = qualityButtonImages[i].color;
+                break;
+            }
+
+            BindUiEvents();
+        }
+
+        private void OnEnable()
+        {
+            transform.SetAsLastSibling();
+            Image overlay = GetComponent<Image>();
+            Color authoredOverlayColor = overlay.color;
+            WindowScaleAnimation.Show(gameObject, Hide);
+            overlay.color = authoredOverlayColor;
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+
+            if (!isReady)
+                return;
+
+            RefreshText();
+            RefreshValues();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnDestroy()
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+            UnbindUiEvents();
+        }
+
+
+
+
+
+
+
+        public void Hide()
+        {
+            WindowScaleAnimation.Hide(gameObject);
+        }
+
+#if UNITY_EDITOR
+        private void BuildEditorUi()
+        {
+            if (isBuilt)
+                return;
+
+            isBuilt = true;
+            ClearLegacyChildren(true);
+
+            RectTransform root = GetComponent<RectTransform>();
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+            root.localScale = Vector3.one;
+
+            Image overlay = GetComponent<Image>();
+            overlay.color = DefaultOverlayColor;
+            overlay.raycastTarget = true;
+
+            roundedSprite = Resources.Load<Sprite>("FishingRounded");
+            font = ResolveFont();
+
+            RectTransform panel = CreatePanel(
+                "Panel",
+                root,
+                PanelColor,
+                new Vector2(1480f, 1460f));
+            AddOutline(panel.gameObject, OutlineColor, new Vector2(4f, -4f));
+
+            RectTransform marker = CreateRect("SettingsLayoutV1", panel);
+            marker.sizeDelta = Vector2.zero;
+
+            titleText = CreateText(
+                "Title",
+                panel,
+                "SETTINGS",
+                86f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(0f, 620f),
+                new Vector2(850f, 104f));
+            titleText.enableAutoSizing = true;
+            titleText.fontSizeMin = 54f;
+            titleText.fontSizeMax = 86f;
+
+            closeButton = CreateButton(
+                "CloseButton",
+                panel,
+                new Vector2(620f, 620f),
+                new Vector2(160f, 160f),
+                CloseColor);
+            TMP_Text closeLabel = CreateText(
+                "Label",
+                closeButton.transform as RectTransform,
+                "X",
+                88f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                Vector2.zero,
+                new Vector2(140f, 136f));
+            closeLabel.characterSpacing = -3f;
+
+            RectTransform soundSection = CreatePanel(
+                "SoundSection",
+                panel,
+                SectionColor,
+                new Vector2(1320f, 480f));
+            soundSection.anchoredPosition = new Vector2(0f, 270f);
+            AddOutline(soundSection.gameObject, BorderColor, Vector2.one);
+
+            soundSectionText = CreateText(
+                "Header",
+                soundSection,
+                "SOUND",
+                56f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(0f, 190f),
+                new Vector2(1210f, 66f));
+            soundSectionText.color = new Color32(255, 189, 94, 255);
+
+            sfxSlider = CreateAudioRow(
+                soundSection,
+                "SfxRow",
+                55f,
+                out sfxLabelText,
+                out sfxPercentText);
+            bgmSlider = CreateAudioRow(
+                soundSection,
+                "BgmRow",
+                -105f,
+                out bgmLabelText,
+                out bgmPercentText);
+            sfxLabelText.text = "Sounds";
+            bgmLabelText.text = "Music";
+
+            RectTransform graphicsSection = CreatePanel(
+                "GraphicsSection",
+                panel,
+                SectionColor,
+                new Vector2(1320f, 505f));
+            graphicsSection.anchoredPosition = new Vector2(0f, -325f);
+            AddOutline(graphicsSection.gameObject, BorderColor, Vector2.one);
+
+            graphicsSectionText = CreateText(
+                "Header",
+                graphicsSection,
+                "GRAPHICS",
+                56f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(0f, 198f),
+                new Vector2(1210f, 66f));
+            graphicsSectionText.color = new Color32(255, 189, 94, 255);
+
+            CreateQualityButtons(graphicsSection);
+        }
+
+        private Slider CreateAudioRow(
+            RectTransform parent,
+            string objectName,
+            float y,
+            out TMP_Text label,
+            out TMP_Text percent)
+        {
+            RectTransform row = CreatePanel(
+                objectName,
+                parent,
+                RowColor,
+                new Vector2(1220f, 142f));
+            row.anchoredPosition = new Vector2(0f, y);
+
+            label = CreateText(
+                "Name",
+                row,
+                string.Empty,
+                52f,
+                FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft,
+                new Vector2(-450f, 0f),
+                new Vector2(290f, 76f));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 34f;
+            label.fontSizeMax = 52f;
+
+            Slider slider = CreateSlider(
+                row,
+                new Vector2(80f, 0f),
+                new Vector2(650f, 120f));
+
+            percent = CreateText(
+                "Percent",
+                row,
+                "0%",
+                52f,
+                FontStyles.Bold,
+                TextAlignmentOptions.Center,
+                new Vector2(520f, 0f),
+                new Vector2(140f, 76f));
+            percent.color = new Color32(255, 238, 202, 255);
+            return slider;
+        }
+
+        private Slider CreateSlider(
+            RectTransform parent,
+            Vector2 position,
+            Vector2 size)
+        {
+            GameObject sliderObject = new GameObject(
+                "Slider",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
+                typeof(Slider));
+            sliderObject.transform.SetParent(parent, false);
+            RectTransform rect = sliderObject.GetComponent<RectTransform>();
+            SetCenteredRect(rect, position, size);
+            Image hitArea = sliderObject.GetComponent<Image>();
+            hitArea.color = Color.clear;
+            hitArea.raycastTarget = true;
+
+            RectTransform background = CreatePanel(
+                "Background",
+                rect,
+                TrackColor,
+                new Vector2(size.x, 36f));
+            background.GetComponent<Image>().raycastTarget = true;
+
+            RectTransform fillArea = CreateRect("Fill Area", rect);
+            fillArea.anchorMin = new Vector2(0f, 0.5f);
+            fillArea.anchorMax = new Vector2(1f, 0.5f);
+            fillArea.pivot = new Vector2(0.5f, 0.5f);
+            fillArea.sizeDelta = new Vector2(-24f, 36f);
+
+            RectTransform fill = CreatePanel(
+                "Fill",
+                fillArea,
+                AccentColor,
+                Vector2.zero);
+            Stretch(fill);
+            fill.GetComponent<Image>().raycastTarget = false;
+
+            RectTransform handleArea = CreateRect("Handle Slide Area", rect);
+            handleArea.anchorMin = new Vector2(0f, 0f);
+            handleArea.anchorMax = new Vector2(1f, 1f);
+            handleArea.offsetMin = new Vector2(20f, 0f);
+            handleArea.offsetMax = new Vector2(-20f, 0f);
+
+            RectTransform handle = CreatePanel(
+                "Handle",
+                handleArea,
+                new Color32(250, 248, 242, 255),
+                new Vector2(80f, 80f));
+            AddOutline(
+                handle.gameObject,
+                new Color(0f, 0f, 0f, 0.25f),
+                Vector2.one);
+
+            Slider slider = sliderObject.GetComponent<Slider>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            return slider;
+        }
+
+        private void CreateQualityButtons(RectTransform parent)
+        {
+            Vector2[] positions =
+            {
+                new Vector2(-295f, 63f),
+                new Vector2(295f, 63f),
+                new Vector2(-295f, -110f),
+                new Vector2(295f, -110f)
+            };
+
+            for (int i = 0; i < positions.Length; i++)
+            {
+                GraphicsQualityPreset preset = (GraphicsQualityPreset)i;
+                Button button = CreateButton(
+                    $"Quality{preset}",
+                    parent,
+                    positions[i],
+                    new Vector2(570f, 142f),
+                    ButtonColor);
+
+                qualityButtons[i] = button;
+                qualityButtonImages[i] = button.GetComponent<Image>();
+                qualityButtonLabels[i] = CreateText(
+                    "Label",
+                    button.transform as RectTransform,
+                    preset.ToString().ToUpperInvariant(),
+                    52f,
+                    FontStyles.Bold,
+                    TextAlignmentOptions.Center,
+                    Vector2.zero,
+                    new Vector2(540f, 100f));
+                qualityButtonLabels[i].enableAutoSizing = true;
+                qualityButtonLabels[i].fontSizeMin = 34f;
+                qualityButtonLabels[i].fontSizeMax = 52f;
+            }
+        }
+#endif
+
+        private bool HasRequiredReferences()
+        {
+            if (titleText == null
+                || soundSectionText == null
+                || graphicsSectionText == null
+                || sfxLabelText == null
+                || bgmLabelText == null
+                || sfxPercentText == null
+                || bgmPercentText == null
+                || sfxSlider == null
+                || bgmSlider == null
+                || closeButton == null
+                || qualityButtons == null
+                || qualityButtonImages == null
+                || qualityButtonLabels == null
+                || qualityButtons.Length != 4
+                || qualityButtonImages.Length != 4
+                || qualityButtonLabels.Length != 4)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (qualityButtons[i] == null
+                    || qualityButtonImages[i] == null
+                    || qualityButtonLabels[i] == null)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void BindUiEvents()
+        {
+            closeButton.onClick.AddListener(Hide);
+            sfxSlider.onValueChanged.AddListener(OnSfxVolumeChanged);
+            bgmSlider.onValueChanged.AddListener(OnBgmVolumeChanged);
+            qualityButtons[0].onClick.AddListener(SelectLowQuality);
+            qualityButtons[1].onClick.AddListener(SelectMediumQuality);
+            qualityButtons[2].onClick.AddListener(SelectHighQuality);
+            qualityButtons[3].onClick.AddListener(SelectUltraQuality);
+        }
+
+        private void UnbindUiEvents()
+        {
+            if (!isReady)
+                return;
+
+            closeButton.onClick.RemoveListener(Hide);
+            sfxSlider.onValueChanged.RemoveListener(OnSfxVolumeChanged);
+            bgmSlider.onValueChanged.RemoveListener(OnBgmVolumeChanged);
+            qualityButtons[0].onClick.RemoveListener(SelectLowQuality);
+            qualityButtons[1].onClick.RemoveListener(SelectMediumQuality);
+            qualityButtons[2].onClick.RemoveListener(SelectHighQuality);
+            qualityButtons[3].onClick.RemoveListener(SelectUltraQuality);
+        }
+
+        private void SelectLowQuality()
+        {
+            SelectQuality(GraphicsQualityPreset.Low);
+        }
+
+        private void SelectMediumQuality()
+        {
+            SelectQuality(GraphicsQualityPreset.Medium);
+        }
+
+        private void SelectHighQuality()
+        {
+            SelectQuality(GraphicsQualityPreset.High);
+        }
+
+        private void SelectUltraQuality()
+        {
+            SelectQuality(GraphicsQualityPreset.Ultra);
+        }
+
+        private void SelectQuality(GraphicsQualityPreset preset)
+        {
+            if (GraphicsManager.Instance != null)
+                GraphicsManager.Instance.SetQualityPreset(preset);
+            else
+                SaveManager.Settings.GraphicsQuality = preset;
+
+            RefreshQualitySelection(preset);
+            MarkPreferencesDirty();
+        }
+
+        private void OnSfxVolumeChanged(float value)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.SetSFXVolume(value);
+            else
+            {
+                SaveManager.Settings.SfxVolume = value;
+                SaveManager.Settings.SfxEnabled = value > 0.0001f;
+            }
+
+            SetPercent(sfxPercentText, value);
+            MarkPreferencesDirty();
+        }
+
+        private void OnBgmVolumeChanged(float value)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.SetBGMVolume(value);
+            else
+            {
+                SaveManager.Settings.MusicVolume = value;
+                SaveManager.Settings.MusicEnabled = value > 0.0001f;
+            }
+
+            SetPercent(bgmPercentText, value);
+            MarkPreferencesDirty();
+        }
+
+        private void MarkPreferencesDirty()
+        {
+            SaveManager.Instance?.MarkDirty();
+        }
+
+
+
+        private void RefreshValues()
+        {
+            float sfxVolume;
+            float bgmVolume;
+
+            if (AudioManager.Instance != null)
+            {
+                sfxVolume = AudioManager.Instance.SFXVolume;
+                bgmVolume = AudioManager.Instance.BGMVolume;
+            }
+            else
+            {
+                sfxVolume = SaveManager.Settings.SfxEnabled
+                    ? SaveManager.Settings.SfxVolume
+                    : 0f;
+                bgmVolume = SaveManager.Settings.MusicEnabled
+                    ? SaveManager.Settings.MusicVolume
+                    : 0f;
+            }
+
+            sfxSlider.SetValueWithoutNotify(Mathf.Clamp01(sfxVolume));
+            bgmSlider.SetValueWithoutNotify(Mathf.Clamp01(bgmVolume));
+            SetPercent(sfxPercentText, sfxSlider.value);
+            SetPercent(bgmPercentText, bgmSlider.value);
+
+            GraphicsQualityPreset preset = GraphicsManager.Instance != null
+                ? GraphicsManager.Instance.CurrentQualityPreset
+                : SaveManager.Settings.GraphicsQuality;
+            RefreshQualitySelection(preset);
+        }
+
+        private void RefreshQualitySelection(GraphicsQualityPreset selected)
+        {
+            for (int i = 0; i < qualityButtonImages.Length; i++)
+            {
+                if (qualityButtonImages[i] != null)
+                {
+                    qualityButtonImages[i].color = i == (int)selected
+                        ? AccentColor
+                        : neutralButtonColor;
+                }
+            }
+        }
+
+        private void RefreshText()
+        {
+            titleText.text = LocalizationManager.Tr(
+                "ui.settings.title",
+                "Settings");
+            soundSectionText.text = LocalizationManager.Tr(
+                "ui.settings.sound_section",
+                "SOUND");
+            graphicsSectionText.text = LocalizationManager.Tr(
+                "ui.settings.graphics_section",
+                "GRAPHICS");
+            sfxLabelText.text = LocalizationManager.Tr(
+                "ui.settings.sfx",
+                "Sounds");
+            bgmLabelText.text = LocalizationManager.Tr(
+                "ui.settings.bgm",
+                "Music");
+
+            string[] qualityKeys =
+            {
+                "ui.settings.quality_low",
+                "ui.settings.quality_medium",
+                "ui.settings.quality_high",
+                "ui.settings.quality_ultra"
+            };
+            string[] fallbacks = { "LOW", "MEDIUM", "HIGH", "ULTRA" };
+            for (int i = 0; i < qualityButtonLabels.Length; i++)
+            {
+                qualityButtonLabels[i].text = LocalizationManager.Tr(
+                    qualityKeys[i],
+                    fallbacks[i]);
+            }
+
+            TMP_FontAsset currentFont = ResolveFont();
+            TMP_Text[] labels = GetComponentsInChildren<TMP_Text>(true);
+            for (int i = 0; i < labels.Length; i++)
+                labels[i].font = currentFont;
+        }
+
+        private void OnLanguageChanged(GameLanguage _)
+        {
+            RefreshText();
+        }
+
+#if UNITY_EDITOR
+        private RectTransform CreatePanel(
+            string objectName,
+            RectTransform parent,
+            Color color,
+            Vector2 size)
+        {
+            GameObject panelObject = new GameObject(
+                objectName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image));
+            panelObject.transform.SetParent(parent, false);
+
+            RectTransform rect = panelObject.GetComponent<RectTransform>();
+            SetCenteredRect(rect, Vector2.zero, size);
+
+            Image image = panelObject.GetComponent<Image>();
+            image.color = color;
+            image.sprite = roundedSprite;
+            image.type = roundedSprite != null
+                ? Image.Type.Sliced
+                : Image.Type.Simple;
+            return rect;
+        }
+
+        private Button CreateButton(
+            string objectName,
+            RectTransform parent,
+            Vector2 position,
+            Vector2 size,
+            Color color)
+        {
+            RectTransform rect = CreatePanel(
+                objectName,
+                parent,
+                color,
+                size);
+            rect.anchoredPosition = position;
+
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = rect.GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 1f, 1f, 0.94f);
+            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 1f);
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            return button;
+        }
+
+        private TMP_Text CreateText(
+            string objectName,
+            RectTransform parent,
+            string value,
+            float fontSize,
+            FontStyles fontStyle,
+            TextAlignmentOptions alignment,
+            Vector2 position,
+            Vector2 size)
+        {
+            GameObject textObject = new GameObject(
+                objectName,
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(parent, false);
+
+            TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+            text.font = font;
+            text.text = value;
+            text.fontSize = fontSize;
+            text.fontStyle = fontStyle;
+            text.alignment = alignment;
+            text.color = Color.white;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            SetCenteredRect(text.rectTransform, position, size);
+            return text;
+        }
+
+        private static RectTransform CreateRect(
+            string objectName,
+            RectTransform parent)
+        {
+            GameObject rectObject = new GameObject(
+                objectName,
+                typeof(RectTransform));
+            rectObject.transform.SetParent(parent, false);
+            return rectObject.GetComponent<RectTransform>();
+        }
+
+        private static void SetCenteredRect(
+            RectTransform rect,
+            Vector2 position,
+            Vector2 size)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot =
+                new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static Outline AddOutline(
+            GameObject target,
+            Color color,
+            Vector2 distance)
+        {
+            return null;
+        }
+#endif
+
+        private TMP_FontAsset ResolveFont()
+        {
+            if (LocalizationManager.Instance != null)
+            {
+                TMP_FontAsset localized =
+                    LocalizationManager.Instance.GetCurrentTmpFont();
+                if (localized != null)
+                    return localized;
+            }
+
+            if (font != null)
+                return font;
+
+            if (UIManager.Instance != null)
+            {
+                TMP_Text existing = UIManager.Instance
+                    .GetComponentInChildren<TMP_Text>(true);
+                if (existing != null && existing.font != null)
+                    return existing.font;
+            }
+
+            return TMP_Settings.defaultFontAsset;
+        }
+
+#if UNITY_EDITOR
+        private void ClearLegacyChildren(bool immediate)
+        {
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = transform.GetChild(i).gameObject;
+                child.SetActive(false);
+                if (immediate)
+                    DestroyImmediate(child);
+                else
+                    Destroy(child);
+            }
+        }
+
+        public void SetEditorAssets(
+            Sprite targetRoundedSprite,
+            TMP_FontAsset targetFont)
+        {
+            roundedSprite = targetRoundedSprite;
+            font = targetFont;
+        }
+
+        public void RebuildEditorLayout()
+        {
+            isBuilt = false;
+            qualityButtons = new Button[4];
+            qualityButtonImages = new Image[4];
+            qualityButtonLabels = new TMP_Text[4];
+            BuildEditorUi();
+        }
+#endif
+
+        private static void SetPercent(TMP_Text label, float value)
+        {
+            if (label != null)
+                label.text = $"{Mathf.RoundToInt(value * 100f)}%";
+        }
+    }
+}

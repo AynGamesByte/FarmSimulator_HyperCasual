@@ -132,8 +132,10 @@ namespace CryingSnow.FarmingIsland
                 requiredBuildSite.transform.localScale = Vector3.zero;
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             RefreshAvailability(force: true);
 
@@ -152,6 +154,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             RefreshAvailability(force: false);
         }
 
@@ -293,7 +296,6 @@ namespace CryingSnow.FarmingIsland
             workerStatus = WorkerStatus.Idle;
 
             SpawnWorker();
-            PlaySuccess();
             QuestEvents.ReportPlayerAction(QuestType.HireFarmer);
             Changed?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
@@ -327,7 +329,6 @@ namespace CryingSnow.FarmingIsland
                     1,
                     MaxWorkerLevel);
 
-            PlaySuccess();
             Changed?.Invoke();
             IslandManager.Instance.RequestSaveCheckpoint();
             return true;
@@ -355,7 +356,6 @@ namespace CryingSnow.FarmingIsland
                     1,
                     MaxHouseLevel);
 
-            PlaySuccess();
             Changed?.Invoke();
             IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
@@ -418,6 +418,7 @@ namespace CryingSnow.FarmingIsland
                 return 0;
 
             progressData.StoredAmount += acceptedAmount;
+            SaveManager.Instance?.MarkDirty();
             if (!TryAutoSellFullStorage())
                 Changed?.Invoke();
 
@@ -433,6 +434,7 @@ namespace CryingSnow.FarmingIsland
             if (progressData.AutoSellEnabled == enabled) return;
 
             progressData.AutoSellEnabled = enabled;
+            SaveManager.Instance?.MarkDirty();
             if (!TryAutoSellFullStorage())
                 Changed?.Invoke();
         }
@@ -612,6 +614,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded) return;
             progressLoaded = true;
 
@@ -813,12 +816,6 @@ namespace CryingSnow.FarmingIsland
             }
 
             UIManager.Instance.ShowNotEnoughResourcesMessage();
-        }
-
-        private static void PlaySuccess()
-        {
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(AudioID.Cash);
         }
 
         private static void PlayDecline()

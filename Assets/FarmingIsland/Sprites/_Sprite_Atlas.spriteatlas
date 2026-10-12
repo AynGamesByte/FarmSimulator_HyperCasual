@@ -94,7 +94,7 @@ SpriteAtlas:
     - {fileID: 2800000, guid: 48c8b5b1278ccfc45b5f29912921808b, type: 3}
     - {fileID: 2800000, guid: 63187e79efa2d574bbf1fe46e951037f, type: 3}
     - {fileID: 2800000, guid: b41eb23592a207a46b40c542169833e5, type: 3}
-    - {fileID: 2800000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
+    - {fileID: 2800000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
     - {fileID: 2800000, guid: 3482b8754b68e8c42905dde9add10bbe, type: 3}
     - {fileID: 2800000, guid: 133af7fed39295543abbcc974a27a096, type: 3}
     - {fileID: 2800000, guid: 53c6fe49709bf244898b9cbafdde7535, type: 3}
@@ -104,11 +104,12 @@ SpriteAtlas:
     - {fileID: 2800000, guid: ba04cba7406f5154b838fa83b2c0a510, type: 3}
     - {fileID: 2800000, guid: c28743e15e2841a4da8cbd856a4a2ec3, type: 3}
     - {fileID: 2800000, guid: 9bf26571f2415ae42a9a72862786b151, type: 3}
-    - {fileID: 2800000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
+    - {fileID: 2800000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
     packedSpriteRenderDataKeys:
+    - d36048104c104a54d9ea3f1131d69152: 21300000
     - b4e914402a2894a4ab2b0fb15617483e: 21300000
     - 86a94021e33b1eb47a6fbec6cd2ebc98: 21300000
     - 7087c631fa3502a4aa2d3844f7b89a6f: 21300000
@@ -167,9 +168,9 @@ SpriteAtlas:
     - cc4b6d7f0e7ffc6408bb5c9521978859: 21300000
     - b9aa79af34b8f864d9f3032a973ec8cd: 21300000
     - 73e9fedfea582ca46a8420196a64d031: 21300000
-    - 0fdc71efd84f8da4da035c7650e72028: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
+  - {fileID: 21300000, guid: d36048104c104a54d9ea3f1131d69152, type: 3}
   - {fileID: 21300000, guid: b4e914402a2894a4ab2b0fb15617483e, type: 3}
   - {fileID: 21300000, guid: 86a94021e33b1eb47a6fbec6cd2ebc98, type: 3}
   - {fileID: 21300000, guid: 7087c631fa3502a4aa2d3844f7b89a6f, type: 3}
@@ -228,8 +229,8 @@ SpriteAtlas:
   - {fileID: 21300000, guid: cc4b6d7f0e7ffc6408bb5c9521978859, type: 3}
   - {fileID: 21300000, guid: b9aa79af34b8f864d9f3032a973ec8cd, type: 3}
   - {fileID: 21300000, guid: 73e9fedfea582ca46a8420196a64d031, type: 3}
-  - {fileID: 21300000, guid: 0fdc71efd84f8da4da035c7650e72028, type: 3}
   m_PackedSpriteNamesToIndex:
+  - LOCK_NEW
   - Square_Rounded
   - Apple
   - Coconut
@@ -288,7 +289,6 @@ SpriteAtlas:
   - Thumb
   - WateringCan
   - Coin
-  - Lock
   m_RenderDataMap: {}
   m_Tag: _Sprite_Atlas
   m_IsVariant: 0

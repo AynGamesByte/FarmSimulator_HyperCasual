@@ -29,6 +29,8 @@ namespace CryingSnow.FarmingIsland.Editor
             "Assets/FarmingIsland/Prefabs/UI/UIManager.prefab";
         private const string PaletteManagerPath =
             "Assets/FarmingIsland/Settings/UIPaletteManager.asset";
+        private const string LockSpritePath =
+            "Assets/FarmingIsland/Sprites/UI/LOCK_NEW.png";
         private const string RoundedSpritePath =
             "Assets/FarmingIsland/Sprites/UI/Square_Rounded.png";
         private const string UpgradeArrowSpritePath =
@@ -322,6 +324,9 @@ namespace CryingSnow.FarmingIsland.Editor
             window.SetDishGlowSprite(
                 AssetDatabase.LoadAssetAtPath<Sprite>(
                     DishGlowSpritePath));
+            window.SetLockSprite(
+                AssetDatabase.LoadAssetAtPath<Sprite>(
+                    LockSpritePath));
             window.RebuildEditorLayout();
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));

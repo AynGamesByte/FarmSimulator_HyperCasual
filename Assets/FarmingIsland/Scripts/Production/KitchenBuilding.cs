@@ -187,8 +187,10 @@ namespace CryingSnow.FarmingIsland
             LoadRecipesFromResources();
         }
 
-        private void Start()
+        private System.Collections.IEnumerator Start()
         {
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
             LoadProgress();
             RefreshAvailability(force: true);
             lastReadySlotCount = ReadySlotCount;
@@ -215,6 +217,7 @@ namespace CryingSnow.FarmingIsland
 
         private void Update()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             RefreshAvailability(force: false);
             UpdateCookingAudio();
             if (!CanUseKitchen() || progressData == null)
@@ -481,7 +484,6 @@ namespace CryingSnow.FarmingIsland
                 Mathf.Clamp(next.Level, 1, MaxLevel);
             EnsureSlotData();
 
-            AudioManager.Instance?.PlaySFX(AudioID.Cash);
             NotifyChanged();
             IslandManager.Instance?.RequestSaveCheckpoint();
             return true;
@@ -826,6 +828,7 @@ namespace CryingSnow.FarmingIsland
 
         private void LoadProgress()
         {
+            if (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded) return;
             if (progressLoaded) return;
             progressLoaded = true;
 

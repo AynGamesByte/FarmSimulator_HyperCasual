@@ -21,6 +21,8 @@ namespace CryingSnow.FarmingIsland
 
         private static readonly Entry[] Entries =
         {
+            new Entry("ui.toast.save_load_failed", "Не удалось загрузить прогресс. Перезагрузите страницу.", "Could not load progress. Reload the page."),
+            new Entry("ui.toast.save_other_session", "Игра открыта в другой вкладке или на другом устройстве. Перезагрузите страницу.", "The game was opened in another tab or device. Reload the page."),
             new Entry("ui.special_shop.catalog_subtitle", "Ресурсы, улучшения и особые инструменты", "Resources, upgrades and special tools"),
             new Entry("ui.special_shop.purchased", "Приобретено", "Purchased"),
             new Entry("ui.special_shop.cannot_grant", "Сейчас покупка недоступна", "This purchase is not available right now"),
@@ -64,7 +66,7 @@ namespace CryingSnow.FarmingIsland
             new Entry("ui.toast.purchase_unavailable", "\u041f\u043e\u043a\u0443\u043f\u043a\u0438 \u0441\u0435\u0439\u0447\u0430\u0441 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b", "Purchases are currently unavailable"),
             new Entry("ui.toast.product_not_configured", "\u0422\u043e\u0432\u0430\u0440 AUTO_SELL \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d", "The AUTO_SELL product is not configured"),
             new Entry("ui.toast.purchase_failed", "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430", "The purchase was not completed"),
-            new Entry("ui.toast.purchase_pending", "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043d\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u043d\u0430 \u0438 \u0431\u0443\u0434\u0435\u0442 \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438", "The purchase is safe and will be restored automatically"),
+            new Entry("ui.toast.purchase_pending", "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043e\u0436\u0438\u0434\u0430\u0435\u0442 \u0432\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f. \u0415\u0441\u043b\u0438 \u043f\u043e\u0441\u043b\u0435 \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u0442\u043e\u0432\u0430\u0440 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0441\u044f, \u043e\u0431\u0440\u0430\u0442\u0438\u0442\u0435\u0441\u044c \u0432 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443.", "The purchase is awaiting recovery. If restarting does not restore the goods, contact support."),
             new Entry("ui.toast.auto_sell_unlocked", "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u0434\u0430\u0436\u0430 \u0440\u0430\u0437\u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u0430\u043d\u0430", "Auto sell unlocked"),
             new Entry("ui.button.owned", "\u041a\u0443\u043f\u043b\u0435\u043d\u043e", "Owned"),
             new Entry("ui.button.select", "\u0412\u044b\u0431\u0440\u0430\u0442\u044c", "Select"),
