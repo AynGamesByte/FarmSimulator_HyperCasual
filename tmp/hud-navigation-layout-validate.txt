@@ -1,0 +1,223 @@
+PASS: 222 checks
+PASS: Isolated Edit Mode, no live gameplay or backend writes
+PASS: All five original buttons exist
+PASS: Prefab: one authored layout controls all five buttons
+PASS: Prefab: hover scale does not change layout spacing
+PASS: Prefab: InventoryButton scales in place with scene overrides applied
+PASS: Prefab: RewardsButton scales in place with scene overrides applied
+PASS: Prefab: SettingsButton scales in place with scene overrides applied
+PASS: Prefab: ChatButton scales in place with scene overrides applied
+PASS: Prefab: LeaderBoardButton scales in place with scene overrides applied
+PASS: Prefab: 5 buttons have no empty slot before RewardsButton
+PASS: Prefab: 5 buttons have no empty slot before SettingsButton
+PASS: Prefab: 5 buttons have no empty slot before ChatButton
+PASS: Prefab: 5 buttons have no empty slot before LeaderBoardButton
+PASS: Prefab: 5 buttons stay at the right edge
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges ChatButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 5 buttons keep their positions on hover pass 0
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges ChatButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 5 buttons keep their positions on hover pass 1
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges ChatButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 5 buttons keep their positions on hover pass 2
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: 5 buttons survive HUD disable/enable without drifting
+PASS: Prefab: 3 buttons have no empty slot before RewardsButton
+PASS: Prefab: 3 buttons have no empty slot before SettingsButton
+PASS: Prefab: 3 buttons stay at the right edge
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 3 buttons keep their positions on hover pass 0
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 3 buttons keep their positions on hover pass 1
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 3 buttons keep their positions on hover pass 2
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: 3 buttons survive HUD disable/enable without drifting
+PASS: Prefab: 2 buttons have no empty slot before SettingsButton
+PASS: Prefab: 2 buttons stay at the right edge
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 2 buttons keep their positions on hover pass 0
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 2 buttons keep their positions on hover pass 1
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: 2 buttons keep their positions on hover pass 2
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: 2 buttons survive HUD disable/enable without drifting
+PASS: Prefab: 4 buttons have no empty slot before RewardsButton
+PASS: Prefab: 4 buttons have no empty slot before SettingsButton
+PASS: Prefab: 4 buttons have no empty slot before LeaderBoardButton
+PASS: Prefab: 4 buttons stay at the right edge
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 4 buttons keep their positions on hover pass 0
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 4 buttons keep their positions on hover pass 1
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: real hover animation enlarges InventoryButton
+PASS: Prefab: real hover animation enlarges RewardsButton
+PASS: Prefab: real hover animation enlarges SettingsButton
+PASS: Prefab: real hover animation enlarges LeaderBoardButton
+PASS: Prefab: 4 buttons keep their positions on hover pass 2
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: adjacent enlarged buttons do not overlap
+PASS: Prefab: 4 buttons survive HUD disable/enable without drifting
+PASS: Actual Level01 UIManager loaded with all serialized scene overrides
+PASS: All five original buttons exist
+PASS: Level01: one authored layout controls all five buttons
+PASS: Level01: hover scale does not change layout spacing
+PASS: Level01: InventoryButton scales in place with scene overrides applied
+PASS: Level01: RewardsButton scales in place with scene overrides applied
+PASS: Level01: SettingsButton scales in place with scene overrides applied
+PASS: Level01: ChatButton scales in place with scene overrides applied
+PASS: Level01: LeaderBoardButton scales in place with scene overrides applied
+PASS: Level01: 5 buttons have no empty slot before RewardsButton
+PASS: Level01: 5 buttons have no empty slot before SettingsButton
+PASS: Level01: 5 buttons have no empty slot before ChatButton
+PASS: Level01: 5 buttons have no empty slot before LeaderBoardButton
+PASS: Level01: 5 buttons stay at the right edge
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges ChatButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 5 buttons keep their positions on hover pass 0
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges ChatButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 5 buttons keep their positions on hover pass 1
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges ChatButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 5 buttons keep their positions on hover pass 2
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: 5 buttons survive HUD disable/enable without drifting
+PASS: Level01: 3 buttons have no empty slot before RewardsButton
+PASS: Level01: 3 buttons have no empty slot before SettingsButton
+PASS: Level01: 3 buttons stay at the right edge
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 3 buttons keep their positions on hover pass 0
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 3 buttons keep their positions on hover pass 1
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 3 buttons keep their positions on hover pass 2
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: 3 buttons survive HUD disable/enable without drifting
+PASS: Level01: 2 buttons have no empty slot before SettingsButton
+PASS: Level01: 2 buttons stay at the right edge
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 2 buttons keep their positions on hover pass 0
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 2 buttons keep their positions on hover pass 1
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: 2 buttons keep their positions on hover pass 2
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: 2 buttons survive HUD disable/enable without drifting
+PASS: Level01: 4 buttons have no empty slot before RewardsButton
+PASS: Level01: 4 buttons have no empty slot before SettingsButton
+PASS: Level01: 4 buttons have no empty slot before LeaderBoardButton
+PASS: Level01: 4 buttons stay at the right edge
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 4 buttons keep their positions on hover pass 0
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 4 buttons keep their positions on hover pass 1
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: real hover animation enlarges InventoryButton
+PASS: Level01: real hover animation enlarges RewardsButton
+PASS: Level01: real hover animation enlarges SettingsButton
+PASS: Level01: real hover animation enlarges LeaderBoardButton
+PASS: Level01: 4 buttons keep their positions on hover pass 2
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: adjacent enlarged buttons do not overlap
+PASS: Level01: 4 buttons survive HUD disable/enable without drifting

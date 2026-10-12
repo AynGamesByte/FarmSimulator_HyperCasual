@@ -1,0 +1,8 @@
+PASS: installed Variables bridge: input=30, interval=30
+PASS: installed Variables bridge: input=30, interval=30
+PASS: installed Variables bridge: input=15, interval=15
+PASS: installed Variables bridge: input=15, interval=15
+PASS: installed Variables bridge: input=0, interval=30
+PASS: installed Variables bridge: input=-1, interval=30
+PASS: installed Variables bridge: input=invalid, interval=30
+PASS: installed Variables bridge: input=undefined, interval=30

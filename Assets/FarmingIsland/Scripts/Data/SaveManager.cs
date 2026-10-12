@@ -19,7 +19,8 @@ namespace CryingSnow.FarmingIsland
     public sealed class SaveManager : MonoBehaviour
     {
         public const string ProgressField = "progress";
-        private const float AutosaveInterval = 30f;
+        private const float DefaultAutosaveInterval = 30f;
+        private const string AutosaveIntervalVariableKey = "autosave_interval_seconds";
         private const float ImmediateBatchDelay = 0.2f;
         private const float FailedSyncRetryDelay = 5f;
         // Reserve profile space for SDK fields and receipts; the SDK limit is 1 MB overall.
@@ -61,6 +62,7 @@ namespace CryingSnow.FarmingIsland
         private int activeProfileGeneration;
         private bool sceneReloadPending;
         private string activeJson;
+        private float autosaveInterval = DefaultAutosaveInterval;
         private float nextAutosaveTime;
         private float immediateSaveTime = float.PositiveInfinity;
         private float retryNotBefore;
@@ -95,6 +97,9 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.OnProgress += HandleProgress;
             QuestEvents.OnPlayerItemProgress += HandleItemProgress;
             QuestEvents.OnItemCollected += HandleItemCollected;
+#if UNITY_EDITOR || UNITY_WEBGL
+            GP_Variables.OnFetchSuccess += HandleVariablesFetched;
+#endif
 #if !UNITY_EDITOR && UNITY_WEBGL
             GP_Init.OnReady += TryInitialize;
             GP_Init.OnError += HandleInitializationError;
@@ -113,6 +118,9 @@ namespace CryingSnow.FarmingIsland
             QuestEvents.OnProgress -= HandleProgress;
             QuestEvents.OnPlayerItemProgress -= HandleItemProgress;
             QuestEvents.OnItemCollected -= HandleItemCollected;
+#if UNITY_EDITOR || UNITY_WEBGL
+            GP_Variables.OnFetchSuccess -= HandleVariablesFetched;
+#endif
 #if !UNITY_EDITOR && UNITY_WEBGL
             GP_Init.OnReady -= TryInitialize;
             GP_Init.OnError -= HandleInitializationError;
@@ -151,9 +159,39 @@ namespace CryingSnow.FarmingIsland
         public void NotifyGameplayReady()
         {
             if (!IsDataLoaded || owner == null || !owner.IsGameDataLoaded) return;
+            RefreshAutosaveInterval();
             gameplayInitialized = true;
-            nextAutosaveTime = Time.unscaledTime + AutosaveInterval;
+            nextAutosaveTime = Time.unscaledTime + autosaveInterval;
+            Debug.Log($"[Save] Autosave interval: {autosaveInterval:F0}s; variable={AutosaveIntervalVariableKey}, fallback={DefaultAutosaveInterval:F0}s.");
             GamePushService.Instance?.RefreshSaveState();
+        }
+
+        private void HandleVariablesFetched(List<VariablesData> _)
+        {
+            RefreshAutosaveInterval();
+        }
+
+        private void RefreshAutosaveInterval()
+        {
+            float interval = DefaultAutosaveInterval;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (GP_Init.isReady && GP_Variables.Has(AutosaveIntervalVariableKey))
+            {
+                int seconds = GP_Variables.GetInt(AutosaveIntervalVariableKey);
+                if (seconds > 0)
+                    interval = seconds;
+            }
+#endif
+            if (autosaveInterval == interval)
+                return;
+
+            autosaveInterval = interval;
+            if (gameplayInitialized)
+            {
+                // Updating configuration reschedules the same timer, without creating another one.
+                nextAutosaveTime = Time.unscaledTime + autosaveInterval;
+                Debug.Log($"[Save] Autosave interval updated: {autosaveInterval:F0}s.");
+            }
         }
 
         private void TryInitialize()
@@ -286,7 +324,7 @@ namespace CryingSnow.FarmingIsland
             if (!CanPlay) return;
             if (Time.unscaledTime >= nextAutosaveTime)
             {
-                nextAutosaveTime = Time.unscaledTime + AutosaveInterval;
+                nextAutosaveTime = Time.unscaledTime + autosaveInterval;
                 if (IsDirty && float.IsPositiveInfinity(immediateSaveTime))
                 {
                     immediateSaveTime = Time.unscaledTime;

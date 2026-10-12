@@ -1,0 +1,5 @@
+PASS: 4 checks
+PASS: Isolated Edit Mode, no live gameplay or backend writes
+PASS: All five original buttons exist
+PASS: Inventory is initially packed into its three-button slot
+PASS: Bug reproduced: hover restores cached -830 instead of packed -510

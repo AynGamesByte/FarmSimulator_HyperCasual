@@ -294,13 +294,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 9055439864257929301}
-  m_Father: {fileID: 177902484849207172}
+  m_Father: {fileID: 8803793807741495200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -830, y: -30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 150}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5816911587308230365
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -405,7 +405,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 5561675662384861935}
@@ -1520,15 +1520,11 @@ RectTransform:
   - {fileID: 1059547989550926798}
   - {fileID: 966244525622725582}
   - {fileID: 940323729792797646}
-  - {fileID: 8806160487169456}
-  - {fileID: 3983984732517456150}
-  - {fileID: 8285231425616044703}
-  - {fileID: 7673976207583460306}
-  - {fileID: 5561675662384861935}
+  - {fileID: 8803793807741495200}
   - {fileID: 5189283810476862038}
-  - {fileID: 193679823595983612}
   - {fileID: 2846495828788948197}
   - {fileID: 6598782720999940455}
+  - {fileID: 193679823595983612}
   - {fileID: 7785908233352259049}
   - {fileID: 6013253443336471437}
   - {fileID: 5581764742237305129}
@@ -2131,6 +2127,73 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &546913614623701980
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8803793807741495200}
+  - component: {fileID: 7289028345523135818}
+  m_Layer: 5
+  m_Name: HudNavigation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8803793807741495200
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546913614623701980}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7673976207583460306}
+  - {fileID: 8285231425616044703}
+  - {fileID: 5561675662384861935}
+  - {fileID: 3983984732517456150}
+  - {fileID: 8806160487169456}
+  m_Father: {fileID: 177902484849207172}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -40, y: -30}
+  m_SizeDelta: {x: 790, y: 150}
+  m_Pivot: {x: 1, y: 1}
+--- !u!114 &7289028345523135818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 546913614623701980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 2
+  m_Spacing: 10
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &560323064288903117
 GameObject:
   m_ObjectHideFlags: 0
@@ -2946,7 +3009,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 3808597617981748438}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.2
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -3618,7 +3681,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 2525505457559157827}
@@ -3662,13 +3725,13 @@ RectTransform:
   m_Children:
   - {fileID: 3222106630585612547}
   - {fileID: 1275898063903592874}
-  m_Father: {fileID: 177902484849207172}
+  m_Father: {fileID: 8803793807741495200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -190, y: -30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 150}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7594470720999510285
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3782,7 +3845,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 8806160487169456}
@@ -3877,7 +3940,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6581,7 +6644,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -7877,10 +7940,10 @@ RectTransform:
   - {fileID: 6686199625077211300}
   m_Father: {fileID: 9136951445615156178}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 100, y: -50}
+  m_SizeDelta: {x: 180, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8268132858529874285
 CanvasRenderer:
@@ -11177,13 +11240,13 @@ RectTransform:
   m_Children:
   - {fileID: 4594430198173195648}
   - {fileID: 4834295180733016485}
-  m_Father: {fileID: 177902484849207172}
+  m_Father: {fileID: 8803793807741495200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -350, y: -30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 150}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5213696379488174642
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11289,7 +11352,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 3983984732517456150}
@@ -19281,7 +19344,7 @@ RectTransform:
   m_Father: {fileID: 3632617273869216803}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -20017,7 +20080,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 2}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &8229913545591461226
 MonoBehaviour:
@@ -20151,7 +20214,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &9136951445615156178
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23232,13 +23295,13 @@ RectTransform:
   m_Children:
   - {fileID: 6028470326032470069}
   - {fileID: 7165943014376353512}
-  m_Father: {fileID: 177902484849207172}
+  m_Father: {fileID: 8803793807741495200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -510, y: -30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 150}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8152953134120524586
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -23379,7 +23442,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 8285231425616044703}
@@ -25700,7 +25763,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -27169,13 +27232,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2277796651274818888}
-  m_Father: {fileID: 177902484849207172}
+  m_Father: {fileID: 8803793807741495200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -670, y: -30}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 150}
-  m_Pivot: {x: 0, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5370682743807667385
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -27268,7 +27331,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b386a59411c7c04e9dd74fff4634949, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CryingSnow.FarmingIsland.UIHoverScale
   scaleTargets:
   - {fileID: 7673976207583460306}
@@ -31178,6 +31241,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 177902484849207172}
     m_Modifications:
+    - target: {fileID: 687462828794323662, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.805
+      objectReference: {fileID: 0}
+    - target: {fileID: 687462828794323662, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 687462828794323662, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.805
+      objectReference: {fileID: 0}
+    - target: {fileID: 945677677609894608, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_Color.a
+      value: 0.99607843
+      objectReference: {fileID: 0}
+    - target: {fileID: 945677677609894608, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.27450982
+      objectReference: {fileID: 0}
+    - target: {fileID: 945677677609894608, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.16078432
+      objectReference: {fileID: 0}
+    - target: {fileID: 945677677609894608, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 0.18431373
+      objectReference: {fileID: 0}
     - target: {fileID: 1663189572734339317, guid: 0d20f029baca6814a898487482b6b1cb,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -31202,6 +31300,31 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -660
+      objectReference: {fileID: 0}
+    - target: {fileID: 1697653909502580203, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.805
+      objectReference: {fileID: 0}
+    - target: {fileID: 1697653909502580203, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2489905195215746195, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.378
+      objectReference: {fileID: 0}
+    - target: {fileID: 2489905195215746195, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2489905195215746195, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.378
       objectReference: {fileID: 0}
     - target: {fileID: 2549713086860115984, guid: 0d20f029baca6814a898487482b6b1cb,
         type: 3}
@@ -31312,6 +31435,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -170
+      objectReference: {fileID: 0}
+    - target: {fileID: 4330250062629748897, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4330250062629748902, guid: 0d20f029baca6814a898487482b6b1cb,
         type: 3}
@@ -31452,6 +31580,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_SizeDelta.y
       value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 6260409964200703483, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.378
+      objectReference: {fileID: 0}
+    - target: {fileID: 6260409964200703483, guid: 0d20f029baca6814a898487482b6b1cb,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6633983193520669962, guid: 0d20f029baca6814a898487482b6b1cb,
         type: 3}

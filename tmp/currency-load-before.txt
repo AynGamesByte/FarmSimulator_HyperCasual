@@ -1,0 +1,7 @@
+PASS: 6 checks
+PASS: Isolated Edit Mode: no running game or cloud writes
+PASS: HUD initialized before asynchronous progress reads zero
+PASS: Existing progress loads correct balances without a sale
+PASS: Before fix: HUD remains stale at zero after progress restoration
+PASS: Restoring HUD does not mutate balances or request a save
+PASS: Sale still updates the actual saved balance normally

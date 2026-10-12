@@ -122,7 +122,7 @@ namespace CryingSnow.FarmingIsland
                 site.SiteId);
 
             CloseBuildWindow(site);
-            IslandManager.Instance?.SaveGameNow();
+            SaveManager.Instance?.SaveNow(reason: $"construction: {site.SiteId}");
             return true;
         }
 

@@ -1,0 +1,5 @@
+PASS: installed CustomGetValue: backend=true, chat=true
+PASS: installed CustomGetValue: backend=false, chat=false
+PASS: installed CustomGetValue: backend=true, chat=false
+PASS: installed CustomGetValue: backend=false, chat=true
+PASS: installed CustomGetValue: backend=undefined, chat=undefined

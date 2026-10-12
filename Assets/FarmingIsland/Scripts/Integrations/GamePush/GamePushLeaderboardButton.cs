@@ -18,16 +18,25 @@ namespace CryingSnow.FarmingIsland
 
         private bool opening;
 
+        private GamePushService boundService;
+
         private void Awake()
         {
             if (button == null)
                 button = GetComponent<Button>();
+
+            // Keep the Ready subscription while the button is hidden.
+            boundService = GamePushService.Instance;
+            if (boundService != null)
+                boundService.Ready += RefreshVisibility;
         }
 
         private void OnEnable()
         {
             if (button != null)
                 button.onClick.AddListener(OpenLeaderboard);
+
+            RefreshVisibility();
         }
 
         private void OnDisable()
@@ -36,10 +45,21 @@ namespace CryingSnow.FarmingIsland
                 button.onClick.RemoveListener(OpenLeaderboard);
         }
 
+        private void OnDestroy()
+        {
+            if (boundService != null)
+                boundService.Ready -= RefreshVisibility;
+        }
+
+        private void RefreshVisibility()
+        {
+            gameObject.SetActive(boundService != null && boundService.IsReady && boundService.IsBackendAllowed);
+        }
+
         public void OpenLeaderboard()
         {
             GamePushService service = GamePushService.Instance;
-            if (opening || service == null || !service.IsReady) return;
+            if (opening || service == null || !service.IsReady || !service.IsBackendAllowed) return;
 
             if (submitCurrentLevelBeforeOpen && ExperienceManager.Instance != null)
             {

@@ -727,6 +727,9 @@ namespace CryingSnow.FarmingIsland
                     && !island.IsUnlocked)
                     SpawnPurchaserFor(island, purchaser.Price);
             }
+            // HUD listeners can subscribe before asynchronous progress restoration.
+            OnCoinChanged?.Invoke(data.Coin);
+            OnDiamondsChanged?.Invoke(data.Diamonds);
         }
 
         private void ApplyIslandUnlockProgress()

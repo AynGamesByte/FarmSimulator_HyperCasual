@@ -1,0 +1,34 @@
+PASS: 33 checks
+PASS: Isolated Edit Mode: no live gameplay or network writes
+PASS: Five existing authored HUD buttons found
+PASS: Saved prefab contains five authored navigation references
+PASS: Existing hover components retained on all five buttons
+PASS: Backend buttons hidden before SDK is ready
+PASS: Backend-disabled platform hides chat and leaderboard
+PASS: Remaining three buttons occupy the three rightmost authored slots
+PASS: Backend-disabled chat and achievement access are blocked
+PASS: Hidden leaderboard cannot request publication
+PASS: Ready event reactivates previously hidden buttons on supported platform
+PASS: Five-button authored slot restored: SettingsButton
+PASS: Five-button authored slot restored: InventoryButton
+PASS: Five-button authored slot restored: RewardsButton
+PASS: Five-button authored slot restored: ChatButton
+PASS: Five-button authored slot restored: LeaderBoardButton
+PASS: Chat-only restriction packs four buttons while keeping leaderboard
+PASS: HUD hide/restore retains feature visibility and packed positions
+PASS: Actual Level01 slot overrides retain Inventory-Rewards-Settings order packed against right edge
+PASS: GamePush English overrides an existing saved Russian language at startup
+PASS: Repeated language initialization does not repeatedly mark progress dirty
+PASS: GamePush Russian selects Russian and mirrors it into GameData
+PASS: Unsupported GamePush Turkish selects English after profile load
+PASS: Unknown ISO language maps to English through installed SDK
+PASS: Actual SDK language-change event updates UI to Russian
+PASS: Actual SDK unsupported-language event updates UI to English
+PASS: Explicit in-game Russian selector remains functional
+PASS: Explicit in-game English selector remains functional
+PASS: Before SDK readiness the fallback is English
+PASS: SDK readiness after initial UI creation applies Russian
+PASS: Compiled SaveManager default autosave interval is 30 seconds
+PASS: Autosave configuration uses the GamePush variable autosave_interval_seconds
+PASS: Unavailable Editor remote variable falls back to 30 seconds and reschedules the single timer
+PASS: Repeated variable fetch with unchanged interval does not delay the next autosave

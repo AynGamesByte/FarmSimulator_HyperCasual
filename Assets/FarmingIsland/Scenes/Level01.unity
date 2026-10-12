@@ -210889,7 +210889,7 @@ PrefabInstance:
         type: 3}
       propertyPath: scaleOrigin
       value: 
-      objectReference: {fileID: 1995908814}
+      objectReference: {fileID: 0}
     - target: {fileID: 3122646346696650542, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_TextStyleHashCode
@@ -210964,7 +210964,7 @@ PrefabInstance:
         type: 3}
       propertyPath: scaleOrigin
       value: 
-      objectReference: {fileID: 1774613015}
+      objectReference: {fileID: 0}
     - target: {fileID: 5085225129759690375, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_Color.a
@@ -211100,7 +211100,7 @@ PrefabInstance:
         type: 3}
       propertyPath: scaleOrigin
       value: 
-      objectReference: {fileID: 754122200}
+      objectReference: {fileID: 0}
     - target: {fileID: 5704917864859611852, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_LocalScale.x
@@ -211296,7 +211296,7 @@ PrefabInstance:
         type: 3}
       propertyPath: scaleOrigin
       value: 
-      objectReference: {fileID: 1121724991}
+      objectReference: {fileID: 0}
     - target: {fileID: 7514612259735087009, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -211311,7 +211311,7 @@ PrefabInstance:
         type: 3}
       propertyPath: scaleOrigin
       value: 
-      objectReference: {fileID: 9031695}
+      objectReference: {fileID: 0}
     - target: {fileID: 7770652009849815653, guid: 35ef21b59712adb4bb066d5ba6c2c348,
         type: 3}
       propertyPath: dailyLoginManager

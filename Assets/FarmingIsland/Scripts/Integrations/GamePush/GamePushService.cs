@@ -63,6 +63,8 @@ namespace CryingSnow.FarmingIsland
         public static GamePushService Instance { get; private set; }
 
         public bool IsReady { get; private set; }
+        public bool IsBackendAllowed { get; private set; }
+        private bool platformChatAvailable;
         public bool IsPausedByGamePush => pausedByService;
         public bool IsGameplayPaused => pausedByService || platformPaused
             || applicationPaused || !applicationHasFocus
@@ -95,6 +97,7 @@ namespace CryingSnow.FarmingIsland
 
 #if UNITY_EDITOR
         [Header("Editor Debug")]
+        [SerializeField] private bool emulateBackendAllowedInEditor = true;
         [SerializeField] private bool useEditorInterstitialInterval = false;
         [SerializeField, Min(1f)] private float editorInterstitialInterval = 10f;
         [SerializeField] private bool emulateCountdownOverlayInEditor = true;
@@ -937,7 +940,7 @@ namespace CryingSnow.FarmingIsland
             string displayFields = "score,experience")
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady) return;
+            if (!IsReady || !IsBackendAllowed) return;
 
             GP_Leaderboard.Open(
                 orderBy,
@@ -953,7 +956,7 @@ namespace CryingSnow.FarmingIsland
         public void OpenAchievements(Action onOpen = null, Action onClose = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady) return;
+            if (!IsReady || !IsBackendAllowed) return;
 
             GP_Achievements.Open(onOpen, onClose);
 #endif
@@ -962,7 +965,7 @@ namespace CryingSnow.FarmingIsland
         public bool IsMainChatEnabled()
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady && GP_Channels.IsMainChatEnabled();
+            return IsReady && IsBackendAllowed && platformChatAvailable && GP_Channels.IsMainChatEnabled();
 #else
             return false;
 #endif
@@ -971,7 +974,7 @@ namespace CryingSnow.FarmingIsland
         public void OpenMainChat(Action onOpen = null, Action onClose = null, Action onOpenError = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady)
+            if (!IsReady || !IsBackendAllowed || !platformChatAvailable)
             {
                 onOpenError?.Invoke();
                 return;
@@ -995,7 +998,7 @@ namespace CryingSnow.FarmingIsland
         public void UnlockAchievement(string idOrTag, Action<string> onUnlock = null, Action<string> onError = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady || string.IsNullOrWhiteSpace(idOrTag)) return;
+            if (!IsReady || !IsBackendAllowed || string.IsNullOrWhiteSpace(idOrTag)) return;
 
             GP_Achievements.Unlock(idOrTag, onUnlock, onError);
 #endif
@@ -1004,7 +1007,7 @@ namespace CryingSnow.FarmingIsland
         public void SetAchievementProgress(string idOrTag, int progress, Action<string> onProgress = null, Action onError = null)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            if (!IsReady || string.IsNullOrWhiteSpace(idOrTag)) return;
+            if (!IsReady || !IsBackendAllowed || string.IsNullOrWhiteSpace(idOrTag)) return;
 
             GP_Achievements.SetProgress(idOrTag, progress, onProgress, onError);
 #endif
@@ -1013,7 +1016,7 @@ namespace CryingSnow.FarmingIsland
         public bool HasAchievement(string idOrTag)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady && !string.IsNullOrWhiteSpace(idOrTag) && GP_Achievements.Has(idOrTag);
+            return IsReady && IsBackendAllowed && !string.IsNullOrWhiteSpace(idOrTag) && GP_Achievements.Has(idOrTag);
 #else
             return false;
 #endif
@@ -1022,7 +1025,7 @@ namespace CryingSnow.FarmingIsland
         public int GetAchievementProgress(string idOrTag)
         {
 #if UNITY_WEBGL || UNITY_EDITOR
-            return IsReady && !string.IsNullOrWhiteSpace(idOrTag) ? GP_Achievements.GetProgress(idOrTag) : 0;
+            return IsReady && IsBackendAllowed && !string.IsNullOrWhiteSpace(idOrTag) ? GP_Achievements.GetProgress(idOrTag) : 0;
 #else
             return 0;
 #endif
@@ -1113,11 +1116,28 @@ namespace CryingSnow.FarmingIsland
 #endif
         }
 
+        private void ReadPlatformCapabilities()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // GamePush Unity plugin 1.8.1 exposes these properties through its custom-value API.
+            IsBackendAllowed = bool.TryParse(GP_Custom.Value("gp.platform.isBackendAllowed"), out bool allowed) && allowed;
+            platformChatAvailable = bool.TryParse(GP_Custom.Value("gp.platform.isChatAvailable"), out bool chatAllowed) && chatAllowed;
+#elif UNITY_EDITOR
+            IsBackendAllowed = emulateBackendAllowedInEditor;
+            platformChatAvailable = true;
+#else
+            IsBackendAllowed = false;
+            platformChatAvailable = false;
+#endif
+            Debug.Log($"[GamePush] Platform capabilities: backendAllowed={IsBackendAllowed}, chatAvailable={platformChatAvailable}.");
+        }
+
         private void HandleReady()
         {
             if (IsReady) return;
 
             IsReady = true;
+            ReadPlatformCapabilities();
             if (ProjectData.GAMEREADY_AUTOCALL)
                 gameReadySent = true;
             RefreshPlatformSoundState();

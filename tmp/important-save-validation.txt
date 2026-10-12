@@ -1,0 +1,36 @@
+PASS: 35 checks
+PASS: Isolated Edit Mode without real payment or cloud operations
+PASS: First autosave deadline is 15 seconds after gameplay readiness
+PASS: Dirty tick queues autosave and schedules next 15-second tick without parallel save
+PASS: Player inventory uses its real save collector and resource wallet
+PASS: Apiary: actual building costs include its paid construction item
+PASS: Apiary: cost fixture can be granted
+PASS: Apiary: cost fixture can be granted
+PASS: Apiary: real TryBuild succeeds
+PASS: Apiary: important save queued after construction
+PASS: Apiary: same JSON contains built site and correctly spent inventory/wallet
+PASS: FishTrap: actual building costs include its paid construction item
+PASS: FishTrap: cost fixture can be granted
+PASS: FishTrap: cost fixture can be granted
+PASS: FishTrap: cost fixture can be granted
+PASS: FishTrap: cost fixture can be granted
+PASS: FishTrap: cost fixture can be granted
+PASS: FishTrap: real TryBuild succeeds
+PASS: FishTrap: important save queued after construction
+PASS: FishTrap: same JSON contains built site and correctly spent inventory/wallet
+PASS: CrabTrap: actual building costs include its paid construction item
+PASS: CrabTrap: cost fixture can be granted
+PASS: CrabTrap: cost fixture can be granted
+PASS: CrabTrap: cost fixture can be granted
+PASS: CrabTrap: cost fixture can be granted
+PASS: CrabTrap: cost fixture can be granted
+PASS: CrabTrap: real TryBuild succeeds
+PASS: CrabTrap: important save queued after construction
+PASS: CrabTrap: same JSON contains built site and correctly spent inventory/wallet
+PASS: Failed construction acknowledgement keeps changes dirty and does not confirm delivery
+PASS: Merchant test stock granted
+PASS: Merchant sale grants coins and removes sold stack
+PASS: Every successful merchant sale queues important save
+PASS: An older in-flight Sync cannot acknowledge the new sale
+PASS: Sale proceeds and removed goods share one JSON snapshot
+PASS: Acknowledged current snapshot clears dirty state

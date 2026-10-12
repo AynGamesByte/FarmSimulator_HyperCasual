@@ -1,38 +1,38 @@
 # Goal
-Device graphics defaults completed: GamePush mobile High, desktop Ultra, saved manual choice retained. Legacy pre-release graphics without marker reset to automatic with user permission.
+HUD gap/hover regression fixed with an Editor-authored HorizontalLayoutGroup and five cleared Level01 scaleOrigin overrides. SDK language/backend and save behavior preserved. Latest WebGL/browser confirmation remains with user.
 
 # Relevant Files
-Core/GraphicsManager.cs; Data/GameData.cs and SaveManager.cs; UI/SettingsWindow.cs; Settings/UniversalRenderPipelineAsset.asset (inspected only). Graphics validation source/evidence in tmp/GraphicsDefaultsValidationTask.cs and tmp/graphics-defaults-validation.txt.
-UI/GameFeel/UIHoverScale.cs and GameFeelManager.cs; Prefabs/UI/UIManager.prefab. Local HUD setup evidence in tmp/hud-hover-setup.txt.
-.agent/SAVE_REFACTOR.md; Data/SaveManager.cs and GameData.cs; Island/IslandManager.cs; Integrations/GamePush/GamePushService.cs and SpecialGoodsPurchaseRecovery.cs; UI/Merchant/SpecialGoodsShopWindow.cs; Localization/LocalizationDefaults.cs; Resources/Data/SpecialGoodsCatalog.asset.
-Evidence: tmp/ReceiptAuditValidationTask.cs, tmp/receipt-audit-validation.txt; prior save results in tmp/save-refactor-validation.txt and tmp/save-refactor-play.txt.
+Data/SaveManager.cs; Integrations/GamePush/GamePushService.cs, GamePushChatButton.cs, GamePushLeaderboardButton.cs; UI/Core/UIManager.cs; Localization/LocalizationManager.cs; Prefabs/UI/UIManager.prefab; Scenes/Level01.unity; UI/GameFeel/UIHoverScale.cs (inspected only).
+Installed plugin Modules/GP_Custom, GP_Platform, GP_Language, GP_Variables.cs and JS/_gpUnity.jspre/gamepushProvider.jslib inspected only.
+.agent/SAVE_REFACTOR.md. Evidence tmp/BackendLanguageHudTask.cs, backend-language-hud-validation.txt; backend-sdk-bridge-validation.js/.txt; autosave-variable-bridge-validation.js/.txt. Backups tmp/backend-visibility-before and tmp/backend-language-before.
 
 # Established Facts
-SDK ready follows player.ready. Saves use installed Set/SetScore/Sync(preferred,false)/DisableAutoSync/events. User confirmed preferred points to GamePush Cloud. No normal Load, custom WebGL files/IndexedDB/PlayerPrefs, merge or forceOverride.
-GameData v8 retains gameplay collectors and v7 compatibility; settings added. New JSON10178B/gzip1789; migrated Editor13235B/gzip2439. No real cloud or maximum world sample.
-Installed GamePush.FetchPlayerPurchases has tag/productId/payload/createdAt/expiredAt/gift/subscribed, no transaction ID. Purchase/Consume callbacks return product ID/tag. SHA256 ReceiptKey is only a fingerprint: distinct receipts with identical fields collide. createdAt uniqueness is undocumented, payload is platform-dependent.
-Current SpecialGoods catalog: repeatable resource IAP SPECIAL_RESOURCES_950; resources_100/400 are diamonds-only. Other repeatable paid items: SPECIAL_BEE_KIT/FISHING_NET/CRAB_CAGE. Panel untouched.
+GamePush Unity plugin1.8.1 has no typed IsBackendAllowed/IsChatAvailable wrapper. GP_Custom.Value reads paths relative to GamePushUnityInner, including gp.platform.isBackendAllowed/isChatAvailable. Actual installed JS bridge verified in Node with fake flags.
+SaveManager has one dirty-only Unity timer, preferred Sync(false), version-bound acknowledgements; no normal extra Load or own WebGL persistence. Preferred points to GamePush Cloud per user. v7 gameplay compatible with v8.
+Variables preload enabled in user's panel. GetInt accepts number/numeric string through native bridge. MCP provides docs only; panel unchanged.
+Level01 UIManager prefab GUID35ef21b59712adb4bb066d5ba6c2c348. Five existing buttons now under HudNavigation native HorizontalLayoutGroup; original object IDs retained. Old scene X overrides are driven by layout; exactly five hover scaleOrigin values changed to null. Row: right/top offsets40/30, size790x150, gap10, children150x150, centre pivots, childScale/ForceExpand disabled.
+User v9 logs confirmed preferred/CLOUD Sync, JSON11664B and stored currency; startup0 HUD race was fixed with existing currency events in IslandManager.LoadGameData.
+Receipt fields lack guaranteed unique transaction ID. SHA256 ReceiptKey is a fingerprint, not absolute exactly-once protection.
 
 # Decisions
-One Unity dirty-only30s timer; important saves batch0.2s; failure cooldown5s. Version-bound callbacks, profile generation drains old Sync. SDK conflict-selected progress rebuilds gameplay; OnConnect blocks older session.
-New repeatable checkout requires fresh Fetch with no old receipt, then acknowledged empty-journal snapshot. Existing receipt resumes without new payment. Grant+RewardGranted snapshot must be acknowledged before Consume. Hold purchase lock through cleanup result; next checkout always reconfirms clean boundary. Paid result remains success after grant saved+Consume even if cleanup Sync fails.
-New checkout usually3 own full Syncs: boundary/delivery/cleanup. Recovery usually2. Only boundary/delivery/cleanup phases allow full Sync during purchase lock. Our Fetch calls serialized, background Fetch blocked during checkout/Consume.
-Keep ReceiptKey format compatible, never claim unique payment ID. Multiple same-product receipts or changed/legacy empty fingerprints against granted journals block automatic grant/Consume. Equal fingerprint with stale journal from another client cannot be disambiguated; no absolute exactly-once guarantee. Stronger guarantee needs documented per-payment ID/token plus atomic server accounting.
-No commits, pushes, branches, SDK edits, panel edits or subagents.
+autosave_interval_seconds: type number, positive integer seconds, default30. Read at gameplay readiness and Variables.OnFetchSuccess. Only changed interval reschedules existing timer. No extra Fetch/per-frame SDK reads/save on config change.
+Keep important saves at0.2s batching, including merchant sale and construction with paid kits/nets; payment boundary/delivery/cleanup independent of interval.
+SDK language overrides Settings.Language on startup/load; settings mirrors choice. Manual selectors retain GP_Language.Change.
+Hidden buttons retain Ready subscription; chat respects platform/global chat availability. Replace cached UIManager position packing with an Editor-authored HorizontalLayoutGroup; HUD hover scales buttons in place. Level01 scaleOrigin=self overrides restore stale Awake positions and conflict with layout.
+Keep payment safeguards: fresh receipt Fetch+acknowledged empty journal before checkout, acknowledged granted snapshot before Consume, lock through cleanup, ambiguous/multiple receipts blocked. Usually3 own Syncs new checkout;2 recovery.
+No commits/pushes/branches, SDK/panel changes, subagents, WebGL build or broad QA. Preserve user/Editor changes.
 
 # Completed
-Graphics now wait for data/SDK, use installed GP_Device.IsMobile(), and apply actual presets to the assigned URP asset. Manual preset/scale/shadows set persisted GraphicsChangedByPlayer=true, retained across devices. Without marker legacy settings become automatic; all other progress preserved. Settings fallback stores complete preset. Ultra shadows toggle returns Soft. Native Unity compilation and19 isolated assertions passed with SDK device emulator and ephemeral URP asset; no real browser/GPU. Temporary Editor helper removed, source/results retained in tmp.
-HUD hover authored onto five existing navbar buttons and PerkClickArea in the UIManager prefab. Perk slider/level/points scale around click-area centre; floating XP popup retains its own animation. Read-only perk graphics pass raycasts through to the click area. Existing RectTransforms, IDs, hierarchy and scene overrides unchanged. Native Unity compilation and targeted prefab position/reference inspection passed; no PlayMode/browser test. Existing inventory punch completes safely when hover changes; hover completes before a new punch starts. Temporary Editor setup asset/meta removed.
-Original save subsystem simplification complete. Detailed Russian SAVE_REFACTOR report updated with payment fields, bounded guarantees, interruption table, safe alternatives and actual catalog.
-Prior: Editor main compilation,28 isolated assertions and limited PlayMode startup/collection/settings/batching; broader tests cancelled at user request.
-Pending-purchase toast no longer promises guaranteed automatic restoration; support advised if restart does not restore goods.
-Current: Unity Editor recompilation and26 targeted isolated payment assertions passed. Uses real client code, SDK Editor emulator and manual snapshot acknowledgement; no real money/network. Temporary test asset/meta removed, source/evidence retained in tmp.
+Unity compilation passed.33 isolated Edit Mode checks passed: backend buttons, HUD3/4/5 layout and actual Level01 overrides, HUD restore, SDK English over saved Russian, ru/tr/unknown languages/events/manual selectors, default30 and one-timer rescheduling.
+Node tested5 platform combinations through real CustomGetValue and8 number/string/invalid values through real Variables JS bridge. i32 conversion simulated; no server/Wasm.
+Latest HUD fix reproduced inventory drift -510 => -830 using real hover tween. Unity compilation and222 isolated assertions passed on actual prefab and full Level01 preview scene:2/3/4/5 visible buttons, repeated hover, no movement/overlap, disable/enable. Only7 existing prefab object blocks changed and3 new group blocks added; no assets removed. Scene delta is exactly5 field values. Evidence tmp/HudNavigationLayoutTask.cs and hud-navigation-layout-{reproduce,validate}.txt; backups tmp/hud-layout-before. Temporary Editor helper removed; unrelated user changes preserved.
+SAVE_REFACTOR updated with variable/default30 and language/backend behavior.
+Prior isolated checks:35 sale/construction,8 currency startup,19 graphics,26 payment,28 original save. No real IAP/network tests.
 
 # Next
-User browser check of High on mobile and Ultra on desktop for automatic profiles, persisted manual choices after restart/device switch, and [Graphics] diagnostic logs.
-User visual check of HUD hover, pointer exit, inventory feedback and perk opening in browser.
-User browser checks: two same-SKU payments, interrupted delivery/Sync/Consume/cleanup, real offline errors and receipt history; general gameplay/cloud/profile/tab/device behavior.
+User adds autosave_interval_seconds=30 to GamePush panel, rebuilds, checks browser interval log/dirty saves/important sale+construction, backend3/5-button row and ru/en/unsupported language after reload.
+User verifies payment interruptions/recovery, network errors, old cloud progress, account/tab/device changes and leaderboard.
 
 # Issues
-No WebGL/IL2CPP compilation or real browser/network/IAP/device/tab verification. Editor emulator does not create receipts on Purchase; same-field receipts and post-boundary grant checked separately. Real Consume/Fetch error paths inspected, not exercised against a server.
-Remaining general-gameplay refinements not broadly retested. Full-world growth is an estimate. Mining lag connection to saves not profiled.
+No WebGL/IL2CPP build or browser test after the latest HUD fix; no real network/IAP execution. Node fixtures test client bridge only.
+Mining lag not profiled; maximum-world save growth not measured. Receipt uniqueness limitation remains documented.
