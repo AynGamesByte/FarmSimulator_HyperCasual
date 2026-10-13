@@ -50,14 +50,19 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
+            // Saved unlocks are applied asynchronously by IslandManager.Start.
+            // Wait before deciding whether this island needs its props restored.
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded)
+                yield return null;
+
             // A newly enabled island receives Start during its construction tween.
             // Its props must be initialized only after that tween finishes.
-            if (!IsUnlocked || isActivating) return;
+            if (!IsUnlocked || isActivating) yield break;
 
             ReportQuestContent();
-            StartCoroutine(InitializeProps(true));
+            yield return InitializeProps(true);
         }
 
         private IEnumerator InitializeProps(bool instant)

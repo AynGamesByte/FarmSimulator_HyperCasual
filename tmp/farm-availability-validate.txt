@@ -1,0 +1,18 @@
+PASS: Isolated Edit Mode; no live gameplay or save writes
+PASS: Actual corn island is authored active but locked before saved progress restoration
+PASS: Actual corn farmer-house reference and stable save ID retained
+PASS: Actual farmer-house construction is configured
+PASS: Real corn soils start hidden and farm interaction starts disabled
+PASS: Farmer-house Awake hides the construction root until island props initialize
+PASS: Early Start waits while saved progress is unavailable
+PASS: Loaded JSON alone cannot initialize props before IslandManager applies unlock states
+PASS: Saved unlocked corn field becomes visible and interactable after manager restoration
+PASS: Saved unlocked corn farmer-house construction root returns to full scale
+PASS: Props completion and farm location registration occur exactly once
+PASS: Saved locked islands do not initialize props or gain farm locations
+PASS: Start during a new-island animation preserves its existing completion path
+PASS: Even authored unlocked islands wait until restored state is authoritative
+PASS: Immediate loaded-state initialization completes without a new purchase or tutorial event
+PASS: Initialization does not charge currency or mark the house built
+PASS: Existing player save remains byte-for-byte unchanged
+PASS: User scene and dirty state remain unchanged

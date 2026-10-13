@@ -1,0 +1,13 @@
+Playing=False, scene=Assets/FarmingIsland/Scenes/Level01.unity, dirty=False
+SaveLoaded=, islandsLoaded=
+Farm crop=Corn, island=Island (10), pos=(0.00, 0.00, -8.00), unlocked=False, active=True, ready=False, soils=0, activeSoils=0, cachedProps=0, farmCached=False
+House id=worker_house_island_10, active=True, rootScale=(1.00, 1.00, 1.00), built=False, available=False, cached=False
+Farm crop=Corn, island=Island (50), pos=(-24.00, 0.00, 16.00), unlocked=False, active=True, ready=False, soils=0, activeSoils=0, cachedProps=0, farmCached=False
+House id=worker_house_island_50_02, active=True, rootScale=(1.00, 1.00, 1.00), built=False, available=False, cached=False
+Farm crop=Tomato, island=Island (3), pos=(8.00, 0.00, 8.00), unlocked=True, active=True, ready=False, soils=0, activeSoils=0, cachedProps=0, farmCached=False
+House id=worker_house_island_3, active=True, rootScale=(1.00, 1.00, 1.00), built=False, available=False, cached=False
+Editor save: version=8, tutorial=19, coin=2855
+Saved corn island: id=island:0:-8, unlocked=True
+Saved corn island: id=island:40:-8, unlocked=False
+Saved corn island: id=island:-40:-8, unlocked=False
+Read-only inspection completed; no progress or scene changes.

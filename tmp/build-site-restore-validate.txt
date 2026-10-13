@@ -1,0 +1,30 @@
+PASS: Isolated Edit Mode, no live gameplay or progress writes
+PASS: Actual tomato and corn farmer houses located with stable save IDs
+PASS: worker_house_island_3: actual built model and renderers are configured
+PASS: worker_house_island_3: Start waits for progress
+PASS: worker_house_island_3: loaded JSON alone cannot select an incorrect building visual
+PASS: worker_house_island_3: Start also waits for the BuildingManager singleton
+PASS: worker_house_island_3: saved built model and actual renderers are active after restore
+PASS: worker_house_island_3: restored house has no active construction marker or build trigger
+PASS: worker_house_island_3: existing worker and house access persist without another charge
+PASS: worker_house_island_3: unbuilt state shows the marker and enables construction
+PASS: worker_house_island_3: normal construction still swaps marker for the house
+PASS: worker_house_island_3: repeated state updates reuse the authored model and existing marker
+PASS: worker_house_island_3: built state also restores from the legacy Sites entry
+PASS: worker_house_island_3: actual OnEnable restores a built house after disable/re-enable
+PASS: worker_house_island_3: loading interrupted by a disabled island can restart restoration on enable
+PASS: worker_house_island_10: actual built model and renderers are configured
+PASS: worker_house_island_10: Start waits for progress
+PASS: worker_house_island_10: loaded JSON alone cannot select an incorrect building visual
+PASS: worker_house_island_10: Start also waits for the BuildingManager singleton
+PASS: worker_house_island_10: saved built model and actual renderers are active after restore
+PASS: worker_house_island_10: restored house has no active construction marker or build trigger
+PASS: worker_house_island_10: existing worker and house access persist without another charge
+PASS: worker_house_island_10: unbuilt state shows the marker and enables construction
+PASS: worker_house_island_10: normal construction still swaps marker for the house
+PASS: worker_house_island_10: repeated state updates reuse the authored model and existing marker
+PASS: worker_house_island_10: built state also restores from the legacy Sites entry
+PASS: worker_house_island_10: actual OnEnable restores a built house after disable/re-enable
+PASS: worker_house_island_10: loading interrupted by a disabled island can restart restoration on enable
+PASS: Existing player save is byte-for-byte unchanged
+PASS: User scene and dirty state are unchanged

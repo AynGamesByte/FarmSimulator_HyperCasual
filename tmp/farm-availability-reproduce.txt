@@ -1,0 +1,11 @@
+PASS: Isolated Edit Mode; no live gameplay or save writes
+PASS: Actual corn island is authored active but locked before saved progress restoration
+PASS: Actual corn farmer-house reference and stable save ID retained
+PASS: Actual farmer-house construction is configured
+PASS: Real corn soils start hidden and farm interaction starts disabled
+PASS: Farmer-house Awake hides the construction root until island props initialize
+PASS: Previous Island.Start finishes immediately while authored island is locked
+PASS: BUG REPRODUCED: saved island is unlocked, but corn field and house remain hidden after early Start
+PASS: Explicit prop initialization recovers the actual corn field and farmer-house root
+PASS: Existing player save remains byte-for-byte unchanged
+PASS: User scene and dirty state remain unchanged

@@ -1,0 +1,14 @@
+PASS: Isolated Edit Mode, no live gameplay or progress writes
+PASS: Actual tomato and corn farmer houses located with stable save IDs
+PASS: worker_house_island_3: actual built model and renderers are configured
+PASS: worker_house_island_3: early Start hides the built house before progress loading
+PASS: worker_house_island_3: saved building and hired worker restore successfully later
+PASS: worker_house_island_3: BUG REPRODUCED: hired worker can use house while only ConstructionSiteMarker is shown
+PASS: worker_house_island_3: applying the state after loading recovers the actual house and removes marker
+PASS: worker_house_island_10: actual built model and renderers are configured
+PASS: worker_house_island_10: early Start hides the built house before progress loading
+PASS: worker_house_island_10: saved building and hired worker restore successfully later
+PASS: worker_house_island_10: BUG REPRODUCED: hired worker can use house while only ConstructionSiteMarker is shown
+PASS: worker_house_island_10: applying the state after loading recovers the actual house and removes marker
+PASS: Existing player save is byte-for-byte unchanged
+PASS: User scene and dirty state are unchanged

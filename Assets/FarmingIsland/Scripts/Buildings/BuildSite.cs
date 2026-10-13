@@ -46,14 +46,26 @@ namespace CryingSnow.FarmingIsland
             }
         }
 
-        private void Start()
+        private void OnEnable()
         {
+            StartCoroutine(RestoreStateWhenReady());
+        }
+
+        private System.Collections.IEnumerator RestoreStateWhenReady()
+        {
+            // Locked islands can be disabled during loading and enabled after purchase.
+            // Restore on each enable, once the saved building state can be read.
+            while (IslandManager.Instance == null || !IslandManager.Instance.IsGameDataLoaded
+                || BuildingManager.Instance == null)
+                yield return null;
+
             LoadState();
             ApplyBuiltState(isBuilt, playFeedback: false);
         }
 
         private void OnDisable()
         {
+            StopAllCoroutines();
             PlayerInteraction.Unregister(this);
         }
 

@@ -1,0 +1,8 @@
+Playing=False, sceneDirty=False
+House=worker_house_island_3, visualBuilt=False, modelActive=True, markerActive=, workerLevel=0
+Saved house=worker_house_island_3, built=True
+Saved worker level=1, stored=0, carried=28
+House=worker_house_island_10, visualBuilt=False, modelActive=True, markerActive=, workerLevel=0
+Saved house=worker_house_island_10, built=False
+Saved worker level=0, stored=0, carried=0
+Read-only inspection; save and scene unchanged.
