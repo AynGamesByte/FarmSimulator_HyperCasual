@@ -1,28 +1,36 @@
 # Goal
-Follow-up: fix built farmer houses restoring as ConstructionSiteMarker while hired workers and house windows work. Preserve the previous Island.Start fix, player saves, Recorder package and user changes.
+Fix GamePush review findings: disabling inactive auto-sync and unconsumed/recoverable paid bee-kit purchases.
 
 # Relevant Files
-Assets/FarmingIsland/Scripts/Island/Island.cs, IslandManager.cs; Farming/Farm.cs, FarmWorkerHouse.cs; Buildings/BuildSite.cs; Quests/QuestManager.cs; Data/SaveManager.cs.
-Assets/FarmingIsland/Scenes/Level01.unity; Prefabs/Farming/Farm.prefab, Buildings/WorkerHouse.prefab (inspect only).
-Previous evidence: tmp/FarmAvailabilityTask.cs; tmp/farm-availability-{inspect,reproduce,validate}.txt. Previous temporary helper removed.\nCurrent evidence: tmp/BuildSiteRestoreTask.cs; tmp/build-site-restore-{inspect,reproduce,validate}.txt. Temporary helper and its own meta removed.
+- Assets/FarmingIsland/Scripts/Data/SaveManager.cs
+- Assets/FarmingIsland/Scripts/Integrations/GamePush/GamePushService.cs
+- Assets/FarmingIsland/Scripts/Integrations/GamePush/SpecialGoodsPurchaseRecovery.cs
+- tmp/GamePushReviewValidationTask.cs; tmp/gamepush-review-validation.txt
 
 # Established Facts
-User screenshots: Island (10) contains Corn farm with inactive Soil clones and no farmer-house construction. Other farms/build sites work. Persists after reload; tutorial was played out of order.
-Before the first fix, Island.Start exited if authored IsUnlocked=false before saved unlocks were applied. Current Island.Start now waits for IsGameDataLoaded.
-Farm.Awake creates inactive soils and a disabled farm trigger; IProp.Animate enables them. FarmWorkerHouse.Awake zeros BuildSite root scale; IProp.Animate restores it.
-Corn scene island: position (0,0,-8), authored IsUnlocked=false, active=true, house ID worker_house_island_10. Local existing save v8 confirms island:0:-8 unlocked=true, tutorial index19 (finished), coin2855. No tutorial-specific visibility gate; save progress is intact.\nNew screenshot: tomato farmer house has hired worker and working window but model replaced by active construction marker. BuildSite.Start reads IsSiteBuilt before IslandManager.IsGameDataLoaded and caches false; BuildingManager.LoadProgress waits for data and FarmWorkerHouse loads later/use fallback, so gameplay and visual state disagree. No later visual refresh was registered. Existing local save confirms tomato house worker_house_island_3 built=true, worker level1, carried28; corn house not built. Data is intact.\nBuildSite now restores on every OnEnable through a coroutine waiting for IslandManager.IsGameDataLoaded and BuildingManager.Instance. OnDisable stops pending restoration. This handles islands disabled while loading and enabled after purchase.
-Unity Editor is running. Read-only helper inspection confirmed authored references on actual scene; Editor was in Edit Mode. No recent relevant exceptions found.
-Windows sandbox initialization fails (sandbox bin ACL); approved escalated PowerShell works. apply_patch cannot write here. Browser runtime also failed to start because of the sandbox issue.
+- Working tree was clean at start. No commits, branch changes or remote mutations.
+- GamePush docs: consumables use purchase -> grant -> acknowledged Sync -> Consume. Permanent entitlements are not consumed.
+- SDK auto-sync is opt-in; project never calls EnableAutoSync. Four unconditional DisableAutoSync calls produced reported errors.
+- Bee-kit authored offer is consumable: SPECIAL_BEE_KIT, Item reward, quantity 3.
+- Recovery previously exited before SaveManager.CanPlay. Immediate coroutine completion could leave a completed handle assigned, blocking future recovery. Failed automatic attempts were suppressed until a later save/reset.
+- Actual WebGL bridge is Assets/Plugins/GamePush/JS/_gpUnity.jspre, not the unused old TemplateData/gamepush-unity.js.
+- Windows sandbox initialization fails; approved escalated PowerShell works.
 
 # Decisions
-Small local initialization fix; preserve tutorial, saved unlock/build states, economy and authored references. No resets or writes to player progress. No commits, pushes, branches, subagents or WebGL build.
-Existing user changes at task start: Level01.unity, GP_PlatformSettings.asset, Packages/manifest.json, Packages/packages-lock.json, ProjectSettings/EditorSettings.asset. Preserve all.
+- Keep existing receipt fingerprints, durable grant journal, grant/save/consume ordering, permanent products and authored assets unchanged.
+- Wait for saving readiness; retain one recovery coroutine while receipts remain; retry each product after 10 seconds.
+- Give every receipt fetch a 20-second timeout, release its lock on failure, retry after 10 seconds.
 
-# Completed\nFollow-up:14 reproducer checks and30 fixed checks passed in Unity Edit Mode using actual tomato/corn house objects and isolated managers. Verified built renderers, no marker/build trigger, hired-worker access, unchanged coins, unbuilt and normal construction, legacy built state, marker reuse, actual OnEnable after re-enable and canceled-load restoration. Existing player save and original scene state unchanged. Focused BuildSite diff preserves serialization/encoding.
-Confirmed the bug on an isolated copy of actual Level01 corn island: early Start exits while locked, saved unlock later leaves all soils inactive and farmer-house root at zero scale. Manual prop initialization restores both. 11 reproducer checks and18 corrected lifecycle checks passed in Unity Edit Mode on actual Level01 corn farm/house with isolated managers. Saved unlocked recovery, waiting for manager-applied state, locked-state and activating-state guards, callback/location count, no coin/build mutation, exact save preservation and original scene state all verified. Changed only Island.Start to wait for IslandManager.IsGameDataLoaded before restoring unlocked props. Original BOM/CRLF preserved; focused diff-check passes.
+# Completed
+- Removed inactive auto-sync disable calls.
+- Fixed startup recovery readiness and coroutine handle lifetime.
+- Added bounded retry delay and fetch timeout recovery.
+- Final Unity batch run exited 0; temporary Editor helper and its meta removed. Test evidence retained in tmp.
+- Unity batch Edit Mode passed 44 isolated checks including authored bee kit, gift receipt, snapshot persistence, no duplicate grant, save failure, startup order and fetch timeout.
 
 # Next
-User restarts Play Mode to confirm house model; rebuild/reload WebGL for browser verification. No save reset or repurchase required.
+- Rebuild WebGL and verify purchase/restore/consumed checkbox in the GamePush sandbox.
 
 # Issues
-No full gameplay or WebGL/IL2CPP build performed. Isolated Unity lifecycle execution confirms bug/fix; cloud/browser verification remains with user.
+- No real paid transaction or browser/WebGL build executed. SDK responses/sync outcomes emulated in Unity tests.
+- Unity reports pre-existing malformed Assets/FarmingIsland/Resources/UI/InteractionTap.png.meta (line 104); unrelated and unchanged.

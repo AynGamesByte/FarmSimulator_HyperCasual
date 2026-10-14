@@ -209,11 +209,8 @@ namespace CryingSnow.FarmingIsland
                 if (!GP_Init.isReady) return;
                 PlayerId = GP_Player.GetID();
                 if (PlayerId <= 0) throw new InvalidOperationException("SDK player is not ready.");
-                // Disable SDK timers; this manager gathers GameData on its own single timer.
-                GP_Player.DisableAutoSync(SyncStorageType.preferred);
-                GP_Player.DisableAutoSync(SyncStorageType.cloud);
-                GP_Player.DisableAutoSync(SyncStorageType.platform);
-                GP_Player.DisableAutoSync(SyncStorageType.local);
+                // SDK auto-sync is opt-in and this project never enables it.
+                // SaveManager owns the snapshot timer; disabling inactive SDK timers logs errors.
                 json = GP_Player.GetString(ProgressField);
                 newProfile = string.IsNullOrWhiteSpace(json);
 #endif

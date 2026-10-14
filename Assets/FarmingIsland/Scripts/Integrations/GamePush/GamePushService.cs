@@ -738,7 +738,6 @@ namespace CryingSnow.FarmingIsland
         private void FetchPurchaseReceipts(Action<bool> completed)
         {
             receiptsFetched = completed;
-            receiptFetchTimeout = StartCoroutine(WaitForPurchaseReceipt());
             RefreshPayments();
         }
 
@@ -746,9 +745,7 @@ namespace CryingSnow.FarmingIsland
         {
             yield return new WaitForSecondsRealtime(20f);
             receiptFetchTimeout = null;
-            Action<bool> failed = receiptsFetched;
-            receiptsFetched = null;
-            failed?.Invoke(false); // No receipt is consumed after a failed/unknown fetch.
+            HandlePaymentProductsError(); // Release the fetch lock and retry; never consume an unknown receipt.
         }
 #endif
 
@@ -760,6 +757,8 @@ namespace CryingSnow.FarmingIsland
             paymentFetchInProgress = true;
             paymentFetchPlayerId = GP_Player.GetID();
             playerPurchasesReady = false;
+            if (receiptFetchTimeout != null) StopCoroutine(receiptFetchTimeout);
+            receiptFetchTimeout = StartCoroutine(WaitForPurchaseReceipt());
             GP_Payments.Fetch();
 #endif
         }
@@ -1321,6 +1320,7 @@ namespace CryingSnow.FarmingIsland
                 receiptFetchTimeout = null;
             }
             failed?.Invoke(false);
+            ScheduleConsumablePurchaseRecovery();
             IsPaymentCatalogReady = true;
             RestoreKnownPurchases();
             PaymentsChanged?.Invoke();
@@ -1383,8 +1383,20 @@ namespace CryingSnow.FarmingIsland
 
         private IEnumerator RestoreConsumablePurchasesWhenReady()
         {
-            while (true)
+            // StartCoroutine runs to the first yield before assigning its handle.
+            // Never finish synchronously and leave a completed handle blocking future recovery.
+            yield return null;
+            while (IsReady)
             {
+                if (!playerPurchasesReady && !paymentFetchInProgress && !IsPurchaseInProgress)
+                {
+                    yield return new WaitForSecondsRealtime(10f);
+                    if (IsReady && !playerPurchasesReady && !paymentFetchInProgress && !IsPurchaseInProgress)
+                        RefreshPayments();
+                    continue;
+                }
+
+                SaveManager saves = SaveManager.Instance;
                 IslandManager manager = IslandManager.Instance;
                 PlayerController player =
                     FindFirstObjectByType<PlayerController>();
@@ -1394,18 +1406,22 @@ namespace CryingSnow.FarmingIsland
 
                 if (manager != null
                     && manager.IsGameDataLoaded
+                    && saves != null && saves.CanPlay && !saves.IsSyncing
+                    && !IsPurchaseInProgress
                     && playerPurchasesReady
                     && inventory != null
                     && inventory.IsInitialized)
                 {
-                    consumableRecoveryCoroutine = null;
                     SpecialGoodsPurchaseRecovery
                         .RestoreConsumablePurchases(this, inventory);
-                    yield break;
+                    if (!IsPurchaseInProgress && playerPurchasesReady
+                        && !SpecialGoodsPurchaseRecovery.HasUnconsumedConsumables(this))
+                        break;
                 }
 
                 yield return new WaitForSecondsRealtime(0.25f);
             }
+            consumableRecoveryCoroutine = null;
         }
 #endif
 

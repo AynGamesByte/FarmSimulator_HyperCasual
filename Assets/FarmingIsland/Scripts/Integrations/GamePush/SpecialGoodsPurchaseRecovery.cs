@@ -13,8 +13,9 @@ namespace CryingSnow.FarmingIsland
     {
         private const string CatalogResourcePath = "Data/SpecialGoodsCatalog";
 
-        private static readonly HashSet<string> automaticRecoveryAttempts =
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private const float RecoveryRetryDelay = 10f;
+        private static readonly Dictionary<string, float> automaticRecoveryAttempts =
+            new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
         private static SpecialGoodsCatalog catalog;
         private static bool restoringPermanent;
@@ -212,12 +213,14 @@ namespace CryingSnow.FarmingIsland
                     || offer.IsOneTimePurchase
                     || !offer.RealMoneyPurchaseEnabled
                     || !service.HasUnconsumedPurchase(offer.GamePushProductTag)
-                    || automaticRecoveryAttempts.Contains(offer.GamePushProductTag))
+                    || (automaticRecoveryAttempts.TryGetValue(offer.GamePushProductTag, out float retryAt)
+                        && Time.unscaledTime < retryAt))
                 {
                     continue;
                 }
 
-                automaticRecoveryAttempts.Add(offer.GamePushProductTag);
+                // A failed Fetch/Sync/Consume must not suppress this paid receipt for the whole session.
+                automaticRecoveryAttempts[offer.GamePushProductTag] = Time.unscaledTime + RecoveryRetryDelay;
                 bool started = service.TryResumeConsumablePurchase(
                     offer.GamePushProductTag,
                     deliveryCompleted => BeginConsumableDelivery(
@@ -231,6 +234,21 @@ namespace CryingSnow.FarmingIsland
                 // must be completed serially.
                 return;
             }
+        }
+
+        internal static bool HasUnconsumedConsumables(GamePushService service)
+        {
+            EnsureCatalog();
+            if (catalog == null || service == null) return false;
+            for (int i = 0; i < catalog.Offers.Count; i++)
+            {
+                SpecialGoodsOffer offer = catalog.Offers[i];
+                if (offer != null && offer.IsValid && !offer.IsOneTimePurchase
+                    && offer.RealMoneyPurchaseEnabled
+                    && service.HasUnconsumedPurchase(offer.GamePushProductTag))
+                    return true;
+            }
+            return false;
         }
 
         private static PendingConsumablePurchaseData FindPending(

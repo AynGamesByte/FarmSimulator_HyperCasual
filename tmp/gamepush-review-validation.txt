@@ -1,0 +1,45 @@
+PASS: 44 checks
+PASS: Isolated Edit Mode; no running game or real transaction
+PASS: Available SDK fields generate a fingerprint
+PASS: Two distinct receipt objects with identical fields collide (no uniqueness guarantee)
+PASS: Existing receipt starts a delivery, not a checkout
+PASS: Grant before Sync retains receipt; no early Consume
+PASS: Failed delivery Sync never consumes paid receipt
+PASS: Retry in same process does not grant twice
+PASS: Consume succeeds only after grant Sync; payment stays locked for cleanup
+PASS: Consume removes journal in memory but cleanup remains unacknowledged
+PASS: Repeat click cannot checkout while cleanup is pending
+PASS: Cleanup failure preserves paid success after durable grant and Consume; no new payment
+PASS: Next attempt verifies absent receipt and queues a clean boundary save
+PASS: New checkout waits for acknowledged empty-journal snapshot
+PASS: Boundary Sync failure prevents another paid checkout
+PASS: Stale granted journal with no receipt is cleared before checkout, without granting again
+PASS: Second sequential checkout grants a second bundle after durable boundary (Editor payment emulator)
+PASS: Second delivery and cleanup acknowledgements complete normally
+PASS: Reload with persisted grant and matching receipt skips a duplicate grant
+PASS: Recovered persisted delivery is consumed and cleaned after acknowledgements
+PASS: Changed fingerprint against a granted journal is ambiguous: no regrant
+PASS: Legacy granted tag-only journal is not silently bound to an arbitrary receipt
+PASS: Multiple outstanding payments are not reduced to the first receipt
+PASS: Ambiguous multiple receipts are neither granted nor consumed
+PASS: Identical receipt fingerprint grants anew after acknowledged journal boundary
+PASS: Recovery cannot overlap an active full Sync
+PASS: Profile replacement cancels delivery acknowledgement before Consume
+PASS: Recovery yields before handle assignment, even when dependencies are ready
+PASS: Startup waits for SaveManager.CanPlay without dropping recovery
+PASS: Recovery waits while a save is in flight
+PASS: Startup recovery resumes automatically once saving is ready
+PASS: Failed delivery is retained with retry backoff
+PASS: Expired backoff retries a saved grant without issuing another reward
+PASS: Recovered delivery is consumed only after successful save
+PASS: Recovery terminates when no consumable receipts remain
+PASS: Completed recovery releases its scheduler handle
+PASS: Fetch timeout waits before reporting failure
+PASS: Fetch timeout fails the waiter and unlocks the next request
+PASS: Missing receipt fetch retries with a delay
+PASS: Recovery fetches purchases again after a transient error
+PASS: Authored bee kit is a consumable pack of three items
+PASS: Gifted bee-kit receipt starts delivery without another checkout
+PASS: Bee kit grants exactly three items before consumption
+PASS: Bee items and delivery journal are present together in the save snapshot
+PASS: Bee kit is consumed after saving, with no duplicate items
